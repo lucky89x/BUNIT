@@ -87,7 +87,7 @@ test('every challenge is well formed and explains wrong answers', () => {
       if (c.opts) assert.ok(c.opts.includes(c.answer[0]), c.id + ': options must contain the answer');
     } else if (c.type === 'read') { assert.ok(C.docs[c.doc], c.id + ': doc'); assert.ok(c.qs.length >= 2, c.id); c.qs.forEach(checkMcq); }
     else if (c.type === 'contra') {
-      assert.ok(c.stmts.includes(c.stmt) && c.why, c.id);
+      assert.ok([].concat(c.stmt).length && [].concat(c.stmt).every(s => c.stmts.includes(s)) && c.why, c.id);
       for (const s of c.stmts) assert.ok(C.statements[s], `${c.id}: ${s}`);
       for (const e of c.evid) assert.ok(C.clues[e] || C.statements[e], `${c.id}: ${e}`);
       for (const e of c.ev) assert.ok(c.evid.includes(e), `${c.id}: ${e}`);
@@ -187,4 +187,28 @@ test('a chapter cannot be finished before the player has done its work', () => {
   const S = st.newCase(C);
   for (const s of C.intro) st.apply(S, C, s);
   assert.strictEqual(st.chapterDone(S, C), false);
+});
+
+// ---- found by the final review: answers a child could rightly give, and wrong ones wrongly accepted ----
+const byId = id => st.challenges(C).find(c => c.id === id);
+test('Lan: either of her two false statements is contradicted by the key book', () => {
+  const ch = byId('c4_lan');
+  assert.strictEqual(st.contraOk(ch, 'lan_notroom', 'key_log'), true);
+  assert.strictEqual(st.contraOk(ch, 'lan_art', 'key_log'), true, 'she left the art room to fetch and return the key');
+  assert.strictEqual(st.contraOk(ch, 'lan_art', 'gold_paint'), false);
+});
+test('“Today she is wearing sandals.” is as right as “She is wearing sandals today.”', () => {
+  const ch = byId('c3_lan_sandals');
+  assert.strictEqual(g.sameOrder(['today', 'she', 'is', 'wearing', 'sandals'], [ch.answer].concat(ch.also || [])), true);
+});
+test('“say the truth” is not accepted as correct English', () => {
+  const ch = byId('c5_w');
+  assert.strictEqual(g.matches('You should say the truth.', ch.accepted), false);
+  assert.strictEqual(g.matches('You should tell the truth.', ch.accepted), true);
+});
+test('every extra word order of an order task uses exactly the same words', () => {
+  for (const ch of st.challenges(C)) for (const alt of ch.also || []) {
+    const words = s => g.normalize(s).split(' ').sort().join(' ');
+    assert.strictEqual(words(alt), words(ch.answer), ch.id);
+  }
 });

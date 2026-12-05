@@ -74,3 +74,43 @@ test('settings persist separately from saves', () => {
   assert.strictEqual(store.setting('mute'), true);
   assert.ok(!(mem._m.tt_save_v1 || '').includes('mute'));
 });
+
+// ---- found by the final review ---------------------------------------------------------------------
+test('a save that cannot be read is reported and its raw text is kept aside', () => {
+  const mem = memory({ tt_save_v1: '{bad json' });
+  store.init(mem);
+  assert.strictEqual(store.corrupt(), true);
+  assert.strictEqual(store.profiles().length, 0);
+  assert.strictEqual(mem._m.tt_save_v1_bad, '{bad json');
+  store.createProfile('Mới', 'boy');
+  assert.strictEqual(mem._m.tt_save_v1_bad, '{bad json', 'the copy survives later saves');
+});
+test('a healthy or empty storage is not reported as damaged', () => {
+  store.init(memory());
+  assert.strictEqual(store.corrupt(), false);
+  const mem = memory();
+  store.init(mem); store.createProfile('A', 'boy'); store.init(mem);
+  assert.strictEqual(store.corrupt(), false);
+});
+test('entries that are not profiles are dropped without breaking the rest', () => {
+  const good = { id: 'p1', name: 'An', avatar: 'boy', cases: {} };
+  const mem = memory({ tt_save_v1: JSON.stringify({ v: 1, profiles: [null, 7, good, { id: 'x' }] }) });
+  store.init(mem);
+  assert.deepStrictEqual(store.profiles().map(p => p.id), ['p1']);
+  assert.strictEqual(store.corrupt(), true);
+});
+test('reading a save file does not replace anything until it is put in', () => {
+  const mem = memory();
+  store.init(mem);
+  const p = store.createProfile('An', 'boy');
+  store.putCase(p.id, 'case1', { v: 1, stars: 90 });
+  const file = JSON.stringify({ app: 'tham-tu-tieng-anh', v: 1, profile: { id: p.id, name: 'An cũ', avatar: 'boy', cases: { case1: { v: 1, stars: 10 } } } });
+  const incoming = store.parseImport(file);
+  assert.strictEqual(incoming.name, 'An cũ');
+  assert.strictEqual(store.hasProfile(incoming.id), true);
+  assert.strictEqual(store.getCase(p.id, 'case1').stars, 90, 'nothing replaced yet');
+  store.putProfile(incoming);
+  assert.strictEqual(store.getCase(p.id, 'case1').stars, 10);
+  assert.strictEqual(store.profiles().length, 1);
+  assert.strictEqual(store.hasProfile('nobody'), false);
+});

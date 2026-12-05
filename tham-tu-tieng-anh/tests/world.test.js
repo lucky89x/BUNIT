@@ -80,3 +80,21 @@ test('a diagonal step is no faster than a straight one', () => {
   assert.ok(Math.abs(Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y)) < 1e-9);
   assert.ok(Math.abs(b.x - b.y) < 1e-9);
 });
+
+// ---- found by the final review: the mouse can point at a person or an object -------------------------
+test('thingAt finds what is drawn under the pointer, the nearer thing first', () => {
+  const list = [
+    { id: 'desk', x: 5, y: 3, w: 2, h: 1, up: 0.9 },
+    { id: 'mai', x: 5, y: 4.2, w: 0.7, h: 0.5, up: 1.7 },
+    { id: 'rug', x: 12, y: 6, w: 3, h: 2, up: 0 },
+  ];
+  assert.strictEqual(W.thingAt(list, 5, 2.2), 'desk', 'the upper part of the desk picture');
+  assert.strictEqual(W.thingAt(list, 5, 3.2), 'mai', 'her head is in front of the desk');
+  assert.strictEqual(W.thingAt(list, 12, 6.5), 'rug');
+  assert.strictEqual(W.thingAt(list, 12, 4.5), null, 'a flat thing has no height');
+  assert.strictEqual(W.thingAt(list, 16, 2), null);
+});
+test('targets say how tall each kind of thing is drawn', () => {
+  const t = W.targets([{ id: 'a', npc: 'mai', x: 1, y: 1 }, { id: 'b', prop: 'desk', x: 3, y: 3, w: 2, h: 1 }, { id: 'c', prop: 'rug', flat: true, x: 6, y: 6, w: 2, h: 2 }]);
+  assert.ok(t[0].up > 1.2 && t[1].up > 0.5 && t[2].up === 0);
+});

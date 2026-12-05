@@ -38,3 +38,11 @@ test('hasVietnameseMarks spots text garbled by a Vietnamese input method', () =>
   assert.strictEqual(g.hasVietnameseMarks('đoor'), true);
   assert.strictEqual(g.hasVietnameseMarks('book'), false);
 });
+
+test('sameOrder accepts any listed word order, whatever the capitals', () => {
+  const ok = ['She is wearing sandals today.', 'Today she is wearing sandals.'];
+  assert.strictEqual(g.sameOrder(['she', 'is', 'wearing', 'sandals', 'today'], ok), true);
+  assert.strictEqual(g.sameOrder(['today', 'she', 'is', 'wearing', 'sandals'], ok), true);
+  assert.strictEqual(g.sameOrder(['she', 'wearing', 'is', 'sandals', 'today'], ok), false);
+  assert.strictEqual(g.sameOrder(['she', 'is', 'wearing', 'sandals'], ok), false);
+});

@@ -6,7 +6,8 @@ const TT = require('../tests/load')('js/core/util.js', 'js/core/grader.js', 'js/
 const C = TT.cases.case1;
 const out = [];
 out.push('# Từ vựng và mẫu câu — Vụ án 1: ' + C.title + ' (' + C.titleVi + ')', '');
-out.push('Danh sách này được tạo tự động từ nội dung game (chạy `node tools/wordlist.js`). Dùng để giáo viên rà soát, đối chiếu với sách giáo khoa trước khi cho học sinh chơi.', '');
+out.push('Danh sách này được tạo tự động từ nội dung game (chạy `node tools/wordlist.js`). Dùng để giáo viên rà soát, đối chiếu với sách giáo khoa trước khi cho học sinh chơi.', '',
+  '**Chưa kiểm tra:** các từ và mẫu câu được chọn theo chủ đề của Tiếng Anh 6 nhưng chưa được đối chiếu từng mục với sách Global Success; phiên âm và câu ví dụ cũng chưa có giáo viên tiếng Anh duyệt.', '');
 out.push('## ' + Object.keys(C.vocab).length + ' từ khoá của vụ án', '', '| # | Từ | Phiên âm | Nghĩa | Câu ví dụ | Dịch |', '|---|---|---|---|---|---|');
 Object.values(C.vocab).forEach((v, i) => out.push(`| ${i + 1} | **${v.en}** | ${v.ipa} | ${v.vi} | ${v.ex} | ${v.exVi} |`));
 out.push('', '## ' + Object.keys(C.lessons).length + ' mẫu câu (Góc học tập)', '');

@@ -202,3 +202,20 @@ test('repair keeps a diagonal facing direction', () => {
   S.dir = 'sideways';
   assert.strictEqual(st.repair(S, C).dir, 'down');
 });
+
+// ---- found by the final review ---------------------------------------------------------------------
+test('contraOk: the false statement may be one id or a list of ids', () => {
+  assert.strictEqual(st.contraOk({ stmt: 'a', ev: ['x', 'y'] }, 'a', 'y'), true);
+  assert.strictEqual(st.contraOk({ stmt: 'a', ev: ['x'] }, 'b', 'x'), false);
+  assert.strictEqual(st.contraOk({ stmt: ['a', 'b'], ev: ['x'] }, 'b', 'x'), true);
+  assert.strictEqual(st.contraOk({ stmt: ['a', 'b'], ev: ['x'] }, 'b', 'z'), false);
+});
+test('repair keeps how many wrong answers were given on the challenge in progress', () => {
+  const C = fixture(), S = st.newCase(C);
+  S.cur = { thing: 'desk', beat: 'b1', i: 1, wrong: 2 };
+  assert.strictEqual(st.repair(JSON.parse(JSON.stringify(S)), C).cur.wrong, 2);
+  S.cur.wrong = 'many';
+  assert.strictEqual(st.repair(JSON.parse(JSON.stringify(S)), C).cur.wrong, undefined);
+  S.cur.wrong = 99;
+  assert.strictEqual(st.repair(JSON.parse(JSON.stringify(S)), C).cur.wrong, 3);
+});

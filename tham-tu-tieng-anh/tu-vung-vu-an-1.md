@@ -2,6 +2,8 @@
 
 Danh sách này được tạo tự động từ nội dung game (chạy `node tools/wordlist.js`). Dùng để giáo viên rà soát, đối chiếu với sách giáo khoa trước khi cho học sinh chơi.
 
+**Chưa kiểm tra:** các từ và mẫu câu được chọn theo chủ đề của Tiếng Anh 6 nhưng chưa được đối chiếu từng mục với sách Global Success; phiên âm và câu ví dụ cũng chưa có giáo viên tiếng Anh duyệt.
+
 ## 60 từ khoá của vụ án
 
 | # | Từ | Phiên âm | Nghĩa | Câu ví dụ | Dịch |

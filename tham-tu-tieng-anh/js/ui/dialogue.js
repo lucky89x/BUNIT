@@ -11,7 +11,7 @@ TT.ui = TT.ui || {};
       const done = () => { off(); resolve(); };
       const next = el('button', { class: 'btn primary', 'data-next': '1', onclick: done }, 'Tiếp ▸');
       ui.layer().className = 'talk';
-      ui.layer().appendChild(el('div', { class: 'dialogue' }, left, el('div', { class: 'dlg-main' }, body, el('div', { class: 'dlg-foot' }, onNext || null, next))));
+      ui.layer().appendChild(el('div', { class: 'dialogue' }, left, el('div', { class: 'dlg-main' }, body, el('div', { class: 'dlg-foot' }, onNext || null, el('span', { class: 'dlg-nb' }, ui.notebook.button()), next))));
       const off = ui.onKey(e => { if (e.key === 'Enter' || e.key === ' ') done(); });
     });
   }

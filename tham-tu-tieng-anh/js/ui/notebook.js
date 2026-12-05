@@ -68,10 +68,15 @@ TT.ui = TT.ui || {};
       r.words.length ? el('div', {}, el('h4', {}, 'Từ khoá gần đây'), el('div', { class: 'chips' }, r.words.map(w => el('span', { class: 'chip word' }, el('b', {}, w.en), ' — ' + w.vi)))) : null);
   }
 
+  // The notebook has a layer of its own above the conversation layer: opening it never closes what is underneath.
+  let openNow = null;
   function open(page) {
-    return new Promise(resolve => {
+    if (openNow) return openNow;
+    return openNow = new Promise(resolve => {
       const { C, S } = ui.ctx;
-      ui.clear();
+      const layer = el('div', { id: 'notebook-layer' });
+      document.getElementById('stage').appendChild(layer);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       const body = el('div', { class: 'nb-body' });
       const tabs = el('div', { class: 'nb-tabs' });
       const show = id => {
@@ -79,13 +84,15 @@ TT.ui = TT.ui || {};
         body.innerHTML = ''; body.appendChild(PAGES[id](C, S)); body.scrollTop = 0;
       };
       for (const [id, label] of TABS) tabs.appendChild(el('button', { class: 'tab', 'data-tab': id, onclick: () => show(id) }, label));
-      const close = () => { off(); ui.clear(); resolve(); };
-      ui.layer().className = 'dim';
-      ui.layer().appendChild(el('div', { class: 'notebook' }, el('div', { class: 'nb-head' }, el('h2', {}, '📓 Sổ tay thám tử'), tabs, el('button', { class: 'btn ghost', 'data-close': '1', onclick: close }, '✕ Đóng')), body));
+      const close = () => { off(); layer.remove(); openNow = null; resolve(); };
+      layer.appendChild(el('div', { class: 'notebook' }, el('div', { class: 'nb-head' }, el('h2', {}, '📓 Sổ tay thám tử'), tabs, el('button', { class: 'btn ghost', 'data-close': '1', onclick: close }, '✕ Đóng')), body));
       const off = ui.onKey(e => { if (e.key === 'Escape' || e.key.toLowerCase() === 'n') close(); });
       show(page || 'clues');
     });
   }
 
-  ui.notebook = { open, recapView };
+  // A small button for conversations and challenges.
+  const button = () => el('button', { class: 'btn small ghost nb-btn', 'data-notebook': '1', title: 'Mở sổ tay thám tử', onclick: e => { e.currentTarget.blur(); open(); } }, '📓 Sổ tay');
+
+  ui.notebook = { open, recapView, button };
 })();

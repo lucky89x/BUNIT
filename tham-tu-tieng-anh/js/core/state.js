@@ -59,6 +59,9 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
   function finishBeat(S, beat) { S.beats[beat.id] = true; }
 
+  // "Find the contradiction": ch.stmt is the false statement, or a list when more than one is false.
+  const contraOk = (ch, stmt, ev) => [].concat(ch.stmt).includes(stmt) && ch.ev.includes(ev);
+
   // Stars for a challenge. A challenge id scores once, so replaying a conversation gives nothing.
   function score(S, ch, wrong, revealed) {
     if (S.chDone[ch.id]) return 0;
@@ -233,12 +236,13 @@ var TT = globalThis.TT = globalThis.TT || {};
     for (const k of ['stars', 'tries', 'firstTry', 'hints', 'time']) S[k] = num(S[k]);
     const cur = S.cur;
     S.cur = cur && typeof cur === 'object' && typeof cur.thing === 'string' && typeof cur.beat === 'string' && Number.isInteger(cur.i) && cur.i >= 0 ? { thing: cur.thing, beat: cur.beat, i: cur.i } : null;
+    if (S.cur && Number.isInteger(cur.wrong) && cur.wrong > 0) S.cur.wrong = Math.min(cur.wrong, 3);
     S.finished = !!S.finished;
     return S;
   }
 
   TT.state = {
     newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
-    challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair,
+    challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk,
   };
 })();

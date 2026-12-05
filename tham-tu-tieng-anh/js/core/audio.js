@@ -59,6 +59,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   TT.audio = {
     speak, sfx,
     canSpeak: () => !!voice,
+    // A voice exists and the sound is on: only then may a question depend on listening.
+    canHear: () => TT.audio.canSpeak() && !muted,
     setMute(m) { muted = !!m; if (muted && typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); },
     muted: () => muted,
   };

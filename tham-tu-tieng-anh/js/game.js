@@ -5,6 +5,10 @@ var TT = globalThis.TT = globalThis.TT || {};
   const ui = TT.ui, el = TT.util.el, store = TT.store, st = TT.state;
   const $ = id => document.getElementById(id);
   const MOVE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+  // The same keys by their place on the keyboard: a Vietnamese typing tool (Unikey) can turn the letter W into "ư".
+  const CODE = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyE: 'e', KeyN: 'n', KeyH: 'h' };
+  const keyOf = e => CODE[e.code] || (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  let unikeyTold = false;
 
   let mode = 'title';      // 'title' (any full-screen page) or 'play'
   let profile = null, C = null, S = null, world = null;
@@ -41,7 +45,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   // ---- running the story ---------------------------------------------------------------------------
   async function challenge(ch) {
     if (S.chDone[ch.id]) return;
-    const res = await ui.challenge.run(ch);
+    // Wrong answers are written into the save at once, so closing the game cannot wipe them.
+    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong: n => { if (S.cur) { S.cur.wrong = n; save(); } } });
     const gained = st.score(S, ch, res.wrong, res.revealed);
     save(); hud();
     if (gained) { TT.audio.sfx('star'); ui.toast('+' + gained + ' ⭐', 'star'); }
@@ -114,8 +119,11 @@ var TT = globalThis.TT = globalThis.TT || {};
   // in the middle of a conversation brings the player back to the same line.
   async function runSeq(thing, beat, steps, from) {
     busy = true; keys = {};
+    // Coming back to a challenge that was left half-way: its wrong answers still count.
+    const was = S.cur && S.cur.thing === thing && S.cur.beat === beat && S.cur.i === from ? S.cur.wrong : 0;
     for (let i = from; i < steps.length; i++) {
       if (beat) S.cur = { thing, beat, i };
+      if (beat && i === from && was) S.cur.wrong = was;
       save();
       if (await runStep(steps[i], i === from && from > 0) === 'stop') return;
       hud();
@@ -318,8 +326,12 @@ var TT = globalThis.TT = globalThis.TT || {};
 
     document.addEventListener('keydown', e => {
       if (e.ttHandled || mode !== 'play' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const k = keyOf(e);
       if (MOVE[k]) { keys[MOVE[k]] = true; e.preventDefault(); return; }
+      if (TT.grader.hasVietnameseMarks(e.key) && !unikeyTold) {
+        unikeyTold = true;
+        ui.toast('Bộ gõ tiếng Việt (Unikey) đang bật nên phím chữ không dùng được. Hãy tắt bộ gõ, hoặc đi bằng phím mũi tên và bấm phím cách.', 'bad');
+      }
       if (busy || e.repeat) return;
       if (k === 'e' || k === ' ' || k === 'Enter') { e.preventDefault(); interact(); }
       else if (k === 'n') notebook();
@@ -327,8 +339,18 @@ var TT = globalThis.TT = globalThis.TT || {};
       else if (k === 'Escape') menu();
     });
     document.addEventListener('keyup', e => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const k = keyOf(e);
       if (MOVE[k]) keys[MOVE[k]] = false;
+    });
+
+    // The mouse: clicking a person or an object does the same as walking up to it and pressing E.
+    $('world').addEventListener('click', e => {
+      if (busy || mode !== 'play' || !world || ui.keyBusy()) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      const id = world.at((e.clientX - r.left) / r.width * TT.world.COLS, (e.clientY - r.top) / r.height * TT.world.ROWS);
+      if (!id) return;
+      if (world.inReach(id)) interact(id);
+      else ui.toast('Hãy đi lại gần “' + C.things[id].label + '” rồi bấm.', '');
     });
 
     $('btn-notebook').addEventListener('click', e => { e.currentTarget.blur(); notebook(); });

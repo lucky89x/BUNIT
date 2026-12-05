@@ -12,8 +12,20 @@ var TT = globalThis.TT = globalThis.TT || {};
   // A thing's interactive footprint. People are drawn standing on (x, y).
   const sizeOf = t => (t.npc ? { w: 0.7, h: 0.5 } : t.spot ? { w: 0.5, h: 0.4 } : { w: t.w || 1, h: t.h || 1 });
 
+  // up: how far (in tiles) the picture of a thing rises above its footprint, for pointing at it.
+  const upOf = t => (t.npc ? 1.7 : t.flat ? 0 : t.spot ? 0.3 : 0.9);
   function targets(things) {
-    return things.map(t => Object.assign({ id: t.id, x: t.x, y: t.y }, sizeOf(t)));
+    return things.map(t => Object.assign({ id: t.id, x: t.x, y: t.y, up: upOf(t) }, sizeOf(t)));
+  }
+
+  // The thing drawn at (x, y); of several, the one nearest the front.
+  function thingAt(list, x, y) {
+    let best = null;
+    for (const t of list) {
+      if (Math.abs(x - t.x) > t.w / 2 + 0.15 || y < t.y - t.h / 2 - (t.up || 0) || y > t.y + t.h / 2 + 0.1) continue;
+      if (!best || t.y > best.y) best = t;
+    }
+    return best ? best.id : null;
   }
 
   function solids(room, things) {
@@ -156,11 +168,14 @@ var TT = globalThis.TT = globalThis.TT || {};
     return {
       enter, update, draw, refresh,
       near: () => nearest(list, me.x, me.y),
+      // For the mouse: the thing drawn at a point of the room (in tiles), and whether the detective can reach it.
+      at: (x, y) => thingAt(list, x, y),
+      inReach: id => nearest(list.filter(t => t.id === id), me.x, me.y) === id,
       pos: () => ({ room: roomId, x: me.x, y: me.y, dir: me.dir }),
       setLook(look) { me.look = look; },
       face(dir) { me.dir = dir; },
     };
   }
 
-  TT.world = { TILE, COLS, ROWS, REACH, targets, solids, blocked, nearest, doorAt, dirOf, moveVec, create };
+  TT.world = { TILE, COLS, ROWS, REACH, targets, solids, blocked, nearest, doorAt, thingAt, dirOf, moveVec, create };
 })();

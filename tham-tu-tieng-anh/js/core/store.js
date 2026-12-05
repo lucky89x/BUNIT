@@ -4,7 +4,8 @@ var TT = globalThis.TT = globalThis.TT || {};
 
 (function () {
   const SAVE_KEY = 'tt_save_v1', SETTINGS_KEY = 'tt_settings_v1', APP = 'tham-tu-tieng-anh', VERSION = 1;
-  let storage = null, ok = false, db = null, settings = null;
+  const BAD_KEY = SAVE_KEY + '_bad';
+  let storage = null, ok = false, db = null, settings = null, corrupt = false;
 
   function read(key, fallback) {
     try {
@@ -18,12 +19,21 @@ var TT = globalThis.TT = globalThis.TT || {};
     try { storage.setItem(key, JSON.stringify(val)); return true; } catch (e) { ok = false; return false; }
   }
 
+  const isProfile = p => !!p && typeof p === 'object' && typeof p.id === 'string' && typeof p.name === 'string' && !!p.cases && typeof p.cases === 'object';
+
   function init(s) {
     storage = s;
     try { storage.setItem('tt_probe', '1'); ok = storage.getItem('tt_probe') === '1'; storage.removeItem('tt_probe'); }
     catch (e) { ok = false; }
     db = ok ? read(SAVE_KEY, null) : null;
+    let raw = null;
+    try { raw = ok ? storage.getItem(SAVE_KEY) : null; } catch (e) { raw = null; }
+    corrupt = raw != null && (!db || !Array.isArray(db.profiles));
     if (!db || !Array.isArray(db.profiles)) db = { v: VERSION, profiles: [] };
+    const sound = db.profiles.filter(isProfile);
+    if (sound.length !== db.profiles.length) { corrupt = true; db.profiles = sound; }
+    // What could not be read is kept aside: the next save would otherwise overwrite it for good.
+    if (corrupt) { try { storage.setItem(BAD_KEY, raw); } catch (e) { /* nothing more can be done */ } }
     settings = ok ? read(SETTINGS_KEY, {}) : {};
   }
 
@@ -44,7 +54,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     return JSON.stringify({ app: APP, v: VERSION, saved: new Date().toISOString(), profile: find(pid) });
   }
 
-  function importProfile(text) {
+  // Reads a save file and returns its profile, cleaned. Nothing is stored yet.
+  function parseImport(text) {
     let file;
     try { file = JSON.parse(text); } catch (e) { throw new Error('Tệp này không phải tệp lưu của game.'); }
     if (!file || file.app !== APP || !file.profile) throw new Error('Tệp này không phải tệp lưu của game.');
@@ -53,16 +64,21 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (typeof p.id !== 'string' || typeof p.name !== 'string' || !p.cases || typeof p.cases !== 'object') {
       throw new Error('Tệp lưu bị hỏng hoặc thiếu dữ liệu.');
     }
-    const clean = { id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases };
+    return { id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases };
+  }
+  // Adds a profile, replacing the one with the same id.
+  function putProfile(clean) {
     const at = db.profiles.findIndex(x => x.id === clean.id);
     if (at >= 0) db.profiles[at] = clean; else db.profiles.push(clean);
     save();
     return clean;
   }
+  const importProfile = text => putProfile(parseImport(text));
 
   TT.store = {
     init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase,
-    exportProfile, importProfile,
+    exportProfile, importProfile, parseImport, putProfile, hasProfile: id => !!find(id), getProfile: id => find(id) || null,
+    corrupt: () => corrupt,
     setting: k => settings[k],
     setSetting(k, v) { settings[k] = v; if (ok) write(SETTINGS_KEY, settings); },
   };

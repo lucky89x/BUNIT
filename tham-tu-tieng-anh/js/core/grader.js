@@ -42,5 +42,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     return /[̀-ͯÀ-ỹđĐ]/.test(String(s).normalize('NFD')) || /[đĐ]/.test(String(s));
   }
 
-  TT.grader = { normalize, expand, matches, hasVietnameseMarks };
+  // Word tiles put in a row: right when they spell any of the accepted sentences.
+  function sameOrder(tiles, sentences) {
+    const got = normalize(tiles.join(' '));
+    return (sentences || []).some(s => normalize(s) === got);
+  }
+
+  TT.grader = { normalize, expand, matches, sameOrder, hasVietnameseMarks };
 })();

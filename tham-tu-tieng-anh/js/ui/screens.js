@@ -33,8 +33,14 @@ TT.ui = TT.ui || {};
       if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try { const p = store.importProfile(String(reader.result)); ui.toast('Đã nhập hồ sơ “' + p.name + '”.', 'good'); title(go); }
-        catch (e) { ui.toast(e.message, 'bad'); }
+        let p;
+        try { p = store.parseImport(String(reader.result)); } catch (e) { return ui.toast(e.message, 'bad'); }
+        const put = () => { store.putProfile(p); ui.toast('Đã nhập hồ sơ “' + p.name + '”.', 'good'); title(go); };
+        const old = store.getProfile(p.id);
+        if (!old) return put();
+        // The same detective is already on this computer: never replace their progress without asking.
+        ui.confirm('Thay hồ sơ đang có trên máy?', 'Trên máy này đã có hồ sơ “' + old.name + '” (' + progressLine(old) + '). Tệp lưu chứa hồ sơ “' + p.name + '” (' + progressLine(p) + '). Nếu nhập, tiến độ trong tệp sẽ THAY THẾ tiến độ đang có trên máy.', 'Nhập và thay thế', 'Không, giữ nguyên')
+          .then(yes => { if (yes) put(); });
       };
       reader.onerror = () => ui.toast('Không đọc được tệp này.', 'bad');
       reader.readAsText(f);
@@ -43,6 +49,7 @@ TT.ui = TT.ui || {};
     const list = store.profiles();
     show('title',
       el('div', { class: 'logo' }, el('div', { class: 'logo-icon' }, '🔍'), el('h1', {}, 'THÁM TỬ TIẾNG ANH'), el('div', { class: 'logo-sub' }, 'English Detective · Học tiếng Anh qua từng vụ án')),
+      store.corrupt() ? el('div', { class: 'warn-box', id: 'bad-save' }, '⚠ Dữ liệu lưu cũ trên máy này bị hỏng nên game không đọc được (hoặc chỉ đọc được một phần). Nếu bạn từng bấm “Xuất tệp lưu”, hãy bấm “Nhập tệp lưu” và chọn tệp đó để lấy lại tiến độ.') : null,
       store.available() ? null : el('div', { class: 'warn-box', id: 'no-storage' }, '⚠ Trình duyệt này không cho game lưu dữ liệu. Tiến độ sẽ mất khi bạn đóng trang. Hãy dùng “Xuất tệp lưu” trước khi thoát.'),
       el('div', { class: 'profiles' },
         list.length ? null : el('p', { class: 'muted center' }, 'Chưa có hồ sơ thám tử nào trên máy này.'),

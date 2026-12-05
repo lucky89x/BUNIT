@@ -117,15 +117,61 @@ function autoplayer() {
   assert.ok((await page.textContent('.ch-fb.bad')).length > 20, 'a wrong answer shows an explanation');
   assert.match(await page.textContent('.ch-stars'), /\+6/);
   await snap(page, 'wrong-answer');
+  await page.reload();                                      // closing the game must not wipe the wrong answer
+  await page.waitForSelector('[data-play]');
+  await page.click('[data-play]');
+  await page.click('#case-open');
+  await page.click('#continue');
+  await page.waitForSelector('[data-ch="c1_missing"]');
+  assert.match(await page.textContent('.ch-stars'), /\+6/, 'after a reload the challenge still pays 6');
+  await page.click('[data-ch="c1_missing"] [data-notebook]');   // the notebook opens on top of a challenge
+  await page.waitForSelector('.notebook');
+  assert.strictEqual(await page.locator('[data-ch="c1_missing"]').count(), 1, 'the challenge stays underneath');
+  await page.click('.notebook [data-close]');
+  assert.strictEqual(await page.locator('.notebook').count(), 0);
   await page.click('[data-ch="c1_missing"] .opt[data-ok]');
   await page.click('[data-ch="c1_missing"] [data-next]');
   assert.strictEqual((await state(page)).stars, 6);
-  step('wrong answer: explanation shown, 6 stars instead of 10');
+  step('wrong answer: explanation shown, 6 stars instead of 10, also after a reload; notebook opens over a challenge');
 
   // ---- 4. real keys: walk through a door, talk with E, notebook, hint -----------------------------
   assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
   await snap(page, 'classroom');
   const pos = () => page.evaluate(() => TT.game.test.pos());
+
+  // the mouse: pointing at a person from far away only says "come closer"; next to her it starts the talk
+  const canvas = await page.locator('#world').boundingBox();
+  const mai = await page.evaluate(() => TT.cases.case1.things.mai);
+  const clickMai = () => page.mouse.click(canvas.x + mai.x * 64, canvas.y + mai.y * 64 - 50);
+  await page.evaluate(() => TT.game.test.warp('class6a', 3, 6));
+  await clickMai();
+  await page.waitForSelector('.toast:has-text("lại gần")');
+  assert.strictEqual(await page.locator('#overlay .dialogue').count(), 0);
+  await page.evaluate(m => TT.game.test.warp('class6a', m.x, m.y + 0.9), mai);
+  await clickMai();
+  await page.waitForSelector('#overlay .dialogue');
+  assert.match(await page.textContent('#overlay .dlg-name'), /Ms\. Mai/);
+  assert.strictEqual(await page.locator('#overlay .dialogue [data-notebook]').count(), 1, 'the notebook button is in the close-up');
+  assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
+  step('a mouse click on a person starts the conversation when the detective stands next to them');
+
+  // a listening question with the sound switched off shows the sentence instead of a dead button
+  const listenQ = () => page.evaluate(() => { TT.ui.challenge.run({ id: 'zz_listen', type: 'mcq', listen: 'The trophy is missing.', q: 'Bạn nghe thấy câu nào?', opts: [{ t: 'The trophy is missing.', ok: true }, { t: 'The trophy is here.', why: 'Không phải câu này.' }] }); });
+  await page.evaluate(() => { window.__canSpeak = TT.audio.canSpeak; TT.audio.canSpeak = () => true; TT.audio.setMute(true); });
+  await listenQ();
+  assert.match(await page.textContent('[data-ch="zz_listen"] .listen-text'), /The trophy is missing/);
+  await page.click('[data-ch="zz_listen"] .opt[data-ok]');
+  await page.click('[data-ch="zz_listen"] [data-next]');
+  await page.evaluate(() => TT.audio.setMute(false));
+  await listenQ();
+  assert.strictEqual(await page.locator('[data-ch="zz_listen"] .listen-text:not(.hidden)').count(), 0, 'with sound on the sentence is hidden');
+  await page.click('[data-ch="zz_listen"] [data-show-text]');
+  assert.match(await page.textContent('[data-ch="zz_listen"] .listen-text:not(.hidden)'), /The trophy is missing/);
+  await page.click('[data-ch="zz_listen"] .opt[data-ok]');
+  await page.click('[data-ch="zz_listen"] [data-next]');
+  await page.evaluate(() => { TT.audio.canSpeak = window.__canSpeak; });
+  step('listening questions show their sentence when the sound is off, or when asked');
+  await page.evaluate(() => { const s = TT.cases.case1.start; TT.game.test.warp(s.room, s.x, s.y); });
   await page.keyboard.down('ArrowLeft');
   await page.waitForFunction(() => TT.game.test.pos().x <= 3.6);
   await page.keyboard.up('ArrowLeft');
@@ -148,6 +194,21 @@ function autoplayer() {
   assert.ok(Math.abs((to.x - from.x) - (to.y - from.y)) < 0.25, 'diagonal steps are equal on both axes');
   await snap(page, 'diagonal');
   step('two arrow keys together walk diagonally and the detective faces that way');
+
+  // A Vietnamese typing tool turns the letter W into "ư": the key itself (its code) still walks.
+  const key = (type, k, code) => page.evaluate(a => document.dispatchEvent(new KeyboardEvent(a[0], { key: a[1], code: a[2], bubbles: true, cancelable: true })), [type, k, code]);
+  const y0 = (await pos()).y;
+  await key('keydown', 'ư', 'KeyW');
+  await page.waitForFunction(y => TT.game.test.pos().y < y - 0.3, y0);
+  await key('keyup', 'ư', 'KeyW');
+  await page.waitForTimeout(150);
+  const y1 = (await pos()).y;
+  await page.waitForTimeout(150);
+  assert.strictEqual((await pos()).y, y1, 'letting the key go stops the detective');
+  await key('keydown', 'ư', '');                             // no code at all: say what to do
+  await page.waitForSelector('.toast:has-text("Unikey")');
+  step('W A S D still work when a Vietnamese typing tool changes the letters; otherwise the game says so');
+  await page.waitForFunction(() => !document.querySelector('.toast'));
 
   await page.keyboard.press('n');
   await page.waitForSelector('.notebook');
@@ -220,6 +281,7 @@ function autoplayer() {
       await type('I sport like you');
       await fb('bad');
       assert.match(await page.textContent('.ch-write .ch-fb'), /thiếu động từ/);
+      assert.match(await page.textContent('.ch-write .ch-fb'), /Do you like sports\?/, 'the corrected sentence from the AI is shown');
       await snap(page, 'write-ai-wrong');
       await type(model);
       await fb('good');
@@ -275,10 +337,12 @@ function autoplayer() {
   const saved = fs.readFileSync(saveFile, 'utf8');
   assert.strictEqual(JSON.parse(saved).app, 'tham-tu-tieng-anh');
   assert.ok(!saved.includes(KEY), 'the AI key is never written into a save file');
-  await page.evaluate(() => localStorage.removeItem('tt_save_v1'));
+  await page.evaluate(() => localStorage.setItem('tt_save_v1', '{"v":1,"profiles":[{"id":"p1","na'));   // cut off half-way
   await page.reload();
   await page.waitForSelector('#new-profile');
   assert.strictEqual(await page.locator('.profile').count(), 0);
+  assert.match(await page.textContent('#bad-save'), /hỏng/, 'unreadable saved data is announced');
+  assert.ok((await page.evaluate(() => localStorage.getItem('tt_save_v1_bad'))).startsWith('{"v":1'), 'and kept aside');
 
   const garbage = path.join(tmp, 'garbage.json'), damaged = path.join(tmp, 'damaged.json');
   fs.writeFileSync(garbage, 'this is not a save file');
@@ -289,12 +353,23 @@ function autoplayer() {
   await page.setInputFiles('#import-file', saveFile);
   await page.waitForSelector('.profile');
   assert.match(await page.textContent('.profile-info'), /Đã phá án/);
+  await page.evaluate(() => { const db = JSON.parse(localStorage.getItem('tt_save_v1')); db.profiles[0].name = 'Mới hơn'; localStorage.setItem('tt_save_v1', JSON.stringify(db)); });
+  await page.reload();
+  await page.waitForSelector('.profile');
+  await page.setInputFiles('#import-file', saveFile);        // same detective again: ask before replacing
+  await page.waitForSelector('#overlay .card');
+  assert.match(await page.textContent('#overlay .card'), /Mới hơn/);
+  await page.click('#overlay .card .btn.ghost');
+  assert.match(await page.textContent('.profile-info'), /Mới hơn/, '“no” keeps the profile on this computer');
+  await page.setInputFiles('#import-file', saveFile);
+  await page.click('#overlay .card .btn.primary');
+  await page.waitForFunction(n => document.querySelector('.profile-info b').textContent === n, NAME);
   await page.setInputFiles('#import-file', damaged);
   await page.waitForFunction(() => document.querySelectorAll('.profile').length === 2);
   await page.click('[data-profile="px"] [data-play]');
   await page.click('#case-open');
   await page.waitForSelector('.chapter-card');   // the damaged case simply starts again
-  step('export → wipe → import restores progress; a broken file is refused, a damaged save starts afresh');
+  step('export → damaged storage is announced → import restores progress, asks before replacing; a broken file is refused');
   await ctx.close();
 
   // ---- 8. storage blocked, and a big screen ------------------------------------------------------

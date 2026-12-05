@@ -303,3 +303,10 @@ label.row input { width: 22px; height: 22px; }
 .ai-status.good { background: #d9f2e2; color: #15543a; }
 .ai-status.bad { background: #fbdcd7; color: #7c1d12; }
 .ai-status.wait { background: #eee; }
+
+/* the notebook opens on a layer of its own, above conversations and challenges */
+#notebook-layer { position: absolute; inset: 0; z-index: 25; display: flex; justify-content: center; align-items: center; background: rgba(9, 13, 24, .8); user-select: text; }
+.ch-head-right { display: flex; align-items: center; gap: 12px; }
+.dlg-nb { margin-right: auto; margin-left: 10px; }
+.listen .btn.small { display: block; margin: 8px auto 0; }
+.ch-fb .fix b { font-family: Georgia, 'Times New Roman', serif; }

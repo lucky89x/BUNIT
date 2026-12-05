@@ -10,15 +10,18 @@ TT.ui = TT.ui || {};
   const REWARD = [10, 6, 3, 1];
   const MAX_WRONG = 3;
 
-  function run(ch) {
+  // opts.wrong: wrong answers already given before the game was closed; opts.onWrong(n): told after each one.
+  function run(ch, opts) {
+    opts = opts || {};
     return new Promise(resolve => {
       ui.clear();
-      let wrong = 0, over = false, off = () => {};
-      const stars = el('span', { class: 'ch-stars' + (ch.noStars ? ' hidden' : '') }, '⭐ +' + REWARD[0]);
+      let wrong = Math.min(opts.wrong || 0, MAX_WRONG), over = false, off = () => {};
+      const stars = el('span', { class: 'ch-stars' + (ch.noStars ? ' hidden' : '') }, '⭐ +' + REWARD[Math.min(wrong, 3)]);
       const body = el('div', { class: 'ch-body' }), fb = el('div', { class: 'ch-fb' }), foot = el('div', { class: 'ch-foot' });
       ui.layer().className = 'dim';
       ui.layer().appendChild(el('div', { class: 'challenge ch-' + ch.type, 'data-ch': ch.id },
-        el('div', { class: 'ch-head' }, el('span', { class: 'ch-label' }, ch.listen ? 'Nghe và chọn' : LABEL[ch.type]), stars), body, fb, foot));
+        el('div', { class: 'ch-head' }, el('span', { class: 'ch-label' }, ch.listen ? 'Nghe và chọn' : LABEL[ch.type]),
+          el('span', { class: 'ch-head-right' }, ui.notebook.button(), stars)), body, fb, foot));
 
       function finish(revealed) {
         over = true;
@@ -40,6 +43,7 @@ TT.ui = TT.ui || {};
         // Returns true when the answer has just been revealed.
         bad(why, answer) {
           wrong++;
+          if (opts.onWrong) opts.onWrong(wrong);
           TT.audio.sfx('bad');
           stars.textContent = '⭐ +' + REWARD[Math.min(wrong, 3)];
           if (wrong >= MAX_WRONG && answer) {
@@ -64,10 +68,14 @@ TT.ui = TT.ui || {};
   function question(q, api, host, done) {
     host.innerHTML = '';
     if (q.listen) {
-      const can = TT.audio.canSpeak();
+      // No voice, or the sound is off: the sentence is shown. Otherwise it can still be asked for (speakers off, headphones missing).
+      const can = TT.audio.canHear();
+      const text = el('div', { class: 'listen-text' + (can ? ' hidden' : '') }, ui.english(q.listen));
       host.appendChild(el('div', { class: 'listen' },
-        can ? el('button', { class: 'btn big', onclick: () => TT.audio.speak(q.listen) }, '🔊 Nghe lại') : el('div', { class: 'listen-text' }, ui.english(q.listen)),
-        can ? null : el('div', { class: 'muted' }, 'Máy này không có giọng đọc tiếng Anh nên bạn hãy đọc câu trên.')));
+        can ? el('button', { class: 'btn big', onclick: () => TT.audio.speak(q.listen) }, '🔊 Nghe lại') : null,
+        text,
+        can ? el('button', { class: 'btn small ghost', 'data-show-text': '1', onclick: e => { text.classList.remove('hidden'); e.currentTarget.remove(); } }, 'Không nghe được? Hiện chữ')
+          : el('div', { class: 'muted' }, TT.audio.canSpeak() ? 'Game đang tắt tiếng nên bạn hãy đọc câu trên.' : 'Máy này không có giọng đọc tiếng Anh nên bạn hãy đọc câu trên.')));
       if (can) setTimeout(() => TT.audio.speak(q.listen), 350);
     }
     if (q.art) host.appendChild(el('div', { class: 'ch-art', html: TT.art.clue(q.art) }));
@@ -113,7 +121,7 @@ TT.ui = TT.ui || {};
     }
     check.addEventListener('click', () => {
       if (api.over || pool.length) return;
-      if (placed.every((p, i) => p.t === wanted[i])) { line.classList.add('right'); return done(); }
+      if (placed.every((p, i) => p.t === wanted[i]) || (opts.also && G.sameOrder(placed.map(p => p.t), opts.also))) { line.classList.add('right'); return done(); }
       // Keep the part that is right from the start; the rest goes back.
       let keep = 0; while (keep < placed.length && placed[keep].t === wanted[keep]) keep++;
       const revealed = api.bad(opts.hint(keep), opts.answer);
@@ -132,10 +140,11 @@ TT.ui = TT.ui || {};
     if (words[0] !== 'I' && !names.has(words[0])) words[0] = words[0].toLowerCase();
     return { end, items: words.map(t => ({ t })) };
   }
-  function orderIn(answer, api, host, done) {
+  // also: other word orders that are just as correct.
+  function orderIn(answer, api, host, done, also) {
     const { end, items } = sentenceTiles(answer);
     arrange(items, api, host, {
-      end, answer,
+      end, answer, also,
       hint: keep => (keep ? 'Phần đầu đã đúng, mình giữ lại cho bạn. Xếp tiếp phần còn lại.' : 'Câu này bắt đầu bằng “' + items[0].t + '”.'),
     }, done);
   }
@@ -162,7 +171,7 @@ TT.ui = TT.ui || {};
 
     order(ch, api) {
       api.body.appendChild(el('div', { class: 'ch-q' }, ch.vi));
-      orderIn(ch.answer, api, api.body, () => api.ok(el('span', {}, ui.english(ch.answer), ui.speakBtn(ch.answer))));
+      orderIn(ch.answer, api, api.body, () => api.ok(el('span', {}, ui.english(ch.answer), ui.speakBtn(ch.answer))), ch.also);
     },
 
     timeline(ch, api) {
@@ -214,7 +223,7 @@ TT.ui = TT.ui || {};
       const check = el('button', { class: 'btn primary', 'data-check': '1', disabled: true }, 'Kiểm tra');
       const column = (title, ids, isStmtCol) => el('div', { class: 'contra-col' }, el('h4', {}, title), ids.map(id => {
         const s = C.statements[id], c = C.clues[id];
-        const ok = isStmtCol ? id === ch.stmt : id === ch.ev[0];
+        const ok = isStmtCol ? [].concat(ch.stmt).includes(id) : id === ch.ev[0];
         const b = el('button', { class: 'btn pick', 'data-ok': ok ? '1' : null },
           s ? [el('b', {}, C.people[s.who].name + ': '), ui.english('“' + s.en + '”')] : [el('span', { class: 'pick-art', html: TT.art.clue(id) }), el('span', {}, el('b', {}, ui.english(c.en)), el('br'), ui.english(c.desc))]);
         b.addEventListener('click', () => {
@@ -231,8 +240,8 @@ TT.ui = TT.ui || {};
       api.foot.appendChild(check);
       check.addEventListener('click', () => {
         if (api.over || !pickS || !pickE) return;
-        if (pickS === ch.stmt && ch.ev.includes(pickE)) return api.ok(ch.why);
-        const why = pickS === ch.stmt ? 'Lời khai thì chọn đúng rồi, nhưng chứng cứ này chưa bác bỏ được nó. Tìm chứng cứ nói điều ngược lại.'
+        if (TT.state.contraOk(ch, pickS, pickE)) return api.ok(ch.why);
+        const why = [].concat(ch.stmt).includes(pickS) ? 'Lời khai thì chọn đúng rồi, nhưng chứng cứ này chưa bác bỏ được nó. Tìm chứng cứ nói điều ngược lại.'
           : 'Hai điều này không trái ngược nhau. Hãy tìm một lời khai và một chứng cứ nói hai điều khác nhau về cùng một việc.';
         api.bad(why, el('span', {}, 'xem giải thích bên dưới.'));
         if (api.over) api.body.querySelectorAll('.pick').forEach(x => { x.classList.toggle('on', !!x.dataset.ok); x.classList.remove('wrong'); });
@@ -271,7 +280,9 @@ TT.ui = TT.ui || {};
           const res = await TT.ai.grade({ key, model: TT.store.setting('aiModel'), task: ch.vi, context: ch.context, sentence: text });
           busy = false; check.disabled = false;
           if (res.ok) { input.disabled = true; return api.ok(el('span', {}, res.note + ' ')); }
-          if (api.bad(res.note || 'Câu này chưa đúng.', model())) input.disabled = true;
+          // The AI's own correction is shown as plain text, never as markup.
+          const note = el('span', {}, res.note || 'Câu này chưa đúng.', res.corrected ? el('span', { class: 'fix' }, el('br'), 'Câu sửa: ', el('b', {}, res.corrected)) : null);
+          if (api.bad(note, model())) input.disabled = true;
         } catch (e) {
           busy = false;
           fallback(e.code === 'key' ? 'Khoá AI không dùng được (vào Cài đặt để kiểm tra).' : 'Hiện không nhờ AI chấm được.');
