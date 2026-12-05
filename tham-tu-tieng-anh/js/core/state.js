@@ -1,0 +1,215 @@
+// The rules of a case in progress: what has been found, what is available next, how answers score.
+// Pure: works on plain objects (S = saved progress, C = case content), no DOM.
+var TT = globalThis.TT = globalThis.TT || {};
+
+(function () {
+  function newCase(C) {
+    return {
+      v: 1, caseId: C.id, chapter: 1,
+      room: C.start.room, x: C.start.x, y: C.start.y, dir: 'down',
+      flags: {}, met: {}, clues: [], stmts: [], beats: {}, chDone: {},
+      vocab: {}, lessons: [], stars: 0, tries: 0, firstTry: 0, hints: 0, hintAt: {},
+      time: 0, cur: null, finished: false,
+    };
+  }
+
+  // cond is a list of tokens that must all hold; a leading "!" negates one.
+  function check(S, cond) {
+    if (!cond) return true;
+    return cond.every(tok => {
+      const neg = tok[0] === '!';
+      const t = neg ? tok.slice(1) : tok;
+      let ok;
+      const m = /^ch(>=|=)(\d+)$/.exec(t);
+      if (m) ok = m[1] === '=' ? S.chapter === +m[2] : S.chapter >= +m[2];
+      else {
+        const i = t.indexOf(':'), kind = t.slice(0, i), id = t.slice(i + 1);
+        if (kind === 'clue') ok = S.clues.includes(id);
+        else if (kind === 'stmt') ok = S.stmts.includes(id);
+        else if (kind === 'flag') ok = !!S.flags[id];
+        else if (kind === 'beat') ok = !!S.beats[id];
+        else if (kind === 'met') ok = !!S.met[id];
+        else throw new Error('Unknown condition: ' + tok);
+      }
+      return neg ? !ok : ok;
+    });
+  }
+
+  // Applies the lasting effect of one step. Returns true when progress changed.
+  function apply(S, C, step) {
+    const kind = step[0];
+    const addTo = (list, id) => (list.includes(id) ? false : (list.push(id), true));
+    if (kind === 'clue') return addTo(S.clues, step[1]);
+    if (kind === 'stmt') return addTo(S.stmts, step[1]);
+    if (kind === 'lesson') return addTo(S.lessons, step[1]);
+    if (kind === 'flag') { const had = !!S.flags[step[1]]; S.flags[step[1]] = true; return !had; }
+    if (kind === 'say') { const had = !!S.met[step[1]]; if (C.people[step[1]]) S.met[step[1]] = true; return !had; }
+    if (kind === 'vocab') {
+      let changed = false;
+      for (const id of step.slice(1)) if (!S.vocab[id]) { S.vocab[id] = { right: 0, wrong: 0 }; changed = true; }
+      return changed;
+    }
+    if (kind === 'chapter') { if (S.chapter < C.chapters.length) { S.chapter++; return true; } return false; }
+    if (kind === 'finish') { const had = S.finished; S.finished = true; return !had; }
+    return false;
+  }
+
+  function beatsFor(S, C, thingId) {
+    return (C.things[thingId].beats || []).filter(b => !S.beats[b.id] && check(S, b.when));
+  }
+  function finishBeat(S, beat) { S.beats[beat.id] = true; }
+
+  // Stars for a challenge. A challenge id scores once, so replaying a conversation gives nothing.
+  function score(S, ch, wrong, revealed) {
+    if (S.chDone[ch.id]) return 0;
+    const stars = revealed ? 1 : ([10, 6, 3][wrong] || 1);
+    S.chDone[ch.id] = true;
+    S.stars += stars;
+    S.tries++;
+    const clean = wrong === 0 && !revealed;
+    if (clean) S.firstTry++;
+    for (const w of ch.words || []) {
+      const v = S.vocab[w] || (S.vocab[w] = { right: 0, wrong: 0 });
+      if (clean) v.right++; else v.wrong++;
+    }
+    return stars;
+  }
+
+  function goals(S, C) {
+    return C.chapters[S.chapter - 1].goals.map(g => ({ text: g.text, done: check(S, g.done), hints: g.hints || [] }));
+  }
+  function chapterDone(S, C) { return goals(S, C).every(g => g.done); }
+
+  // Next hint for the first unfinished goal: level 1 costs 5 stars, level 2 costs 10.
+  function hint(S, C) {
+    const list = goals(S, C), i = list.findIndex(g => !g.done);
+    if (i < 0 || !list[i].hints.length) return null;
+    const key = S.chapter + ':' + i;
+    const level = Math.min((S.hintAt[key] || 0) + 1, list[i].hints.length);
+    const cost = level === 1 ? 5 : 10;
+    const repeat = S.hintAt[key] === level;
+    if (!repeat) { S.stars = Math.max(0, S.stars - cost); S.hints++; S.hintAt[key] = level; }
+    return { level, text: list[i].hints[level - 1], cost: repeat ? 0 : cost };
+  }
+
+  function recap(S, C) {
+    return {
+      chapter: S.chapter,
+      title: C.chapters[S.chapter - 1].titleVi || C.chapters[S.chapter - 1].title,
+      story: C.chapters[S.chapter - 1].recap,
+      clues: S.clues.map(id => Object.assign({ id }, C.clues[id])),
+      people: Object.keys(C.people).filter(id => S.met[id]).map(id => Object.assign({ id }, C.people[id])),
+      goals: goals(S, C),
+      words: Object.keys(S.vocab).filter(id => C.vocab[id]).slice(-8).map(id => Object.assign({ id }, C.vocab[id])),
+    };
+  }
+
+  function challenges(C) {
+    const out = [];
+    const walk = steps => { for (const s of steps || []) if (s[0] === 'ch') out.push(s[1]); };
+    for (const id in C.things) {
+      for (const b of C.things[id].beats || []) walk(b.steps);
+      walk(C.things[id].idle);
+    }
+    for (const ch of C.chapters) walk(ch.end);
+    for (const id in C.lessons || {}) if (C.lessons[id].quick) out.push(C.lessons[id].quick);
+    return out;
+  }
+
+  function rank(S, C) {
+    const max = challenges(C).length * 10;
+    const r = C.ranks.slice().sort((a, b) => b.min - a.min).find(x => S.stars >= x.min) || C.ranks[0];
+    return { title: r.title, stars: S.stars, max };
+  }
+
+  // Words answered wrong come back once as a quick "what does it mean?" question.
+  function review(S, C, n) {
+    const ids = Object.keys(C.vocab);
+    const due = Object.keys(S.vocab).filter(id => C.vocab[id] && S.vocab[id].wrong > (S.vocab[id].rev || 0)).slice(0, n);
+    return due.map(id => {
+      S.vocab[id].rev = S.vocab[id].wrong;
+      const at = ids.indexOf(id);
+      const others = [1, 2].map(k => C.vocab[ids[(at + k * 3 + 1) % ids.length]]).filter(v => v && v.vi !== C.vocab[id].vi);
+      return {
+        id: 'rev_' + id + '_' + S.chapter + '_' + S.vocab[id].wrong, type: 'mcq', words: [id],
+        q: 'Ôn lại: “' + C.vocab[id].en + '” nghĩa là gì?',
+        opts: [{ t: C.vocab[id].vi, ok: true }].concat(others.map(v => ({ t: v.vi, why: '“' + v.en + '” mới là ' + v.vi + '.' }))),
+      };
+    });
+  }
+
+  // "word=nghĩa" lines -> {word: nghĩa}
+  function parseDict(text) {
+    const d = {};
+    for (const line of text.split('\n')) {
+      const i = line.indexOf('=');
+      if (i > 0) d[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+    }
+    return d;
+  }
+
+  function index(C) {
+    if (C._idx) return C._idx;
+    const idx = {};
+    for (const w in C.dict || {}) idx[w] = { key: w, vi: C.dict[w], core: false };
+    for (const id in C.vocab || {}) {
+      const v = C.vocab[id], hit = { key: id, vi: v.vi, core: true };
+      for (const f of [v.en].concat(v.forms || [])) idx[f.toLowerCase()] = hit;
+    }
+    Object.defineProperty(C, '_idx', { value: idx, enumerable: false });
+    return idx;
+  }
+
+  // Finds the dictionary entry for a word as written, trying common English endings.
+  function lookup(C, word) {
+    const idx = index(C);
+    let w = String(word).toLowerCase().replace(/[’‘]/g, "'");
+    const tries = [w];
+    if (w.endsWith("'s")) { w = w.slice(0, -2); tries.push(w); }
+    const strip = (suffix, add) => { if (w.endsWith(suffix) && w.length > suffix.length + 1) tries.push(w.slice(0, -suffix.length) + (add || '')); };
+    strip('ies', 'y'); strip('ied', 'y'); strip('es'); strip('s'); strip('ed'); strip('d'); strip('ing'); strip('ing', 'e');
+    for (const suffix of ['ed', 'ing']) {
+      const m = new RegExp('^(.*)([b-df-hj-np-tv-z])\\2' + suffix + '$').exec(w);
+      if (m) tries.push(m[1] + m[2]);
+    }
+    for (const t of tries) if (idx[t]) return idx[t];
+    return null;
+  }
+
+  // Splits English text into pieces. Pieces with a `hit` are words the player can click for the meaning.
+  function tokens(C, text) {
+    const idx = index(C);
+    const names = new Set((C.names || []).map(n => n.toLowerCase()));
+    const parts = String(text).match(/[A-Za-z]+(?:['’][A-Za-z]+)*|[^A-Za-z]+/g) || [];
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (!/^[A-Za-z]/.test(p)) { out.push({ t: p }); continue; }
+      // A letter glued to a digit (6A, 4:30 p.m. handled by dict) is a label, not a word.
+      const prev = out.length ? out[out.length - 1].t : '';
+      if (/\d$/.test(prev) && p.length === 1) { out.push({ t: p }); continue; }
+      let joined = null;
+      for (const span of [3, 2]) {
+        const end = i + (span - 1) * 2;
+        if (end < parts.length && parts.slice(i, end + 1).every((x, k) => (k % 2 ? x === ' ' : /^[A-Za-z]/.test(x)))) {
+          const phrase = parts.slice(i, end + 1).join('');
+          if (idx[phrase.toLowerCase()]) { joined = { t: phrase, hit: idx[phrase.toLowerCase()] }; i = end; break; }
+        }
+      }
+      if (joined) { out.push(joined); continue; }
+      if (names.has(p.toLowerCase())) { out.push({ t: p }); continue; }
+      const hit = lookup(C, p);
+      out.push(hit ? { t: p, hit } : { t: p, unknown: true });
+    }
+    return out;
+  }
+
+  function unknownWords(C, text) {
+    return tokens(C, text).filter(t => t.unknown).map(t => t.t);
+  }
+
+  TT.state = {
+    newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
+    challenges, rank, review, parseDict, lookup, tokens, unknownWords,
+  };
+})();

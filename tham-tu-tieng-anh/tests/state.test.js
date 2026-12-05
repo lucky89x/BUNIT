@@ -1,0 +1,144 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js');
+const st = TT.state;
+
+function fixture() {
+  return {
+    id: 'fx', start: { room: 'r1', x: 100, y: 100 },
+    names: ['Nam'],
+    people: { nam: { name: 'Nam', suspect: true }, long: { name: 'Mr. Long' } },
+    clues: { cap: { en: 'lens cap', vi: 'nắp ống kính' }, glue: { en: 'glue', vi: 'keo dán' } },
+    statements: { s1: { who: 'nam', en: 'I was in the library.', vi: 'Em ở thư viện.' } },
+    vocab: {
+      trophy: { en: 'trophy', vi: 'chiếc cúp' }, lock: { en: 'lock', vi: 'khoá', forms: ['locked'] },
+      lens_cap: { en: 'lens cap', vi: 'nắp ống kính' }, glue: { en: 'glue', vi: 'keo dán' },
+    },
+    dict: st.parseDict('the=(mạo từ)\nis=là, ở\nunder=ở dưới\ntable=cái bàn\nrun=chạy\ntake=lấy, cầm\nstudy=học\nwas=là, ở (quá khứ)'),
+    lessons: { l1: { title: 'Giới từ' } },
+    things: {
+      t1: { room: 'r1', x: 1, y: 1, beats: [
+        { id: 'b1', steps: [['say', 'long', 'The trophy is under the table.', 'Cúp ở dưới bàn.'], ['clue', 'cap'],
+          ['ch', { id: 'c1', type: 'mcq', words: ['trophy'], q: '?', opts: [{ t: 'a', ok: true }, { t: 'b' }] }]] },
+        { id: 'b2', when: ['clue:cap', 'ch>=2'], steps: [['stmt', 's1']] },
+        { id: 'b3', when: ['!flag:never'], steps: [['flag', 'done3']] },
+      ] },
+    },
+    chapters: [
+      { title: 'One', recap: 'Chuyện chương 1', goals: [{ text: 'Tìm nắp', done: ['clue:cap'], hints: ['h1', 'h2'] }], end: [['chapter']] },
+      { title: 'Two', recap: 'Chuyện chương 2', goals: [{ text: 'Hỏi Nam', done: ['stmt:s1'] }], end: [['finish']] },
+    ],
+    ranks: [{ min: 0, title: 'Tập sự' }, { min: 10, title: 'Thám tử' }],
+  };
+}
+
+test('newCase starts in chapter 1 at the start position', () => {
+  const S = st.newCase(fixture());
+  assert.deepStrictEqual([S.v, S.chapter, S.room, S.x, S.stars, S.finished], [1, 1, 'r1', 100, 0, false]);
+});
+test('check handles clue, flag, negation and chapter tokens', () => {
+  const C = fixture(), S = st.newCase(C);
+  assert.strictEqual(st.check(S, undefined), true);
+  assert.strictEqual(st.check(S, ['clue:cap']), false);
+  assert.strictEqual(st.check(S, ['!clue:cap', 'ch=1']), true);
+  st.apply(S, C, ['clue', 'cap']);
+  assert.strictEqual(st.check(S, ['clue:cap', '!flag:x']), true);
+  assert.strictEqual(st.check(S, ['clue:cap', 'ch>=2']), false);
+});
+test('apply adds a clue only once and reports whether anything changed', () => {
+  const C = fixture(), S = st.newCase(C);
+  assert.strictEqual(st.apply(S, C, ['clue', 'cap']), true);
+  assert.strictEqual(st.apply(S, C, ['clue', 'cap']), false);
+  assert.deepStrictEqual(S.clues, ['cap']);
+});
+test('apply of a spoken line marks that person as met', () => {
+  const C = fixture(), S = st.newCase(C);
+  st.apply(S, C, ['say', 'long', 'Hi', 'Chào']);
+  assert.strictEqual(st.check(S, ['met:long']), true);
+  assert.strictEqual(st.check(S, ['met:nam']), false);
+});
+test('score gives 10, 6, 3 by wrong count, 1 when revealed, and 0 on a repeat', () => {
+  const C = fixture(), S = st.newCase(C);
+  assert.strictEqual(st.score(S, { id: 'a' }, 0, false), 10);
+  assert.strictEqual(st.score(S, { id: 'b' }, 1, false), 6);
+  assert.strictEqual(st.score(S, { id: 'c' }, 2, false), 3);
+  assert.strictEqual(st.score(S, { id: 'd' }, 3, true), 1);
+  assert.strictEqual(st.score(S, { id: 'a' }, 0, false), 0);
+  assert.strictEqual(S.stars, 20);
+  assert.deepStrictEqual([S.tries, S.firstTry], [4, 1]);
+});
+test('score records which words were answered wrong', () => {
+  const C = fixture(), S = st.newCase(C);
+  st.score(S, { id: 'a', words: ['trophy'] }, 1, false);
+  st.score(S, { id: 'b', words: ['glue'] }, 0, false);
+  assert.strictEqual(S.vocab.trophy.wrong, 1);
+  assert.strictEqual(S.vocab.glue.right, 1);
+});
+test('beatsFor hides finished beats and beats whose condition is unmet', () => {
+  const C = fixture(), S = st.newCase(C);
+  assert.deepStrictEqual(st.beatsFor(S, C, 't1').map(b => b.id), ['b1', 'b3']);
+  st.finishBeat(S, C.things.t1.beats[0]);
+  st.apply(S, C, ['clue', 'cap']); st.apply(S, C, ['chapter']);
+  assert.deepStrictEqual(st.beatsFor(S, C, 't1').map(b => b.id), ['b2', 'b3']);
+});
+test('chapterDone flips when every goal of the chapter is met', () => {
+  const C = fixture(), S = st.newCase(C);
+  assert.strictEqual(st.chapterDone(S, C), false);
+  assert.deepStrictEqual(st.goals(S, C).map(g => g.done), [false]);
+  st.apply(S, C, ['clue', 'cap']);
+  assert.strictEqual(st.chapterDone(S, C), true);
+});
+test('recap lists only what has been found, with the chapter story', () => {
+  const C = fixture(), S = st.newCase(C);
+  st.apply(S, C, ['clue', 'cap']); st.apply(S, C, ['say', 'long', 'Hi', 'Chào']);
+  const r = st.recap(S, C);
+  assert.strictEqual(r.story, 'Chuyện chương 1');
+  assert.deepStrictEqual(r.clues.map(c => c.en), ['lens cap']);
+  assert.deepStrictEqual(r.people.map(p => p.name), ['Mr. Long']);
+  assert.deepStrictEqual(r.goals.map(g => g.text), ['Tìm nắp']);
+});
+test('hint costs 5 stars then 10 and never drops below zero', () => {
+  const C = fixture(), S = st.newCase(C);
+  S.stars = 12;
+  assert.strictEqual(st.hint(S, C).text, 'h1');
+  assert.strictEqual(S.stars, 7);
+  assert.strictEqual(st.hint(S, C).text, 'h2');
+  assert.strictEqual(S.stars, 0);
+});
+test('rank picks the highest rank the stars reach', () => {
+  const C = fixture(), S = st.newCase(C);
+  assert.strictEqual(st.rank(S, C).title, 'Tập sự');
+  S.stars = 10;
+  assert.strictEqual(st.rank(S, C).title, 'Thám tử');
+});
+test('lookup finds inflected forms', () => {
+  const C = fixture();
+  assert.strictEqual(st.lookup(C, 'locked').key, 'lock');
+  assert.strictEqual(st.lookup(C, 'Tables').vi, 'cái bàn');
+  assert.strictEqual(st.lookup(C, 'running').vi, 'chạy');
+  assert.strictEqual(st.lookup(C, 'taking').vi, 'lấy, cầm');
+  assert.strictEqual(st.lookup(C, 'studied').vi, 'học');
+  assert.strictEqual(st.lookup(C, 'trophy').core, true);
+  assert.strictEqual(st.lookup(C, 'table').core, false);
+  assert.strictEqual(st.lookup(C, 'zebra'), null);
+});
+test('tokens keeps multi-word vocabulary together and marks names and numbers as plain', () => {
+  const C = fixture();
+  const toks = st.tokens(C, 'Nam, the lens cap was under the table at 4:30!');
+  const words = toks.filter(t => t.hit).map(t => t.t);
+  assert.deepStrictEqual(words, ['the', 'lens cap', 'was', 'under', 'the', 'table']);
+  assert.strictEqual(toks.map(t => t.t).join(''), 'Nam, the lens cap was under the table at 4:30!'.replace(' at ', ' at '));
+  assert.deepStrictEqual(st.unknownWords(C, 'Nam saw a zebra at 5.'), ['saw', 'a', 'zebra', 'at']);
+});
+test('review builds one question per word answered wrong, once', () => {
+  const C = fixture(), S = st.newCase(C);
+  st.score(S, { id: 'a', words: ['trophy'] }, 1, false);
+  const qs = st.review(S, C, 3);
+  assert.strictEqual(qs.length, 1);
+  assert.strictEqual(qs[0].opts.filter(o => o.ok).length, 1);
+  assert.strictEqual(qs[0].opts.find(o => o.ok).t, 'chiếc cúp');
+  assert.strictEqual(st.review(S, C, 3).length, 0);
+});
+test('challenges walks every challenge in the case', () => {
+  assert.deepStrictEqual(st.challenges(fixture()).map(c => c.id), ['c1']);
+});
