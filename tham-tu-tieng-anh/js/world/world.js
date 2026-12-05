@@ -51,6 +51,18 @@ var TT = globalThis.TT = globalThis.TT || {};
     return null;
   }
 
+  // The nearest of the eight directions for a vector (screen axes: +x right, +y down). Null when still.
+  const DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+  function dirOf(dx, dy) {
+    if (!dx && !dy) return null;
+    return DIRS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+  }
+  // How far one step goes on each axis; a diagonal step is as long as a straight one.
+  function moveVec(dx, dy, step) {
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: (dx / len) * step, y: (dy / len) * step };
+  }
+
   // ---- the live world (browser only) --------------------------------------------------------------
   function create(canvas, C, hooks) {
     const ctx = canvas.getContext('2d');
@@ -80,16 +92,29 @@ var TT = globalThis.TT = globalThis.TT || {};
       refresh(); paintBackground();
     }
 
+    // Turns the detective. Letting go of two keys never happens in the same instant, so when a diagonal
+    // turns into one of its own halves (down-right -> down) the change waits a moment: stopping after a
+    // diagonal walk leaves the detective facing diagonally.
+    let turnTo = null, turnFor = 0;
+    function face(dir, dt) {
+      if (dir === me.dir) { turnTo = null; return; }
+      const half = me.dir.includes('-') && me.dir.split('-').includes(dir);
+      if (!half) { me.dir = dir; turnTo = null; return; }
+      if (turnTo !== dir) { turnTo = dir; turnFor = 0; }
+      turnFor += dt;
+      if (turnFor > 0.09) { me.dir = dir; turnTo = null; }
+    }
+
     // input: {dx, dy} each -1, 0 or 1. Returns a door when the player walks through one.
     function update(dt, input) {
       let { dx, dy } = input;
       me.moving = !!(dx || dy);
       if (!me.moving) return null;
-      me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      face(dirOf(dx, dy), dt);
       const door = doorAt(room, me.x, me.y, dx, dy);
       if (door) return door;
-      const len = Math.hypot(dx, dy), step = SPEED * Math.min(dt, 0.05);
-      const nx = me.x + (dx / len) * step, ny = me.y + (dy / len) * step;
+      const v = moveVec(dx, dy, SPEED * Math.min(dt, 0.05));
+      const nx = me.x + v.x, ny = me.y + v.y;
       if (!blocked(rects, nx, me.y)) me.x = nx;
       if (!blocked(rects, me.x, ny)) me.y = ny;
       me.walk += dt * 9;
@@ -102,17 +127,19 @@ var TT = globalThis.TT = globalThis.TT || {};
       const items = [];
       for (const p of room.props || []) if (!p.flat) items.push({ y: p.y + p.h / 2, draw: () => art.prop(ctx, p, TILE) });
       for (const t of things) {
-        const mark = hooks.marker(t.id);
+        const mark = hooks.marker(t.id), bang = mark && t.id !== near;   // the [E] label replaces the ! when close
         if (t.npc) {
           items.push({ y: t.y, draw: () => {
-            art.char(ctx, C.people[t.npc].look, t.x * TILE, t.y * TILE, 'down', 0, time);
-            if (mark) art.mark(ctx, t.x * TILE, t.y * TILE - 104, time);
+            // People turn to look at the detective when the detective comes close.
+            const close = Math.hypot(me.x - t.x, me.y - t.y) < 2.6;
+            art.char(ctx, C.people[t.npc].look, t.x * TILE, t.y * TILE, (close && dirOf(me.x - t.x, me.y - t.y)) || 'down', 0, time);
+            if (bang) art.mark(ctx, t.x * TILE, t.y * TILE - 104, time);
           } });
         } else if (t.spot) {
           items.push({ y: 0.5, draw: () => { art.prop(ctx, { k: t.spot, x: t.x, y: t.y, w: 0.6, h: 0.5 }, TILE); if (mark) art.sparkle(ctx, t.x * TILE, t.y * TILE, time); } });
         } else {
           const p = { k: t.prop, x: t.x, y: t.y, w: t.w, h: t.h };
-          items.push({ y: t.flat ? 0.4 : t.y + t.h / 2, draw: () => { art.prop(ctx, p, TILE); if (mark) art.mark(ctx, t.x * TILE, t.flat ? (t.y + t.h / 2) * TILE + 26 : (t.y - t.h / 2) * TILE - (art.tall[t.prop] || 20) - 20, time); } });
+          items.push({ y: t.flat ? 0.4 : t.y + t.h / 2, draw: () => { art.prop(ctx, p, TILE); if (bang) art.mark(ctx, t.x * TILE, t.flat ? (t.y + t.h / 2) * TILE + 26 : (t.y - t.h / 2) * TILE - (art.tall[t.prop] || 20) - 20, time); } });
         }
       }
       items.push({ y: me.y, draw: () => art.char(ctx, me.look, me.x * TILE, me.y * TILE, me.dir, me.moving ? me.walk : 0, time) });
@@ -135,5 +162,5 @@ var TT = globalThis.TT = globalThis.TT || {};
     };
   }
 
-  TT.world = { TILE, COLS, ROWS, REACH, targets, solids, blocked, nearest, doorAt, create };
+  TT.world = { TILE, COLS, ROWS, REACH, targets, solids, blocked, nearest, doorAt, dirOf, moveVec, create };
 })();

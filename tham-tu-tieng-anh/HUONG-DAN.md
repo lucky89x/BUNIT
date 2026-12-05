@@ -15,7 +15,7 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 
 | Việc | Phím |
 |---|---|
-| Đi lại | Phím mũi tên hoặc W A S D |
+| Đi lại | Phím mũi tên hoặc W A S D. Giữ **hai phím cùng lúc** (ví dụ ↑ và →) để đi chéo — nhân vật đi và quay mặt được đủ 8 hướng |
 | Nói chuyện với người / xem đồ vật (khi hiện nhãn có chữ **E**) | E hoặc phím cách |
 | Sang câu tiếp theo | Enter, phím cách, hoặc bấm nút “Tiếp” |
 | Mở sổ tay thám tử | N |

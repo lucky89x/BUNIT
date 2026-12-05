@@ -137,6 +137,18 @@ function autoplayer() {
   await snap(page, 'corridor');
   step('walked with the keyboard from the classroom into the corridor');
 
+  await page.evaluate(() => TT.game.test.warp('corridor', 9, 3));   // open floor, nothing to slide along
+  const from = await pos();                                 // two keys held together: a true diagonal
+  await page.keyboard.down('ArrowRight'); await page.keyboard.down('ArrowDown');
+  await page.waitForFunction(p => { const q = TT.game.test.pos(); return q.x > p.x + 0.8 && q.y > p.y + 0.8; }, from);
+  await page.keyboard.up('ArrowRight'); await page.keyboard.up('ArrowDown');
+  await page.waitForTimeout(250);
+  const to = await pos();
+  assert.strictEqual(to.dir, 'down-right', 'the detective keeps facing the way he walked');
+  assert.ok(Math.abs((to.x - from.x) - (to.y - from.y)) < 0.25, 'diagonal steps are equal on both axes');
+  await snap(page, 'diagonal');
+  step('two arrow keys together walk diagonally and the detective faces that way');
+
   await page.keyboard.press('n');
   await page.waitForSelector('.notebook');
   for (const tab of ['people', 'words', 'lessons', 'recap', 'clues']) await page.click('[data-tab="' + tab + '"]');

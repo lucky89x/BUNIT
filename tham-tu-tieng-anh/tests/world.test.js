@@ -59,3 +59,24 @@ test('the start position is free', () => {
   const things = Object.keys(C.things).filter(id => C.things[id].room === C.start.room).map(id => Object.assign({ id }, C.things[id]));
   assert.strictEqual(W.blocked(W.solids(C.rooms[C.start.room], things), C.start.x, C.start.y), false);
 });
+
+// ---- eight directions -----------------------------------------------------------------------------
+test('dirOf names all eight directions', () => {
+  const d = TT.world.dirOf;
+  assert.deepStrictEqual([d(0, -1), d(1, -1), d(1, 0), d(1, 1), d(0, 1), d(-1, 1), d(-1, 0), d(-1, -1)],
+    ['up', 'up-right', 'right', 'down-right', 'down', 'down-left', 'left', 'up-left']);
+  assert.strictEqual(d(0, 0), null);
+});
+test('dirOf picks the nearest of the eight for any vector, so people can turn to face the player', () => {
+  const d = TT.world.dirOf;
+  assert.strictEqual(d(3, 0.4), 'right');
+  assert.strictEqual(d(2, 1.7), 'down-right');
+  assert.strictEqual(d(-0.2, -5), 'up');
+  assert.strictEqual(d(-2, 2.2), 'down-left');
+});
+test('a diagonal step is no faster than a straight one', () => {
+  const m = TT.world.moveVec;
+  const a = m(1, 0, 1), b = m(1, 1, 1);
+  assert.ok(Math.abs(Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y)) < 1e-9);
+  assert.ok(Math.abs(b.x - b.y) < 1e-9);
+});

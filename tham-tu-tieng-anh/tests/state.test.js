@@ -194,3 +194,11 @@ test('challenges also counts the ones in the opening scene, so the top score can
   assert.strictEqual(st.challenges(K).length, without + 1);
   assert.strictEqual(st.rank(st.newCase(K), K).max, (without + 1) * 10);
 });
+
+test('repair keeps a diagonal facing direction', () => {
+  const S = st.newCase(C);
+  S.dir = 'up-left';
+  assert.strictEqual(st.repair(S, C).dir, 'up-left');
+  S.dir = 'sideways';
+  assert.strictEqual(st.repair(S, C).dir, 'down');
+});

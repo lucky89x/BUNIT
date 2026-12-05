@@ -221,7 +221,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     S.chapter = Number.isInteger(S.chapter) ? Math.min(Math.max(S.chapter, 1), n) : 1;
     const inRoom = typeof S.x === 'number' && typeof S.y === 'number' && S.x >= 1 && S.x <= 19 && S.y >= 1 && S.y <= 8;
     if (!(C.rooms && C.rooms[S.room]) || !inRoom) { S.room = C.start.room; S.x = C.start.x; S.y = C.start.y; }
-    if (!['up', 'down', 'left', 'right'].includes(S.dir)) S.dir = 'down';
+    if (!['up', 'down', 'left', 'right', 'up-left', 'up-right', 'down-left', 'down-right'].includes(S.dir)) S.dir = 'down';
     for (const k of ['flags', 'met', 'beats', 'chDone', 'hintAt']) S[k] = obj(S[k]);
     S.clues = ids(S.clues, C.clues); S.stmts = ids(S.stmts, C.statements || {}); S.lessons = ids(S.lessons, C.lessons || {});
     const vocab = {}, old = obj(S.vocab);
