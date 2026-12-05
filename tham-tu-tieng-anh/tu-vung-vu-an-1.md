@@ -181,4 +181,4 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 
 ## Các từ khác xuất hiện trong lời thoại
 
-Ngoài từ khoá, học sinh bấm vào từ nào trong game cũng xem được nghĩa. Từ điển kèm theo vụ án có 306 từ thông dụng.
+Ngoài từ khoá, học sinh bấm vào từ nào trong game cũng xem được nghĩa. Từ điển kèm theo vụ án có 308 từ thông dụng.

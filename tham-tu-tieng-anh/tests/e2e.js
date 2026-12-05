@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const SHOTS = process.env.SHOTS || null;
-const KEY = 'TEST-KEY-123', NAME = 'Zorba';
+const NAME = 'Zorba';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
 
 // Runs inside the page: answers and clicks through the game using the data-* hooks, until `stop`.
@@ -68,35 +68,21 @@ function autoplayer() {
   const page = await ctx.newPage();
   watch(page);
 
-  // A stand-in for the Gemini service. `ai.mode` decides how it answers; every request is recorded.
-  const ai = { mode: 'ok', calls: [] };
-  await page.route('https://generativelanguage.googleapis.com/**', async route => {
-    const req = route.request();
-    ai.calls.push({ url: req.url(), key: req.headers()['x-goog-api-key'], body: req.postData() || '' });
-    const cors = { 'access-control-allow-origin': '*' };
-    if (ai.mode === 'offline') return route.abort('internetdisconnected');
-    if (ai.mode === '403') return route.fulfill({ status: 403, headers: cors, contentType: 'application/json', body: '{"error":{"message":"API key not valid"}}' });
-    if (req.url().includes('/models?')) {
-      const m = n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] });
-      return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ models: [m('gemini-2.0-flash'), m('gemini-2.5-flash'), m('gemini-2.5-flash-lite'), m('gemini-2.5-flash-preview-tts')] }) });
-    }
-    const reply = ai.mode === 'no' ? { ok: false, corrected: 'Do you like sports?', note: 'Câu này còn thiếu động từ.' } : { ok: true, corrected: '', note: 'Câu của bạn đúng ngữ pháp và đúng ý.' };
-    return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(reply) }] } }] }) });
-  });
+  // The game must never go online: every request that is not one of its own files is recorded.
+  const online = [];
+  page.on('request', r => { if (!r.url().startsWith('file:') && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) online.push(r.url()); });
 
-  // ---- 1. the title screen, settings and the AI key ------------------------------------------------
+  // ---- 1. the title screen and settings -----------------------------------------------------------
   await page.goto(URL);
   await page.waitForSelector('#new-profile');
   assert.strictEqual(await page.locator('#no-storage').count(), 0);
   await snap(page, 'title');
   await page.click('#open-settings');
-  await page.fill('#api-key', KEY);
-  await page.click('#ai-test');
-  await page.waitForSelector('#ai-status.good');
-  assert.match(await page.textContent('#ai-status'), /gemini-2\.5-flash$/);
+  await page.waitForSelector('#mute');
+  assert.strictEqual(await page.locator('.settings input[type="password"], .settings input[type="text"]').count(), 0, 'nothing to type in settings: no key, no account');
   await snap(page, 'settings');
   await page.click('#settings-close');
-  step('title screen opens from file:// and the AI key test picks gemini-2.5-flash');
+  step('title screen opens from file://; settings ask for no key');
 
   // ---- 2. a new detective ------------------------------------------------------------------------
   await page.click('#new-profile');
@@ -254,9 +240,10 @@ function autoplayer() {
   assert.deepStrictEqual(after.clues, before.clues);
   step('reload mid-conversation: recap shown, same line, nothing counted twice');
 
-  // ---- 6. play to the end; the five free-writing tasks exercise the grading paths --------------
+  // ---- 6. play to the end; the five free-writing tasks are graded by the game itself ----------------
   const writes = [];
   const fb = kind => page.waitForSelector('.ch-write .ch-fb.' + kind);
+  const said = () => page.textContent('.ch-write .ch-fb');
   for (;;) {
     const why = await page.evaluate(() => window.__auto('write'));
     if (why === 'ending') break;
@@ -264,45 +251,40 @@ function autoplayer() {
     const k = writes.length;
     const id = await page.getAttribute('.ch-write', 'data-ch'), model = await page.getAttribute('.ch-write input', 'data-answer');
     const type = async text => { await page.fill('.ch-write input', text); await page.keyboard.press('Enter'); };
-    const calls = ai.calls.length;
-    if (k === 0) {            // AI says the sentence is right
-      ai.mode = 'ok';
-      await type('This is my own sentence.');
+    const words = model.replace(/[.?!]$/, '').split(' ');
+    if (k === 0) {            // right, though without capitals or the final mark
+      await type(model.toLowerCase().replace(/[.?!]$/, ''));
       await fb('good');
-      await snap(page, 'write-ai-ok');
-      assert.strictEqual(ai.calls.length, calls + 1);
-      const call = ai.calls[calls];
-      assert.strictEqual(call.key, KEY);
-      assert.ok(call.body.includes('This is my own sentence.'));
-      assert.ok(!call.body.includes(NAME), 'the player name is never sent');
-      assert.ok(!call.url.includes(KEY), 'the key is not put in the address');
-    } else if (k === 1) {     // AI says it is wrong; the player then writes the model sentence
-      ai.mode = 'no';
-      await type('I sport like you');
+      await snap(page, 'write-right');
+    } else if (k === 1) {     // one misspelt word: the game points at it, then the right sentence is accepted
+      const i = words.reduce((best, w, j) => (w.length > words[best].length ? j : best), 0);
+      const typo = words.slice(); typo[i] = typo[i].slice(0, -1) + (typo[i].endsWith('x') ? 'z' : 'x');
+      await type(typo.join(' '));
       await fb('bad');
-      assert.match(await page.textContent('.ch-write .ch-fb'), /thiếu động từ/);
-      assert.match(await page.textContent('.ch-write .ch-fb'), /Do you like sports\?/, 'the corrected sentence from the AI is shown');
-      await snap(page, 'write-ai-wrong');
+      assert.match(await said(), new RegExp('từ thứ ' + (i + 1)));
+      assert.match(await page.textContent('.ch-stars'), /\+6/);
+      await snap(page, 'write-spelling');
       await type(model);
       await fb('good');
-      assert.strictEqual(ai.calls.length, calls + 1, 'a known answer is graded on the computer');
-    } else if (k === 2) {     // the key is refused: fall back to word tiles, not counted as wrong
-      ai.mode = '403';
-      await type('Something else entirely.');
-      await fb('warn');
-      await page.waitForSelector('.ch-write .arr-pool [data-ord]');
-      await snap(page, 'write-fallback');
-    } else if (k === 3) {     // no connection: same fallback
-      ai.mode = 'offline';
-      await type('Another sentence.');
-      await fb('warn');
-      await page.waitForSelector('.ch-write .arr-pool [data-ord]');
-    } else {                  // Vietnamese typing mode left on: a warning, not a wrong answer
+    } else if (k === 2) {     // a word left out
+      await type(words.slice(0, 1).concat(words.slice(2)).join(' '));
+      await fb('bad');
+      assert.match(await said(), /thiếu 1 từ/);
+      await type(model);
+      await fb('good');
+    } else if (k === 3) {     // the right words in the wrong order
+      await type(words.slice(0, -2).concat(words.slice(-2).reverse()).join(' '));
+      await fb('bad');
+      assert.match(await said(), /thứ tự/);
+      await type(model);
+      await fb('good');
+    } else {                  // Vietnamese typing mode left on: a warning, not a wrong answer; then three misses show the answer
       await type('Tôi là thám tử');
       await fb('warn');
-      assert.strictEqual(ai.calls.length, calls, 'garbled typing is not sent to the AI');
-      await type(model);
-      await fb('good');
+      assert.match(await page.textContent('.ch-stars'), /\+10/, 'garbled typing is not a wrong answer');
+      for (let n = 0; n < 3; n++) await type('I like football very much');
+      await page.waitForSelector('.ch-write .ch-fb.reveal');
+      assert.ok((await said()).includes(model), 'after three misses the right sentence is shown');
     }
     const then = await page.evaluate(() => window.__auto('idle'));
     if (then === 'stuck') { const s = await state(page); console.log('STUCK after', id, 'k=' + k, JSON.stringify({ ch: s.chapter, cur: s.cur, goals: await page.evaluate(() => TT.state.goals(TT.game.test.state(), TT.cases.case1)) }), await page.evaluate(() => document.querySelector('#overlay').innerHTML.slice(0, 600))); }
@@ -312,7 +294,7 @@ function autoplayer() {
     writes.push(id);
   }
   assert.strictEqual(writes.length, 5);
-  step('five writing tasks: AI right, AI wrong, key refused, offline, Vietnamese typing');
+  step('five writing tasks graded by the game: right, misspelt, word missing, wrong order, Vietnamese typing and reveal');
 
   await page.waitForSelector('#rank-title');
   await snap(page, 'ending');
@@ -321,8 +303,8 @@ function autoplayer() {
   assert.strictEqual(end.finished, true);
   assert.strictEqual(end.chapter, 5);
   assert.strictEqual(end.tries, total, 'every challenge was played exactly once');
-  assert.strictEqual(end.firstTry, total - 2);
-  assert.strictEqual(end.stars, total * 10 - 4 - 4 - 5, 'two answers cost 4 stars each, the hint 5');
+  assert.strictEqual(end.firstTry, total - 5);
+  assert.strictEqual(end.stars, total * 10 - 4 * 4 - 9 - 5, 'four answers cost 4 stars each, the revealed one 9, the hint 5');
   assert.strictEqual(end.clues.length, 13);
   assert.strictEqual(end.cur, null);
   step('case finished: ' + end.stars + ' stars, ' + total + ' challenges, rank “' + (await page.textContent('#rank-title')) + '”');
@@ -336,7 +318,6 @@ function autoplayer() {
   await download.saveAs(saveFile);
   const saved = fs.readFileSync(saveFile, 'utf8');
   assert.strictEqual(JSON.parse(saved).app, 'tham-tu-tieng-anh');
-  assert.ok(!saved.includes(KEY), 'the AI key is never written into a save file');
   await page.evaluate(() => localStorage.setItem('tt_save_v1', '{"v":1,"profiles":[{"id":"p1","na'));   // cut off half-way
   await page.reload();
   await page.waitForSelector('#new-profile');
@@ -394,9 +375,7 @@ function autoplayer() {
 
   await browser.close();
   fs.rmSync(tmp, { recursive: true, force: true });
-  // The browser itself logs the two AI calls this test makes fail on purpose (403 and offline).
-  const expected = errors.filter(e => e.startsWith('Failed to load resource'));
-  assert.strictEqual(expected.length, 2);
-  assert.deepStrictEqual(errors.filter(e => !expected.includes(e)), [], 'no errors in the browser console');
+  assert.deepStrictEqual(errors, [], 'no errors in the browser console');
+  assert.deepStrictEqual(online, [], 'the game never goes online');
   console.log('E2E OK');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -249,44 +249,22 @@ TT.ui = TT.ui || {};
       });
     },
 
+    // A sentence typed freely. The game grades it itself against every correct way of saying it, and when
+    // it is not one of them says what kind of mistake it is.
     write(ch, api) {
       const input = el('input', { class: 'type wide', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 120, placeholder: 'Gõ câu tiếng Anh của bạn', 'data-answer': ch.model });
       const check = el('button', { class: 'btn primary', 'data-check': '1' }, 'Kiểm tra');
-      const area = el('div', { class: 'write-area' }, el('div', { class: 'type-row' }, input));
       api.body.appendChild(el('div', { class: 'ch-q' }, ch.vi));
-      api.body.appendChild(area);
+      api.body.appendChild(el('div', { class: 'write-area' }, el('div', { class: 'type-row' }, input),
+        el('div', { class: 'write-note' }, 'Viết đúng chính tả và đủ dấu nháy (’). Không cần viết hoa hay dấu chấm cuối câu.')));
       api.foot.appendChild(check);
-      let busy = false;
       const model = () => el('span', {}, ui.english(ch.model), ui.speakBtn(ch.model));
-
-      // No way to grade the sentence: show the model and let the player build it from tiles instead.
-      function fallback(reason) {
-        api.note('warn', reason + ' Lần này không tính là sai. Hãy xếp các từ dưới đây thành một câu đúng.');
-        input.disabled = true; check.remove();
-        orderIn(ch.model, api, area, () => api.ok(model()));
-      }
-
-      async function go() {
+      function go() {
         const text = input.value.trim();
-        if (api.over || busy || !text) return;
+        if (api.over || !text) return;
         if (G.hasVietnameseMarks(text)) return api.note('warn', 'Câu bạn gõ đang có dấu tiếng Việt. Hãy tắt bộ gõ tiếng Việt (Unikey) rồi gõ lại. Lần này không tính là sai.');
         if (G.matches(text, ch.accepted)) { input.disabled = true; return api.ok(model()); }
-        const key = TT.store.setting('apiKey');
-        if (!key) return fallback('Câu của bạn khác với các đáp án có sẵn, và game chưa được cài khoá AI để chấm câu tự viết.');
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) return fallback('Câu của bạn khác với các đáp án có sẵn, và máy đang không có mạng để nhờ AI chấm.');
-        busy = true; check.disabled = true;
-        api.note('wait', '⏳ Đang nhờ AI chấm câu của bạn…');
-        try {
-          const res = await TT.ai.grade({ key, model: TT.store.setting('aiModel'), task: ch.vi, context: ch.context, sentence: text });
-          busy = false; check.disabled = false;
-          if (res.ok) { input.disabled = true; return api.ok(el('span', {}, res.note + ' ')); }
-          // The AI's own correction is shown as plain text, never as markup.
-          const note = el('span', {}, res.note || 'Câu này chưa đúng.', res.corrected ? el('span', { class: 'fix' }, el('br'), 'Câu sửa: ', el('b', {}, res.corrected)) : null);
-          if (api.bad(note, model())) input.disabled = true;
-        } catch (e) {
-          busy = false;
-          fallback(e.code === 'key' ? 'Khoá AI không dùng được (vào Cài đặt để kiểm tra).' : 'Hiện không nhờ AI chấm được.');
-        }
+        if (api.bad(G.diagnose(text, ch.accepted).hint, model())) input.disabled = true;
       }
       check.addEventListener('click', go);
       api.onClose(ui.onKey(e => { if (e.key === 'Enter' && !api.over && !input.disabled) { go(); return false; } }));

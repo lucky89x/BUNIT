@@ -93,7 +93,7 @@ test('every challenge is well formed and explains wrong answers', () => {
       for (const e of c.ev) assert.ok(c.evid.includes(e), `${c.id}: ${e}`);
     } else if (c.type === 'timeline') assert.ok(c.items.length >= 4 && c.items.every(i => i.t && i.en), c.id);
     else if (c.type === 'write') {
-      assert.ok(c.vi && c.context && c.model, c.id);
+      assert.ok(c.vi && c.model && !('context' in c), c.id);
       assert.ok(g.matches(c.model, c.accepted), c.id + ': the model answer must be accepted');
     } else assert.fail(c.id + ': unknown type ' + c.type);
   }
@@ -211,4 +211,28 @@ test('every extra word order of an order task uses exactly the same words', () =
     const words = s => g.normalize(s).split(' ').sort().join(' ');
     assert.strictEqual(words(alt), words(ch.answer), ch.id);
   }
+});
+
+// ---- free-written sentences are graded without any AI: each task asks for one definite sentence ----
+test('every writing task gives the Vietnamese sentence to put into English', () => {
+  for (const c of st.challenges(C).filter(c => c.type === 'write')) assert.match(c.vi, /“[^”]+”/, c.id + ': the task must quote the sentence to write');
+});
+test('writing tasks accept the usual correct variants', () => {
+  const ok = (id, s) => assert.strictEqual(g.matches(s, byId(id).accepted), true, id + ': ' + s);
+  ok('c2_w_where', 'where were you at 5:00');
+  ok('c2_w_where', "Where were you at five o'clock, Mr. Long?");
+  ok('c2_w_nam', 'Do you like sport');
+  ok('c2_w_nam', 'Do you like playing sports?');
+  ok('c4_w_hoa', 'Was anyone in the library at 5 pm?');
+  ok('c4_w_hoa', "At five o'clock, was anybody in the library?");
+  ok('c4_w_minh', 'Minh was not in the gym');
+  ok('c5_w', 'You should tell the truth');
+  ok('c5_w', 'You should always tell the truth.');
+});
+test('writing tasks do not accept wrong English', () => {
+  const no = (id, s) => assert.strictEqual(g.matches(s, byId(id).accepted), false, id + ': ' + s);
+  no('c2_w_where', 'Where was you at five?');
+  no('c2_w_nam', 'Are you like sports?');
+  no('c4_w_minh', "Minh weren't in the gym.");
+  no('c5_w', 'You should to tell the truth.');
 });

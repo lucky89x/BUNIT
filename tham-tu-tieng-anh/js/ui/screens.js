@@ -126,39 +126,19 @@ TT.ui = TT.ui || {};
         el('button', { class: 'btn big primary', id: 'end-home', onclick: go.home }, 'Về màn hình chính ▸')));
   }
 
-  // Sound, and the optional AI key for grading free-written sentences.
+  // Sound on or off.
   function settings() {
     return new Promise(resolve => {
       ui.clear();
-      const key = el('input', { class: 'type wide', id: 'api-key', type: 'password', autocomplete: 'off', placeholder: 'Dán khoá API của Google AI Studio vào đây', value: store.setting('apiKey') || '' });
-      const status = el('div', { class: 'ai-status', id: 'ai-status' }, store.setting('apiKey') ? 'Đã có khoá. Mô hình: ' + (store.setting('aiModel') || TT.ai.DEFAULT_MODEL) : 'Chưa có khoá. Game vẫn chơi được đầy đủ; câu tự viết sẽ được chấm theo đáp án có sẵn.');
       const mute = el('input', { type: 'checkbox', id: 'mute' });
       mute.checked = !!store.setting('mute');
       mute.addEventListener('change', () => { store.setSetting('mute', mute.checked); TT.audio.setMute(mute.checked); });
-      const saveKey = () => { store.setSetting('apiKey', key.value.trim()); if (!key.value.trim()) store.setSetting('aiModel', ''); };
-      const test = async () => {
-        saveKey();
-        if (!key.value.trim()) { status.className = 'ai-status'; status.textContent = 'Đã xoá khoá.'; return; }
-        status.className = 'ai-status wait'; status.textContent = '⏳ Đang kiểm tra kết nối…';
-        try {
-          const model = TT.ai.pickModel(await TT.ai.listModels(key.value.trim()));
-          store.setSetting('aiModel', model);
-          const res = await TT.ai.grade({ key: key.value.trim(), model, task: 'Viết câu: “Tôi là học sinh.”', context: 'A connection test.', sentence: 'I am a student.' });
-          status.className = 'ai-status good'; status.textContent = '✔ Kết nối tốt. Mô hình dùng để chấm: ' + model + (res.ok ? '' : ' (AI trả lời được, nhưng chấm câu thử là sai)');
-        } catch (e) {
-          status.className = 'ai-status bad';
-          status.textContent = '✘ ' + e.message + (e.code === 'network' ? ' Hãy kiểm tra mạng rồi thử lại.' : '');
-        }
-      };
-      const close = () => { saveKey(); off(); ui.clear(); resolve(); };
+      const close = () => { off(); ui.clear(); resolve(); };
       ui.layer().className = 'dim';
       ui.layer().appendChild(el('div', { class: 'card settings' }, el('h2', {}, '⚙ Cài đặt'),
         el('label', { class: 'row' }, mute, ' Tắt âm thanh và giọng đọc'),
         el('p', { class: 'muted' }, TT.audio.canSpeak() ? 'Máy này có giọng đọc tiếng Anh.' : 'Máy này chưa có giọng đọc tiếng Anh nên các nút 🔊 được ẩn đi. Game vẫn chơi được đầy đủ.'),
-        el('h3', {}, 'Chấm câu tự viết bằng AI (tuỳ chọn, cần mạng)'),
-        el('p', {}, 'Phần này dành cho phụ huynh hoặc giáo viên. Khi có khoá và có mạng, những câu học sinh tự viết mà khác đáp án có sẵn sẽ được gửi cho AI Gemini của Google để chấm và nhận xét bằng tiếng Việt.'),
-        el('p', { class: 'muted' }, 'Chỉ có đề bài và câu học sinh gõ được gửi đi. Khoá được lưu trên máy này, không nằm trong tệp lưu xuất ra. Lấy khoá miễn phí tại aistudio.google.com (mục Get API key).'),
-        key, el('div', { class: 'row' }, el('button', { class: 'btn', id: 'ai-test', onclick: test }, 'Lưu và kiểm tra kết nối'), status),
+        el('p', { class: 'muted' }, 'Game chạy hoàn toàn trên máy này: không cần mạng, không gửi dữ liệu đi đâu. Mọi câu trả lời đều do game tự chấm.'),
         el('div', { class: 'card-foot' }, el('button', { class: 'btn primary', id: 'settings-close', onclick: close }, 'Xong'))));
       const off = ui.onKey(e => { if (e.key === 'Escape') close(); });
     });

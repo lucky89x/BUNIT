@@ -35,6 +35,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     // What could not be read is kept aside: the next save would otherwise overwrite it for good.
     if (corrupt) { try { storage.setItem(BAD_KEY, raw); } catch (e) { /* nothing more can be done */ } }
     settings = ok ? read(SETTINGS_KEY, {}) : {};
+    // Earlier versions could keep a key for an online grading service here. The game no longer goes online.
+    const old = ['api' + 'Key', 'ai' + 'Model'].filter(k => k in settings);
+    if (old.length) { for (const k of old) delete settings[k]; write(SETTINGS_KEY, settings); }
   }
 
   const save = () => (ok ? write(SAVE_KEY, db) : false);

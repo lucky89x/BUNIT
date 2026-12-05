@@ -32,10 +32,10 @@ test('corrupt saved data starts with no profiles', () => {
   assert.deepStrictEqual(store.profiles(), []);
   assert.strictEqual(store.setting('mute'), undefined);
 });
-test('export leaves out settings and the API key', () => {
+test('export leaves out the settings of this computer', () => {
   store.init(memory());
   const p = store.createProfile('Bình', 'girl');
-  store.setSetting('apiKey', 'SECRET-123');
+  store.setSetting('note', 'SECRET-123');
   const text = store.exportProfile(p.id);
   assert.ok(!text.includes('SECRET-123'));
   assert.strictEqual(JSON.parse(text).profile.name, 'Bình');
@@ -113,4 +113,12 @@ test('reading a save file does not replace anything until it is put in', () => {
   assert.strictEqual(store.getCase(p.id, 'case1').stars, 10);
   assert.strictEqual(store.profiles().length, 1);
   assert.strictEqual(store.hasProfile('nobody'), false);
+});
+
+test('an AI key left behind by an earlier version of the game is thrown away', () => {
+  const mem = memory({ tt_settings_v1: JSON.stringify({ mute: true, apiKey: 'OLD-KEY', aiModel: 'm' }) });
+  store.init(mem);
+  assert.strictEqual(store.setting('apiKey'), undefined);
+  assert.strictEqual(store.setting('mute'), true);
+  assert.ok(!mem._m.tt_settings_v1.includes('OLD-KEY'));
 });

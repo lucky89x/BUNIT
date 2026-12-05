@@ -1,5 +1,7 @@
 # Thám Tử Tiếng Anh — bản thiết kế
 
+> **Cập nhật (sau bản đầu):** theo yêu cầu của người dùng, phần chấm câu tự viết bằng AI (Gemini) đã được **bỏ hẳn**. Game tự chấm trên máy bằng danh sách các cách viết đúng và chỉ ra loại lỗi (chính tả, thiếu dấu nháy, thứ tự, thiếu/thừa từ). Các mục nói về AI bên dưới chỉ còn giá trị lịch sử.
+
 Ngày: 05/12/2026 · Trạng thái: đã duyệt (kèm bổ sung chấm câu bằng AI)
 
 ## 1. Mục đích

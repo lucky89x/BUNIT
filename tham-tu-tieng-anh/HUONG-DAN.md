@@ -49,26 +49,29 @@ Game dùng giọng đọc có sẵn của máy tính. Windows 10/11 và máy Mac
 
 Một số thử thách yêu cầu gõ từ hoặc câu tiếng Anh. Nếu Unikey đang ở chế độ tiếng Việt, chữ gõ ra có thể bị thêm dấu (ví dụ “was” thành “ưas”). Game nhận ra việc này, nhắc học sinh tắt bộ gõ (thường là Ctrl + Shift hoặc Alt + Z) và **không tính là trả lời sai**.
 
-## 6. Chấm câu tự viết bằng AI (tuỳ chọn)
+## 6. Game chấm câu tự viết như thế nào
 
-Trong vụ án có 5 thử thách “Tự viết câu”. Game chấm theo hai bước:
+Game **tự chấm toàn bộ ngay trên máy**, không dùng AI, không cần mạng, không cần khoá hay tài khoản nào, và không gửi dữ liệu đi đâu.
 
-1. **Chấm ngay trên máy** theo các đáp án có sẵn (chấp nhận viết hoa/thường, `wasn't` = `was not`, `5` = `five`…). Không cần mạng.
-2. Nếu câu của học sinh **khác** đáp án có sẵn và máy **có mạng + đã cài khoá AI**, game gửi câu đó cho AI Gemini của Google để chấm, nhận xét bằng tiếng Việt và đưa ra **câu sửa lại**.
+Trong vụ án có 5 thử thách “Tự viết câu”. Mỗi thử thách cho sẵn một câu tiếng Việt để học sinh viết sang tiếng Anh. Game so câu học sinh gõ với **tất cả các cách viết đúng** của câu đó:
 
-Nếu không có khoá, không có mạng hoặc AI gặp lỗi, game chuyển sang cho học sinh xếp các từ thành câu mẫu, và **không tính là sai**.
+- Không phân biệt chữ hoa/thường, không bắt buộc dấu chấm hay dấu hỏi cuối câu.
+- Chấp nhận các cách viết tương đương: `wasn't` = `was not`, `5` = `five` = `5:00`, `anybody` = `anyone`, `sport` = `sports`…
 
-**Cách cài khoá** (phụ huynh hoặc giáo viên làm một lần trên mỗi máy):
+Khi câu chưa đúng, game **chỉ ra loại lỗi** bằng tiếng Việt chứ không chỉ báo “sai”:
 
-1. Vào `aistudio.google.com`, đăng nhập tài khoản Google, chọn **Get API key** → **Create API key**, rồi sao chép khoá.
-2. Mở game → **Cài đặt** → dán khoá vào ô → bấm **“Lưu và kiểm tra kết nối”**. Thấy dòng “✔ Kết nối tốt” là xong.
+| Lỗi | Game nói gì |
+|---|---|
+| Sai chính tả một từ | “Hãy xem lại từ thứ 6 trong câu của bạn: …” |
+| Thiếu dấu nháy (`wasnt`) | “Bạn viết thiếu dấu nháy (’) trong từ wasn't.” |
+| Đủ từ nhưng sai thứ tự | “Các từ đã đủ và đúng, nhưng thứ tự chưa đúng.” |
+| Thiếu từ | “Câu của bạn còn thiếu 1 từ sau từ …” |
+| Thừa từ | “Câu của bạn thừa từ …” |
+| Khác hẳn | Gợi ý hai từ mở đầu của câu đúng |
 
-Lưu ý:
+Mỗi lần sai bị giảm sao như các thử thách khác (10 → 6 → 3); sai ba lần game hiện câu đúng để học sinh đọc và nghe lại.
 
-- Khoá chỉ lưu trên máy đó, **không nằm trong tệp lưu xuất ra** và không nằm trong mã nguồn game.
-- Game chỉ gửi cho Google **đề bài (kèm một câu mô tả tình huống trong vụ án) và câu học sinh gõ**; không gửi tên hồ sơ hay thông tin nào khác.
-- Gói miễn phí của Google AI Studio có giới hạn số lượt gọi mỗi ngày; với 5 câu mỗi vụ án thì rất khó chạm giới hạn.
-- Ai dùng được máy đó cũng dùng được khoá đã lưu. Muốn gỡ: vào Cài đặt, xoá trắng ô khoá rồi bấm “Lưu và kiểm tra kết nối”.
+Thầy cô muốn thêm một cách viết đúng khác: mở `cases/case1/story.js`, tìm dòng bắt đầu bằng `write(` của câu đó và thêm vào danh sách. Ký hiệu `{a|b}` nghĩa là “a hoặc b”.
 
 ## 7. Dành cho giáo viên
 
@@ -86,4 +89,3 @@ Lưu ý:
 | Nhân vật không đi | Bấm chuột vào vùng game một lần rồi thử lại; kiểm tra đang không mở hội thoại hay sổ tay. Nếu **Unikey đang bật tiếng Việt**, các phím W A S D và E có thể không ăn: hãy tắt bộ gõ (Ctrl + Shift), hoặc dùng phím mũi tên và phím cách. |
 | Không có tiếng | Xem nút “Âm thanh” ở góc dưới có đang tắt không; kiểm tra loa máy. |
 | Mất hồ sơ | Xem mục 3: có thể đã đổi trình duyệt, đổi chỗ thư mục hoặc xoá dữ liệu duyệt web. Dùng “Nhập tệp lưu” nếu đã từng xuất. |
-| AI báo “Khoá API không đúng” | Tạo khoá mới ở aistudio.google.com rồi dán lại trong Cài đặt. |

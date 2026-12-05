@@ -16,7 +16,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const order = (id, vi, answer, extra) => ['ch', Object.assign({ id, type: 'order', vi, answer }, extra)];
   const fill = (id, text, answer, options, why, extra) => ['ch', Object.assign({ id, type: 'fill', text, answer: [].concat(answer), opts: options, why }, extra)];
   const read = (id, doc, qs, extra) => ['ch', Object.assign({ id, type: 'read', doc, qs }, extra)];
-  const write = (id, vi, model, accepted, context, extra) => ['ch', Object.assign({ id, type: 'write', vi, model, accepted, context }, extra)];
+  const write = (id, vi, model, accepted, extra) => ['ch', Object.assign({ id, type: 'write', vi, model, accepted }, extra)];
 
   // ---- opening -------------------------------------------------------------------------------------
   C.intro = [
@@ -123,9 +123,8 @@ var TT = globalThis.TT = globalThis.TT || {};
         fill('c5_r3', 'At 4:47 Nam ___ a photo of the trophy. (take)', ['took'], null, '“take” là động từ bất quy tắc: take → took.'),
         fill('c5_r4', 'On Thursdays the library ___ at 4:30.', ['closes'], ['closes', 'close', 'closing'], 'Lịch cố định dùng hiện tại đơn; “the library” (it) nên động từ thêm -s.'),
         order('c5_r5', 'Xếp thành câu: “Nam giấu chiếc cúp trong phòng mỹ thuật.”', 'Nam hid the trophy in the art room.', { words: ['hide'] }),
-        write('c5_w', 'Viết một lời khuyên cho Nam, bắt đầu bằng “You should …” hoặc “You shouldn’t …”.', 'You should tell the truth.',
-          ['You should tell the truth.', 'You should say sorry.', "You {shouldn't|should not} {lie|tell lies|hide things}.", 'You should tell {a|the|your} teacher.', 'You should be careful.'],
-          'Nam, a grade 6 student, broke the school trophy by accident, hid it and lied about it. The detective writes one piece of advice for Nam using should or shouldn\'t.'),
+        write('c5_w', 'Viết một lời khuyên cho Nam bằng tiếng Anh: “Cậu nên nói sự thật.” (gợi ý: You should …)', 'You should tell the truth.',
+          ['You should {|always }tell {|me |us |everyone |everybody |people }the truth.']),
         ['flag', 'report'],
       ] },
     ],
@@ -151,8 +150,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         order('c2_where_nam', 'Hỏi Nam: “Lúc 5 giờ cậu ở đâu?”', "Where were you at five o'clock?"),
         say('nam', "I was in the library at five o'clock. I read a book about robots.", 'Lúc 5 giờ tớ ở thư viện. Tớ đọc một cuốn sách về rô-bốt.'),
         ['stmt', 'nam_library'],
-        write('c2_w_nam', 'Viết câu hỏi bằng tiếng Anh: “Cậu có thích thể thao không?”', 'Do you like sports?', ['Do you like {sports|sport}?'],
-          'The detective asks a classmate, Nam, whether he likes sports.'),
+        write('c2_w_nam', 'Viết câu hỏi bằng tiếng Anh: “Cậu có thích thể thao không?”', 'Do you like sports?', ['Do you like {|playing |doing }{sports|sport}?']),
         say('nam', 'Not really. I like robots… and taking photos.', 'Không hẳn. Tớ thích rô-bốt… và chụp ảnh.'),
         nar('“Taking photos” là chụp ảnh. Bạn ghi nhanh chi tiết này vào sổ tay.'),
       ] },
@@ -382,8 +380,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       ] },
       { id: 'hoa_again', title: 'Ask about five o’clock', when: ['ch>=4', 'beat:hoa_talk'], steps: [
         write('c4_w_hoa', 'Viết câu hỏi bằng tiếng Anh: “Lúc 5 giờ có ai ở trong thư viện không?” (gợi ý: Was anybody …?)', "Was anybody in the library at five o'clock?",
-          ["Was {anybody|anyone|somebody|someone} in the library at {five|5}{ o'clock| p.m.|}?", "Was there {anybody|anyone|somebody|someone} in the library at {five|5}{ o'clock| p.m.|}?"],
-          "The detective asks the librarian, Ms. Hoa, whether anybody was in the library at five o'clock."),
+          ["Was {|there }{anybody|anyone|somebody|someone} in the library at {five|5|5:00}{ o'clock| p.m.|}?", "At {five|5|5:00}{ o'clock| p.m.|}, was {|there }{anybody|anyone|somebody|someone} in the library?"]),
         say('hoa', "No. I closed the library at 4:30. Nobody was in the library at five o'clock.", 'Không. Cô đóng cửa thư viện lúc 4:30. Lúc 5 giờ không có ai trong thư viện cả.'),
         ['stmt', 'hoa_closed'],
         mcq('c4_nobody', '“Nobody was in the library.” Câu này nghĩa là gì?', [
@@ -583,8 +580,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('minh', "OK, OK! I wasn't in the gym. I was in the playground with Phong.", 'Thôi được rồi! Tớ không ở nhà thể chất. Tớ ở sân trường với Phong.'),
         say('minh', "He is very good at football. He helped me. I didn't want my team to know.", 'Cậu ấy đá bóng rất giỏi. Cậu ấy giúp tớ tập. Tớ không muốn đội tớ biết.'),
         ['stmt', 'minh_truth'],
-        write('c4_w_minh', 'Viết bằng tiếng Anh: “Minh đã không ở trong nhà thể chất.”', "Minh wasn't in the gym.", ["Minh {wasn't|was not} in the gym."],
-          'The detective writes a note saying that Minh was not in the gym.'),
+        write('c4_w_minh', 'Viết bằng tiếng Anh: “Minh đã không ở trong nhà thể chất.”', "Minh wasn't in the gym.", ["Minh {wasn't|was not} {in|at} the gym."]),
         ['flag', 'minh_truth'],
       ] },
     ],
@@ -617,8 +613,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           ['Short, with a red backpack', '“red” là màu đỏ. Bác Long nói “blue”: màu xanh.'],
         ], { words: ['backpack'] }),
         write('c2_w_where', 'Viết câu hỏi bằng tiếng Anh: “Lúc 5 giờ bác ở đâu?”', "Where were you at five o'clock?",
-          ["Where were you at {five|5}{ o'clock| p.m.|}?", "At {five|5}{ o'clock| p.m.|}, where were you?"],
-          "The detective asks the school guard, Mr. Long, where he was at five o'clock."),
+          ["Where were you at {five|5|5:00}{ o'clock| p.m.|}{|, Mr. Long|, sir}?", "At {five|5|5:00}{ o'clock| p.m.|}, where were you{|, Mr. Long|, sir}?"]),
         say('long', 'I was in the playground. I watered the plants.', 'Bác ở sân trường. Bác tưới cây.'),
       ] },
     ],
