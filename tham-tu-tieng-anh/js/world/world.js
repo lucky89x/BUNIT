@@ -1,0 +1,139 @@
+// The walkable 2D room: movement, collision, doors, which thing is in reach, and drawing.
+// Positions are in tiles. A room is 20 x 9 tiles with a wall all round, so the floor is x 1..19, y 1..8.
+var TT = globalThis.TT = globalThis.TT || {};
+
+(function () {
+  const TILE = 64, COLS = 20, ROWS = 9;
+  const R = 0.28;        // half-width of the player's feet
+  const REACH = 0.85;    // how far from a thing's edge the player can interact with it
+  const SPEED = 3.5;     // tiles per second
+
+  const rectOf = o => ({ x0: o.x - o.w / 2, y0: o.y - o.h / 2, x1: o.x + o.w / 2, y1: o.y + o.h / 2 });
+  // A thing's interactive footprint. People are drawn standing on (x, y).
+  const sizeOf = t => (t.npc ? { w: 0.7, h: 0.5 } : t.spot ? { w: 0.5, h: 0.4 } : { w: t.w || 1, h: t.h || 1 });
+
+  function targets(things) {
+    return things.map(t => Object.assign({ id: t.id, x: t.x, y: t.y }, sizeOf(t)));
+  }
+
+  function solids(room, things) {
+    const out = [];
+    for (const p of room.props || []) if (!p.flat) out.push(rectOf(p));
+    for (const t of things) if (!t.flat && !t.spot) out.push(rectOf(Object.assign({ x: t.x, y: t.y }, sizeOf(t))));
+    return out;
+  }
+
+  function blocked(rects, x, y) {
+    if (x - R < 1 || x + R > COLS - 1 || y - R < 1 || y + R > ROWS - 1) return true;
+    return rects.some(r => x + R > r.x0 && x - R < r.x1 && y + R > r.y0 && y - R < r.y1);
+  }
+
+  function nearest(list, x, y) {
+    let best = null, bestD = REACH;
+    for (const t of list) {
+      const dx = Math.max(t.x - t.w / 2 - x, 0, x - (t.x + t.w / 2));
+      const dy = Math.max(t.y - t.h / 2 - y, 0, y - (t.y + t.h / 2));
+      const d = Math.hypot(dx, dy);
+      if (d < bestD) { bestD = d; best = t.id; }
+    }
+    return best;
+  }
+
+  // The door the player walks through when pushing (dx, dy) against a wall at (x, y), if any.
+  function doorAt(room, x, y, dx, dy) {
+    const edge = 0.3, inCell = (v, c) => v > c + 0.1 && v < c + 0.9;
+    for (const d of room.doors) {
+      if (d.y === 0 && dy < 0 && y - R < 1 + edge && inCell(x, d.x)) return d;
+      if (d.y === ROWS - 1 && dy > 0 && y + R > ROWS - 1 - edge && inCell(x, d.x)) return d;
+      if (d.x === 0 && dx < 0 && x - R < 1 + edge && inCell(y, d.y)) return d;
+      if (d.x === COLS - 1 && dx > 0 && x + R > COLS - 1 - edge && inCell(y, d.y)) return d;
+    }
+    return null;
+  }
+
+  // ---- the live world (browser only) --------------------------------------------------------------
+  function create(canvas, C, hooks) {
+    const ctx = canvas.getContext('2d');
+    const art = TT.art;
+    let roomId = null, room = null, things = [], rects = [], list = [], bg = null;
+    const me = { x: 0, y: 0, dir: 'down', moving: false, look: null, walk: 0 };
+
+    function refresh() {
+      things = Object.keys(C.things).filter(id => C.things[id].room === roomId && hooks.visible(C.things[id]))
+        .map(id => Object.assign({ id }, C.things[id]));
+      rects = solids(room, things);
+      list = targets(things);
+    }
+
+    function paintBackground() {
+      bg = document.createElement('canvas');
+      bg.width = COLS * TILE; bg.height = ROWS * TILE;
+      const b = bg.getContext('2d');
+      art.room(b, room, TILE);
+      for (const p of room.props || []) if (p.flat) art.prop(b, p, TILE);
+    }
+
+    function enter(id, x, y, dir) {
+      roomId = id; room = C.rooms[id];
+      me.x = x; me.y = y; if (dir) me.dir = dir;
+      for (const d of room.doors) d.name = d.label || C.rooms[d.to].name;
+      refresh(); paintBackground();
+    }
+
+    // input: {dx, dy} each -1, 0 or 1. Returns a door when the player walks through one.
+    function update(dt, input) {
+      let { dx, dy } = input;
+      me.moving = !!(dx || dy);
+      if (!me.moving) return null;
+      me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      const door = doorAt(room, me.x, me.y, dx, dy);
+      if (door) return door;
+      const len = Math.hypot(dx, dy), step = SPEED * Math.min(dt, 0.05);
+      const nx = me.x + (dx / len) * step, ny = me.y + (dy / len) * step;
+      if (!blocked(rects, nx, me.y)) me.x = nx;
+      if (!blocked(rects, me.x, ny)) me.y = ny;
+      me.walk += dt * 9;
+      return null;
+    }
+
+    function draw(time) {
+      ctx.drawImage(bg, 0, 0);
+      const near = nearest(list, me.x, me.y);
+      const items = [];
+      for (const p of room.props || []) if (!p.flat) items.push({ y: p.y + p.h / 2, draw: () => art.prop(ctx, p, TILE) });
+      for (const t of things) {
+        const mark = hooks.marker(t.id);
+        if (t.npc) {
+          items.push({ y: t.y, draw: () => {
+            art.char(ctx, C.people[t.npc].look, t.x * TILE, t.y * TILE, 'down', 0, time);
+            if (mark) art.mark(ctx, t.x * TILE, t.y * TILE - 104, time);
+          } });
+        } else if (t.spot) {
+          items.push({ y: 0.5, draw: () => { art.prop(ctx, { k: t.spot, x: t.x, y: t.y, w: 0.6, h: 0.5 }, TILE); if (mark) art.sparkle(ctx, t.x * TILE, t.y * TILE, time); } });
+        } else {
+          const p = { k: t.prop, x: t.x, y: t.y, w: t.w, h: t.h };
+          items.push({ y: t.flat ? 0.4 : t.y + t.h / 2, draw: () => { art.prop(ctx, p, TILE); if (mark) art.mark(ctx, t.x * TILE, t.flat ? (t.y + t.h / 2) * TILE + 26 : (t.y - t.h / 2) * TILE - (art.tall[t.prop] || 20) - 20, time); } });
+        }
+      }
+      items.push({ y: me.y, draw: () => art.char(ctx, me.look, me.x * TILE, me.y * TILE, me.dir, me.moving ? me.walk : 0, time) });
+      items.sort((a, b) => a.y - b.y);
+      for (const it of items) it.draw();
+      art.doors(ctx, room, TILE, time);
+      if (near) {
+        const t = things.find(x => x.id === near);
+        const top = t.npc ? t.y * TILE - 128 : t.flat ? (t.y + t.h / 2) * TILE + 58 : t.spot ? t.y * TILE - 50 : (t.y - t.h / 2) * TILE - (art.tall[t.prop] || 20) - 52;
+        art.prompt(ctx, t.x * TILE, Math.max(26, top), t.label);
+      }
+    }
+
+    return {
+      enter, update, draw, refresh,
+      near: () => nearest(list, me.x, me.y),
+      pos: () => ({ room: roomId, x: me.x, y: me.y, dir: me.dir }),
+      setLook(look) { me.look = look; },
+      face(dir) { me.dir = dir; },
+    };
+  }
+
+  TT.world = { TILE, COLS, ROWS, REACH, targets, solids, blocked, nearest, doorAt, create };
+})();

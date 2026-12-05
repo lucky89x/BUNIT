@@ -1,0 +1,61 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/world/world.js', 'cases/case1/data.js', 'cases/case1/story.js');
+const W = TT.world, C = TT.cases.case1;
+
+test('blocked stops the player at walls and at furniture', () => {
+  const rects = [{ x0: 5, y0: 3, x1: 7, y1: 4 }];
+  assert.strictEqual(W.blocked(rects, 10, 4), false);
+  assert.strictEqual(W.blocked(rects, 1.1, 4), true, 'left wall');
+  assert.strictEqual(W.blocked(rects, 10, 7.9), true, 'bottom wall');
+  assert.strictEqual(W.blocked(rects, 6, 3.5), true, 'inside the table');
+  assert.strictEqual(W.blocked(rects, 7.2, 3.5), true, 'touching the table edge');
+  assert.strictEqual(W.blocked(rects, 7.5, 3.5), false, 'beside the table');
+});
+
+test('nearest picks the closest thing within reach, or nothing', () => {
+  const list = [{ id: 'a', x: 5, y: 3, w: 2, h: 1 }, { id: 'b', x: 8, y: 3, w: 0.7, h: 0.6 }];
+  assert.strictEqual(W.nearest(list, 5, 4.2), 'a');
+  assert.strictEqual(W.nearest(list, 7.6, 3.9), 'b');
+  assert.strictEqual(W.nearest(list, 12, 6), null);
+});
+
+test('solids leaves out flat props and hidden things', () => {
+  const room = { props: [{ k: 'rug', x: 5, y: 5, w: 2, h: 2, flat: true }, { k: 'desk', x: 10, y: 5, w: 2, h: 1 }] };
+  const things = [{ id: 'n', x: 3, y: 3, npc: 'x' }, { id: 's', x: 4, y: 4, spot: 'chip' }];
+  const rects = W.solids(room, things);
+  assert.strictEqual(rects.length, 2);
+  assert.deepStrictEqual(rects[0], { x0: 9, y0: 4.5, x1: 11, y1: 5.5 });
+});
+
+// Walks every room from each door and makes sure nothing is walled in.
+test('in every room the player can reach every door and every thing', () => {
+  for (const roomId in C.rooms) {
+    const room = C.rooms[roomId];
+    const things = Object.keys(C.things).filter(id => C.things[id].room === roomId).map(id => Object.assign({ id }, C.things[id]));
+    const rects = W.solids(room, things), list = W.targets(things);
+    const start = Object.values(C.rooms).flatMap(r => r.doors).find(d => d.to === roomId);
+    const sx = start.tx + 0.5, sy = start.ty + 0.5;
+    assert.strictEqual(W.blocked(rects, sx, sy), false, `${roomId}: arrival tile is blocked`);
+    const step = 0.25, seen = new Set(), queue = [[sx, sy]], found = new Set(), doorsHit = new Set();
+    const key = (x, y) => Math.round(x * 4) + ',' + Math.round(y * 4);
+    seen.add(key(sx, sy));
+    while (queue.length) {
+      const [x, y] = queue.pop();
+      const n = W.nearest(list, x, y);
+      if (n) found.add(n);
+      for (const d of room.doors) if (W.doorAt(room, x, y, d.x === 0 ? -1 : d.x === 19 ? 1 : 0, d.y === 0 ? -1 : d.y === 8 ? 1 : 0) === d) doorsHit.add(d.to);
+      for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+        const nx = x + dx, ny = y + dy, k = key(nx, ny);
+        if (!seen.has(k) && !W.blocked(rects, nx, ny)) { seen.add(k); queue.push([nx, ny]); }
+      }
+    }
+    for (const t of things) assert.ok(found.has(t.id), `${roomId}: cannot reach ${t.id}`);
+    for (const d of room.doors) assert.ok(doorsHit.has(d.to), `${roomId}: cannot reach the door to ${d.to}`);
+  }
+});
+
+test('the start position is free', () => {
+  const things = Object.keys(C.things).filter(id => C.things[id].room === C.start.room).map(id => Object.assign({ id }, C.things[id]));
+  assert.strictEqual(W.blocked(W.solids(C.rooms[C.start.room], things), C.start.x, C.start.y), false);
+});

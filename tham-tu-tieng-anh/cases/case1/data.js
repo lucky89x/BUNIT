@@ -67,14 +67,14 @@ TT.cases = TT.cases || {};
       ],
       props: [
         P('bench', 4, 7.4, 3, 0.8), P('bench', 15, 7.4, 3, 0.8), P('plant', 1.5, 1.5, 0.8, 0.8), P('plant', 18.5, 7.4, 0.8, 0.8),
-        P('window', 6.3, 7.95, 1.6, 0.3, { flat: true }), P('rug', 10, 4.5, 14, 1.6, { flat: true }),
+        P('rug', 10, 4.5, 14, 1.6, { flat: true }),
       ],
     },
     trophy: {
       name: 'Trophy Room', nameVi: 'Phòng truyền thống', floor: 'carpet', wall: '#e6d3c0',
       doors: [{ x: 10, y: 8, to: 'corridor', tx: 8, ty: 1 }],
       props: [
-        P('cups', 17.8, 3, 1, 3), P('cups', 17.8, 6.3, 1, 2), P('plant', 1.5, 7.4, 0.8, 0.8), P('plant', 18.4, 1.5, 0.8, 0.8),
+        P('cups', 17.8, 3, 1, 3), P('cups', 17.8, 6.3, 1, 2), P('plant', 1.5, 7.4, 0.8, 0.8),
         P('rug', 10, 4.7, 5, 3, { flat: true }), P('rope', 10, 2.45, 4.4, 0.25, { flat: true }),
       ],
     },
@@ -93,7 +93,7 @@ TT.cases = TT.cases || {};
       props: [
         P('banner', 5.5, 4.9, 5, 1.4, { flat: true }), P('easel', 2, 1.8, 1, 1.2), P('easel', 3.6, 1.8, 1, 1.2),
         P('sink', 18.2, 5, 0.9, 1.6), P('window', 8, 0.5, 2, 0.7, { flat: true }), P('window', 12, 0.5, 2, 0.7, { flat: true }),
-        P('stool', 12.4, 4.3, 0.6, 0.6), P('plant', 1.5, 7.4, 0.8, 0.8),
+        P('stool', 11.3, 3.5, 0.6, 0.6), P('plant', 1.5, 7.4, 0.8, 0.8),
       ],
     },
     playground: {
