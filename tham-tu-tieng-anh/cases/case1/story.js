@@ -549,11 +549,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           ['shy', '“shy” là nhút nhát. Minh nói rất mạnh dạn.'],
           ['quiet', '“quiet” là ít nói. Minh nói to và nhiều.'],
         ], { words: ['confident'] }),
-        mcq('c2_where_minh', 'Hỏi Minh: “Từ 4:30 đến 5:30 cậu ở đâu?” Chọn câu đúng.', [
-          ['Where were you from 4:30 to 5:30?', 1],
-          ['Where was you from 4:30 to 5:30?', '“you” luôn đi với “were”, không đi với “was”.'],
-          ['Where you from 4:30 to 5:30?', 'Câu này thiếu động từ “were”.'],
-        ]),
+        say('me', 'Where were you from 4:30 to 5:30?', 'Từ 4:30 đến 5:30 cậu ở đâu?'),
         say('minh', 'I was in the gym from 4:30 to 5:30. I was alone.', 'Tớ ở nhà thể chất từ 4:30 đến 5:30. Tớ ở một mình.'),
         ['stmt', 'minh_gym'],
         vocab('alone'),

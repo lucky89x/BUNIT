@@ -1,0 +1,356 @@
+// The game itself: joins the world, the conversations, the challenges and the save file.
+var TT = globalThis.TT = globalThis.TT || {};
+
+(function () {
+  const ui = TT.ui, el = TT.util.el, store = TT.store, st = TT.state;
+  const $ = id => document.getElementById(id);
+  const MOVE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+
+  let mode = 'title';      // 'title' (any full-screen page) or 'play'
+  let profile = null, C = null, S = null, world = null;
+  let busy = false;        // a conversation, card or menu is open: the detective stands still
+  let keys = {}, last = 0, sinceSave = 0, shownTime = -1;
+
+  // ---- saving ---------------------------------------------------------------------------------------
+  function save() {
+    if (!S || !profile) return;
+    if (world && mode === 'play') Object.assign(S, world.pos());
+    store.putCase(profile.id, C.id, S);
+    sinceSave = 0;
+  }
+
+  // ---- the bar at the top --------------------------------------------------------------------------
+  function hud() {
+    if (!S || mode !== 'play') return;
+    const ch = C.chapters[S.chapter - 1], goals = st.goals(S, C), next = goals.find(g => !g.done);
+    $('hud-case').textContent = C.title;
+    $('hud-chapter').textContent = 'Chương ' + S.chapter + '/' + C.chapters.length + ' · ' + ch.titleVi;
+    $('hud-goal').textContent = next ? next.text : 'Đã xong mọi việc của chương này!';
+    $('hud-goal-n').textContent = goals.filter(g => g.done).length + '/' + goals.length;
+    const room = C.rooms[world ? world.pos().room : S.room];
+    $('hud-room').textContent = '📍 ' + room.nameVi + ' · ' + room.name;
+    $('hud-stars').textContent = '⭐ ' + S.stars;
+    $('btn-mute').textContent = TT.audio.muted() ? '🔇 Đang tắt tiếng' : '🔊 Âm thanh';
+    clock();
+  }
+  function clock() {
+    const sec = Math.floor(S.time);
+    if (sec !== shownTime) { shownTime = sec; $('hud-time').textContent = '⏱ ' + TT.util.fmtTime(sec); }
+  }
+
+  // ---- running the story ---------------------------------------------------------------------------
+  async function challenge(ch) {
+    if (S.chDone[ch.id]) return;
+    const res = await ui.challenge.run(ch);
+    const gained = st.score(S, ch, res.wrong, res.revealed);
+    save(); hud();
+    if (gained) { TT.audio.sfx('star'); ui.toast('+' + gained + ' ⭐', 'star'); }
+  }
+
+  function chapterCard() {
+    const ch = C.chapters[S.chapter - 1];
+    TT.audio.sfx('chapter');
+    return ui.card({
+      tag: 'CHƯƠNG ' + S.chapter + ' / ' + C.chapters.length, cls: 'chapter-card', title: ch.title,
+      body: el('div', {}, el('div', { class: 'chapter-vi' }, ch.titleVi), el('h4', {}, 'Việc cần làm'),
+        el('ul', { class: 'goals' }, ch.goals.map(g => el('li', {}, '○ ' + g.text)))),
+      button: 'Bắt đầu điều tra ▸',
+    });
+  }
+
+  // Moving on to the next chapter: a quick review of words answered wrong, then the new chapter's card.
+  async function nextChapter(step) {
+    st.apply(S, C, step);
+    S.cur = null;
+    save(); hud(); world.refresh();
+    const again = st.review(S, C, 3);
+    if (again.length) {
+      await ui.card({ tag: 'ÔN NHANH', title: 'Ôn lại vài từ trước khi sang chương mới', body: el('p', {}, 'Đây là những từ bạn từng trả lời chưa đúng. Phần ôn này không tính sao.'), button: 'Bắt đầu ▸' });
+      for (const ch of again) {
+        ch.noStars = true;
+        const res = await ui.challenge.run(ch);
+        if (!res.wrong && !res.revealed) S.vocab[ch.words[0]].right++;
+      }
+      save();
+    }
+    if (store.available() && !store.setting('backupTold')) {
+      store.setSetting('backupTold', true);
+      await ui.card({ tag: 'MẸO', title: 'Tiến độ được lưu tự động', body: el('p', {}, 'Bạn có thể tắt game bất cứ lúc nào, lần sau mở lại sẽ chơi tiếp từ chỗ cũ. Để sao lưu hoặc mang sang máy khác, ở màn hình chính hãy bấm “Xuất tệp lưu”.'), button: 'Đã hiểu ▸' });
+    }
+    await chapterCard();
+  }
+
+  // resumed: this is the step the player was on when they last closed the game.
+  async function runStep(step, resumed) {
+    const kind = step[0];
+    if (kind === 'say') { st.apply(S, C, step); await ui.dialogue.say(step); }
+    else if (kind === 'nar') await ui.dialogue.narrate(step[1]);
+    else if (kind === 'clue') { if (st.apply(S, C, step) || resumed) { hud(); await ui.dialogue.clue(step[1]); } }
+    else if (kind === 'stmt') { if (st.apply(S, C, step)) ui.toast('Đã ghi lời khai vào sổ tay.', 'good'); }
+    else if (kind === 'flag') st.apply(S, C, step);
+    else if (kind === 'vocab') { if (st.apply(S, C, step) || resumed) await ui.dialogue.words(step.slice(1)); }
+    else if (kind === 'doc') await ui.dialogue.doc(step[1]);
+    else if (kind === 'ch') await challenge(step[1]);
+    else if (kind === 'lesson') {
+      const quick = C.lessons[step[1]].quick, fresh = st.apply(S, C, step);
+      if (quick ? !S.chDone[quick.id] : (fresh || resumed)) {
+        await ui.dialogue.lesson(step[1]);
+        if (quick) await challenge(quick);
+      }
+    }
+    else if (kind === 'chapter') await nextChapter(step);
+    else if (kind === 'finish') {
+      st.apply(S, C, step);
+      S.cur = null;
+      save();
+      TT.audio.sfx('chapter');
+      ui.clear(); busy = false;
+      showEnding();
+      return 'stop';
+    }
+  }
+
+  // Runs a list of steps. With a beat id the place is saved before every step, so closing the game
+  // in the middle of a conversation brings the player back to the same line.
+  async function runSeq(thing, beat, steps, from) {
+    busy = true; keys = {};
+    for (let i = from; i < steps.length; i++) {
+      if (beat) S.cur = { thing, beat, i };
+      save();
+      if (await runStep(steps[i], i === from && from > 0) === 'stop') return;
+      hud();
+    }
+    if (beat && thing[0] !== '@') st.finishBeat(S, { id: beat });
+    S.cur = null;
+    save();
+    ui.clear(); busy = false;
+    world.refresh(); hud();
+    await afterSeq();
+  }
+
+  // When every goal of the chapter is done, the chapter's closing scene starts by itself.
+  async function afterSeq() {
+    if (mode === 'play' && !S.finished && !S.cur && st.chapterDone(S, C)) await runSeq('@end', 'end' + S.chapter, C.chapters[S.chapter - 1].end, 0);
+  }
+
+  function stepsOf(cur) {
+    if (cur.thing === '@intro') return C.intro;
+    if (cur.thing === '@end') return cur.beat === 'end' + S.chapter ? C.chapters[S.chapter - 1].end : null;
+    const thing = C.things[cur.thing], beat = thing && (thing.beats || []).find(b => b.id === cur.beat);
+    return beat && !S.beats[beat.id] ? beat.steps : null;
+  }
+
+  async function interact(id) {
+    if (busy || mode !== 'play') return;
+    id = id || world.near();
+    const thing = id && C.things[id];
+    if (!thing) return;
+    TT.audio.sfx('click');
+    const beats = st.beatsFor(S, C, id);
+    let beat = beats[0] || null;
+    if (beats.length > 1) {
+      busy = true;
+      const who = thing.npc ? C.people[thing.npc] : { name: thing.label, look: ui.ctx.look };
+      beat = await ui.dialogue.choose(who, beats);
+      busy = false;
+      if (!beat) return;
+    }
+    if (beat) await runSeq(id, beat.id, beat.steps, 0);
+    else await runSeq(id, null, thing.idle || [], 0);
+  }
+
+  // ---- buttons at the bottom -----------------------------------------------------------------------
+  async function notebook(page) {
+    if (busy || mode !== 'play') return;
+    busy = true;
+    await ui.notebook.open(page);
+    busy = false; save();
+  }
+
+  async function hint() {
+    if (busy || mode !== 'play') return;
+    busy = true;
+    const goals = st.goals(S, C), i = goals.findIndex(g => !g.done);
+    if (i < 0 || !goals[i].hints.length) ui.toast('Hiện chưa có gợi ý nào.', '');
+    else {
+      const level = S.hintAt[S.chapter + ':' + i] || 0, more = level < goals[i].hints.length;
+      const text = more ? 'Gợi ý ' + (level + 1) + ' sẽ trừ ' + (level ? 10 : 5) + ' ⭐ của bạn.' + (level ? '' : ' Nếu vẫn chưa ra, gợi ý thứ hai rõ hơn sẽ trừ 10 ⭐.') : 'Bạn đã mở hết gợi ý cho việc này. Xem lại không mất sao.';
+      if (await ui.confirm('💡 Xem gợi ý?', 'Việc cần làm: “' + goals[i].text + '”. ' + text, 'Xem gợi ý', 'Thôi')) {
+        const h = st.hint(S, C);
+        save(); hud();
+        await ui.card({ tag: 'GỢI Ý ' + h.level, cls: 'hint-card', body: el('p', {}, h.text), extra: h.cost ? el('span', { class: 'muted' }, '−' + h.cost + ' ⭐') : null, button: 'Đã hiểu ▸' });
+      }
+    }
+    busy = false;
+  }
+
+  function toggleMute() {
+    const m = !TT.audio.muted();
+    store.setSetting('mute', m); TT.audio.setMute(m);
+    hud();
+  }
+
+  async function menu() {
+    if (busy || mode !== 'play') return;
+    busy = true; save();
+    const pick = await new Promise(resolve => {
+      ui.clear();
+      const end = v => { off(); ui.clear(); resolve(v); };
+      const item = (id, label, cls) => el('button', { class: 'btn big ' + (cls || ''), 'data-menu': id, onclick: () => end(id) }, label);
+      ui.layer().className = 'dim';
+      ui.layer().appendChild(el('div', { class: 'card menu' }, el('h2', {}, '☰ Tạm dừng'),
+        el('p', { class: 'muted' }, 'Tiến độ của bạn đã được lưu tự động. Bạn có thể tắt game bất cứ lúc nào.'),
+        item('resume', '▸ Chơi tiếp', 'primary'), item('notebook', '📓 Sổ tay thám tử'), item('settings', '⚙ Cài đặt'),
+        item('export', '⬇ Xuất tệp lưu'), item('exit', '⏏ Về màn hình chính')));
+      const off = ui.onKey(e => { if (e.key === 'Escape') end('resume'); });
+    });
+    if (pick === 'settings') { await ui.screens.settings(); hud(); }
+    busy = false;
+    if (pick === 'notebook') notebook();
+    else if (pick === 'export') exportSave();
+    else if (pick === 'exit') { save(); showTitle(); }
+  }
+
+  function exportSave() {
+    save();
+    ui.download(ui.screens.saveName(profile), store.exportProfile(profile.id));
+    ui.toast('Đã xuất tệp lưu.', 'good');
+  }
+
+  // ---- pages ---------------------------------------------------------------------------------------
+  function showTitle() {
+    mode = 'title'; world = null; S = null; busy = false; keys = {};
+    ui.clear();
+    ui.screens.title({
+      play: showCases,
+      create: () => ui.screens.newProfile(showCases, showTitle),
+      settings: () => ui.screens.settings(),
+    });
+  }
+
+  function showCases(p) {
+    profile = p;
+    ui.screens.cases(p, {
+      open: openCase,
+      replay: id => { store.putCase(p.id, id, st.newCase(TT.cases[id])); openCase(id); },
+      back: showTitle,
+    });
+  }
+
+  function setCtx() {
+    ui.ctx = { C, S, name: profile.name, look: C.playerLooks[profile.avatar === 'girl' ? 'girl' : 'boy'], changed: save };
+  }
+
+  function openCase(id) {
+    C = TT.cases[id];
+    const saved = st.repair(store.getCase(profile.id, id), C);
+    S = saved || st.newCase(C);
+    if (!saved) store.putCase(profile.id, id, S);
+    setCtx();
+    if (S.finished) return showEnding();
+    if (saved && (S.flags.intro || S.cur)) ui.screens.welcome(profile, C, S, startPlay);
+    else startPlay();
+  }
+
+  function showEnding() {
+    mode = 'title'; world = null;
+    setCtx();
+    ui.screens.ending(profile, C, S, {
+      home: showTitle,
+      notebook: () => ui.notebook.open('words'),
+      save: exportSave,
+      replay: () => { store.putCase(profile.id, C.id, st.newCase(C)); openCase(C.id); },
+    });
+  }
+
+  async function startPlay() {
+    ui.screens.hide(); ui.clear();
+    mode = 'play'; busy = true; keys = {}; shownTime = -1;
+    world = TT.world.create($('world'), C, {
+      visible: thing => st.check(S, thing.when),
+      marker: id => st.beatsFor(S, C, id).length > 0,
+    });
+    world.setLook(ui.ctx.look);
+    world.enter(S.room, S.x, S.y, S.dir);
+    hud();
+    const steps = S.cur && stepsOf(S.cur);
+    if (steps) return runSeq(S.cur.thing, S.cur.beat, steps, Math.min(S.cur.i, steps.length));
+    S.cur = null;
+    if (!S.flags.intro) { await chapterCard(); return runSeq('@intro', '@intro', C.intro, 0); }
+    busy = false;
+    await afterSeq();
+  }
+
+  // ---- the loop ------------------------------------------------------------------------------------
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const dt = Math.min((t - last) / 1000, 0.1);
+    last = t;
+    if (mode !== 'play' || !world) return;
+    S.time += dt; clock();
+    const still = busy || ui.keyBusy();
+    const door = world.update(dt, still ? { dx: 0, dy: 0 } : { dx: (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy: (keys.down ? 1 : 0) - (keys.up ? 1 : 0) });
+    if (door) {
+      world.enter(door.to, door.tx + 0.5, door.ty + 0.5);
+      TT.audio.sfx('door');
+      save(); hud();
+    }
+    world.draw(t);
+    sinceSave += dt;
+    if (sinceSave > 10) save();
+  }
+
+  function fit() {
+    const k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    $('stage').style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+  }
+
+  function boot() {
+    let storage = null;
+    try { storage = window.localStorage; } catch (e) { /* blocked: the game runs from memory */ }
+    store.init(storage);
+    TT.audio.setMute(!!store.setting('mute'));
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('blur', () => { keys = {}; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+    window.addEventListener('pagehide', save);
+
+    document.addEventListener('keydown', e => {
+      if (e.ttHandled || mode !== 'play' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (MOVE[k]) { keys[MOVE[k]] = true; e.preventDefault(); return; }
+      if (busy || e.repeat) return;
+      if (k === 'e' || k === ' ' || k === 'Enter') { e.preventDefault(); interact(); }
+      else if (k === 'n') notebook();
+      else if (k === 'h') hint();
+      else if (k === 'Escape') menu();
+    });
+    document.addEventListener('keyup', e => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (MOVE[k]) keys[MOVE[k]] = false;
+    });
+
+    $('btn-notebook').addEventListener('click', e => { e.currentTarget.blur(); notebook(); });
+    $('btn-hint').addEventListener('click', e => { e.currentTarget.blur(); hint(); });
+    $('btn-mute').addEventListener('click', e => { e.currentTarget.blur(); toggleMute(); });
+    $('btn-menu').addEventListener('click', e => { e.currentTarget.blur(); menu(); });
+
+    showTitle();
+    requestAnimationFrame(frame);
+  }
+
+  TT.game = {
+    boot,
+    // For the end-to-end test: lets a script stand in for walking.
+    test: {
+      state: () => S, busy: () => busy, near: () => (world ? world.near() : null), pos: () => (world ? world.pos() : null),
+      use: id => interact(id),
+      warp(room, x, y) { world.enter(room, x, y); hud(); },
+    },
+  };
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  }
+})();

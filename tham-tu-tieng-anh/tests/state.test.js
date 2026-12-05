@@ -142,3 +142,55 @@ test('review builds one question per word answered wrong, once', () => {
 test('challenges walks every challenge in the case', () => {
   assert.deepStrictEqual(st.challenges(fixture()).map(c => c.id), ['c1']);
 });
+
+// ---- repair: a save that came from a file may be damaged ------------------------------------------
+const C = Object.assign(fixture(), { rooms: { r1: {} }, start: { room: 'r1', x: 5, y: 4 } });
+test('repair keeps a healthy save unchanged', () => {
+  const S = st.newCase(C);
+  S.clues.push(Object.keys(C.clues)[0]); S.stars = 42; S.cur = { thing: '@intro', beat: '@intro', i: 3 };
+  const before = JSON.stringify(S);
+  assert.strictEqual(st.repair(S, C), S);
+  assert.strictEqual(JSON.stringify(S), before);
+});
+
+test('repair rejects what is not a save of this case', () => {
+  assert.strictEqual(st.repair(null, C), null);
+  assert.strictEqual(st.repair('hello', C), null);
+  assert.strictEqual(st.repair([], C), null);
+  assert.strictEqual(st.repair({ v: 1, caseId: 'other' }, C), null);
+  assert.strictEqual(st.repair({ v: 99, caseId: C.id }, C), null);
+});
+
+test('repair fills in missing or wrong parts so the game can run', () => {
+  const S = st.repair({ v: 1, caseId: C.id, chapter: 99, room: 'nowhere', x: 'a', clues: ['nope', Object.keys(C.clues)[0], 7], stars: -5, time: 'x', vocab: { zzz: 1, [Object.keys(C.vocab)[0]]: { right: 'a', wrong: 2 } }, cur: { thing: 5 }, finished: 'yes' }, C);
+  assert.strictEqual(S.chapter, C.chapters.length);
+  assert.strictEqual(S.room, C.start.room);
+  assert.strictEqual(S.x, C.start.x);
+  assert.deepStrictEqual(S.clues, [Object.keys(C.clues)[0]]);
+  assert.deepStrictEqual(S.stmts, []);
+  assert.strictEqual(S.stars, 0);
+  assert.strictEqual(S.time, 0);
+  assert.deepStrictEqual(S.vocab, { [Object.keys(C.vocab)[0]]: { right: 0, wrong: 2 } });
+  assert.strictEqual(S.cur, null);
+  assert.strictEqual(S.finished, true);
+  assert.deepStrictEqual(S.flags, {});
+  // and the repaired save works with the rules
+  assert.ok(Array.isArray(st.goals(S, C)));
+  assert.ok(st.recap(S, C).title);
+});
+
+test('repair puts a player standing outside the room back at the start', () => {
+  const S = st.newCase(C);
+  S.x = 500; S.y = -3;
+  st.repair(S, C);
+  assert.strictEqual(S.x, C.start.x);
+  assert.strictEqual(S.y, C.start.y);
+});
+
+test('challenges also counts the ones in the opening scene, so the top score can be reached', () => {
+  const K = fixture();
+  const without = st.challenges(K).length;
+  K.intro = [['nar', 'x'], ['ch', { id: 'intro1', type: 'mcq', q: '?', opts: [{ t: 'a', ok: true }] }]];
+  assert.strictEqual(st.challenges(K).length, without + 1);
+  assert.strictEqual(st.rank(st.newCase(K), K).max, (without + 1) * 10);
+});

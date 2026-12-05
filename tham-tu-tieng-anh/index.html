@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thám Tử Tiếng Anh</title>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="stage">
+  <div id="hud">
+    <div class="hud-left"><div id="hud-case"></div><div id="hud-chapter"></div></div>
+    <div class="hud-mid"><div class="hud-goal-tag">🎯 Việc cần làm <span id="hud-goal-n"></span></div><div id="hud-goal"></div></div>
+    <div class="hud-right"><div id="hud-room"></div><div class="hud-nums"><span id="hud-stars"></span><span id="hud-time"></span></div></div>
+  </div>
+  <canvas id="world" width="1280" height="576"></canvas>
+  <div id="bar">
+    <span class="bar-help">Đi: phím mũi tên hoặc W A S D &nbsp;·&nbsp; Nói chuyện / xem đồ vật: phím <b>E</b> hoặc phím cách</span>
+    <button class="btn" id="btn-notebook">📓 Sổ tay (N)</button>
+    <button class="btn" id="btn-hint">💡 Gợi ý (H)</button>
+    <button class="btn" id="btn-mute">🔊 Âm thanh</button>
+    <button class="btn" id="btn-menu">☰ Menu (Esc)</button>
+  </div>
+  <div id="screen"></div>
+  <div id="overlay"></div>
+  <div id="toasts"></div>
+</div>
+<noscript>Game cần bật JavaScript trong trình duyệt.</noscript>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/grader.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/ai.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/art/sprites.js"></script>
+<script src="js/art/portraits.js"></script>
+<script src="js/world/world.js"></script>
+<script src="js/ui/base.js"></script>
+<script src="js/ui/dialogue.js"></script>
+<script src="js/ui/challenges.js"></script>
+<script src="js/ui/notebook.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="cases/case1/data.js"></script>
+<script src="cases/case1/story.js"></script>
+<script src="cases/case1/art.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

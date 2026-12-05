@@ -111,6 +111,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       for (const b of C.things[id].beats || []) walk(b.steps);
       walk(C.things[id].idle);
     }
+    walk(C.intro);
     for (const ch of C.chapters) walk(ch.end);
     for (const id in C.lessons || {}) if (C.lessons[id].quick) out.push(C.lessons[id].quick);
     return out;
@@ -209,8 +210,35 @@ var TT = globalThis.TT = globalThis.TT || {};
     return tokens(C, text).filter(t => t.unknown).map(t => t.t);
   }
 
+  // A save read from storage or from a file may be damaged or hand-edited. Returns it made safe to play,
+  // or null when it is not a save of this case at all.
+  function repair(S, C) {
+    if (!S || typeof S !== 'object' || Array.isArray(S) || S.v !== 1 || S.caseId !== C.id) return null;
+    const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
+    const ids = (list, known) => (Array.isArray(list) ? list.filter((id, i) => typeof id === 'string' && known[id] && list.indexOf(id) === i) : []);
+    const n = C.chapters.length;
+    S.chapter = Number.isInteger(S.chapter) ? Math.min(Math.max(S.chapter, 1), n) : 1;
+    const inRoom = typeof S.x === 'number' && typeof S.y === 'number' && S.x >= 1 && S.x <= 19 && S.y >= 1 && S.y <= 8;
+    if (!(C.rooms && C.rooms[S.room]) || !inRoom) { S.room = C.start.room; S.x = C.start.x; S.y = C.start.y; }
+    if (!['up', 'down', 'left', 'right'].includes(S.dir)) S.dir = 'down';
+    for (const k of ['flags', 'met', 'beats', 'chDone', 'hintAt']) S[k] = obj(S[k]);
+    S.clues = ids(S.clues, C.clues); S.stmts = ids(S.stmts, C.statements || {}); S.lessons = ids(S.lessons, C.lessons || {});
+    const vocab = {}, old = obj(S.vocab);
+    for (const id in old) if (C.vocab[id] && old[id] && typeof old[id] === 'object') {
+      vocab[id] = { right: num(old[id].right), wrong: num(old[id].wrong) };
+      if (old[id].rev !== undefined) vocab[id].rev = num(old[id].rev);
+    }
+    S.vocab = vocab;
+    for (const k of ['stars', 'tries', 'firstTry', 'hints', 'time']) S[k] = num(S[k]);
+    const cur = S.cur;
+    S.cur = cur && typeof cur === 'object' && typeof cur.thing === 'string' && typeof cur.beat === 'string' && Number.isInteger(cur.i) && cur.i >= 0 ? { thing: cur.thing, beat: cur.beat, i: cur.i } : null;
+    S.finished = !!S.finished;
+    return S;
+  }
+
   TT.state = {
     newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
-    challenges, rank, review, parseDict, lookup, tokens, unknownWords,
+    challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair,
   };
 })();
