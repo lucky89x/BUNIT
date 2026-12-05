@@ -66,7 +66,8 @@ TT.ui = TT.ui || {};
   ui.english = function (text, cls) {
     const out = el('span', { class: 'en ' + (cls || '') });
     for (const tok of TT.state.tokens(ui.ctx.C, text)) {
-      if (tok.hit) out.appendChild(el('span', { class: 'w' + (tok.hit.core ? ' core' : ''), onclick: e => { e.stopPropagation(); showWord(e.target, tok.hit); } }, tok.t));
+      // Inside an answer button a click chooses the answer; the meaning still shows when the mouse rests on the word.
+      if (tok.hit) out.appendChild(el('span', { class: 'w' + (tok.hit.core ? ' core' : ''), title: tok.hit.vi, onclick: e => { if (e.target.closest('button')) return; e.stopPropagation(); showWord(e.target, tok.hit); } }, tok.t));
       else out.appendChild(document.createTextNode(tok.t));
     }
     return out;

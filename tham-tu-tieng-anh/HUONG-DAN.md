@@ -1,0 +1,86 @@
+# Thám Tử Tiếng Anh — Hướng dẫn sử dụng
+
+Game học tiếng Anh kiểu thám tử phá án cho học sinh THCS (lớp 6–9, bám chương trình Global Success).
+Bản này có **Vụ án 1: The Missing Trophy (Chiếc cúp biến mất)** — trình độ lớp 6, chơi khoảng 60 phút.
+
+## 1. Cách mở game
+
+1. Giải nén thư mục `tham-tu-tieng-anh` ra máy (để ở đâu cũng được, ví dụ Desktop).
+2. **Bấm đúp vào tệp `index.html`**. Game mở trong trình duyệt (Chrome, Edge, Cốc Cốc hoặc Firefox đều được).
+3. Bấm phím **F11** để chơi toàn màn hình cho đẹp.
+
+Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `index.html` ra khỏi thư mục — nó cần các thư mục `js`, `css`, `cases` nằm bên cạnh.
+
+## 2. Cách chơi
+
+| Việc | Phím |
+|---|---|
+| Đi lại | Phím mũi tên hoặc W A S D |
+| Nói chuyện với người / xem đồ vật (khi hiện nhãn có chữ **E**) | E hoặc phím cách |
+| Sang câu tiếp theo | Enter, phím cách, hoặc bấm nút “Tiếp” |
+| Mở sổ tay thám tử | N |
+| Xin gợi ý (bị trừ sao) | H |
+| Tạm dừng / menu | Esc |
+
+- Dấu **!** màu vàng trên đầu người hoặc đồ vật nghĩa là ở đó đang có việc để làm.
+- **Bấm vào bất kỳ từ tiếng Anh nào** trong lời thoại để xem nghĩa. Từ có gạch chấm vàng là từ khoá của vụ án, sẽ được lưu vào sổ tay.
+- Nút **Dịch** hiện nghĩa tiếng Việt của cả câu. Nút 🔊 đọc câu tiếng Anh.
+- Trả lời sai không bị “thua”: game giải thích bằng tiếng Việt vì sao sai và cho làm lại. Đúng ngay lần đầu được 10 sao, sai một lần còn 6, sai hai lần còn 3. Sai ba lần game cho xem đáp án (được 1 sao).
+- **Sổ tay** lưu manh mối, lời khai của nghi phạm, từ mới, các mẫu câu đã học và phần tóm tắt vụ án.
+
+## 3. Lưu tiến độ
+
+- Game **tự động lưu** sau mỗi câu thoại. Tắt trình duyệt lúc nào cũng được; lần sau mở lại, chọn hồ sơ rồi bấm “Điều tra tiếp” — game hiện **tóm tắt vụ án đến giờ** rồi đưa về đúng chỗ đang chơi dở.
+- Mỗi học sinh tạo một **hồ sơ** riêng (nhiều em dùng chung một máy được).
+- Tiến độ lưu trong trình duyệt của máy đó. Vì vậy:
+  - Luôn mở game bằng **cùng một trình duyệt**, và nên **giữ nguyên chỗ để thư mục game**: đổi trình duyệt thì không thấy tiến độ cũ; đổi chỗ thư mục thì một số trình duyệt (như Firefox) cũng coi như game mới.
+  - Xoá “dữ liệu duyệt web” sẽ làm mất tiến độ.
+  - Muốn chắc chắn, hoặc muốn chuyển sang máy khác: ở màn hình chính bấm **“Xuất tệp lưu”** để lưu ra một tệp `.json`; sang máy mới bấm **“Nhập tệp lưu”** và chọn tệp đó.
+- Nếu màn hình chính hiện cảnh báo “Trình duyệt này không cho game lưu dữ liệu” thì trình duyệt đang chặn lưu trữ (thường do chế độ ẩn danh). Hãy mở bằng cửa sổ thường.
+
+## 4. Giọng đọc tiếng Anh
+
+Game dùng giọng đọc có sẵn của máy tính. Windows 10/11 và máy Mac thường có sẵn giọng tiếng Anh. Nếu máy không có, các nút 🔊 tự ẩn đi và phần “nghe và chọn” sẽ hiện chữ để đọc — game vẫn chơi được đầy đủ.
+
+## 5. Gõ tiếng Anh và Unikey
+
+Một số thử thách yêu cầu gõ từ hoặc câu tiếng Anh. Nếu Unikey đang ở chế độ tiếng Việt, chữ gõ ra có thể bị thêm dấu (ví dụ “was” thành “ưas”). Game nhận ra việc này, nhắc học sinh tắt bộ gõ (thường là Ctrl + Shift hoặc Alt + Z) và **không tính là trả lời sai**.
+
+## 6. Chấm câu tự viết bằng AI (tuỳ chọn)
+
+Trong vụ án có 5 thử thách “Tự viết câu”. Game chấm theo hai bước:
+
+1. **Chấm ngay trên máy** theo các đáp án có sẵn (chấp nhận viết hoa/thường, `wasn't` = `was not`, `5` = `five`…). Không cần mạng.
+2. Nếu câu của học sinh **khác** đáp án có sẵn và máy **có mạng + đã cài khoá AI**, game gửi câu đó cho AI Gemini của Google để chấm và nhận xét bằng tiếng Việt.
+
+Nếu không có khoá, không có mạng hoặc AI gặp lỗi, game chuyển sang cho học sinh xếp các từ thành câu mẫu, và **không tính là sai**.
+
+**Cách cài khoá** (phụ huynh hoặc giáo viên làm một lần trên mỗi máy):
+
+1. Vào `aistudio.google.com`, đăng nhập tài khoản Google, chọn **Get API key** → **Create API key**, rồi sao chép khoá.
+2. Mở game → **Cài đặt** → dán khoá vào ô → bấm **“Lưu và kiểm tra kết nối”**. Thấy dòng “✔ Kết nối tốt” là xong.
+
+Lưu ý:
+
+- Khoá chỉ lưu trên máy đó, **không nằm trong tệp lưu xuất ra** và không nằm trong mã nguồn game.
+- Game chỉ gửi cho Google **đề bài (kèm một câu mô tả tình huống trong vụ án) và câu học sinh gõ**; không gửi tên hồ sơ hay thông tin nào khác.
+- Gói miễn phí của Google AI Studio có giới hạn số lượt gọi mỗi ngày; với 5 câu mỗi vụ án thì rất khó chạm giới hạn.
+- Ai dùng được máy đó cũng dùng được khoá đã lưu. Muốn gỡ: vào Cài đặt, xoá trắng ô khoá rồi bấm “Lưu và kiểm tra kết nối”.
+
+## 7. Dành cho giáo viên
+
+- Tệp **`tu-vung-vu-an-1.md`** liệt kê toàn bộ 60 từ khoá, 8 mẫu câu và số lượng thử thách của vụ án, để thầy cô rà soát và đối chiếu với sách giáo khoa.
+- Nội dung vụ án nằm trong hai tệp văn bản, sửa được bằng Notepad:
+  - `cases/case1/data.js`: phòng, nhân vật, manh mối, tài liệu, từ vựng, bài học, từ điển.
+  - `cases/case1/story.js`: lời thoại, thử thách, mục tiêu từng chương.
+- Sau khi sửa nội dung, nếu máy có cài Node.js thì chạy `npm test` trong thư mục game để kiểm tra (ví dụ: từ tiếng Anh nào chưa có nghĩa, thử thách nào thiếu lời giải thích). Chạy `node tools/wordlist.js` để tạo lại danh sách từ vựng.
+
+## 8. Gặp sự cố
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Mở `index.html` chỉ thấy trang trắng | Kiểm tra đã giải nén đủ cả thư mục chưa; thử trình duyệt Chrome hoặc Edge bản mới. |
+| Nhân vật không đi | Bấm chuột vào vùng game một lần rồi thử lại; kiểm tra đang không mở hội thoại hay sổ tay. |
+| Không có tiếng | Xem nút “Âm thanh” ở góc dưới có đang tắt không; kiểm tra loa máy. |
+| Mất hồ sơ | Xem mục 3: có thể đã đổi trình duyệt, đổi chỗ thư mục hoặc xoá dữ liệu duyệt web. Dùng “Nhập tệp lưu” nếu đã từng xuất. |
+| AI báo “Khoá API không đúng” | Tạo khoá mới ở aistudio.google.com rồi dán lại trong Cài đặt. |

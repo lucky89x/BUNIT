@@ -103,6 +103,8 @@ test('every English word the player can meet has a meaning', () => {
   const texts = [];
   const add = (where, s) => { if (s && !VI.test(s)) texts.push([where, s]); };
   for (const { where, s } of allSteps) if (s[0] === 'say') add(where, s[2]);
+  for (const id in C.things) for (const b of C.things[id].beats || []) add('beat title ' + b.id, b.title);
+  for (const id in C.clues) add('clue where ' + id, C.clues[id].where);
   for (const id in C.statements) add('stmt ' + id, C.statements[id].en);
   for (const id in C.clues) { add('clue ' + id, C.clues[id].en); add('clue ' + id, C.clues[id].desc); }
   for (const id in C.vocab) add('vocab ' + id, C.vocab[id].ex);
