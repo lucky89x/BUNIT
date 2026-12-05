@@ -1,0 +1,10 @@
+{
+  "name": "tham-tu-tieng-anh",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "e2e": "node tests/e2e.js"
+  }
+}
