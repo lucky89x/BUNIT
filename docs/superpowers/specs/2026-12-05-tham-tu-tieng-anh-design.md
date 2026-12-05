@@ -147,7 +147,7 @@ do đi lại; game chỉ hiện "Việc cần làm" để không bị lạc. Ch�
 | 2. Thẩm vấn | Gặp nhân chứng, chọn đúng câu hỏi để lấy lời khai | Câu hỏi Wh-, hiện tại đơn, quá khứ đơn |
 | 3. Chứng cứ | Tìm và đọc giấy tờ: thông báo, tin nhắn, thời khoá biểu, hoá đơn | Đọc hiểu, giờ giấc, mô tả người |
 | 4. Lập luận | Đối chiếu lời khai với chứng cứ, tìm chỗ mâu thuẫn, xếp dòng thời gian | Đọc hiểu kỹ, từ nối, thì của động từ |
-| 5. Kết án | Chọn thủ phạm, đưa chứng cứ, hoàn thành báo cáo vụ án | Sắp xếp câu, điền từ, viết câu hoàn chỉnh |
+| 5. Kết án | Chọn thủ phạm, đưa chứng cứ, hoàn thành báo cáo vụ án | Xếp từ thành câu hoàn chỉnh, điền từ |
 
 ### 6.4 Các dạng thử thách tiếng Anh
 
@@ -163,6 +163,12 @@ Mỗi thử thách phải gắn với một việc của thám tử, không đ�
 8. **Nghe và chọn:** nghe một câu, chọn nội dung đúng. Nếu máy không có giọng
    đọc tiếng Anh thì dạng này tự chuyển thành đọc.
 9. **Báo cáo kết án:** hoàn thành đoạn báo cáo ngắn bằng các câu đã học.
+
+*Quyết định của người thiết kế:* không có dạng tự gõ cả câu. Câu hoàn chỉnh
+được dựng bằng cách xếp các ô từ; chỉ gõ tay với từ đơn. Lý do: không có AI
+để chấm, mà chấm sai một câu đúng thì phản giáo dục. Ở ô gõ từ, nếu bộ gõ
+tiếng Việt (Unikey) làm chữ bị thêm dấu thì game nhắc tắt bộ gõ, không tính
+là trả lời sai.
 
 ### 6.5 Phần dạy học bằng tiếng Việt
 
@@ -197,6 +203,13 @@ Mỗi thử thách phải gắn với một việc của thám tử, không đ�
   và **Nhập tệp lưu** để sao lưu hoặc chuyển sang máy khác.
 - Mở lại vụ đang dở: hiện màn tóm tắt, rồi đặt người chơi đúng phòng và đúng
   bước đang dừng.
+
+*Quyết định của người thiết kế:* giả định game chơi trên máy ở nhà, dùng một
+trình duyệt quen. Lưu trong trình duyệt là cách chính. Để phòng trường hợp
+máy dùng chung hoặc phòng máy tự xoá dữ liệu: nút "Nhập tệp lưu" nằm ngay màn
+mở đầu, và cuối mỗi chương game nhắc nhẹ một lần "Xuất tệp lưu để sao lưu"
+(bỏ qua được). Nếu game nhận ra trình duyệt không lưu được thì báo rõ cho
+người chơi ngay từ màn mở đầu.
 
 ## 7. Vụ án 1: The Missing Trophy (Chiếc cúp biến mất)
 
@@ -257,6 +270,10 @@ dùng hoặc giáo viên rà lại.
 - Màn hình máy tính từ 1280×720 trở lên; tự co giãn theo cửa sổ.
 - Toàn bộ nội dung một vụ án (truyện, phòng, nhân vật, manh mối, thử thách,
   từ vựng, bài học) là dữ liệu tách khỏi bộ khung.
+- *Quyết định của người thiết kế:* các vụ án sau do người biết lập trình (hoặc
+  AI) viết, không phải giáo viên tự soạn. Vì vậy bản đầu không cần công cụ
+  soạn vụ án hay tài liệu hướng dẫn soạn; vụ mới có bối cảnh mới thì được
+  viết thêm phần vẽ riêng cho vụ đó.
 - Tệp lưu có số phiên bản để bản game sau vẫn đọc được tệp lưu cũ.
 - Giao diện tiếng Việt có dấu đầy đủ.
 
