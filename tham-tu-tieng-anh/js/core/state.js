@@ -180,7 +180,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   function tokens(C, text) {
     const idx = index(C);
     const names = new Set((C.names || []).map(n => n.toLowerCase()));
-    const parts = String(text).match(/[A-Za-z]+(?:['’][A-Za-z]+)*|[^A-Za-z]+/g) || [];
+    const parts = String(text).match(/[ap]\.m\.|[A-Za-z]+(?:['’][A-Za-z]+)*|[^A-Za-z]+/g) || [];
     const out = [];
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
@@ -197,7 +197,8 @@ var TT = globalThis.TT = globalThis.TT || {};
         }
       }
       if (joined) { out.push(joined); continue; }
-      if (names.has(p.toLowerCase())) { out.push({ t: p }); continue; }
+      if (/^[ap]\.m\.$/.test(p)) { out.push(idx[p] ? { t: p, hit: idx[p] } : { t: p }); continue; }
+      if (names.has(p.replace(/['’]s$/, '').toLowerCase())) { out.push({ t: p }); continue; }
       const hit = lookup(C, p);
       out.push(hit ? { t: p, hit } : { t: p, unknown: true });
     }
