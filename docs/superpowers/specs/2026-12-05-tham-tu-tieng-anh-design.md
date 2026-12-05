@@ -1,6 +1,6 @@
 # Thám Tử Tiếng Anh — bản thiết kế
 
-Ngày: 05/12/2026 · Trạng thái: chờ duyệt
+Ngày: 05/12/2026 · Trạng thái: đã duyệt (kèm bổ sung chấm câu bằng AI)
 
 ## 1. Mục đích
 
@@ -37,7 +37,8 @@ giải trí.
 - Vụ án cho lớp 7, 8, 9 (chỉ hiện ô "Sắp ra mắt" ở màn chọn vụ án).
 - Chơi qua mạng, tài khoản, bảng điểm chung, trang quản lý cho giáo viên.
 - Điện thoại, máy tính bảng, màn hình cảm ứng.
-- Gọi AI hay dịch vụ bên ngoài.
+- Gọi dịch vụ bên ngoài, trừ việc chấm câu tự viết bằng AI (mục 6.4), là phần
+  tuỳ chọn.
 - Ứng dụng "Chuyển text thành giọng nói" đang có trong kho mã: không đụng tới.
 
 **Điều phải tránh (dù chạy được vẫn coi là hỏng)**
@@ -164,11 +165,27 @@ Mỗi thử thách phải gắn với một việc của thám tử, không đ�
    đọc tiếng Anh thì dạng này tự chuyển thành đọc.
 9. **Báo cáo kết án:** hoàn thành đoạn báo cáo ngắn bằng các câu đã học.
 
-*Quyết định của người thiết kế:* không có dạng tự gõ cả câu. Câu hoàn chỉnh
-được dựng bằng cách xếp các ô từ; chỉ gõ tay với từ đơn. Lý do: không có AI
-để chấm, mà chấm sai một câu đúng thì phản giáo dục. Ở ô gõ từ, nếu bộ gõ
-tiếng Việt (Unikey) làm chữ bị thêm dấu thì game nhắc tắt bộ gõ, không tính
-là trả lời sai.
+10. **Tự viết câu** (người dùng yêu cầu bổ sung): người chơi gõ cả một câu
+    tiếng Anh, ví dụ viết câu hỏi cho nhân chứng hoặc một câu trong báo cáo.
+    Chấm theo hai tầng:
+    - *Không cần mạng:* so với danh sách các cách viết đúng soạn sẵn cho câu
+      đó (bỏ qua hoa thường, dấu câu, khoảng trắng thừa, dạng viết tắt như
+      don't / do not). Khớp thì chấm đúng ngay.
+    - *Khi có mạng và đã nhập khoá API:* câu không khớp sẵn được gửi cho AI
+      Gemini (Google AI Studio) chấm. AI trả về: đúng hay sai, câu sửa lại,
+      nhận xét ngắn bằng tiếng Việt. Câu đúng ngữ pháp nhưng lạc ý vụ án thì
+      tính là chưa đạt và nói rõ vì sao.
+    - *Không có mạng, chưa có khoá, hoặc AI lỗi:* không chấm là sai. Game hiện
+      câu mẫu và cho người chơi xếp lại câu đó bằng ô từ.
+
+    Khoá API nhập một lần trong phần Cài đặt (dành cho phụ huynh hoặc giáo
+    viên), chỉ lưu trên máy đó, không nằm trong mã game và không nằm trong
+    tệp lưu xuất ra. Có nút "Kiểm tra kết nối". Game tự hỏi dịch vụ danh sách
+    mô hình đang dùng được để chọn, không ghi cứng tên mô hình. Chỉ câu người
+    chơi gõ và đề bài được gửi đi; không gửi tên hay tiến độ.
+
+Ở mọi ô gõ, nếu bộ gõ tiếng Việt (Unikey) làm chữ bị thêm dấu thì game nhắc
+tắt bộ gõ, không tính là trả lời sai.
 
 ### 6.5 Phần dạy học bằng tiếng Việt
 
@@ -264,9 +281,11 @@ dùng hoặc giáo viên rà lại.
 - Game nằm trong thư mục riêng `tham-tu-tieng-anh/` ở gốc kho mã, tách hẳn
   ứng dụng đang có.
 - Bấm đúp `index.html` là chơi, trên Chrome, Edge, Cốc Cốc và Firefox bản
-  hiện hành, ở Windows. Không cần cài đặt, không cần máy chủ, không cần mạng.
+  hiện hành, ở Windows. Không cần cài đặt, không cần máy chủ, không cần mạng (riêng phần chấm bằng AI
+  là tuỳ chọn và cần mạng).
   Điều này nghĩa là không được dùng thứ gì chỉ chạy khi có máy chủ.
-- Không phụ thuộc thư viện tải từ mạng.
+- Không phụ thuộc thư viện tải từ mạng. Lần gọi mạng duy nhất là tới dịch vụ
+  Gemini khi chấm câu tự viết.
 - Màn hình máy tính từ 1280×720 trở lên; tự co giãn theo cửa sổ.
 - Toàn bộ nội dung một vụ án (truyện, phòng, nhân vật, manh mối, thử thách,
   từ vựng, bài học) là dữ liệu tách khỏi bộ khung.
@@ -284,6 +303,8 @@ dùng hoặc giáo viên rà lại.
   nhắc tới đều tồn tại; vụ án phá được từ đầu đến cuối).
 - Chạy thử tự động trong trình duyệt thật: mở bằng bấm đúp (không máy chủ),
   chơi hết vụ án, tắt giữa chừng rồi mở lại đúng chỗ.
+- Phần chấm bằng AI được kiểm tra với dịch vụ giả lập (đúng, sai, mất mạng,
+  khoá sai); chưa thử được với khoá thật trong lúc làm.
 - Rà nội dung tiếng Anh: đúng ngữ pháp, đúng nghĩa, đúng mức lớp 6.
 
 ## 11. Để người làm tự quyết
