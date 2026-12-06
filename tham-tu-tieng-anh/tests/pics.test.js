@@ -44,3 +44,36 @@ test('every picture the list names is in the game folder', () => {
   const files = [].concat(Object.values(listed.people), Object.values(listed.portraits), Object.values(listed.props)).map(e => (typeof e === 'string' ? e : e.file));
   for (const f of files) assert.ok(fs.existsSync(path.join(root, f)), f + ' is missing');
 });
+
+// layout(entry, prop, T, picture width, picture height) -> { boxes: [{x, y, w, h}], rise }
+const T = 64;
+test('a prop picture stands on the front edge of its floor space and keeps its shape', () => {
+  const L = P.layout({}, { x: 5, y: 3, w: 2, h: 1 }, T, 200, 100);
+  assert.deepStrictEqual(L.boxes, [{ x: 256, y: 160, w: 128, h: 64 }]);
+  assert.strictEqual(L.rise, 0);
+});
+test('scale makes it wider and taller; rise is how far it pokes above its floor space', () => {
+  const L = P.layout({ scale: 1.5 }, { x: 5, y: 3, w: 1, h: 1 }, T, 100, 200);
+  assert.deepStrictEqual(L.boxes, [{ x: 272, y: 32, w: 96, h: 192 }]);
+  assert.strictEqual(L.rise, 128);
+});
+test('maxh caps the height (in tiles) and narrows the picture to keep its shape', () => {
+  const L = P.layout({ maxh: 2 }, { x: 5, y: 3, w: 2, h: 1 }, T, 100, 200);
+  assert.deepStrictEqual(L.boxes, [{ x: 288, y: 96, w: 64, h: 128 }]);
+});
+test('repeat puts copies side by side to fill a long space', () => {
+  const L = P.layout({ maxh: 1, repeat: true }, { x: 5, y: 3, w: 4, h: 1 }, T, 100, 100);
+  assert.strictEqual(L.boxes.length, 4);
+  assert.deepStrictEqual(L.boxes.map(b => b.x), [192, 256, 320, 384]);
+  assert.ok(L.boxes.every(b => b.w === 64 && b.h === 64 && b.y === 160));
+});
+test('a space deeper than wide (along a side wall) gets one copy per tile, back ones first', () => {
+  const L = P.layout({ stack: true }, { x: 5, y: 3, w: 1, h: 3 }, T, 100, 150);
+  assert.deepStrictEqual(L.boxes.map(b => b.y + b.h), [160, 224, 288]);
+  assert.ok(L.boxes.every(b => b.w === 64 && b.h === 96 && b.x === 288));
+  assert.strictEqual(L.rise, 32);
+});
+test('drop moves the picture down; fit rect fills the space exactly', () => {
+  assert.strictEqual(P.layout({ drop: 6 }, { x: 5, y: 3, w: 2, h: 1 }, T, 200, 100).boxes[0].y, 166);
+  assert.deepStrictEqual(P.layout({ fit: 'rect' }, { x: 5, y: 3, w: 2, h: 1 }, T, 10, 90).boxes, [{ x: 256, y: 160, w: 128, h: 64 }]);
+});

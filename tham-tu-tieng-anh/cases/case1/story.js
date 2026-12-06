@@ -327,7 +327,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     ],
   };
   T.table = {
-    room: 'trophy', x: 4.5, y: 4.6, prop: 'table', w: 2.6, h: 1.3, label: 'Cái bàn',
+    room: 'trophy', x: 4.5, y: 4.6, prop: 'phototable', w: 2.6, h: 1.3, label: 'Cái bàn',
     beats: [
       { id: 'table_look', steps: [
         nar('Trên bàn là những cuốn album ảnh của trường. Bạn cúi xuống nhìn gầm bàn.'),

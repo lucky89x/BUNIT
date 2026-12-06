@@ -24,6 +24,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const moodCell = (mood, cells) => (cells >= 5 ? Math.max(0, MOODS.indexOf(mood)) : 0);
 
   const pics = { people: {}, portraits: {}, props: {} };
+  let version = 0;                                            // goes up each time a picture arrives
   const entry = e => (typeof e === 'string' ? { file: e } : Object.assign({}, e));
 
   // Called by hinh-anh/danh-sach.js. Pictures start loading at once; each is used as soon as it has loaded.
@@ -34,7 +35,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         pics[kind][id] = e;
         if (typeof Image === 'undefined') continue;
         const img = new Image();
-        img.onload = () => { e.img = img; };
+        img.onload = () => { e.img = img; version++; };
         img.onerror = () => { delete pics[kind][id]; };       // a missing file: keep drawing it in code
         img.src = e.file;
       }
@@ -72,16 +73,38 @@ var TT = globalThis.TT = globalThis.TT || {};
     c.restore();
   }
 
-  function drawProp(c, e, p, T) {
-    const img = e.img, w = p.w * T, h = p.h * T, x = p.x * T - w / 2, y = p.y * T - h / 2;
-    c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    if (e.fit === 'rect') c.drawImage(img, x, y, w, h);         // flat things fill their floor or wall space
-    else {
-      const dw = w * (e.scale || 1), dh = dw * img.height / img.width;
-      c.drawImage(img, x + (w - dw) / 2, y + h - dh + (e.drop || 0), dw, dh);
-      if (TT.art && TT.art.tall) TT.art.tall[p.k] = Math.max(0, dh - h);   // markers float above the picture
+  // Where a prop picture goes. It stands on the front edge of its floor space, as wide as the space
+  // (times scale) and as tall as its own shape makes it, but no taller than maxh tiles.
+  //   repeat: copies side by side fill a long space (lockers, benches, windows)
+  //   stack:  a space deeper than wide (along a side wall) gets one copy per tile, back ones first
+  //   drop:   moves it down by that many pixels; fit 'rect': fills the space exactly (flat things)
+  // Returns the boxes to draw, back to front, and how far the picture rises above its floor space.
+  function layout(e, p, T, iw, ih) {
+    const W = p.w * T, H = p.h * T, left = p.x * T - W / 2, top = p.y * T - H / 2, ratio = ih / iw;
+    if (e.fit === 'rect') return { boxes: [{ x: left, y: top, w: W, h: H }], rise: 0 };
+    const rows = e.stack && H > W * 1.4 ? Math.max(1, Math.round(H / W)) : 1, depth = H / rows;
+    const maxH = (e.maxh || Infinity) * T;
+    let dw = W * (e.scale || 1), dh = dw * ratio;
+    if (dh > maxH) { dh = maxH; dw = dh / ratio; }
+    const cols = e.repeat ? Math.max(1, Math.round(W / dw)) : 1;
+    if (cols > 1) { dw = W / cols; dh = Math.min(maxH, dw * ratio); }
+    const boxes = [];
+    for (let r = 0; r < rows; r++) {
+      const bottom = top + depth * (r + 1) + (e.drop || 0);
+      for (let i = 0; i < cols; i++) {
+        const cx = cols > 1 ? left + (i + 0.5) * W / cols : left + W / 2;
+        boxes.push({ x: cx - dw / 2, y: bottom - dh, w: dw, h: dh });
+      }
     }
+    return { boxes, rise: Math.max(0, top - Math.min(...boxes.map(b => b.y))) };
+  }
+
+  function drawProp(c, e, p, T) {
+    const img = e.img, L = layout(e, p, T, img.width, img.height);
+    c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    for (const b of L.boxes) c.drawImage(img, b.x, b.y, b.w, b.h);
     c.restore();
+    p.rise = L.rise;                                           // markers float above the picture
   }
 
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -97,5 +120,5 @@ var TT = globalThis.TT = globalThis.TT || {};
   if (A && A.prop) { const drawn = A.prop; A.prop = function (c, p, T) { const e = ready('props', p.k); return e ? drawProp(c, e, p, T) : drawn.apply(this, arguments); }; }
   if (A && A.portrait) { const drawn = A.portrait; A.portrait = function (look, mood) { const e = ready('portraits', idOf(look)); return e ? portraitSvg(e, mood) : drawn.apply(this, arguments); }; }
 
-  TT.pics = { list, frame, moodCell, idOf, has: (kind, id) => !!ready(kind, id), forget: (kind, id) => { delete pics[kind][id]; } };
+  TT.pics = { list, frame, moodCell, layout, idOf, version: () => version, has: (kind, id) => !!ready(kind, id), forget: (kind, id) => { delete pics[kind][id]; } };
 })();

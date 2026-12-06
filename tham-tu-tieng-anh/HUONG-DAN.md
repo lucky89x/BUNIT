@@ -41,7 +41,10 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 - Nếu màn hình chính báo “Dữ liệu lưu cũ trên máy này bị hỏng”: hãy dùng “Nhập tệp lưu” với tệp đã xuất trước đó.
 - Nếu màn hình chính hiện cảnh báo “Trình duyệt này không cho game lưu dữ liệu” thì trình duyệt đang chặn lưu trữ (thường do chế độ ẩn danh). Hãy mở bằng cửa sổ thường.
 
-## 4. Giọng đọc tiếng Anh
+## 4. Âm thanh và giọng đọc tiếng Anh
+
+Game có nhạc nền nhẹ, tiếng bước chân và tiếng hiệu ứng (trả lời đúng/sai, tìm thấy manh mối, mở cửa…). Tất cả đều được tạo ngay trong game, không cần tệp nhạc hay mạng. Nhạc bắt đầu sau lần bấm chuột hoặc bấm phím đầu tiên (trình duyệt không cho phát nhạc trước đó), tự nhỏ lại khi nhân vật đọc câu tiếng Anh và tự dừng khi chuyển sang cửa sổ khác. Muốn tắt nhạc nền mà vẫn giữ giọng đọc: vào **Cài đặt**, bỏ chọn “Nhạc nền nhẹ khi chơi”. Nút “Âm thanh” ở góc dưới tắt toàn bộ tiếng.
+
 
 Game dùng giọng đọc có sẵn của máy tính. Windows 10/11 và máy Mac thường có sẵn giọng tiếng Anh. Nếu máy không có, các nút 🔊 tự ẩn đi và phần “nghe và chọn” sẽ hiện chữ để đọc — game vẫn chơi được đầy đủ. Khi game đang **tắt tiếng** thì phần nghe cũng tự hiện chữ; còn nếu loa hỏng hoặc phòng máy không có tai nghe, học sinh bấm “Không nghe được? Hiện chữ”.
 

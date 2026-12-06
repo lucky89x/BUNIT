@@ -120,6 +120,24 @@ Giữ đúng các chi tiết in đậm: chúng là manh mối trong vụ án (La
 
 ## 7. Gửi ảnh cho Claude
 
-Gửi ảnh gốc ChatGPT vẽ (định dạng PNG), ghi rõ là ảnh của nhân vật / đồ vật nào. Claude sẽ xử lý và trả lại game đã có ảnh mới.
+Gửi ảnh gốc ChatGPT vẽ (định dạng PNG), ghi rõ là ảnh của nhân vật / đồ vật nào. Claude sẽ xử lý và trả lại game đã có ảnh mới. Cách nhanh nhất: để hết ảnh vào một thư mục Google Drive rồi gửi đường dẫn thư mục.
 
-Nếu muốn tự đưa ảnh vào: đặt ảnh vào thư mục `nhan-vat`, `chan-dung` hoặc `do-vat` rồi khai báo trong `danh-sach.js` (có hướng dẫn ngay trong tệp đó). Ảnh nhân vật phải được cắt sẵn thành các ô bằng nhau, nền trong suốt, chân nhân vật chạm đáy ô.
+Một ảnh có thể chứa nhiều đồ vật xếp thành hàng (ví dụ 5 đồ vật cạnh nhau trên nền trong suốt); chân dung có thể là 1 hàng 5 mặt, hoặc một bảng gồm nhiều nhân vật.
+
+## 8. Công cụ cắt ảnh (cho người tự làm)
+
+`tools/cat-anh.py` cắt ảnh gốc thành đúng dạng game cần: xoá quầng sáng mờ quanh hình, cắt từng tư thế, căn chân nhân vật xuống đáy ô và đặt đầu vào giữa ô, cắt từng khuôn mặt thành ô vuông, tách từng đồ vật. Cách chạy (cần Python có Pillow, numpy, scipy):
+
+```
+python3 tools/cat-anh.py <thư mục chứa ảnh gốc>
+```
+
+Tên ảnh gốc và ảnh đó là của ai / đồ vật nào được ghi ở đầu tệp công cụ (mục `PEOPLE`, `PORTRAITS`, `PROPS`). Thêm nhân vật mới: thêm một dòng vào đó, chạy lại, rồi khai báo trong `danh-sach.js`.
+
+Nếu muốn tự đưa ảnh vào mà không dùng công cụ: đặt ảnh vào thư mục `nhan-vat`, `chan-dung` hoặc `do-vat` rồi khai báo trong `danh-sach.js` (có hướng dẫn ngay trong tệp đó). Ảnh nhân vật phải được cắt sẵn thành các ô bằng nhau, nền trong suốt, chân nhân vật chạm đáy ô.
+
+## 9. Ảnh đang dùng trong vụ án 1
+
+- **Đủ 9 nhân vật** (bảng 15 tư thế) và **9 chân dung**. Thám tử nam chưa có ảnh chân dung riêng nên game lấy đầu và vai từ tư thế đứng thẳng (chỉ 1 nét mặt). Muốn có đủ 5 nét mặt thì vẽ thêm theo mục 4.
+- **24 đồ vật** có ảnh. Còn tự vẽ: cây, bụi cây, cột cờ, cột bóng rổ, khung thành, giá bóng, bảng đen, bảng tin, thảm, băng rôn, vũng nước, quả bóng. Muốn đẹp đồng bộ thì vẽ thêm theo mục 5: tree, bush, flag, hoop, goal, rack là những thứ dễ thấy nhất.
+- `do-vat/rope.png` (cột dây chắn) đã cắt sẵn nhưng chưa dùng: dây chắn trong phòng truyền thống nằm phẳng trên sàn, người chơi đi qua được.

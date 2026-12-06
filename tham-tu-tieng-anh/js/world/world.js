@@ -80,7 +80,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     const ctx = canvas.getContext('2d');
     const art = TT.art;
     let roomId = null, room = null, things = [], rects = [], list = [], bg = null;
-    const me = { x: 0, y: 0, dir: 'down', moving: false, look: null, walk: 0 };
+    const me = { x: 0, y: 0, dir: 'down', moving: false, look: null, walk: 0, feet: 0 };
 
     function refresh() {
       things = Object.keys(C.things).filter(id => C.things[id].room === roomId && hooks.visible(C.things[id]))
@@ -89,7 +89,11 @@ var TT = globalThis.TT = globalThis.TT || {};
       list = targets(things);
     }
 
+    // Pictures load a moment after the game starts: paint the room again when one arrives.
+    const picsVersion = () => (TT.pics && TT.pics.version ? TT.pics.version() : 0);
+    let painted = -1;
     function paintBackground() {
+      painted = picsVersion();
       bg = document.createElement('canvas');
       bg.width = COLS * TILE; bg.height = ROWS * TILE;
       const b = bg.getContext('2d');
@@ -129,11 +133,17 @@ var TT = globalThis.TT = globalThis.TT || {};
       const nx = me.x + v.x, ny = me.y + v.y;
       if (!blocked(rects, nx, me.y)) me.x = nx;
       if (!blocked(rects, me.x, ny)) me.y = ny;
+      const before = me.walk;
       me.walk += dt * 9;
+      me.feet += footfalls(before, me.walk);
       return null;
     }
 
+    // How far a thing's picture rises above its footprint: measured when a picture drew it, else the drawn art's.
+    const riseOf = t => (t.rise != null ? Math.max(12, t.rise) : art.tall[t.prop] || 20);
+
     function draw(time) {
+      if (painted !== picsVersion()) paintBackground();
       ctx.drawImage(bg, 0, 0);
       const near = nearest(list, me.x, me.y);
       const items = [];
@@ -151,7 +161,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           items.push({ y: 0.5, draw: () => { art.prop(ctx, { k: t.spot, x: t.x, y: t.y, w: 0.6, h: 0.5 }, TILE); if (mark) art.sparkle(ctx, t.x * TILE, t.y * TILE, time); } });
         } else {
           const p = { k: t.prop, x: t.x, y: t.y, w: t.w, h: t.h };
-          items.push({ y: t.flat ? 0.4 : t.y + t.h / 2, draw: () => { art.prop(ctx, p, TILE); if (bang) art.mark(ctx, t.x * TILE, t.flat ? (t.y + t.h / 2) * TILE + 26 : (t.y - t.h / 2) * TILE - (art.tall[t.prop] || 20) - 20, time); } });
+          items.push({ y: t.flat ? 0.4 : t.y + t.h / 2, draw: () => { art.prop(ctx, p, TILE); t.rise = p.rise; if (bang) art.mark(ctx, t.x * TILE, t.flat ? (t.y + t.h / 2) * TILE + 26 : (t.y - t.h / 2) * TILE - riseOf(t) - 20, time); } });
         }
       }
       items.push({ y: me.y, draw: () => art.char(ctx, me.look, me.x * TILE, me.y * TILE, me.dir, me.moving ? me.walk : 0, time) });
@@ -160,7 +170,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       art.doors(ctx, room, TILE, time);
       if (near) {
         const t = things.find(x => x.id === near);
-        const top = t.npc ? t.y * TILE - 128 : t.flat ? (t.y + t.h / 2) * TILE + 58 : t.spot ? t.y * TILE - 50 : (t.y - t.h / 2) * TILE - (art.tall[t.prop] || 20) - 52;
+        const top = t.npc ? t.y * TILE - 128 : t.flat ? (t.y + t.h / 2) * TILE + 58 : t.spot ? t.y * TILE - 50 : (t.y - t.h / 2) * TILE - riseOf(t) - 52;
         art.prompt(ctx, t.x * TILE, Math.max(26, top), t.label);
       }
     }
@@ -172,10 +182,15 @@ var TT = globalThis.TT = globalThis.TT || {};
       at: (x, y) => thingAt(list, x, y),
       inReach: id => nearest(list.filter(t => t.id === id), me.x, me.y) === id,
       pos: () => ({ room: roomId, x: me.x, y: me.y, dir: me.dir }),
+      // Feet that landed since the last call, for the sound of footsteps.
+      takeSteps() { const n = me.feet; me.feet = 0; return n; },
       setLook(look) { me.look = look; },
       face(dir) { me.dir = dir; },
     };
   }
 
-  TT.world = { TILE, COLS, ROWS, REACH, targets, solids, blocked, nearest, doorAt, thingAt, dirOf, moveVec, create };
+  // How many feet land between two moments of a stride: one each half turn, when the picture changes feet.
+  const footfalls = (from, to) => Math.max(0, Math.floor(to / Math.PI) - Math.floor(from / Math.PI));
+
+  TT.world = { TILE, COLS, ROWS, REACH, footfalls, targets, solids, blocked, nearest, doorAt, thingAt, dirOf, moveVec, create };
 })();

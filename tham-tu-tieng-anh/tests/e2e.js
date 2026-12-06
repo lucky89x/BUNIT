@@ -77,12 +77,21 @@ function autoplayer() {
   await page.waitForSelector('#new-profile');
   assert.strictEqual(await page.locator('#no-storage').count(), 0);
   await snap(page, 'title');
+  assert.strictEqual(await page.evaluate(() => TT.audio.playing()), false, 'no music before the first click');
   await page.click('#open-settings');
   await page.waitForSelector('#mute');
+  assert.strictEqual(await page.evaluate(() => TT.audio.playing()), true, 'the tune starts with the first click');
+  await page.uncheck('#music');
+  assert.strictEqual(await page.evaluate(() => TT.audio.playing()), false, 'and stops when switched off');
+  await page.check('#music');
+  await page.check('#mute');
+  assert.strictEqual(await page.evaluate(() => TT.audio.playing()), false, 'sound off silences the tune too');
+  await page.uncheck('#mute');
+  assert.strictEqual(await page.evaluate(() => TT.audio.playing()), true);
   assert.strictEqual(await page.locator('.settings input[type="password"], .settings input[type="text"]').count(), 0, 'nothing to type in settings: no key, no account');
   await snap(page, 'settings');
   await page.click('#settings-close');
-  step('title screen opens from file://; settings ask for no key');
+  step('title screen opens from file://; settings ask for no key; the tune starts on the first click and can be switched off');
 
   // ---- 2. a new detective ------------------------------------------------------------------------
   await page.click('#new-profile');
@@ -169,9 +178,16 @@ function autoplayer() {
     TT.pics.list({ people: { mai: { file: sheet.toDataURL(), rows: 5, height: 104 } }, portraits: { mai: face.toDataURL() } });
   });
   await page.waitForFunction(() => TT.pics.has('people', 'mai') && TT.pics.has('portraits', 'mai'));
-  await page.waitForTimeout(100);
-  const px = await page.evaluate(m => Array.from(document.getElementById('world').getContext('2d').getImageData(Math.round(m.x * 64), Math.round(m.y * 64 - 50), 1, 1).data), mai);
-  assert.deepStrictEqual(px.slice(0, 3), [255, 0, 255], 'Ms. Mai is drawn from the front-standing cell of her sheet');
+  // Pictures opened from file:// lock the canvas against reading pixels back, so watch what is drawn instead.
+  await page.evaluate(() => {
+    const c = document.getElementById('world').getContext('2d'), draw = c.drawImage;
+    window.__cells = []; window.__undraw = () => { c.drawImage = draw; };
+    c.drawImage = function (img, ...a) { if (img.src && img.src.startsWith('data:')) window.__cells.push(a.slice(0, 4)); return draw.call(this, img, ...a); };
+  });
+  await page.waitForTimeout(150);
+  const cells = await page.evaluate(() => { window.__undraw(); return window.__cells; });
+  assert.ok(cells.length > 0, 'her sheet is drawn');
+  assert.ok(cells.every(a => a.join() === '0,0,60,100'), 'Ms. Mai is drawn from the front-standing cell of her sheet');
   const face = await page.evaluate(() => TT.art.portrait(TT.cases.case1.people.mai.look, 'surprised'));
   assert.match(face, /<image href="data:image\/png/);
   assert.match(face, /viewBox="300 0 100 100"/, 'the fourth face (surprised) is shown');

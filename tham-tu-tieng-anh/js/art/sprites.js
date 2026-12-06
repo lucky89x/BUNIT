@@ -608,6 +608,8 @@ TT.art = TT.art || {};
     },
   };
 
+  PROPS.phototable = PROPS.table;                           // the trophy room's table, with team photos in a picture
+
   // Furniture is drawn once into its own small picture and reused every frame.
   const PAD = { l: 56, r: 76, t: 150, b: 16 };
   const cache = {};
@@ -650,7 +652,7 @@ TT.art = TT.art || {};
   };
 
   // How far each kind of furniture rises above its footprint, so markers sit above it.
-  A.tall = { cabinet: 62, shelf: 46, cshelf: 30, lockers: 52, paints: 36, gdesk: 56, box: 28, rack: 36, table: 20, arttable: 18 };
+  A.tall = { cabinet: 62, shelf: 46, cshelf: 30, lockers: 52, paints: 36, gdesk: 56, box: 28, rack: 36, table: 20, phototable: 20, arttable: 18 };
   A.shade = shade;
   A.draw = { shade, grad, rr, circle, ell, line, poly, star };
 })();

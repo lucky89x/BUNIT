@@ -98,3 +98,10 @@ test('targets say how tall each kind of thing is drawn', () => {
   const t = W.targets([{ id: 'a', npc: 'mai', x: 1, y: 1 }, { id: 'b', prop: 'desk', x: 3, y: 3, w: 2, h: 1 }, { id: 'c', prop: 'rug', flat: true, x: 6, y: 6, w: 2, h: 2 }]);
   assert.ok(t[0].up > 1.2 && t[1].up > 0.5 && t[2].up === 0);
 });
+
+test('footfalls: a foot lands each time the stride passes half a turn, the same moments the picture changes feet', () => {
+  assert.strictEqual(W.footfalls(0, 0.5), 0);
+  assert.strictEqual(W.footfalls(3.0, 3.3), 1);              // passes π
+  assert.strictEqual(W.footfalls(6.2, 6.4), 1);              // passes 2π
+  assert.strictEqual(W.footfalls(0.1, 0.1), 0, 'standing still');
+});

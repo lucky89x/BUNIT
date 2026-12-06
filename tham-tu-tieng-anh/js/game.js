@@ -298,6 +298,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     S.time += dt; clock();
     const still = busy || ui.keyBusy();
     const door = world.update(dt, still ? { dx: 0, dy: 0 } : { dx: (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy: (keys.down ? 1 : 0) - (keys.up ? 1 : 0) });
+    if (world.takeSteps()) TT.audio.step();
     if (door) {
       world.enter(door.to, door.tx + 0.5, door.ty + 0.5);
       TT.audio.sfx('door');
@@ -318,6 +319,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     try { storage = window.localStorage; } catch (e) { /* blocked: the game runs from memory */ }
     store.init(storage);
     TT.audio.setMute(!!store.setting('mute'));
+    // Browsers play sound only after the player has clicked or pressed a key: the tune starts then.
+    const firstTouch = () => {
+      document.removeEventListener('pointerdown', firstTouch, true); document.removeEventListener('keydown', firstTouch, true);
+      TT.audio.setMusic(store.setting('music') !== false);
+    };
+    document.addEventListener('pointerdown', firstTouch, true); document.addEventListener('keydown', firstTouch, true);
     fit();
     window.addEventListener('resize', fit);
     window.addEventListener('blur', () => { keys = {}; });
