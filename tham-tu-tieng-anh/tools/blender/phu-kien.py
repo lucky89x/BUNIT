@@ -120,15 +120,10 @@ def beanie():
 
 def crown():
     gold, R, Z = '#f2c230', 0.4, -0.14
-    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=R, depth=0.16, location=(0, 0, Z))
-    c = bpy.context.active_object
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
-    for f in c.data.polygons:
-        if abs(f.normal.z) > 0.9:
-            f.select = True
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.delete(type='FACE'); bpy.ops.object.mode_set(mode='OBJECT')
-    s = c.modifiers.new('thick', 'SOLIDIFY'); s.thickness = 0.03
-    dv.finish(c, gold, smooth=True)
+    # the band: an open ring of gold, a strip round the cap
+    n = 48
+    ring_at = lambda z: [(R * math.sin(k / n * math.tau), -R * math.cos(k / n * math.tau), z) for k in range(n + 1)]
+    strip('band', [ring_at(Z + 0.08), ring_at(Z - 0.08)], gold, 0.03)
     for i in range(6):
         a = i / 6 * math.tau
         dv.cyl(0.15, 0.17, (R * math.sin(a), -R * math.cos(a), Z + 0.08), gold, r2=0.0, verts=4)
