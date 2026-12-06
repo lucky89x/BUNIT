@@ -17,7 +17,7 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 
 Vào game là thấy **thành phố**, dựng theo **bản đồ thật của trung tâm thành phố Hải Dương**: các phố giữ đúng hình dáng và tên thật (Hồng Quang, Quang Trung, Trần Hưng Đạo, Nguyễn Du, Bạch Đằng, Phạm Hồng Thái…), có sông Sặt, hồ Bạch Đằng và các hồ nhỏ, đường sắt cạnh nhà ga, rừng cây bao quanh. Trong phố có nhà dân, tiệm tạp hoá, tiệm bánh, hiệu sách, trường học, thư viện, bảo tàng, nhà ga, uỷ ban nhân dân, quảng trường, công viên bờ hồ có đài phun nước, khu vui chơi, chợ, nhà hàng, rạp chiếu phim, ngân hàng, bưu điện, công an, nhà văn hoá, bệnh viện, trung tâm thương mại, sân vận động, chùa… Xe chạy trên đường, người đi lại trên vỉa hè. Biển xanh ghi tên phố hiện khi phóng bản đồ đủ gần.
 
-- Các nơi trong game mang **tên chung** (Nhà ga, Bảo tàng, Chợ…), đặt gần chỗ có nơi tương tự ở ngoài đời; trường học, nhà của thám tử và các cửa hàng là **tưởng tượng**. Câu chuyện vụ án đều là chuyện bịa, không nói về nơi thật nào.
+- Các nơi trong game mang **tên chung** (Nhà ga, Bảo tàng, Chợ…), đặt gần chỗ có nơi tương tự ở ngoài đời; **nhà của thám tử** ở đường Bạch Đằng, gần ngã ba Nguyễn Du; trường học và các cửa hàng là **tưởng tượng**. Câu chuyện vụ án đều là chuyện bịa, không nói về nơi thật nào.
 - Dữ liệu phố lấy từ **OpenStreetMap** (bản đồ mở, được phép dùng nếu ghi nguồn; góc trên bên phải bản đồ có dòng “© OpenStreetMap contributors”). Không dùng dữ liệu Google Maps vì Google không cho sao chép.
 
 - **Bấm vào một toà nhà có biển tên**: thám tử tự đi bộ theo vỉa hè tới đó, rồi hiện các vụ án của nơi ấy. Mỗi nơi đều có tên tiếng Anh, phiên âm và nút 🔊 để nghe.

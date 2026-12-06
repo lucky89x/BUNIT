@@ -125,7 +125,7 @@ def P(id, name, vi, ipa, near, gw, gd, items, ground=()):
 PLACES = [
     P('school', 'School', 'Trường Sao Mai', '/skuːl/', 'Trường Trung học cơ sở Võ Thị Sáu', 8.6, 8.6,
       [('school', 0.8, 3.4), ('goal', 1.4, 0.55, True), ('goal', 6.2, 0.55, True)], [('yard', 0, 3.0, 8.6, 5.6), ('field', 1.3, 0.3, 6, 2.5)]),
-    P('home', 'Home', 'Nhà của em', '/həʊm/', (-590, 520), 3.4, 3.4, [('home', 0.2, 0.2)]),
+    P('home', 'Home', 'Nhà của em', '/həʊm/', (317, 14), 3.4, 3.4, [('home', 0.2, 0.2)]),
     P('library', 'Library', 'Thư viện', '/ˈlaɪbrəri/', 'Thư viện tỉnh Hải Dương', 5.4, 4.4, [('library', 0.2, 0.2)]),
     P('bookshop', 'Bookshop', 'Cửa hàng sách', '/ˈbʊkʃɒp/', (325, 160), 3.4, 3.4, [('bookshop', 0.2, 0.2)]),
     P('museum', 'Museum', 'Bảo tàng', '/mjuˈziːəm/', 'Bảo tàng tỉnh Hải Dương', 7.4, 6.6,
