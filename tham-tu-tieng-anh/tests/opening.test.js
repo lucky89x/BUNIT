@@ -70,6 +70,13 @@ test('a thing taken goes along in the hand; a thing put down stays where it is p
   assert.deepStrictEqual([thing(end, 'box').x, thing(end, 'box').y, thing(end, 'box').heldBy], [2, 7, null]);
 });
 
+test('a thing put on a table stays up on the table top', () => {
+  const f = film();
+  f.steps = [['take', 'culprit', 'box'], ['put', 'box', 4, 4.4, 0.45]];
+  const it = thing(at(f, 10), 'box');
+  assert.deepStrictEqual([it.x, it.y, it.lift, it.heldBy], [4, 4.4, 0.45, null]);
+});
+
 test('a caption stays until the next one, or until it is cleared', () => {
   const f = film(), tl = O.timeline(f);
   assert.deepStrictEqual(at(f, 0.1).caption, ['A quiet morning.', 'Một buổi sáng yên tĩnh.']);

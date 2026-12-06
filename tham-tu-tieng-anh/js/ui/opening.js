@@ -114,7 +114,7 @@ TT.ui = TT.ui || {};
         }
         for (const it of f.items) {
           if (it.hidden) continue;
-          items.push({ y: it.heldBy ? it.y + 0.01 : it.lift ? it.y + 0.6 : it.y, draw: () => {
+          items.push({ y: it.heldBy ? it.y + 0.01 : it.lift ? it.y + 0.75 : it.y, draw: () => {
             ctx.save(); ctx.translate(it.x * T, (it.y - it.lift) * T); if (it.wobble) ctx.rotate(it.wobble);
             A.prop(ctx, { k: it.prop, x: 0, y: 0, w: it.w, h: it.h }, T); ctx.restore();
           } });

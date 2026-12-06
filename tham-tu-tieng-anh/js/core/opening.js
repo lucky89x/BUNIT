@@ -9,7 +9,7 @@
 //   steps, one after another:
 //     ['line', en, vi]         a caption, until the next one   ['clear']   no caption
 //     ['walk', who, [[x, y], …], speed]                        ['face', who, dir]
-//     ['take', who, item]      the item goes along in the hand  ['put', item, x, y]   it is put down
+//     ['take', who, item]      the item goes along in the hand  ['put', item, x, y, lift]   it is put down (lift: on a table)
 //     ['fall', item, x, y]     it drops to the floor           ['swap', item, prop]  it looks different now
 //     ['wobble', item]         it rocks                         ['show', id] / ['hide', id]
 //     ['flash']                a camera flash                   ['shake', seconds]   the picture shakes
@@ -104,7 +104,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         }
         case 'face': actors[a].dir = b; break;
         case 'take': items[b].heldBy = a; items[b].hidden = false; break;
-        case 'put': Object.assign(items[a], { heldBy: null, x: b, y: c, lift: 0 }); break;
+        case 'put': Object.assign(items[a], { heldBy: null, x: b, y: c, lift: step[4] || 0 }); break;
         case 'fall': {
           const it = items[a];
           if (it.heldBy) { const h = actors[it.heldBy]; Object.assign(it, { heldBy: null, x: h.x + 0.3, y: h.y + 0.05, lift: 0.7 }); }

@@ -34,7 +34,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       ['take', 'culprit', 'cup'],
       ['walk', 'culprit', [[8, 3.8], [6.4, 4.5]]],
       ['face', 'culprit', 'left'],
-      ['put', 'cup', 4.9, 4.4],
+      ['put', 'cup', 5, 4.35, 0.5],
       ['wait', 0.5],
       ['sfx', 'snap'], ['flash'],
       ['line', 'Click! A photo of the gold trophy.', 'Tách! Một bức ảnh chụp chiếc cúp vàng.'],
