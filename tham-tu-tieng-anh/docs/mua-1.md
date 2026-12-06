@@ -118,7 +118,17 @@ Khi chưa có hình, game tự vẽ tạm.
 
 ## 7. Thứ tự làm
 
-1. Phần khung: tuyến truyện, Báo Phố Bạch Đằng, Bảng điều tra, vụ nối vụ; thêm cảnh cuối cho Vụ 1.
-2. Vụ 2 → 5 (con đã học tới Unit 5).
+1. ✅ **Đã xong:** phần khung (tuyến truyện, Báo Phố Bạch Đằng, Bảng điều tra, vụ nối vụ) và cảnh cuối mới cho Vụ 1.
+2. Vụ 2 → 5 (con đã học tới Unit 5). ✅ **Đã xong Vụ 2** (`cases/bracelet/`). Tiếp theo: Vụ 3, 4, 5.
 3. Vụ 6, 7 khi con học tới Unit 6–7.
 4. Vụ 8 cuối mùa; chi tiết thêm cho vụ chiếc cúp.
+
+## 8. Cách phần khung hoạt động (để sau này thêm vụ)
+
+- Tuyến truyện của mùa khai trong `cases/mua-1.js` (tên, biểu tượng, chỗ ghim trên bảng).
+- Mỗi vụ án tự mang phần của mình trong `cases/<tên-vụ>/data.js`:
+  `C.after` (phá vụ nào xong thì vụ này mở), `C.crane` (con hạc và từ trên cánh), `C.notes` (ghi chú ghim lên bảng),
+  `C.links` (sợi chỉ đỏ), `C.news` (bài báo ra sau vụ).
+- Thêm vụ mới = thêm một thư mục vụ án + 3 dòng trong `index.html` + một dòng `SPECS` trong `tests/content.test.js`.
+- Mọi thứ được nhớ theo **id**. Không đổi id của vụ án, ghi chú, tuyến truyện đã phát hành thì tiến độ cũ của người chơi luôn dùng được.
+- Vụ 2 đã làm khác dàn ý một chút: nghi phạm là anh Tuấn, chị Thu Hà (người lạ ngoài vườn) và… mèo Mướp; chị Thu Hà có bức ảnh chụp con mèo chui qua song cửa sổ.

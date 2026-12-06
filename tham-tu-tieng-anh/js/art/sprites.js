@@ -618,6 +618,140 @@ TT.art = TT.art || {};
     },
   };
 
+  // ---- a family house (case "The Bracelet in the Locked Room") --------------------------------------
+  // An orange tabby cat, curled up asleep. (cx, cy) is the middle of its body on the floor.
+  function sleepingCat(c, cx, cy, k) {
+    const fur = '#e8973a', dark = '#b9661f', ink = '#6b3a12';
+    ell(c, cx, cy + 9 * k, 26 * k, 6 * k, 'rgba(25,18,10,.22)');
+    c.beginPath(); c.arc(cx + 2 * k, cy - 2 * k, 21 * k, 0.2, Math.PI * 0.95); c.strokeStyle = ink; c.lineWidth = 9 * k; c.lineCap = 'round'; c.stroke();
+    c.beginPath(); c.arc(cx + 2 * k, cy - 2 * k, 21 * k, 0.2, Math.PI * 0.95); c.strokeStyle = fur; c.lineWidth = 6 * k; c.stroke();
+    ell(c, cx, cy - 3 * k, 22 * k, 13 * k, fur, ink, 1.5);
+    for (const dx of [-8, 0, 8]) line(c, [cx + dx * k, cy - 14 * k, cx + (dx + 3) * k, cy - 6 * k], dark, 2.5 * k);
+    poly(c, [cx - 25 * k, cy - 8 * k, cx - 23 * k, cy - 19 * k, cx - 16 * k, cy - 12 * k], fur, ink, 1.5);
+    poly(c, [cx - 13 * k, cy - 12 * k, cx - 8 * k, cy - 19 * k, cx - 5 * k, cy - 8 * k], fur, ink, 1.5);
+    circle(c, cx - 15 * k, cy - 3 * k, 11 * k, fur, ink, 1.5);
+    line(c, [cx - 20 * k, cy - 4 * k, cx - 17 * k, cy - 2.5 * k], ink, 1.5); line(c, [cx - 13 * k, cy - 2.5 * k, cx - 10 * k, cy - 4 * k], ink, 1.5);
+    poly(c, [cx - 16.5 * k, cy + 1 * k, cx - 13.5 * k, cy + 1 * k, cx - 15 * k, cy + 3 * k], '#d9534f');
+    ell(c, cx - 4 * k, cy + 6 * k, 6 * k, 3.5 * k, '#fff7ea', ink, 1.2); ell(c, cx - 15 * k, cy + 7 * k, 5 * k, 3 * k, '#fff7ea', ink, 1.2);
+  }
+  // A folded paper crane. (x, y) is the middle of its body.
+  function paperCrane(c, x, y, k) {
+    const ink = '#8a8f98';
+    poly(c, [x - 14 * k, y + 4 * k, x - 2 * k, y - 14 * k, x + 4 * k, y + 2 * k], '#ffffff', ink, 1.2);
+    poly(c, [x - 4 * k, y + 3 * k, x + 12 * k, y - 12 * k, x + 10 * k, y + 4 * k], '#eef1f5', ink, 1.2);
+    poly(c, [x - 14 * k, y + 4 * k, x + 10 * k, y + 4 * k, x - 2 * k, y + 10 * k], '#dfe4ea', ink, 1.2);
+    poly(c, [x + 10 * k, y + 4 * k, x + 20 * k, y - 8 * k, x + 16 * k, y + 5 * k], '#ffffff', ink, 1.2);
+    poly(c, [x + 20 * k, y - 8 * k, x + 25 * k, y - 5 * k, x + 20 * k, y - 4.5 * k], '#eef1f5', ink, 1);
+    poly(c, [x - 14 * k, y + 4 * k, x - 24 * k, y - 4 * k, x - 12 * k, y + 0 * k], '#eef1f5', ink, 1.2);
+  }
+  // A window with iron bars, open a little. crane: a paper crane sits on the sill.
+  function barredWindow(c, x, y, w, h, crane) {
+    rr(c, x - 3, y - 3, w + 6, h + 6, 4, '#fbf6ea', '#6b4a2f', 1.5);
+    rr(c, x, y, w, h, 3, grad(c, y, y + h, ['#bfe6fa', '#8fc9ea']));
+    ell(c, x + w * 0.3, y + h * 0.5, w * 0.12, h * 0.16, 'rgba(255,255,255,.7)');
+    poly(c, [x + w * 0.56, y, x + w, y, x + w, y + h, x + w * 0.56, y + h], 'rgba(255,255,255,.35)', '#6b4a2f', 1.2);
+    for (let i = 1; i <= 6; i++) { const bx = x + i * w / 7; line(c, [bx, y + 1, bx, y + h - 1], '#3d434d', 3.2); line(c, [bx - 1, y + 2, bx - 1, y + h - 2], 'rgba(255,255,255,.25)', 1); }
+    line(c, [x, y + h / 2, x + w, y + h / 2], '#3d434d', 2.5);
+    rr(c, x - 6, y + h + 2, w + 12, 6, 2, '#e8dcc4', '#6b4a2f', 1);
+    if (crane) { paperCrane(c, x + w * 0.3, y + h - 3, 0.9); for (const [dx, dy] of [[0.62, 5], [0.72, 6], [0.82, 5]]) { circle(c, x + w * dx, y + h + dy, 2.2, '#fff'); circle(c, x + w * dx - 2.5, y + h + dy - 2.8, 1, '#fff'); circle(c, x + w * dx + 2.5, y + h + dy - 2.8, 1, '#fff'); } }
+  }
+  Object.assign(PROPS, {
+    sofa(c, x, y, w, h) {
+      const col = '#c96f5a', edge = shade(col, -0.36);
+      shadow(c, x + w / 2, y + h - 1, w / 2 + 6, 9);
+      rr(c, x + 4, y - 44, w - 8, 58, 14, grad(c, y - 44, y + 14, [shade(col, 0.1), shade(col, -0.08)]), edge, 1.5);
+      rr(c, x + 10, y - 2, w - 20, h - 6, 8, grad(c, y - 2, y + h - 8, [shade(col, 0.16), col]), edge, 1.5);
+      line(c, [x + w / 2, y, x + w / 2, y + h - 10], 'rgba(60,20,10,.25)', 2);
+      rr(c, x, y - 18, 20, h + 10, 9, shade(col, -0.06), edge, 1.5); rr(c, x + w - 20, y - 18, 20, h + 10, 9, shade(col, -0.06), edge, 1.5);
+      rr(c, x + 10, y + h - 12, w - 20, 12, 4, shade(col, -0.2), edge, 1.5);
+      rr(c, x + 30, y - 22, 40, 30, 8, '#f3d27a', '#9a7a20', 1.5); rr(c, x + w - 70, y - 22, 40, 30, 8, '#7fb6a8', '#3f7366', 1.5);
+      line(c, [x + 20, y - 38, x + w - 20, y - 38], 'rgba(255,255,255,.3)', 2.5);
+    },
+    lamp(c, x, y, w, h) {
+      const cx = x + w / 2, by = y + h;
+      shadow(c, cx, by - 2, w / 2 + 2, 5);
+      ell(c, cx, by - 6, 13, 5, '#6b4a2f', '#3b2717', 1.5); rr(c, cx - 2.5, by - 78, 5, 72, 2, '#8a623f', '#3b2717', 1);
+      c.save(); c.globalAlpha = 0.28; circle(c, cx, by - 88, 34, '#ffe9a0'); c.restore();
+      poly(c, [cx - 12, by - 104, cx + 12, by - 104, cx + 21, by - 74, cx - 21, by - 74], grad(c, by - 104, by - 74, ['#fff3c4', '#f3d27a']), '#9a7a20', 1.5);
+    },
+    drawers(c, x, y, w, h) {
+      const z = 34;
+      upright(c, x, y, w, h, z, '#b98452', 6);
+      const rh = (h + z - 16) / 3;
+      for (let i = 0; i < 3; i++) { rr(c, x + 7, y - z + 13 + i * rh, w - 14, rh - 5, 3, shade('#b98452', 0.08), 'rgba(50,28,10,.5)', 1.5); circle(c, x + w * 0.3, y - z + 13 + i * rh + (rh - 5) / 2, 3, '#f1cf73', '#8a6a1c', 1); circle(c, x + w * 0.7, y - z + 13 + i * rh + (rh - 5) / 2, 3, '#f1cf73', '#8a6a1c', 1); }
+      rr(c, x + 12, y - z - 9, 42, 8, 2, '#3f7fd6', '#274f8c', 1); rr(c, x + 16, y - z - 17, 36, 8, 2, '#d9534f', '#8f2f2c', 1); rr(c, x + 14, y - z - 25, 32, 8, 2, '#4f9a6b', '#2f6444', 1);
+    },
+    wardrobe(c, x, y, w, h) {
+      const z = 92, col = '#8a5f3c';
+      upright(c, x, y, w, h, z, col, 7);
+      for (const dx of [8, w / 2 + 3]) { rr(c, x + dx, y - z + 16, w / 2 - 11, h + z - 34, 4, grad(c, y - z, y + h, [shade(col, 0.14), shade(col, 0.02)]), 'rgba(40,20,8,.55)', 1.5); rr(c, x + dx + 8, y - z + 26, w / 2 - 27, (h + z) * 0.36, 3, null, 'rgba(40,20,8,.3)', 1.5); }
+      rr(c, x + w / 2 - 9, y - z + (h + z) * 0.5, 5, 18, 2, '#f1cf73', '#8a6a1c', 1); rr(c, x + w / 2 + 4, y - z + (h + z) * 0.5, 5, 18, 2, '#f1cf73', '#8a6a1c', 1);
+      rr(c, x + 4, y + h - 12, w - 8, 10, 3, shade(col, -0.2), 'rgba(40,20,8,.55)', 1.2);
+    },
+    cupboard(c, x, y, w, h) {
+      const z = 70, col = '#e9dcc0';
+      upright(c, x, y, w, h, z, col, 6);
+      // glass doors on top with cups behind them, wooden doors below
+      rr(c, x + 8, y - z + 14, w - 16, (h + z) * 0.44, 4, grad(c, y - z, y, ['#e3f4fb', '#c3e2f0']), '#7a6a4a', 1.5);
+      line(c, [x + w / 2, y - z + 14, x + w / 2, y - z + 14 + (h + z) * 0.44], '#7a6a4a', 1.5);
+      const sy = y - z + 14 + (h + z) * 0.44 - 5;
+      for (let i = 0; i < 5; i++) { const cxx = x + 22 + i * ((w - 44) / 4); rr(c, cxx - 7, sy - 15, 14, 14, 3, ['#f08aa8', '#fff', '#8fc9ea', '#fff', '#f3d27a'][i], '#778', 1); c.beginPath(); c.arc(cxx + 8, sy - 8, 4, -1.3, 1.3); c.strokeStyle = '#778'; c.lineWidth = 1.5; c.stroke(); }
+      line(c, [x + 18, y - z + 22, x + 34, y - z + 44], 'rgba(255,255,255,.8)', 3);
+      for (const dx of [8, w / 2 + 3]) { rr(c, x + dx, y - z + 22 + (h + z) * 0.44, w / 2 - 11, (h + z) * 0.42, 3, shade(col, -0.04), '#7a6a4a', 1.5); circle(c, x + dx + (dx === 8 ? w / 2 - 20 : 9), y - z + 22 + (h + z) * 0.65, 3, '#8a623f'); }
+    },
+    fridge(c, x, y, w, h) {
+      const z = 84, col = '#eef2f4';
+      upright(c, x, y, w, h, z, col, 8);
+      line(c, [x + 3, y - z + (h + z) * 0.36, x + w - 3, y - z + (h + z) * 0.36], '#9aa6ad', 2);
+      rr(c, x + w - 14, y - z + 16, 5, (h + z) * 0.22, 2, '#9aa6ad'); rr(c, x + w - 14, y - z + (h + z) * 0.42, 5, (h + z) * 0.3, 2, '#9aa6ad');
+      rr(c, x + 10, y - z + 20, 16, 13, 2, '#ffe9a8', '#b99a40', 1); rr(c, x + 14, y - z + (h + z) * 0.46, 15, 15, 2, '#f8c4d0', '#b97a8a', 1);
+      line(c, [x + 8, y - z + 12, x + 8, y + h - 12], 'rgba(255,255,255,.7)', 3);
+    },
+    kcounter(c, x, y, w, h) {
+      block(c, x, y, w, h, 26, '#e9dcc0');
+      rr(c, x, y - 26, w, h * 0.5 + 4, 5, '#8a8f98', '#555b66', 1.5);
+      for (let i = 0; i < 3; i++) rr(c, x + 8 + i * ((w - 16) / 3), y + h - 20, (w - 16) / 3 - 6, 15, 3, null, 'rgba(60,45,20,.4)', 1.5);
+      for (const dx of [26, 62]) { circle(c, x + dx, y - 12, 11, '#3a3f4a', '#1c2026', 1.5); circle(c, x + dx, y - 12, 6, null, '#8a8f98', 1.5); }
+      rr(c, x + 44, y - 26, 34, 14, 5, '#d9534f', '#8f2f2c', 1.5); line(c, [x + 78, y - 20, x + 92, y - 22], '#3a2a1a', 4);
+      for (let i = 0; i < 4; i++) ell(c, x + w - 44, y - 6 - i * 4, 22, 6, '#fff', '#99a', 1.2);
+    },
+    ktable(c, x, y, w, h) {
+      block(c, x, y, w, h, 20, '#c9a070', { legs: true, grain: true });
+      ell(c, x + w / 2, y - 6, 34, 13, '#b98452', '#6b4a2f', 1.5); ell(c, x + w / 2, y - 9, 30, 10, '#8a623f');
+      for (const [dx, a] of [[-14, -0.3], [4, 0.2], [18, -0.1]]) { c.save(); c.translate(x + w / 2 + dx, y - 14); c.rotate(a); rr(c, -13, -6, 26, 12, 6, '#e8b56a', '#a8752a', 1.2); line(c, [-6, -3, -3, 3], '#a8752a', 1.2); line(c, [1, -3, 4, 3], '#a8752a', 1.2); c.restore(); }
+    },
+    vasetable(c, x, y, w, h) {
+      block(c, x, y, w, h, 22, '#b98452', { legs: true, grain: true });
+      const cx = x + w * 0.6, by = y - 8;
+      for (const [a, len, col] of [[-1.95, 44, '#d9534f'], [-1.57, 52, '#f3c13a'], [-1.2, 44, '#e86aa0'], [-2.3, 34, '#f3c13a'], [-0.85, 34, '#d9534f']]) {
+        const ex = cx + Math.cos(a) * len, ey = by - 34 + Math.sin(a) * len;
+        line(c, [cx, by - 34, ex, ey], '#3a8f48', 2.5); circle(c, ex, ey, 7, col, 'rgba(60,20,10,.5)', 1); circle(c, ex, ey, 2.5, '#fff3c4');
+      }
+      poly(c, [cx - 10, by - 36, cx + 10, by - 36, cx + 15, by - 14, cx + 11, by, cx - 11, by, cx - 15, by - 14], grad(c, by - 36, by, ['#8fc9ea', '#4f8fc0']), '#2f5f8a', 1.5);
+      rr(c, cx - 12, by - 40, 24, 6, 3, '#a9d6f0', '#2f5f8a', 1.5); line(c, [cx - 8, by - 28, cx - 10, by - 8], 'rgba(255,255,255,.55)', 3);
+      rr(c, x + 12, y - 12, 26, 18, 2, '#fffdf5', '#9a927f', 1.2); line(c, [x + 16, y - 6, x + 34, y - 6], '#b9b2a0', 1.2); line(c, [x + 16, y - 1, x + 30, y - 1], '#b9b2a0', 1.2);
+    },
+    barwindow(c, x, y, w, h) { barredWindow(c, x, y, w, h, false); },
+    cranewindow(c, x, y, w, h) { barredWindow(c, x, y, w, h, true); },
+    cat(c, x, y, w, h) { sleepingCat(c, x + w / 2 + 2, y + h / 2 - 4, 1.05); },
+    bowl(c, x, y, w, h) {
+      const cx = x + w / 2, cy = y + h / 2;
+      ell(c, cx, cy + 9, 19, 5, 'rgba(25,18,10,.2)');
+      poly(c, [cx - 19, cy - 2, cx + 19, cy - 2, cx + 13, cy + 10, cx - 13, cy + 10], '#5b84bd', '#2f4a7a', 1.5);
+      ell(c, cx, cy - 2, 19, 6, '#8fb0dc', '#2f4a7a', 1.5); ell(c, cx, cy - 1, 14, 3.5, '#dfe9f5');
+      poly(c, [cx - 5, cy + 3, cx + 3, cy + 1, cx + 3, cy + 7], '#fff'); poly(c, [cx + 3, cy + 4, cx + 8, cy + 1, cx + 8, cy + 7], '#fff');
+    },
+    flour(c, x, y, w, h) {
+      const bx = x + 8, by = y + h - 4;
+      ell(c, x + w * 0.62, by - 6, w * 0.42, 13, 'rgba(255,255,255,.92)'); ell(c, x + w * 0.8, by - 14, 14, 7, 'rgba(255,255,255,.85)');
+      for (const [dx, dy] of [[0.52, -9], [0.64, -3], [0.76, -10], [0.88, -5]]) { const px = x + w * dx, py = by + dy; circle(c, px, py, 2.6, '#cfc6b2'); circle(c, px - 3, py - 3.4, 1.2, '#cfc6b2'); circle(c, px, py - 4.4, 1.2, '#cfc6b2'); circle(c, px + 3, py - 3.4, 1.2, '#cfc6b2'); }
+      c.save(); c.translate(bx + 16, by - 16); c.rotate(-0.5);
+      rr(c, -15, -24, 30, 44, 5, grad(c, -24, 20, ['#f6efdc', '#e2d6b8']), '#8a7a52', 1.5); rr(c, -15, -24, 30, 9, 4, '#d9c9a0', '#8a7a52', 1.2);
+      rr(c, -10, -8, 20, 14, 2, '#d9534f'); text(c, 'FLOUR', 0, -1, 6.5, '#fff', 'center', true);
+      c.restore();
+    },
+  });
+
   PROPS.phototable = PROPS.table;                           // the trophy room's table, with team photos in a picture
 
   // Furniture is drawn once into its own small picture and reused every frame.
@@ -662,7 +796,7 @@ TT.art = TT.art || {};
   };
 
   // How far each kind of furniture rises above its footprint, so markers sit above it.
-  A.tall = { cabinet: 62, shelf: 46, cshelf: 30, lockers: 52, paints: 36, gdesk: 56, box: 28, rack: 36, table: 20, phototable: 20, arttable: 18 };
+  A.tall = { wardrobe: 92, fridge: 84, cupboard: 70, drawers: 34, sofa: 44, lamp: 96, vasetable: 80, kcounter: 26, ktable: 20, cabinet: 62, shelf: 46, cshelf: 30, lockers: 52, paints: 36, gdesk: 56, box: 28, rack: 36, table: 20, phototable: 20, arttable: 18 };
   A.shade = shade;
   A.draw = { shade, grad, rr, circle, ell, line, poly, star };
 })();

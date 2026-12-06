@@ -13,7 +13,7 @@ TT.cases = TT.cases || {};
     blurb: 'Tuần đầu ở trường mới, hộp bút của Lan bỗng không còn trong cặp. Nó đang ở đâu?',
     start: { room: 'class6a', x: 6.5, y: 3.4 },
     culprit: 'minh',
-    names: ['Mai', 'Lan', 'Minh', 'Nam', 'Sao', 'Ms', 'Mr', 'Monday', 'English', 'Maths', 'PE', 'Science', 'MINH'],
+    names: ['Mai', 'Lan', 'Minh', 'Nam', 'Sao', 'Ms', 'Mr', 'Monday', 'English', 'Maths', 'PE', 'Science', 'MINH', 'Phong', 'Bach', 'Dang'],
     ranks: [
       { min: 0, title: 'Thám tử tập sự' },
       { min: 110, title: 'Thám tử nhí' },
@@ -28,6 +28,7 @@ TT.cases = TT.cases || {};
     lan: { name: 'Lan', role: 'Lớp 6A, bạn cùng lớp', about: 'Lan thích mèo và rất giữ gìn đồ dùng học tập. Hộp bút của Lan vừa biến mất.', look: LOOK.lan },
     nam: { name: 'Nam', role: 'Lớp 6A, học sinh mới', suspect: true, about: 'Ít nói. Giờ ra chơi Nam thường đọc sách ở thư viện.', look: LOOK.nam },
     minh: { name: 'Minh', role: 'Lớp 6A, mê bóng đá', suspect: true, about: 'Vui vẻ nhưng hay vội. Giờ ra chơi nào Minh cũng chạy ra sân đá bóng.', look: LOOK.minh },
+    phong: { name: 'Phong', role: 'Lớp 6B, tự nhận là thám tử', about: 'Xuất hiện ở cửa lớp khi vụ án vừa khép lại. Phong nói lần sau sẽ tìm ra đáp án trước bạn.', look: LOOK.phong },
   };
   C.playerLooks = TT.cast.detectives;
   C.statements = {};
@@ -133,6 +134,12 @@ TT.cases = TT.cases || {};
     ], [['Minh always plays football at break time.', 'Giờ ra chơi Minh luôn luôn đá bóng.'], ['Nam usually reads in the library.', 'Nam thường đọc sách ở thư viện.'], ['I sometimes ride my bike to school.', 'Thỉnh thoảng tớ đạp xe đến trường.'], ['Lan is never late.', 'Lan không bao giờ đi muộn.']],
     Q('pq_freq', 'Ngày nào Minh cũng đá bóng, không nghỉ ngày nào. Chọn câu đúng.', [['Minh always plays football.', 1], ['Minh sometimes plays football.', '“sometimes” là thỉnh thoảng. Ngày nào cũng đá thì là “always”.'], ['Minh never plays football.', '“never” là không bao giờ, trái hẳn với ý của câu.']])),
   };
+
+  // ---- this case's part of the long story (cases/mua-1.js) -------------------------------------------
+  C.notes = [
+    { id: 'pc_bakery', thread: 'bakery', text: 'Lan mời em Chủ nhật tới nhà bạn ấy chơi. Nhà Lan có một tiệm bánh trên phố Bạch Đằng, ngay cạnh nhà em.' },
+    { id: 'pc_phong', thread: 'phong', text: 'Phong lớp 6B cũng tự nhận là thám tử. Bạn ấy nói lần sau sẽ tìm ra đáp án trước em.' },
+  ];
 
   // Words of this case on top of the shared dictionary.
   C.dict = Object.assign({}, TT.dict, TT.state.parseDict(`

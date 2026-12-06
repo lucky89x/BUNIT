@@ -520,15 +520,17 @@ TT.ui = TT.ui || {};
     const all = city.cases(), by = s => all.find(C => city.status(m.profile, C) === s);
     const going = by('going'), fresh = by('new');
     if (going) return '🔎 Bạn đang điều tra dở vụ “' + going.title + '” ở ' + city.places[going.place].nameVi + '. Bấm vào đó để điều tra tiếp.';
-    if (fresh) return '❗ Có vụ án mới ở ' + city.places[fresh.place].nameVi + '! Bấm vào nơi đó, thám tử sẽ tự đi tới.';
-    return '🎉 Bạn đã phá hết các vụ án hiện có. Vụ án mới sẽ sớm xuất hiện trong thành phố!';
+    const unread = TT.story.fresh(m.profile), home = unread ? ' 📌 Ở nhà có ' + unread + ' điều mới trên Bảng điều tra và báo.' : '';
+    if (fresh) return '❗ Có vụ án mới ở ' + city.places[fresh.place].nameVi + '! Bấm vào nơi đó, thám tử sẽ tự đi tới.' + home;
+    return '🎉 Bạn đã phá hết các vụ án hiện có. Vụ án mới sẽ sớm xuất hiện trong thành phố!' + home;
   }
 
   const sizeVi = C => (C.size === 'big' ? 'Vụ lớn' : 'Vụ ngắn') + ' · khoảng ' + C.minutes + ' phút';
   function caseRow(m, C) {
     const s = city.status(m.profile, C), S = TT.state.repair(m.profile.cases[C.id], C);
     const need = C.needs || 0;
-    const state = s === 'locked' ? '🔒 Hãy phá ' + need + ' vụ án ngắn trước, rồi vụ lớn này sẽ mở.'
+    const wait = TT.story.waits(m.profile, C);
+    const state = s === 'locked' ? (wait.length ? '🔒 Hãy phá vụ “' + wait[0].title + '” trước, rồi vụ này sẽ mở.' : '🔒 Hãy phá ' + need + ' vụ án ngắn trước, rồi vụ lớn này sẽ mở.')
       : s === 'done' ? '✔ Đã phá án · ⭐ ' + S.stars + ' · ' + TT.state.rank(S, C).title
       : s === 'going' ? '🔎 Đang điều tra: chương ' + S.chapter + '/' + C.chapters.length + ' · ⭐ ' + S.stars + ' · ' + TT.util.fmtTime(S.time)
       : '❗ Vụ án mới · chưa bắt đầu';
@@ -555,10 +557,16 @@ TT.ui = TT.ui || {};
     let body;
     if (id === 'home') {
       const words = new Set(), solved = Object.keys(m.profile.solved).length;
+      const notes = TT.story.board(m.profile).threads.reduce((n, t) => n + t.notes.filter(x => x.fresh).length, 0), news = TT.story.papers(m.profile).filter(x => x.fresh).length;
+      const badge = n => (n ? el('span', { class: 'badge-new' }, n + ' mới') : null);
       for (const cid in m.profile.cases) { const C = TT.cases[cid], S = C && TT.state.repair(m.profile.cases[cid], C); if (S) for (const w in S.vocab) words.add(cid + ':' + w); }
       body = el('div', { class: 'place-note' },
         el('p', {}, 'Đây là nhà của thám tử ' + m.profile.name + '. Bạn đang là “' + city.rank(m.profile.earned).title + '”.'),
         el('div', { class: 'home-stats' }, el('div', {}, el('b', {}, '⭐ ' + m.profile.earned), 'sao thành tích'), el('div', {}, el('b', {}, '👛 ' + m.profile.wallet), 'sao trong ví'), el('div', {}, el('b', {}, solved), 'vụ án đã phá'), el('div', {}, el('b', {}, words.size), 'từ đã gặp')),
+        el('div', { class: 'home-doors' },
+          el('button', { class: 'btn', id: 'home-board', onclick: async () => { close(); await ui.story.board(m.profile); mark(); panel('home'); } }, '📌 Bảng điều tra', badge(notes)),
+          el('button', { class: 'btn', id: 'home-news', onclick: async () => { close(); await ui.story.papers(m.profile); mark(); panel('home'); } }, '📰 ' + TT.season.paper, badge(news))),
+        el('p', { class: 'muted' }, 'Bảng điều tra ghi lại những chuyện còn bỏ ngỏ qua từng vụ án. Trước khi chép bản game mới vào máy, hãy bấm “Xuất tệp lưu” ở màn hình chính để giữ tiến độ cho chắc.'),
         el('p', { class: 'muted' }, 'Sắp mở ở bản tới: bàn “Luyện từ” để kiếm thêm sao, kệ huy hiệu và tủ đồ.'));
     } else if (id === 'shop') {
       body = el('div', { class: 'place-note' }, el('p', {}, 'Cửa hàng sắp khai trương! Ở đây bạn sẽ đổi sao trong ví lấy thú cưng, huy hiệu, khung chân dung, đồ trang trí phòng…'),

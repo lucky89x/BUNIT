@@ -13,6 +13,8 @@
 //                        drop: dịch xuống bao nhiêu điểm ảnh      fit: 'rect' trải kín chỗ (đồ nằm phẳng)
 //
 // Tên nhân vật: boy, girl (thám tử), mai, long, hoa, minh, phong, lan, nam.
+// Chưa có ảnh (game đang vẽ tạm): hanh (bà Hạnh), tuan (anh Tuấn), thuha (chị Thu Hà), muop (mèo Mướp: chỉ cần chân dung;
+// con mèo nằm ngủ trong phòng là đồ vật `cat`). Xem hinh-anh/HUONG-DAN-VE.md, mục 6 và 11.
 TT.pics.list({
   people: {
     boy: { file: 'hinh-anh/nhan-vat/boy.png', height: 102 },

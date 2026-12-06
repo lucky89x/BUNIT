@@ -123,8 +123,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   const cases = () => Object.values(TT.cases || {}).filter(C => C.place).sort((a, b) => a.order - b.order);
   const casesAt = id => cases().filter(C => C.place === id);
 
-  // 'locked' | 'new' | 'going' | 'done'. A big case opens once `needs` short cases are solved;
-  // a case already begun is never locked again.
+  // 'locked' | 'new' | 'going' | 'done'. A big case opens once `needs` short cases are solved; a case of
+  // the long story opens once the cases in `after` are solved. A case already begun is never locked again.
   function status(profile, C) {
     const S = profile.cases[C.id];
     const begun = S && typeof S === 'object' && S.caseId === C.id;
@@ -132,7 +132,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (begun && (S.stars > 0 || (S.flags && S.flags.intro) || S.cur)) return 'going';
     const won = X => (profile.solved && profile.solved[X.id]) || (profile.cases[X.id] && profile.cases[X.id].finished);
     const solved = cases().filter(X => X.size === 'short' && won(X)).length;
-    return solved >= (C.needs || 0) ? 'new' : 'locked';
+    const waiting = (C.after || []).some(id => TT.cases[id] && !won(TT.cases[id]));
+    return solved >= (C.needs || 0) && !waiting ? 'new' : 'locked';
   }
 
   // The detective's rank in the city, from the stars on the record. next: stars still needed for the rank above.

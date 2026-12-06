@@ -15,5 +15,10 @@ TT.cast = {
     phong: { sex: 'm', skin: '#e8b98c', hair: '#3b2a1c', style: 'short', shirt: '#f0b429', pants: '#1f3a5f', tall: true, headband: '#ffffff' },
     lan: { sex: 'f', skin: '#f4cfa8', hair: '#241a15', style: 'pony', shirt: '#f08aa8', pants: '#4b5a8a', apron: '#f6f1e3', backpack: '#3f7fd6' },
     nam: { sex: 'm', skin: '#eec39a', hair: '#15110f', style: 'short', shirt: '#f4f4f0', pants: '#2f3b52', glasses: true, backpack: '#3f7fd6' },
+    // Phố Bạch Đằng (từ vụ "Chiếc vòng trong phòng khoá kín")
+    hanh: { sex: 'f', skin: '#f0c8a2', hair: '#c9c9cf', style: 'bun', shirt: '#7a4f6b', pants: '#4a3b33', adult: true, glasses: true },
+    tuan: { sex: 'm', skin: '#e2b185', hair: '#1c1613', style: 'short', shirt: '#3f8f6b', pants: '#34405a', tall: true, apron: '#f6f1e3' },
+    thuha: { sex: 'f', skin: '#f3cba4', hair: '#4a2c1c', style: 'bob', shirt: '#e8734a', pants: '#3b4a63', adult: true, camera: true },
+    muop: { sex: 'm', animal: 'cat', fur: '#e8973a', skin: '#e8973a', hair: '#c9772a', style: 'short', shirt: '#fff7ea', pants: '#e8973a' },
   },
 };

@@ -194,6 +194,7 @@ function autoplayer() {
   assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'new');
   assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'locked', 'the big case waits until a short one is solved');
   assert.strictEqual(await page.locator('[data-open="trophy"]').count(), 0);
+  assert.strictEqual(await placeState('bakery'), 'locked', 'the bracelet case waits for the first case');
   await snap(page, 'city-school');
   await page.click('[data-open="pencil"]');
   await page.waitForSelector('.chapter-card');
@@ -214,6 +215,8 @@ function autoplayer() {
   assert.strictEqual(await page.textContent('#city-wallet'), '👛 ' + short.stars);
   assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử nhí', 'stars on the record raise the rank in the city');
   assert.strictEqual(await placeState('school'), 'new', 'the big case is open now');
+  assert.strictEqual(await placeState('bakery'), 'new', 'and so is the next case of the long story, at Lan’s bakery');
+  assert.match(await page.textContent('#city-tip'), /Bảng điều tra/, 'the first case left notes on the board at home');
   await city('hurry', 8);
   await walk(page, 'school');
   await page.waitForSelector('[data-panel="school"]');
@@ -551,9 +554,81 @@ function autoplayer() {
   assert.strictEqual(end.cur, null);
   step('case finished: ' + end.stars + ' stars, ' + total + ' challenges, rank “' + (await page.textContent('#rank-title')) + '”');
 
-  // ---- 7. export, wipe, import -------------------------------------------------------------------
-  await page.click('#end-home');
+  // ---- 6b. the long story: the board at home, the bracelet case, the newspaper, the first crane ----
+  await page.click('#end-home');                             // the trophy case has no article: straight to the city
   await page.waitForSelector('#city-map');
+  await city('hurry', 8);
+  await walk(page, 'home');
+  await page.waitForSelector('[data-panel="home"]', { timeout: 20000 });
+  assert.match(await page.textContent('#home-board'), /2 mới/, 'two notes from the first case');
+  assert.doesNotMatch(await page.textContent('#home-news'), /mới/, 'no newspaper yet');
+  await page.click('#home-board');
+  await page.waitForSelector('#board');
+  assert.strictEqual(await page.locator('#board .thread:not(.blank)').count(), 2);
+  assert.strictEqual(await page.locator('#board .note.fresh').count(), 2);
+  assert.strictEqual(await page.locator('#board .crane.found').count(), 0);
+  assert.match(await page.textContent('#board [data-thread="bakery"]'), /Bạch Đằng/);
+  await snap(page, 'board-first');
+  await page.click('#board-close');
+  await page.waitForSelector('[data-panel="home"]');
+  assert.doesNotMatch(await page.textContent('#home-board'), /mới/, 'read once, no longer new');
+  await page.click('[data-close]');
+  await walk(page, 'bakery');
+  await page.waitForSelector('[data-open="bracelet"]', { timeout: 20000 });
+  assert.strictEqual(await page.getAttribute('[data-case="bracelet"]', 'data-status'), 'new');
+  await snap(page, 'city-bakery');
+  await page.click('[data-open="bracelet"]');
+  await page.waitForSelector('.chapter-card');
+  assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
+  await snap(page, 'bracelet-living-room');
+  for (const [room, x, y] of [['bedroom', 10, 4.6], ['kitchen', 10, 3.6], ['garden', 10, 4]]) {
+    await page.evaluate(([r, px, py]) => TT.game.test.warp(r, px, py), [room, x, y]);
+    await page.waitForTimeout(250);
+    await snap(page, 'bracelet-' + room);
+  }
+  assert.strictEqual(await page.evaluate(() => window.__auto()), 'ending');
+  await page.waitForSelector('#rank-title');
+  const br = await state(page);
+  const brTotal = await page.evaluate(() => TT.state.challenges(TT.cases.bracelet).length);
+  assert.strictEqual(br.stars, brTotal * 10, 'every answer right the first time');
+  assert.strictEqual(br.clues.length, 6);
+  assert.strictEqual(br.met.muop, true, 'the cat has had its say');
+  await snap(page, 'bracelet-ending');
+  await page.click('#end-home');                             // the street newspaper comes out before the city
+  await page.waitForSelector('#news[data-news="bracelet"]');
+  assert.match(await page.textContent('#news h2'), /Bracelet/);
+  await page.click('#news .news-text p .w');                // a word of the article can be looked up
+  await page.waitForSelector('.wordpop');
+  await page.click('#news-vi');
+  assert.match(await page.textContent('#news .news-vi:not(.hidden)'), /hạc giấy/);
+  await snap(page, 'newspaper');
+  await page.click('#news [data-next]');
+  await page.waitForSelector('#city-map');
+  assert.strictEqual(await page.evaluate(() => TT.store.profiles()[0].seen.news.bracelet), true);
+  await city('hurry', 8);
+  await walk(page, 'home');
+  await page.waitForSelector('[data-panel="home"]', { timeout: 20000 });
+  assert.match(await page.textContent('#home-board'), /5 mới/);
+  await page.click('#home-board');
+  await page.waitForSelector('#board');
+  assert.strictEqual(await page.getAttribute('#board .crane.found', 'data-crane'), 'SAVE');
+  assert.strictEqual(await page.locator('#board .thread:not(.blank)').count(), 5);
+  assert.ok(await page.locator('#board [data-link]').count() >= 2, 'red strings join the threads');
+  await snap(page, 'board-after-bracelet');
+  await page.click('#board-close');
+  await page.click('#home-news');                            // old newspapers stay at home
+  await page.waitForSelector('#news-list [data-paper="bracelet"]');
+  assert.match(await page.textContent('#news-list [data-paper="bracelet"]'), /Đã đọc/);
+  await page.click('#news-list [data-paper="bracelet"]');
+  await page.waitForSelector('#news');
+  await page.click('#news [data-next]');
+  await page.waitForSelector('#news-list');
+  await page.click('#news-list .card-foot .btn');
+  await page.waitForSelector('[data-panel="home"]');
+  await page.click('[data-close]');
+  step('the long story: notes on the board at home, “The Bracelet in the Locked Room” solved (' + br.stars + ' stars), the newspaper comes out, the first crane says SAVE');
+
+  // ---- 7. export, wipe, import -------------------------------------------------------------------
   assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử tài ba');
   await snap(page, 'city-after');
   await page.click('#city-back');

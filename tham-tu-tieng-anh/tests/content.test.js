@@ -1,13 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'cases/tu-dien.js', 'cases/chung.js',
-  'cases/trophy/data.js', 'cases/trophy/story.js', 'cases/pencil/data.js', 'cases/pencil/story.js');
+  'cases/trophy/data.js', 'cases/trophy/story.js', 'cases/pencil/data.js', 'cases/pencil/story.js', 'cases/bracelet/data.js', 'cases/bracelet/story.js');
 const st = TT.state, g = TT.grader;
 
 // What each case must be: a big case has many rooms and chapters, a short one is over in about 20 minutes.
 const SPECS = {
   trophy: { rooms: 8, chapters: 5, suspects: 4, clues: [12, 15], words: [45, 60], lessons: [6, 8], challenges: [60, 80] },
   pencil: { rooms: 4, chapters: 2, suspects: 2, clues: [3, 6], words: [12, 16], lessons: [2, 3], challenges: [15, 24] },
+  bracelet: { rooms: 4, chapters: 2, suspects: 3, clues: [3, 6], words: [12, 16], lessons: [2, 3], challenges: [20, 28] },
 };
 
 test('every case in the game has its rules checked here', () => {

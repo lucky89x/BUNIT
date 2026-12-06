@@ -141,7 +141,7 @@ PLACES = [
       [('fountain', 2.8, 1.2), ('statue', 0.9, 1.4), ('statue', 6.7, 1.4), ('lamp', 0.2, 4.5), ('lamp', 7.4, 4.5), ('bench', 1.2, 4.2), ('bench', 6.4, 4.2), ('bed1', 0.4, 0.4), ('bed2', 6.2, 0.4)],
       [('paved', 0, 0, 8.6, 5.6)]),
     P('restaurant', 'Restaurant', 'Nhà hàng', '/ˈrestrɒnt/', (460, 115), 4.4, 4.4, [('restaurant', 0.2, 0.2)]),
-    P('bakery', 'Bakery', 'Tiệm bánh', '/ˈbeɪkəri/', (250, 55), 3.4, 3.4, [('bakery', 0.2, 0.2)]),
+    P('bakery', 'Bakery', 'Tiệm bánh nhà Lan', '/ˈbeɪkəri/', (250, 55), 3.4, 3.4, [('bakery', 0.2, 0.2)]),
     P('bank', 'Bank', 'Ngân hàng', '/bæŋk/', 'Agribank', 4.4, 4.4, [('bank', 0.2, 0.2)]),
     P('post', 'Post office', 'Bưu điện', '/ˈpəʊst ɒfɪs/', 'Bưu điện tỉnh Hải Dương', 4.4, 3.4, [('post', 0.2, 0.2)]),
     P('market', 'Market', 'Chợ', '/ˈmɑːkɪt/', 'Chợ Phú Yên', 8.6, 8.6,

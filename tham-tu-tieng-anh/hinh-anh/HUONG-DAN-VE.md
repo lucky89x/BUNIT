@@ -115,6 +115,12 @@ Sàn, tường và cửa ra vào vẫn do game tự vẽ.
 | phong | Phong | a cheerful 12-year-old Vietnamese boy, short brown hair, white sports headband, yellow football shirt, navy trousers |
 | lan | Lan | a small 12-year-old Vietnamese girl, black ponytail with a pink hair tie, pink T-shirt under a cream art apron with paint spots, blue backpack, blue-grey trousers, **sandals** |
 | nam | Nam | a small quiet 12-year-old Vietnamese boy, short black hair, glasses, white shirt, blue backpack, dark trousers, **small blue trainers** |
+| hanh | Bà Hạnh (bà nội Lan) | a kind Vietnamese grandmother about 70 years old, grey hair in a low bun, round glasses, dark plum traditional “áo bà ba” blouse, dark brown trousers, soft slippers, warm gentle smile |
+| tuan | Anh Tuấn (anh họ Lan) | a tall thin 15-year-old Vietnamese boy, short black hair, green T-shirt under a cream baker's apron dusted with flour, navy trousers, white trainers, friendly but a little shy |
+| thuha | Chị Thu Hà (phóng viên) | a cheerful young Vietnamese woman reporter about 24 years old, brown bob haircut, orange shirt, a camera hanging from a strap around her neck, small notebook in one hand, blue-grey trousers, white trainers |
+| muop | Mèo Mướp | a chubby orange tabby cat with darker orange stripes, cream-white chest and paws, green eyes, pink nose |
+
+Riêng **mèo Mướp** không cần bảng tư thế đi lại. Chỉ cần 2 ảnh: (1) một ảnh con mèo **nằm cuộn tròn ngủ**, nhìn hơi từ trên xuống, nền trong suốt (game dùng như một đồ vật, tên `cat`); (2) một hàng 5 khuôn mặt mèo theo mục 4 (bình thường, vui, lo, ngạc nhiên, buồn).
 
 Giữ đúng các chi tiết in đậm: chúng là manh mối trong vụ án (Lan đi dép xăng đan, Nam đi giày thể thao màu xanh).
 
@@ -156,3 +162,12 @@ python3 tools/blender/do-vat.py tree flag  (chỉ dựng cây và cột cờ)
 ```
 
 Không cần mở Blender: gói `bpy` chính là Blender chạy ngầm trong Python, không có cửa sổ.
+
+## 11. Hình cho vụ “Chiếc vòng trong phòng khoá kín” (nhà Lan)
+
+- **Nhân vật mới** cần vẽ: `hanh`, `tuan`, `thuha` (bảng tư thế + chân dung) và `muop` (xem mục 6). Khi chưa có ảnh, game tự vẽ tạm.
+- **Đồ đạc trong nhà** hiện do game tự vẽ. Muốn thay bằng ảnh đẹp hơn thì vẽ theo mục 5 rồi gửi, ghi đúng tên:
+  `sofa` (ghế sofa đỏ), `lamp` (đèn cây), `drawers` (tủ ngăn kéo), `wardrobe` (tủ quần áo), `cupboard` (tủ bếp cửa kính có cốc),
+  `fridge` (tủ lạnh), `kcounter` (bệ bếp), `ktable` (bàn bếp có rổ bánh mì), `vasetable` (bàn nhỏ có lọ hoa xanh),
+  `cat` (mèo Mướp nằm ngủ), `bowl` (bát ăn của mèo), `flour` (túi bột mì đổ, có dấu chân mèo).
+- Cửa sổ có song sắt và con hạc giấy trên bậu cửa là **manh mối**, giữ nguyên hình game vẽ.

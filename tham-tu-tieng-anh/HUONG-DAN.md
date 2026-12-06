@@ -1,7 +1,7 @@
 # Thám Tử Tiếng Anh — Hướng dẫn sử dụng
 
 Game học tiếng Anh kiểu thám tử phá án cho học sinh THCS (lớp 6–9, bám chương trình Global Success).
-Bản này có **Vụ án 1: The Missing Trophy (Chiếc cúp biến mất)** — trình độ lớp 6, chơi khoảng 60 phút.
+Bản này có **3 vụ án lớp 6**: *The Red Pencil Case* (Hộp bút màu đỏ, Unit 1, khoảng 20 phút), *The Bracelet in the Locked Room* (Chiếc vòng trong phòng khoá kín, Unit 2, khoảng 30 phút) và vụ lớn *The Missing Trophy* (Chiếc cúp biến mất, Unit 8, khoảng 75 phút). Các vụ nối với nhau thành một câu chuyện dài: **Mùa 1 — Người Gấp Hạc Giấy**.
 
 ## 1. Cách mở game
 
@@ -25,7 +25,16 @@ Vào game là thấy **thành phố**, dựng theo **bản đồ thật của tr
 - **Giữ chuột rồi kéo** để xem chỗ khác; bấm **📍 Thám tử** để bản đồ quay về chỗ thám tử. Bản đồ nhỏ ở góc dưới bên trái cho biết mình đang ở đâu; bấm vào đó để nhìn sang khu khác.
 - Nút **🗺 Địa điểm** mở danh sách tất cả các nơi; bấm một dòng là thám tử đi tới nơi đó (tiện khi chưa thuộc đường).
 - Nơi có **dấu ! đỏ** là có vụ án mới. Nếu nơi đó nằm ngoài màn hình, ở mép màn hình có thẻ chỉ hướng, bấm vào thẻ cũng được.
-- Vụ ngắn (khoảng 20 phút) mở sẵn. Vụ lớn mở sau khi phá xong một vụ ngắn.
+- Vụ ngắn đầu tiên mở sẵn. Vụ lớn mở sau khi phá xong một vụ ngắn. Các vụ của câu chuyện dài **mở lần lượt**: phá xong vụ trước thì vụ sau mới hiện dấu ! (ví dụ phá xong “Hộp bút màu đỏ” thì mở vụ ở Tiệm bánh nhà Lan).
+
+### Câu chuyện dài: Mùa 1 — Người Gấp Hạc Giấy
+
+Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ trước sẽ trở lại ở vụ sau (Lan, Phong – “thám tử” lớp 6B, chị phóng viên Thu Hà…), và có những bí ẩn kéo dài qua nhiều vụ: ai gấp những con hạc giấy, và Công ty Quách Phát định làm gì với phố Bạch Đằng?
+
+- **📌 Bảng điều tra** (vào **Nhà của em** trên bản đồ): mỗi vụ phá xong sẽ ghim thêm ghi chú lên bảng, xếp theo từng tuyến truyện; **sợi chỉ đỏ** nối những chuyện có liên quan. Hàng trên cùng là **6 con hạc giấy**: mỗi con mang một từ tiếng Anh, tìm đủ thì đọc được cả câu. Ghi chú chưa đọc có chữ **MỚI**.
+- **📰 Báo Phố Bạch Đằng**: sau một số vụ, chị Thu Hà viết một bài báo ngắn bằng **tiếng Anh dễ** (3–5 câu) về vụ đó. Báo hiện ra khi bấm “Về thành phố” ở màn kết vụ án. Bấm vào từ để xem nghĩa, bấm **Dịch** để xem cả bài bằng tiếng Việt. Báo cũ đọc lại được ở nhà.
+- Không vụ nào có án mạng. Có vụ sẽ có người bị thương, nhưng nạn nhân luôn bình phục và thủ phạm phải nhận lỗi.
+- Dàn ý cả mùa nằm ở `docs/mua-1.md` (có tiết lộ nội dung: đừng cho con đọc trước!).
 - Nếu máy chạy bản đồ bị giật, hãy bấm **+** để phóng to: màn hình phải vẽ ít nhà và cây hơn.
 
 ### Trong một vụ án
@@ -65,6 +74,7 @@ Khi con đã học Unit 8, tắt chế độ này để luyện đọc thật.
   - Luôn mở game bằng **cùng một trình duyệt**, và nên **giữ nguyên chỗ để thư mục game**: đổi trình duyệt thì không thấy tiến độ cũ; đổi chỗ thư mục thì một số trình duyệt (như Firefox) cũng coi như game mới.
   - Xoá “dữ liệu duyệt web” sẽ làm mất tiến độ.
   - Muốn chắc chắn, hoặc muốn chuyển sang máy khác: ở màn hình chính bấm **“Xuất tệp lưu”** để lưu ra một tệp `.json`; sang máy mới bấm **“Nhập tệp lưu”** và chọn tệp đó.
+- **Khi có bản game mới (thêm vụ án):** trước hết bấm **“Xuất tệp lưu”** để giữ một bản dự phòng. Sau đó giải nén bản mới **đè lên đúng thư mục game cũ** và mở bằng trình duyệt cũ: hồ sơ, số sao, các vụ đã phá, Bảng điều tra và báo đã đọc đều còn nguyên, vụ án mới tự hiện trên bản đồ. Nếu lỡ để bản mới ở thư mục khác mà không thấy hồ sơ, bấm **“Nhập tệp lưu”** và chọn tệp vừa xuất.
 - Khi nhập tệp lưu của một hồ sơ **đang có sẵn trên máy**, game hỏi lại trước khi thay thế, để không lỡ ghi đè tiến độ mới bằng bản cũ.
 - Nếu màn hình chính báo “Dữ liệu lưu cũ trên máy này bị hỏng”: hãy dùng “Nhập tệp lưu” với tệp đã xuất trước đó.
 - Nếu màn hình chính hiện cảnh báo “Trình duyệt này không cho game lưu dữ liệu” thì trình duyệt đang chặn lưu trữ (thường do chế độ ẩn danh). Hãy mở bằng cửa sổ thường.

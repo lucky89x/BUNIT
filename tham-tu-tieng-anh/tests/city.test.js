@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'hinh-anh/thanh-pho/danh-sach.js', 'js/world/ban-do.js', 'js/world/city.js', 'cases/tu-dien.js', 'cases/chung.js', 'cases/trophy/data.js', 'cases/trophy/story.js', 'cases/pencil/data.js', 'cases/pencil/story.js');
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'hinh-anh/thanh-pho/danh-sach.js', 'js/world/ban-do.js', 'js/world/city.js', 'cases/tu-dien.js', 'cases/chung.js', 'cases/mua-1.js', 'js/core/story.js', 'cases/trophy/data.js', 'cases/trophy/story.js', 'cases/pencil/data.js', 'cases/pencil/story.js', 'cases/bracelet/data.js', 'cases/bracelet/story.js');
 const city = TT.city, st = TT.state, map = TT.cityMap;
 
 // ---- small helpers: distances on the flat map ----
@@ -100,6 +100,17 @@ test('a short case is open from the start; the big case opens after a short one 
   const solved = { cases: { pencil: Object.assign(st.newCase(TT.cases.pencil), { finished: true }) }, earned: 140 };
   assert.strictEqual(city.status(solved, TT.cases.pencil), 'done');
   assert.strictEqual(city.status(solved, TT.cases.trophy), 'new');
+});
+
+test('a case of the long story waits for the case before it, and happens at its own place', () => {
+  const fresh = { cases: {}, earned: 0 };
+  assert.strictEqual(city.status(fresh, TT.cases.bracelet), 'locked');
+  const solved = { cases: {}, solved: { pencil: true }, earned: 140 };
+  assert.strictEqual(city.status(solved, TT.cases.bracelet), 'new');
+  const begun = { cases: { bracelet: Object.assign(st.newCase(TT.cases.bracelet), { stars: 10 }) }, earned: 10 };
+  assert.strictEqual(city.status(begun, TT.cases.bracelet), 'going', 'nobody is locked out of a case they are in');
+  assert.deepStrictEqual(city.casesAt('bakery').map(C => C.id), ['bracelet']);
+  assert.ok(Math.hypot(city.places.bakery.door.x - city.places.home.door.x, city.places.bakery.door.y - city.places.home.door.y) < 12, 'Lan’s bakery is close to the detective’s home');
 });
 
 test('the detective’s rank in the city follows the stars on the record', () => {

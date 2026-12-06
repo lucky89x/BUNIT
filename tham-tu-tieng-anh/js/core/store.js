@@ -52,6 +52,10 @@ var TT = globalThis.TT = globalThis.TT || {};
       if (S.finished === true) p.solved[id] = true;
     }
     p.at = typeof p.at === 'string' ? p.at : 'home';
+    // seen: the notes of the investigation board and the newspapers this detective has already read.
+    const seen = map(p.seen) || {};
+    p.seen = { notes: {}, news: {} };
+    for (const kind of ['notes', 'news']) { const m = map(seen[kind]) || {}; for (const id in m) if (m[id] === true) p.seen[kind][id] = true; }
     return p;
   }
 
@@ -79,7 +83,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const find = id => db.profiles.find(p => p.id === id);
 
   function createProfile(name, avatar) {
-    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [], best: {}, solved: {}, at: 'home' };
+    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [], best: {}, solved: {}, at: 'home', seen: { notes: {}, news: {} } };
     db.profiles.push(p);
     save();
     return p;
@@ -103,6 +107,15 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
   function solve(pid, caseId) { const p = find(pid); if (!p) return false; p.solved[caseId] = true; return save(); }
   function setAt(pid, place) { const p = find(pid); if (!p) return false; p.at = place; return save(); }
+  // Marks notes of the board ('notes') or newspapers ('news') as read.
+  function see(pid, kind, ids) {
+    const p = find(pid);
+    if (!p || !p.seen[kind]) return false;
+    let changed = false;
+    for (const id of ids) if (!p.seen[kind][id]) { p.seen[kind][id] = true; changed = true; }
+    if (changed) save();
+    return changed;
+  }
   function spend(pid, n) { const p = find(pid); if (!p || !(n > 0) || p.wallet < n) return false; p.wallet -= n; save(); return true; }
 
   function exportProfile(pid) {
@@ -119,7 +132,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (typeof p.id !== 'string' || typeof p.name !== 'string' || !p.cases || typeof p.cases !== 'object') {
       throw new Error('Tệp lưu bị hỏng hoặc thiếu dữ liệu.');
     }
-    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items, best: p.best, solved: p.solved, at: p.at });
+    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items, best: p.best, solved: p.solved, at: p.at, seen: p.seen });
   }
   // Adds a profile, replacing the one with the same id.
   function putProfile(clean) {
@@ -131,7 +144,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const importProfile = text => putProfile(parseImport(text));
 
   TT.store = {
-    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend, earnCase, solve, setAt,
+    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend, earnCase, solve, setAt, see,
     exportProfile, importProfile, parseImport, putProfile, hasProfile: id => !!find(id), getProfile: id => find(id) || null,
     corrupt: () => corrupt,
     setting: k => settings[k],

@@ -269,8 +269,13 @@ var TT = globalThis.TT = globalThis.TT || {};
   function showEnding() {
     mode = 'title'; world = null;
     setCtx();
+    const ended = C;
     ui.screens.ending(profile, C, S, {
-      home: () => showCity(profile),
+      // On the way back to the city the street newspaper comes out, once, if this case has an article.
+      home: async () => {
+        if (ended.news && TT.story.papers(profile).some(p => p.case === ended.id && p.fresh)) await ui.story.paper(profile, ended.id);
+        showCity(profile);
+      },
       notebook: () => ui.notebook.open('words'),
       save: exportSave,
       replay: () => { store.putCase(profile.id, C.id, st.newCase(C)); openCase(C.id); },

@@ -5,8 +5,27 @@ TT.art = TT.art || {};
 (function () {
   const A = TT.art;
 
+  // A cat's face, for a cat that takes part in a story (look.animal === 'cat').
+  function catPortrait(look, mood) {
+    const o = '#5a3214', fur = look.fur || '#e8973a', dark = A.shade(fur, -0.22), lite = '#fff7ea';
+    const eyes = mood === 'happy'
+      ? '<path d="M62 98 Q74 86 86 98 M114 98 Q126 86 138 98" stroke="#2a1c14" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      : [74, 126].map(cx => `<ellipse cx="${cx}" cy="96" rx="13" ry="${mood === 'surprised' ? 16 : 13}" fill="#bfe08a" stroke="${o}" stroke-width="3"/><ellipse cx="${cx}" cy="96" rx="${mood === 'surprised' ? 7 : 4}" ry="11" fill="#1e120c"/><circle cx="${cx - 4}" cy="90" r="3" fill="#fff"/>`).join('');
+    const mouth = mood === 'sad' || mood === 'worried' ? 'M88 132 Q100 124 112 132' : 'M86 124 Q93 134 100 124 Q107 134 114 124';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <path d="M30 204 Q30 150 70 144 L130 144 Q170 150 170 204 Z" fill="${fur}" stroke="${o}" stroke-width="3"/><path d="M78 204 Q80 164 100 160 Q120 164 122 204 Z" fill="${lite}"/>
+      <path d="M42 70 L48 14 L88 46 Z M158 70 L152 14 L112 46 Z" fill="${fur}" stroke="${o}" stroke-width="3" stroke-linejoin="round"/><path d="M52 52 L55 30 L72 44 Z M148 52 L145 30 L128 44 Z" fill="#f4b6b0"/>
+      <ellipse cx="100" cy="98" rx="62" ry="54" fill="${fur}" stroke="${o}" stroke-width="3"/>
+      <path d="M100 46 L100 66 M84 48 L88 64 M116 48 L112 64" stroke="${dark}" stroke-width="5" stroke-linecap="round"/><path d="M42 92 L56 96 M42 106 L56 106 M158 92 L144 96 M158 106 L144 106" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="100" cy="122" rx="30" ry="22" fill="${lite}"/>${eyes}
+      <path d="M92 110 L108 110 L100 120 Z" fill="#e8716a" stroke="${o}" stroke-width="2" stroke-linejoin="round"/><path d="${mouth}" stroke="${o}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M72 118 L34 110 M72 124 L34 128 M128 118 L166 110 M128 124 L166 128" stroke="rgba(90,50,20,.55)" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
   // mood: neutral | happy | worried | surprised | sad
   A.portrait = function (look, mood) {
+    if (look.animal === 'cat') return catPortrait(look, mood);
     const o = '#3a2518', hair = look.hair, skin = look.skin;
     const hairL = A.shade(hair, 0.28), hairD = A.shade(hair, -0.25), skinD = A.shade(skin, -0.14), shirtD = A.shade(look.shirt, -0.16), shirtL = A.shade(look.shirt, 0.16);
     const p = [];
@@ -101,7 +120,7 @@ TT.art = TT.art || {};
   A.moodOf = function (en) {
     const t = String(en).toLowerCase();
     if (/sorry|scared|oh no/.test(t)) return 'sad';
-    if (/^(er|oh)\b|…|\bme\?|why\?|ok, ok/.test(t)) return 'worried';
+    if (/^(er|oh)\b|…|\bme\?|why\?|ok, ok|^meow\?/.test(t)) return 'worried';
     if (/\?!|missing!|empty!|is here!/.test(t)) return 'surprised';
     if (/well done|good work|great|thank|wow|champions|good luck|found it/.test(t)) return 'happy';
     return 'neutral';
