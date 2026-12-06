@@ -129,6 +129,8 @@ Khi chưa có hình, game tự vẽ tạm.
 - Mỗi vụ án tự mang phần của mình trong `cases/<tên-vụ>/data.js`:
   `C.after` (phá vụ nào xong thì vụ này mở), `C.crane` (con hạc và từ trên cánh), `C.notes` (ghi chú ghim lên bảng),
   `C.links` (sợi chỉ đỏ), `C.news` (bài báo ra sau vụ).
+- Mỗi vụ có **cảnh mở đầu** `C.opening` trong `story.js` (cách viết ở đầu tệp `js/core/opening.js`): phòng, giờ, người, đồ vật và các bước (đi, cầm, đặt, rơi, chớp đèn máy ảnh, rung, âm thanh, chữ). Thủ phạm luôn là vai `culprit`, hiện thành bóng đen; `shadow: 'big'` thì chỉ thấy một cái bóng dài trên sàn. Bài kiểm tra bắt buộc vụ nào cũng có cảnh này, không được lộ tên thủ phạm.
+- Mỗi phòng có vẻ riêng: `floor` (sàn), `wallStyle` (tường) hoặc, ngoài trời, `around` (xung quanh: `school`, `house`). Bài kiểm tra không cho hai nơi khác nhau trông giống hệt nhau. Các kiểu có sẵn ở `A.styles` trong `js/art/sprites.js`.
 - Thêm vụ mới = thêm một thư mục vụ án + 3 dòng trong `index.html` + một dòng `SPECS` trong `tests/content.test.js`.
 - Mọi thứ được nhớ theo **id**. Không đổi id của vụ án, ghi chú, tuyến truyện đã phát hành thì tiến độ cũ của người chơi luôn dùng được.
 - Vụ 2 đã làm khác dàn ý một chút: nghi phạm là anh Tuấn, chị Thu Hà (người lạ ngoài vườn) và… mèo Mướp; chị Thu Hà có bức ảnh chụp con mèo chui qua song cửa sổ.

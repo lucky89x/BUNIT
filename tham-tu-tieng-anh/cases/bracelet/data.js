@@ -41,7 +41,7 @@ TT.cases = TT.cases || {};
   const P = (k, x, y, w, h, extra) => Object.assign({ k, x, y, w: w || 1, h: h || 1 }, extra);
   C.rooms = {
     living: {
-      name: 'Living room', nameVi: 'Phòng khách', floor: 'wood', wall: '#efe2c9',
+      name: 'Living room', nameVi: 'Phòng khách', floor: 'gachbong', wall: '#efe2c9', wallStyle: 'stripes',
       doors: [
         { x: 4, y: 0, to: 'bedroom', tx: 4, ty: 7, label: "Grandma's bedroom" }, { x: 19, y: 4, to: 'kitchen', tx: 1, ty: 4, label: 'Kitchen' },
         { x: 10, y: 8, to: 'garden', tx: 10, ty: 1, label: 'Garden' },
@@ -53,7 +53,7 @@ TT.cases = TT.cases || {};
       ],
     },
     kitchen: {
-      name: 'Kitchen', nameVi: 'Nhà bếp', floor: 'tile', wall: '#dfe9e4',
+      name: 'Kitchen', nameVi: 'Nhà bếp', floor: 'checker', wall: '#dfe9e4', wallStyle: 'tiles',
       doors: [{ x: 0, y: 4, to: 'living', tx: 18, ty: 4, label: 'Living room' }],
       props: [
         P('sink', 5, 1.6, 2, 1), P('kcounter', 8.4, 1.6, 3.4, 0.9), P('fridge', 16.8, 1.5, 1.3, 1),
@@ -62,7 +62,7 @@ TT.cases = TT.cases || {};
       ],
     },
     bedroom: {
-      name: "Grandma's bedroom", nameVi: 'Phòng ngủ của bà', floor: 'wood', wall: '#e8dccb',
+      name: "Grandma's bedroom", nameVi: 'Phòng ngủ của bà', floor: 'planks', wall: '#efe4ef', wallStyle: 'floral',
       doors: [{ x: 4, y: 8, to: 'living', tx: 4, ty: 1, label: 'Living room' }],
       props: [
         P('rug', 9, 5, 6, 2, { flat: true }), P('bed', 4.6, 2.2, 3.6, 1.5), P('lamp', 7.3, 1.7, 0.7, 0.7), P('drawers', 9.4, 1.6, 1.8, 0.9),
@@ -70,7 +70,7 @@ TT.cases = TT.cases || {};
       ],
     },
     garden: {
-      name: 'Garden', nameVi: 'Vườn sau nhà', floor: 'grass', wall: '#b9c7a0', outdoor: true,
+      name: 'Garden', nameVi: 'Vườn sau nhà', floor: 'grass', wall: '#b9c7a0', outdoor: true, around: 'house', windows: [4, 7.4],
       doors: [{ x: 10, y: 0, to: 'living', tx: 10, ty: 7, label: 'House' }],
       props: [
         P('path', 10, 2.4, 2, 2.8, { flat: true }), P('path', 9, 4.4, 14, 1.2, { flat: true }),

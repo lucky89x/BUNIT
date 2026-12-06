@@ -158,6 +158,112 @@ TT.art = TT.art || {};
       for (let i = 4; i < 19; i += 3) { c.moveTo(i * T, T); c.lineTo(i * T, 8 * T); }
       c.moveTo(T, 4.5 * T); c.lineTo(19 * T, 4.5 * T); c.stroke();
     },
+
+    // ---- more floors, so that every place has its own (tests/rooms.test.js) ----
+    ceramic(c, T) {                       // big glazed tiles, the floor of a Vietnamese classroom
+      const r = rng(21);
+      for (let i = 1; i < 19; i++) for (let j = 1; j < 8; j++) {
+        const k = r() * 0.05 - 0.025;
+        c.fillStyle = shade('#efe2c4', k); c.fillRect(i * T, j * T, T, T);
+        c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(i * T + 4, j * T + 4, T - 8, 6);
+        if (r() < 0.25) ell(c, i * T + 20 + r() * 24, j * T + 22 + r() * 20, 10, 5, 'rgba(180,150,100,.08)');
+      }
+      c.strokeStyle = 'rgba(150,125,90,.35)'; c.lineWidth = 2; c.beginPath();
+      for (let i = 1; i <= 19; i++) { c.moveTo(i * T, T); c.lineTo(i * T, 8 * T); }
+      for (let j = 1; j <= 8; j++) { c.moveTo(T, j * T); c.lineTo(19 * T, j * T); }
+      c.stroke();
+    },
+    terrazzo(c, T) {                      // polished stone chips with brass lines: a school corridor
+      c.fillStyle = '#d9d2c2'; c.fillRect(T, T, 18 * T, 7 * T);
+      const r = rng(31), chips = ['#8f8a80', '#b4ab98', '#f6f1e6', '#a86d4e', '#6f8f86', '#c9b27f'];
+      for (let i = 0; i < 2600; i++) { c.fillStyle = chips[i % chips.length]; const x = T + r() * 18 * T, y = T + r() * 7 * T, k = 1 + r() * 2.6; c.fillRect(x, y, k, k * (0.6 + r() * 0.7)); }
+      c.strokeStyle = 'rgba(176,138,60,.75)'; c.lineWidth = 2.5; c.beginPath();
+      for (let i = 1; i <= 19; i += 3) { c.moveTo(i * T, T); c.lineTo(i * T, 8 * T); }
+      for (let j = 1; j <= 8; j += 2) { c.moveTo(T, j * T + 0.5 * T); c.lineTo(19 * T, j * T + 0.5 * T); }
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(T, T, 18 * T, 7 * T);
+    },
+    parquet(c, T) {                       // herringbone wood blocks: the library
+      c.fillStyle = '#a9713f'; c.fillRect(T, T, 18 * T, 7 * T);
+      const r = rng(41), tones = ['#b77c46', '#a66d3b', '#c08650', '#9c6535'], L = 48, B = 16;
+      c.save(); c.beginPath(); c.rect(T, T, 18 * T, 7 * T); c.clip();
+      for (let row = -2; row < 12; row++) for (let col = -2; col < 30; col++) {
+        const x0 = T + col * L, y0 = T + row * L;
+        for (let k = 0; k < 3; k++) {
+          c.fillStyle = tones[Math.floor(r() * 4)]; c.fillRect(x0 + k * B, y0, B - 1, L - 1);
+          c.fillStyle = tones[Math.floor(r() * 4)]; c.fillRect(x0 + L, y0 + k * B + B * 1.5, L - 1, B - 1);
+        }
+      }
+      c.restore();
+      c.fillStyle = 'rgba(255,230,190,.08)'; c.fillRect(T, T, 18 * T, 7 * T);
+    },
+    planks(c, T) {                        // wide dark planks: Grandma's old bedroom
+      const tones = ['#8a5a36', '#7f5230', '#93623c', '#79502f'], r = rng(51);
+      for (let y = T; y < 8 * T; y += 48) {
+        for (let x = T - r() * 200; x < 19 * T;) {
+          const len = 200 + r() * 160, x0 = Math.max(T, x), x1 = Math.min(19 * T, x + len);
+          c.fillStyle = tones[Math.floor(r() * 4)]; c.fillRect(x0, y, x1 - x0, 48);
+          for (let k = 0; k < 3; k++) line(c, [x0 + 10, y + 10 + k * 12 + r() * 4, x1 - 10, y + 12 + k * 12 + r() * 4], 'rgba(50,28,12,.13)', 1.2);
+          if (x1 < 19 * T) line(c, [x1, y + 1, x1, y + 47], 'rgba(40,22,10,.5)', 2);
+          circle(c, x0 + 8, y + 10, 1.6, 'rgba(40,22,10,.5)'); circle(c, x0 + 8, y + 38, 1.6, 'rgba(40,22,10,.5)');
+          x += len;
+        }
+        line(c, [T, y, 19 * T, y], 'rgba(40,22,10,.45)', 2);
+      }
+    },
+    gachbong(c, T) {                      // patterned cement tiles of an old Vietnamese house
+      for (let i = 1; i < 19; i++) for (let j = 1; j < 8; j++) {
+        const x = i * T, y = j * T, m = T / 2;
+        c.fillStyle = '#f1e6cc'; c.fillRect(x, y, T, T);
+        for (const [cx, cy] of [[x, y], [x + T, y], [x, y + T], [x + T, y + T]]) {
+          c.beginPath(); c.arc(cx, cy, 13, 0, Math.PI * 2); c.fillStyle = '#d59a7e'; c.fill();
+          c.beginPath(); c.arc(cx, cy, 7, 0, Math.PI * 2); c.fillStyle = '#f1e6cc'; c.fill();
+        }
+        c.save(); c.beginPath(); c.rect(x, y, T, T); c.clip();
+        for (let a = 0; a < 4; a++) {
+          const ang = a * Math.PI / 2;
+          c.save(); c.translate(x + m, y + m); c.rotate(ang);
+          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(9, -9, 0, -21); c.quadraticCurveTo(-9, -9, 0, 0); c.fillStyle = '#6aa39c'; c.fill();
+          c.restore();
+        }
+        circle(c, x + m, y + m, 4, '#e3b45e');
+        c.restore();
+        c.strokeStyle = 'rgba(120,90,60,.35)'; c.lineWidth = 1.5; c.strokeRect(x, y, T, T);
+      }
+    },
+    checker(c, T) {                       // small terracotta and cream tiles: the kitchen
+      const S = T / 2;
+      for (let i = 2; i < 38; i++) for (let j = 2; j < 16; j++) {
+        c.fillStyle = (i + j) % 2 ? '#dba383' : '#f5ece0'; c.fillRect(i * S, j * S, S, S);
+      }
+      c.strokeStyle = 'rgba(110,70,40,.25)'; c.lineWidth = 1; c.beginPath();
+      for (let i = 2; i <= 38; i++) { c.moveTo(i * S, T); c.lineTo(i * S, 8 * T); }
+      for (let j = 2; j <= 16; j++) { c.moveTo(T, j * S); c.lineTo(19 * T, j * S); }
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(T, T, 18 * T, 7 * T);
+    },
+    paint(c, T) {                         // a grey floor spotted with paint: the art room
+      FLOORS.concrete(c, T);
+      const r = rng(61), cols = ['#e2574c', '#3d8fd1', '#f2c230', '#5bb36a', '#a05cc9', '#f08a3c'];
+      for (let i = 0; i < 70; i++) {
+        const x = T + 20 + r() * (18 * T - 40), y = T + 20 + r() * (7 * T - 40), k = 3 + r() * 9, col = cols[i % cols.length];
+        ell(c, x, y, k, k * 0.7, col);
+        for (let d = 0; d < 4; d++) circle(c, x + (r() - 0.5) * k * 4, y + (r() - 0.5) * k * 3, 1 + r() * 2, col);
+      }
+    },
+    yard(c, T) {                          // a school yard of red bricks, with grass in the cracks
+      c.fillStyle = '#b8664a'; c.fillRect(T, T, 18 * T, 7 * T);
+      const r = rng(71), BW = 32, BH = 16;
+      for (let row = 0; row * BH < 7 * T; row++) for (let col = -1; col * BW < 18 * T; col++) {
+        const x = T + col * BW + (row % 2 ? BW / 2 : 0), y = T + row * BH;
+        c.fillStyle = shade('#c0704f', (r() - 0.5) * 0.12); c.fillRect(x + 1, y + 1, BW - 2, BH - 2);
+      }
+      for (let i = 0; i < 160; i++) { const x = T + r() * 18 * T, y = T + r() * 7 * T; line(c, [x, y, x - 2, y - 5], 'rgba(70,140,60,.55)', 1.5); line(c, [x + 2, y, x + 3, y - 5], 'rgba(70,140,60,.55)', 1.5); }
+      // painted lines of a hopscotch game
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3;
+      for (let k = 0; k < 4; k++) c.strokeRect(11.1 * T, 5.6 * T + k * 0.5 * T, 0.6 * T, 0.5 * T);
+      c.strokeRect(10.8 * T, 5.1 * T, 1.2 * T, 0.5 * T);
+    },
   };
 
   function doorway(c, room, d, T) {
@@ -179,11 +285,91 @@ TT.art = TT.art || {};
     }
   }
 
-  A.room = function (c, room, T) {
-    const W = 20 * T, H = 9 * T;
-    FLOORS[room.floor](c, T);
-    if (room.outdoor) {
-      // The school building along the top; hedges on the other three sides.
+  // ---- the top wall of an indoor room: each style is one look (room.wallStyle) ----------------------
+  const WALLS = {
+    plain(c, room, W, T) {
+      c.fillStyle = grad(c, 0, T, [shade(room.wall, 0.04), room.wall]); c.fillRect(0, 0, W, T);
+      c.fillStyle = shade(room.wall, -0.1); c.fillRect(T, T - 20, W - 2 * T, 20);
+      c.fillStyle = shade(room.wall, -0.24); c.fillRect(T, T - 22, W - 2 * T, 3); c.fillRect(T, T - 6, W - 2 * T, 6);
+    },
+    school(c, room, W, T) {               // cream above, green paint below: a Vietnamese classroom
+      c.fillStyle = grad(c, 0, T, ['#f7eed6', '#efe2c2']); c.fillRect(0, 0, W, T);
+      c.fillStyle = '#5c9c78'; c.fillRect(T, T - 26, W - 2 * T, 26);
+      c.fillStyle = '#477f60'; c.fillRect(T, T - 28, W - 2 * T, 3); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(T, T - 25, W - 2 * T, 4);
+    },
+    stripes(c, room, W, T) {              // striped wallpaper above a wooden rail
+      c.fillStyle = room.wall; c.fillRect(0, 0, W, T);
+      for (let x = 0; x < W; x += 24) { c.fillStyle = shade(room.wall, -0.06); c.fillRect(x, 0, 10, T); c.fillStyle = shade(room.wall, 0.05); c.fillRect(x + 12, 0, 2, T); }
+      c.fillStyle = '#8a5a36'; c.fillRect(T, T - 18, W - 2 * T, 18); c.fillStyle = '#a7744a'; c.fillRect(T, T - 18, W - 2 * T, 4);
+    },
+    floral(c, room, W, T) {               // small flowers on soft wallpaper
+      c.fillStyle = room.wall; c.fillRect(0, 0, W, T);
+      for (let x = 10, k = 0; x < W; x += 30, k++) for (let y = 10 + (k % 2) * 14; y < T - 14; y += 28) {
+        for (let a = 0; a < 5; a++) circle(c, x + Math.cos(a * 1.257) * 3.4, y + Math.sin(a * 1.257) * 3.4, 2.3, '#d98aa0');
+        circle(c, x, y, 1.8, '#f2c75c'); line(c, [x + 4, y + 4, x + 8, y + 8], '#8fb08a', 1.4);
+      }
+      c.fillStyle = '#f4ede0'; c.fillRect(T, T - 14, W - 2 * T, 14); c.fillStyle = '#c8b79c'; c.fillRect(T, T - 15, W - 2 * T, 2);
+    },
+    tiles(c, room, W, T) {                // white kitchen tiles with a blue band
+      c.fillStyle = '#f4f6f4'; c.fillRect(0, 0, W, T);
+      for (let x = 0; x < W; x += 16) for (let y = 0; y < T; y += 16) { c.fillStyle = (x / 16 + y / 16) % 7 ? '#f7f9f7' : '#eaf0ee'; c.fillRect(x + 1, y + 1, 14, 14); }
+      for (let x = 0; x < W; x += 16) { c.fillStyle = (x / 16) % 2 ? '#3f7fb5' : '#e9f0f7'; c.fillRect(x + 1, 33, 14, 14); }
+      c.strokeStyle = 'rgba(160,170,170,.5)'; c.lineWidth = 1; c.beginPath();
+      for (let x = 0; x <= W; x += 16) { c.moveTo(x, 0); c.lineTo(x, T); }
+      for (let y = 0; y <= T; y += 16) { c.moveTo(0, y); c.lineTo(W, y); }
+      c.stroke();
+    },
+    wood(c, room, W, T) {                 // tall wooden panels: the library
+      c.fillStyle = '#7b4f2c'; c.fillRect(0, 0, W, T);
+      for (let x = 0; x < W; x += 40) { rr(c, x + 4, 8, 32, T - 16, 3, '#8d5d35', 'rgba(40,22,10,.5)', 1.5); c.fillStyle = 'rgba(255,220,170,.12)'; c.fillRect(x + 7, 11, 4, T - 22); }
+      c.fillStyle = '#5c3a1e'; c.fillRect(0, 0, W, 6); c.fillRect(T, T - 6, W - 2 * T, 6);
+    },
+    damask(c, room, W, T) {               // deep red with gold: the room of the school's trophies
+      c.fillStyle = '#8e2f2d'; c.fillRect(0, 0, W, T);
+      for (let x = 0, k = 0; x < W; x += 28, k++) for (let y = 8 + (k % 2) * 14; y < T - 12; y += 28) poly(c, [x + 14, y - 8, x + 21, y, x + 14, y + 8, x + 7, y], 'rgba(230,180,80,.35)', 'rgba(240,200,110,.45)', 1);
+      c.fillStyle = '#d6a744'; c.fillRect(T, T - 14, W - 2 * T, 4); c.fillStyle = '#6e2221'; c.fillRect(T, T - 10, W - 2 * T, 10);
+    },
+    cork(c, room, W, T) {                 // a long pin board full of children's drawings
+      c.fillStyle = '#f2e6d2'; c.fillRect(0, 0, W, T);
+      c.fillStyle = '#c99d68'; c.fillRect(T, 8, W - 2 * T, T - 20);
+      const r = rng(81), cols = ['#fff', '#fdf3b0', '#d9f0ff', '#ffe1e8', '#e5ffd9'];
+      for (let x = T + 8; x < W - T - 40; x += 46 + r() * 20) {
+        const w = 26 + r() * 10, h = 26 + r() * 6, y = 12 + r() * 6;
+        c.save(); c.translate(x + w / 2, y + h / 2); c.rotate((r() - 0.5) * 0.2);
+        rr(c, -w / 2, -h / 2, w, h, 1, cols[Math.floor(r() * 5)], 'rgba(0,0,0,.2)', 1);
+        circle(c, -w / 4, -2, 4, ['#e2574c', '#3d8fd1', '#f2c230'][Math.floor(r() * 3)]); line(c, [-w / 2 + 4, h / 2 - 6, w / 2 - 4, h / 2 - 8], '#5bb36a', 2);
+        circle(c, 0, -h / 2 + 2, 2, '#d33');
+        c.restore();
+      }
+      c.fillStyle = '#9b6f40'; c.fillRect(T, T - 12, W - 2 * T, 6);
+    },
+    pad(c, room, W, T) {                  // soft blue pads along the wall of the gym
+      c.fillStyle = '#e4e8ee'; c.fillRect(0, 0, W, T);
+      for (let x = T; x < W - T; x += 48) rr(c, x + 2, T - 34, 44, 30, 6, grad(c, T - 34, T - 4, ['#3d74c4', '#2c5aa0']), '#1f3f73', 1.5);
+      c.fillStyle = '#f2c230'; c.fillRect(T, 14, W - 2 * T, 5);
+    },
+    concrete(c, room, W, T) {             // grey wall with a water pipe: the guard's small room
+      c.fillStyle = grad(c, 0, T, ['#d2d0c8', '#bdbab0']); c.fillRect(0, 0, W, T);
+      const r = rng(91);
+      for (let i = 0; i < 260; i++) circle(c, r() * W, r() * T, 0.8 + r(), 'rgba(0,0,0,.07)');
+      rr(c, 0, 18, W, 7, 3, '#8f969c', '#5f666c', 1); for (let x = 120; x < W; x += 260) rr(c, x, 15, 10, 13, 2, '#6f777d');
+      c.fillStyle = '#9d9a90'; c.fillRect(T, T - 8, W - 2 * T, 8);
+    },
+  };
+
+  // ---- around an outdoor place (room.around) ----------------------------------------------------------
+  function hedges(c, W, H, T, seed) {
+    c.fillStyle = '#3c8443';
+    c.fillRect(0, T, T, H - T); c.fillRect(W - T, T, T, H - T); c.fillRect(0, H - T, W, T);
+    const r = rng(seed);
+    for (let i = 0; i < 190; i++) {
+      const side = i % 3, x = side === 0 ? r() * T : side === 1 ? W - T + r() * T : r() * W, y = side === 2 ? H - T + r() * T : T + r() * (H - T), k = 10 + r() * 8;
+      circle(c, x, y, k, ['#3f8f47', '#357c3c', '#4aa052'][i % 3]);
+      circle(c, x - k * 0.3, y - k * 0.3, k * 0.45, 'rgba(160,225,130,.28)');
+    }
+  }
+  const AROUND = {
+    school(c, room, W, H, T) {            // the school building along the top; a railing fence and trees round the yard
       c.fillStyle = grad(c, 0, T, ['#f1e2c4', '#e3d1ae']); c.fillRect(0, 0, W, T);
       c.fillStyle = '#b85a43'; c.fillRect(0, 0, W, 13);
       for (let x = 0; x < W; x += 22) { c.fillStyle = (x / 22) % 2 ? '#c66a52' : '#ab4f3a'; c.fillRect(x, 0, 21, 10); }
@@ -194,20 +380,54 @@ TT.art = TT.art || {};
         rr(c, x, 22, 80, 28, 3, grad(c, 22, 50, ['#b9e2f6', '#8fc6e6']));
         line(c, [x + 40, 22, x + 40, 50], '#fff7e6', 3); line(c, [x + 8, 44, x + 20, 28], 'rgba(255,255,255,.7)', 3);
       }
-      c.fillStyle = '#3c8443';
-      c.fillRect(0, T, T, H - T); c.fillRect(W - T, T, T, H - T); c.fillRect(0, H - T, W, T);
+      // trees behind a yellow wall with dark railings
       const r = rng(5);
-      for (let i = 0; i < 190; i++) {
-        const side = i % 3, x = side === 0 ? r() * T : side === 1 ? W - T + r() * T : r() * W, y = side === 2 ? H - T + r() * T : T + r() * (H - T), k = 10 + r() * 8;
-        circle(c, x, y, k, ['#3f8f47', '#357c3c', '#4aa052'][i % 3]);
-        circle(c, x - k * 0.3, y - k * 0.3, k * 0.45, 'rgba(160,225,130,.28)');
+      c.fillStyle = '#3f7d45'; c.fillRect(0, T, T, H - T); c.fillRect(W - T, T, T, H - T); c.fillRect(0, H - T, W, T);
+      for (let i = 0; i < 120; i++) { const side = i % 3, x = side === 0 ? r() * T * 0.6 : side === 1 ? W - r() * T * 0.6 : r() * W, y = side === 2 ? H - r() * T * 0.5 : T + r() * (H - T); circle(c, x, y, 12 + r() * 8, ['#3f8f47', '#357c3c', '#4aa052'][i % 3]); }
+      const wall = '#efd27a', dark = '#b59434';
+      c.fillStyle = wall; c.fillRect(T - 16, T, 16, H - 2 * T + 16); c.fillRect(W - T, T, 16, H - 2 * T + 16); c.fillRect(T - 16, H - T, W - 2 * T + 32, 16);
+      c.fillStyle = dark; c.fillRect(T - 16, T, 3, H - 2 * T + 16); c.fillRect(W - T + 13, T, 3, H - 2 * T + 16); c.fillRect(T - 16, H - T + 13, W - 2 * T + 32, 3);
+      for (let y = T + 6; y < H - T; y += 14) { line(c, [T - 26, y, T - 26, y + 10], '#3b3f46', 3); line(c, [W - T + 26, y, W - T + 26, y + 10], '#3b3f46', 3); }
+      for (let x = T; x < W - T; x += 14) line(c, [x, H - T + 26, x, H - T + 36], '#3b3f46', 3);
+      line(c, [T - 26, T, T - 26, H - T + 30, W - T + 26, H - T + 30, W - T + 26, T], '#3b3f46', 2.5);
+    },
+    house(c, room, W, H, T) {             // the back of a tube house: yellow plaster, green shutters; a brick wall with flowers
+      c.fillStyle = grad(c, 0, T, ['#f6d985', '#ecc566']); c.fillRect(0, 0, W, T);
+      c.fillStyle = '#9c4a32'; c.fillRect(0, 0, W, 8);
+      for (let x = 0; x < W; x += 18) { c.fillStyle = (x / 18) % 2 ? '#b65a3c' : '#a24e34'; c.beginPath(); c.arc(x + 9, 8, 9, 0, Math.PI); c.fill(); }
+      for (const wx of room.windows || []) {
+        const x = wx * T;
+        rr(c, x - 34, 16, 68, 40, 3, '#fdf3dc', '#9b7a3e', 1.5);
+        rr(c, x - 30, 19, 28, 34, 2, '#3f8a5e', '#2c5f40', 1); rr(c, x + 2, 19, 28, 34, 2, '#3f8a5e', '#2c5f40', 1);
+        for (let y = 23; y < 51; y += 5) { line(c, [x - 27, y, x - 5, y], 'rgba(255,255,255,.28)', 1.5); line(c, [x + 5, y, x + 27, y], 'rgba(255,255,255,.28)', 1.5); }
       }
+      rr(c, W - 2.2 * T, 14, 54, 30, 4, '#f4f5f2', '#9aa0a3', 1.5); for (let y = 20; y < 40; y += 5) line(c, [W - 2.2 * T + 6, y, W - 2.2 * T + 48, y], '#c5cacc', 1.4);   // a fan of the air conditioner
+      rr(c, 2.0 * T, 0, 8, T, 3, '#9aa0a3');                                                                                                           // a drainpipe
+      // brick walls round the garden, pink bougainvillea over them
+      c.fillStyle = '#a4553d'; c.fillRect(0, T, T, H - T); c.fillRect(W - T, T, T, H - T); c.fillRect(0, H - T, W, T);
+      for (let y = T; y < H; y += 12) for (let x = (y / 12) % 2 ? -12 : 0; x < W; x += 24) {
+        if (y < H - T && x > T && x < W - T - 24) continue;
+        c.fillStyle = shade('#b3604a', ((x * 7 + y * 13) % 10) / 100 - 0.05); c.fillRect(x + 1, y + 1, 22, 10);
+      }
+      c.fillStyle = '#d8c7a6'; c.fillRect(T - 6, T, 6, H - 2 * T + 6); c.fillRect(W - T, T, 6, H - 2 * T + 6); c.fillRect(T - 6, H - T, W - 2 * T + 12, 6);
+      const r = rng(17);
+      for (let i = 0; i < 70; i++) {
+        const side = i % 3, x = side === 0 ? T * (0.2 + r() * 0.8) : side === 1 ? W - T * (0.2 + r() * 0.8) : T + r() * (W - 2 * T), y = side === 2 ? H - T * (0.3 + r() * 0.6) : T + 10 + r() * (H - 2 * T);
+        circle(c, x, y, 9 + r() * 6, ['#3f8f47', '#4aa052'][i % 2]);
+        for (let k = 0; k < 4; k++) circle(c, x + (r() - 0.5) * 16, y + (r() - 0.5) * 14, 3.2, ['#e44d9a', '#f06fb0', '#d63384'][k % 3]);
+      }
+    },
+  };
+
+  A.room = function (c, room, T) {
+    const W = 20 * T, H = 9 * T;
+    FLOORS[room.floor](c, T);
+    if (room.outdoor) {
+      (AROUND[room.around] || AROUND.school)(c, room, W, H, T);
       c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(T, T, W - 2 * T, 6);
     } else {
+      (WALLS[room.wallStyle] || WALLS.plain)(c, room, W, T);
       const dark = shade(room.wall, -0.34);
-      c.fillStyle = grad(c, 0, T, [shade(room.wall, 0.04), room.wall]); c.fillRect(0, 0, W, T);
-      c.fillStyle = shade(room.wall, -0.1); c.fillRect(T, T - 20, W - 2 * T, 20);          // wainscot
-      c.fillStyle = shade(room.wall, -0.24); c.fillRect(T, T - 22, W - 2 * T, 3); c.fillRect(T, T - 6, W - 2 * T, 6);
       c.fillStyle = dark;
       c.fillRect(0, 0, W, 9); c.fillRect(0, T, T, H - T); c.fillRect(W - T, T, T, H - T); c.fillRect(0, H - T, W, T);
       c.fillStyle = shade(room.wall, -0.44); c.fillRect(0, 0, W, 3);
@@ -217,6 +437,8 @@ TT.art = TT.art || {};
     }
     for (const d of room.doors) doorway(c, room, d, T);
   };
+  // What a room may name: tests/rooms.test.js checks every room against these.
+  A.styles = { floors: Object.keys(FLOORS), walls: Object.keys(WALLS), around: Object.keys(AROUND) };
 
   // Door signs and bobbing arrows, drawn over everything else.
   A.doors = function (c, room, T, time) {
@@ -560,10 +782,11 @@ TT.art = TT.art || {};
       line(c, [x + 10, y + h - 8, x + 24, y + 8], 'rgba(255,255,255,.75)', 3);
       rr(c, x - 6, y + h + 2, w + 12, 5, 2, '#e8dcc4', '#6b4a2f', 1);
     },
-    board(c, x, y, w, h) {
+    board(c, x, y, w, h, p) {
+      const words = (p && p.text) || ['', ''];
       rr(c, x - 4, y - 4, w + 8, h + 8, 5, '#a9794d', '#5d3f27', 1.5); rr(c, x, y, w, h, 3, grad(c, y, y + h, ['#356b44', '#2b5837']));
-      text(c, 'Unit 8: Sports and Games', x + w / 2, y + h / 2 - 8, 17, '#f4f4e8', 'center', true);
-      text(c, 'Thursday', x + w / 2, y + h / 2 + 12, 13, '#cfe0cf');
+      text(c, words[0], x + w / 2, y + h / 2 - 8, 17, '#f4f4e8', 'center', true);
+      text(c, words[1] || '', x + w / 2, y + h / 2 + 12, 13, '#cfe0cf');
       rr(c, x + w - 46, y + h - 1, 22, 5, 2, '#f4f4f0'); rr(c, x + w - 20, y + h - 1, 12, 5, 2, '#f08aa8');
     },
     noticeboard(c, x, y, w, h) {
@@ -781,13 +1004,13 @@ TT.art = TT.art || {};
   A.prop = function (c, p, T) {
     const w = p.w * T, h = p.h * T, fn = PROPS[p.k], x = p.x * T - w / 2, y = p.y * T - h / 2;
     if (!fn) { rr(c, x, y, w, h, 4, '#f0f', '#000'); return; }   // an unknown kind shows up loudly
-    if (typeof document === 'undefined') { fn(c, x, y, w, h); return; }
-    const key = p.k + '|' + w + '|' + h;
+    if (typeof document === 'undefined') { fn(c, x, y, w, h, p); return; }
+    const key = p.k + '|' + w + '|' + h + (p.text ? '|' + p.text.join('|') : '');
     let pic = cache[key];
     if (!pic) {
       pic = cache[key] = document.createElement('canvas');
       pic.width = Math.ceil(w + PAD.l + PAD.r); pic.height = Math.ceil(h + PAD.t + PAD.b);
-      fn(pic.getContext('2d'), PAD.l, PAD.t, w, h);
+      fn(pic.getContext('2d'), PAD.l, PAD.t, w, h, p);
     }
     c.drawImage(pic, Math.round(x - PAD.l), Math.round(y - PAD.t));
   };

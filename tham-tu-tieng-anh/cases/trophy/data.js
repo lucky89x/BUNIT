@@ -47,10 +47,10 @@ TT.cases = TT.cases || {};
   const P = (k, x, y, w, h, extra) => Object.assign({ k, x, y, w: w || 1, h: h || 1 }, extra);
   C.rooms = {
     class6a: {
-      name: 'Classroom 6A', nameVi: 'Lớp 6A', floor: 'wood', wall: '#e9dcc3',
+      name: 'Classroom 6A', nameVi: 'Lớp 6A', floor: 'ceramic', wall: '#e9dcc3', wallStyle: 'school',
       doors: [{ x: 3, y: 8, to: 'corridor', tx: 3, ty: 1 }],
       props: [
-        P('board', 10, 0.5, 6, 0.8, { flat: true }), P('window', 3.5, 0.5, 2, 0.7, { flat: true }), P('window', 16.5, 0.5, 2, 0.7, { flat: true }),
+        P('board', 10, 0.5, 6, 0.8, { flat: true, text: ['Unit 8: Sports and Games', 'Thursday'] }), P('window', 3.5, 0.5, 2, 0.7, { flat: true }), P('window', 16.5, 0.5, 2, 0.7, { flat: true }),
         P('tdesk', 10, 1.9, 2.4, 1),
         P('desk', 6, 4.6, 1.6, 0.9), P('desk', 9, 4.6, 1.6, 0.9), P('desk', 12, 4.6, 1.6, 0.9), P('desk', 15, 4.6, 1.6, 0.9),
         P('desk', 6, 6.6, 1.6, 0.9), P('desk', 9, 6.6, 1.6, 0.9), P('desk', 12, 6.6, 1.6, 0.9), P('desk', 15, 6.6, 1.6, 0.9),
@@ -58,7 +58,7 @@ TT.cases = TT.cases || {};
       ],
     },
     corridor: {
-      name: 'Corridor', nameVi: 'Hành lang', floor: 'tile', wall: '#dfe6ea',
+      name: 'Corridor', nameVi: 'Hành lang', floor: 'terrazzo', wall: '#f1dc95', wallStyle: 'plain',
       doors: [
         { x: 3, y: 0, to: 'class6a', tx: 3, ty: 7, label: '6A' }, { x: 8, y: 0, to: 'trophy', tx: 10, ty: 7, label: 'Trophy Room' },
         { x: 13, y: 0, to: 'library', tx: 10, ty: 7, label: 'Library' }, { x: 17, y: 0, to: 'art', tx: 10, ty: 7, label: 'Art Room' },
@@ -70,7 +70,7 @@ TT.cases = TT.cases || {};
       ],
     },
     trophy: {
-      name: 'Trophy Room', nameVi: 'Phòng truyền thống', floor: 'carpet', wall: '#e6d3c0',
+      name: 'Trophy Room', nameVi: 'Phòng truyền thống', floor: 'carpet', wall: '#c9a27a', wallStyle: 'damask',
       doors: [{ x: 10, y: 8, to: 'corridor', tx: 8, ty: 1 }],
       props: [
         P('cups', 17.8, 3, 1, 3), P('cups', 17.8, 6.3, 1, 2), P('plant', 1.5, 7.4, 0.8, 0.8),
@@ -78,7 +78,7 @@ TT.cases = TT.cases || {};
       ],
     },
     library: {
-      name: 'Library', nameVi: 'Thư viện', floor: 'wood', wall: '#d9e3d0',
+      name: 'Library', nameVi: 'Thư viện', floor: 'parquet', wall: '#b98a5c', wallStyle: 'wood',
       doors: [{ x: 10, y: 8, to: 'corridor', tx: 13, ty: 1 }],
       props: [
         P('shelf', 8.5, 1.5, 3, 1), P('shelf', 12, 1.5, 3, 1), P('shelf', 17.8, 3, 1, 3),
@@ -87,7 +87,7 @@ TT.cases = TT.cases || {};
       ],
     },
     art: {
-      name: 'Art Room', nameVi: 'Phòng mỹ thuật', floor: 'tile', wall: '#f0e4d6',
+      name: 'Art Room', nameVi: 'Phòng mỹ thuật', floor: 'paint', wall: '#f0e4d6', wallStyle: 'cork',
       doors: [{ x: 10, y: 8, to: 'corridor', tx: 17, ty: 1 }],
       props: [
         P('banner', 5.5, 4.9, 5, 1.4, { flat: true }), P('easel', 2, 1.8, 1, 1.2), P('easel', 3.6, 1.8, 1, 1.2),
@@ -96,7 +96,7 @@ TT.cases = TT.cases || {};
       ],
     },
     playground: {
-      name: 'Playground', nameVi: 'Sân trường', floor: 'grass', wall: '#b9c7a0', outdoor: true,
+      name: 'Playground', nameVi: 'Sân trường', floor: 'yard', wall: '#b9c7a0', outdoor: true, around: 'school',
       doors: [
         { x: 10, y: 0, to: 'corridor', tx: 10, ty: 7, label: 'School' }, { x: 0, y: 4, to: 'gym', tx: 18, ty: 4, label: 'Gym' },
         { x: 19, y: 4, to: 'guard', tx: 1, ty: 4, label: 'Guard' },
@@ -109,7 +109,7 @@ TT.cases = TT.cases || {};
       ],
     },
     gym: {
-      name: 'Gym', nameVi: 'Nhà thể chất', floor: 'court', wall: '#d8dde6',
+      name: 'Gym', nameVi: 'Nhà thể chất', floor: 'court', wall: '#d8dde6', wallStyle: 'pad',
       doors: [{ x: 19, y: 4, to: 'playground', tx: 1, ty: 4 }],
       props: [
         P('hoop', 2, 4.5, 1, 1.6), P('bench', 6, 7.4, 4, 0.7), P('bench', 13, 7.4, 4, 0.7),
@@ -117,7 +117,7 @@ TT.cases = TT.cases || {};
       ],
     },
     guard: {
-      name: "Guard's Room", nameVi: 'Phòng bảo vệ', floor: 'concrete', wall: '#e3e0d4',
+      name: "Guard's Room", nameVi: 'Phòng bảo vệ', floor: 'concrete', wall: '#cfcbbf', wallStyle: 'concrete',
       doors: [{ x: 0, y: 4, to: 'playground', tx: 18, ty: 4 }],
       props: [
         P('bed', 16.5, 6.6, 3, 1.4), P('plant', 18.4, 1.5, 0.8, 0.8), P('chair', 9, 3.2, 0.7, 0.7),

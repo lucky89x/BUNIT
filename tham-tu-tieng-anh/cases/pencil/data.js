@@ -37,10 +37,10 @@ TT.cases = TT.cases || {};
   const P = (k, x, y, w, h, extra) => Object.assign({ k, x, y, w: w || 1, h: h || 1 }, extra);
   C.rooms = {
     class6a: {
-      name: 'Classroom 6A', nameVi: 'Lớp 6A', floor: 'wood', wall: '#e9dcc3',
+      name: 'Classroom 6A', nameVi: 'Lớp 6A', floor: 'ceramic', wall: '#e9dcc3', wallStyle: 'school',
       doors: [{ x: 3, y: 8, to: 'corridor', tx: 3, ty: 1 }],
       props: [
-        P('board', 10, 0.5, 6, 0.8, { flat: true }), P('window', 3.5, 0.5, 2, 0.7, { flat: true }), P('window', 17.3, 0.5, 2, 0.7, { flat: true }),
+        P('board', 10, 0.5, 6, 0.8, { flat: true, text: ['Unit 1: My New School', 'Monday'] }), P('window', 3.5, 0.5, 2, 0.7, { flat: true }), P('window', 17.3, 0.5, 2, 0.7, { flat: true }),
         P('tdesk', 10, 1.9, 2.4, 1),
         P('desk', 9, 4.6, 1.6, 0.9), P('desk', 12, 4.6, 1.6, 0.9), P('desk', 15, 4.6, 1.6, 0.9),
         P('desk', 6, 6.6, 1.6, 0.9), P('desk', 9, 6.6, 1.6, 0.9), P('desk', 12, 6.6, 1.6, 0.9),
@@ -48,7 +48,7 @@ TT.cases = TT.cases || {};
       ],
     },
     corridor: {
-      name: 'Corridor', nameVi: 'Hành lang', floor: 'tile', wall: '#dfe6ea',
+      name: 'Corridor', nameVi: 'Hành lang', floor: 'terrazzo', wall: '#f1dc95', wallStyle: 'plain',
       doors: [
         { x: 3, y: 0, to: 'class6a', tx: 3, ty: 7, label: '6A' }, { x: 13, y: 0, to: 'library', tx: 10, ty: 7, label: 'Library' },
         { x: 10, y: 8, to: 'playground', tx: 10, ty: 1, label: 'Playground' },
@@ -59,7 +59,7 @@ TT.cases = TT.cases || {};
       ],
     },
     library: {
-      name: 'Library', nameVi: 'Thư viện', floor: 'wood', wall: '#d9e3d0',
+      name: 'Library', nameVi: 'Thư viện', floor: 'parquet', wall: '#b98a5c', wallStyle: 'wood',
       doors: [{ x: 10, y: 8, to: 'corridor', tx: 13, ty: 1 }],
       props: [
         P('shelf', 8.5, 1.5, 3, 1), P('shelf', 12, 1.5, 3, 1), P('shelf', 17.8, 3, 1, 3),
@@ -68,7 +68,7 @@ TT.cases = TT.cases || {};
       ],
     },
     playground: {
-      name: 'Playground', nameVi: 'Sân trường', floor: 'grass', wall: '#b9c7a0', outdoor: true,
+      name: 'Playground', nameVi: 'Sân trường', floor: 'yard', wall: '#b9c7a0', outdoor: true, around: 'school',
       doors: [{ x: 10, y: 0, to: 'corridor', tx: 10, ty: 7, label: 'School' }],
       props: [
         P('path', 10, 2.6, 2, 3.2, { flat: true }), P('path', 10, 4.5, 18, 1.2, { flat: true }),
