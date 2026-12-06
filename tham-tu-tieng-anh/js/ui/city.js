@@ -275,7 +275,7 @@ TT.ui = TT.ui || {};
   }
 
   function step(m, dt) {
-    let left = 8 * hurry * dt;
+    let left = 8 * hurry * dt * TT.shop.speed(m.profile);       // faster on what the detective rides
     while (left > 0 && m.queue.length) {
       const q = m.queue[0], dx = q.x - m.me.x, dy = q.y - m.me.y, d = Math.hypot(dx, dy);
       if (d <= left) { m.me.x = q.x; m.me.y = q.y; left -= d; m.queue.shift(); if (!m.queue.length) { m.me.dir = 'down'; arrive(); } continue; }
@@ -341,7 +341,9 @@ TT.ui = TT.ui || {};
     const me = iso(m.me.x, m.me.y), big = Math.max(0.7, 0.52 / z);           // the detective stays easy to find when the map is far
     list.push({ key: depth(m.me.x, m.me.y, m.fixed.bigs) + 0.005, draw: () => {
       ell(c, me.x, me.y, 20 * big / 0.7, 10 * big / 0.7, 'rgba(255,210,77,.35)', '#ffd24d', 3 / z);
-      person(c, m.look, me.x, me.y, m.me.dir, m.queue.length ? m.me.walk : 0, t, big);
+      c.save(); c.translate(me.x, me.y); c.scale(big, big);
+      (TT.wear.city || A.char)(c, m.look, 0, 0, m.me.dir, m.queue.length ? m.me.walk : 0, t);
+      c.restore();
     } });
     list.sort((a, b) => a.key - b.key).forEach(o => o.draw());
     if (m.queue.length) { const q = m.queue[m.queue.length - 1], s = iso(q.x, q.y), k = 1 + Math.sin(t / 160) * 0.12; ell(c, s.x, s.y, 18 * k, 9 * k, null, 'rgba(255,255,255,.95)', 3 / z); }
@@ -438,7 +440,7 @@ TT.ui = TT.ui || {};
     m.last = t;
     const moving = m.queue.length > 0 && !m.panel;      // the detective waits while the list of places is open
     if (moving) step(m, dt);
-    if (moving && Math.floor(m.me.walk / Math.PI) !== m.foot) { m.foot = Math.floor(m.me.walk / Math.PI); TT.audio.step(); }
+    if (moving && Math.floor(m.me.walk / Math.PI) !== m.foot) { m.foot = Math.floor(m.me.walk / Math.PI); if (!TT.wear.now.ride) TT.audio.step(); }
     moveTraffic(m.cars, dt, m.me);
     moveWalkers(m.people, dt);
     if (m.follow) { const g = iso(m.me.x, m.me.y), k = Math.min(1, dt * 5); m.cam.x += (g.x - m.cam.x) * k; m.cam.y += (g.y - 40 - m.cam.y) * k; }

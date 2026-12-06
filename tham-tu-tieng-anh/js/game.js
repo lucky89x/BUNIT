@@ -243,6 +243,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   function showCity(p) {
     mode = 'title'; world = null; S = null; busy = false; keys = {};
     profile = p;
+    TT.wear.set(p);                         // what this detective wears, in the rooms and on the map
     ui.clear();
     ui.city.open(p, {
       open: openCase,

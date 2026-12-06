@@ -120,5 +120,5 @@ var TT = globalThis.TT = globalThis.TT || {};
   if (A && A.prop) { const drawn = A.prop; A.prop = function (c, p, T) { const e = ready('props', p.k); return e ? drawProp(c, e, p, T) : drawn.apply(this, arguments); }; }
   if (A && A.portrait) { const drawn = A.portrait; A.portrait = function (look, mood) { const e = ready('portraits', idOf(look)); return e ? portraitSvg(e, mood) : drawn.apply(this, arguments); }; }
 
-  TT.pics = { list, frame, moodCell, layout, idOf, version: () => version, has: (kind, id) => !!ready(kind, id), forget: (kind, id) => { delete pics[kind][id]; } };
+  TT.pics = { list, frame, moodCell, layout, idOf, version: () => version, has: (kind, id) => !!ready(kind, id), entry: ready, forget: (kind, id) => { delete pics[kind][id]; } };
 })();
