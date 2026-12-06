@@ -1,22 +1,22 @@
-// The city map in 2.5D: a big town seen from above at an angle, built from the pictures made in Blender
-// (hinh-anh/thanh-pho). The map scrolls: it follows the detective, and can be dragged with the mouse;
-// the buttons − and + (or the mouse wheel) bring it nearer or farther.
+// The city map in 2.5D: the streets of central Hai Duong seen from above at an angle, with the houses and
+// places built from the pictures made in Blender (hinh-anh/thanh-pho). The map scrolls: it follows the
+// detective, and can be dragged with the mouse; the buttons − and + (or the mouse wheel) bring it nearer or farther.
 // Click a place and the detective walks there along the pavements; the place then shows its cases.
-// What stands where, the streets and the rules are in js/world/city.js; this file draws and moves.
+// The streets come from OpenStreetMap (js/world/ban-do.js); what stands where and the rules are in
+// js/world/city.js; this file draws and moves.
 var TT = globalThis.TT = globalThis.TT || {};
 TT.ui = TT.ui || {};
 
 (function () {
-  const ui = TT.ui, el = TT.util.el, store = TT.store, city = TT.city, A = TT.art;
+  const ui = TT.ui, el = TT.util.el, store = TT.store, city = TT.city, A = TT.art, map = city.map;
   const { rr, circle, ell, poly } = A.draw;
   const VW = 1280, VH = 720, TW = 32, TH = 16;               // the screen; half a square of ground on the screen
-  const { W, H, RX, RY, ROAD, EDGE, BLOCK } = city, R = city.river;
+  const { W, H, ROAD, EDGE } = city;
   const ZOOMS = [0.5, 0.6, 0.72, 0.86, 1, 1.2];              // how near the map is; it opens on the third
   let zoom = ZOOMS[2];
-  const SIDE = ROAD + city.PAVE / 2;                          // from the middle of a street to the middle of its pavement
   const iso = (x, y) => ({ x: (x - y) * TW, y: (x + y) * TH });
-  const ICON = { home: '🏠', school: '🏫', library: '📚', bookshop: '📖', museum: '🏛', airport: '✈', station: '🚌', shop: '🧸', grocery: '🛒', park: '🎡', townhall: '🏢', square: '⛲', restaurant: '🍜', bakery: '🥐',
-    bank: '🏦', post: '📮', market: '🧺', lakepark: '🌳', cinema: '🎬', police: '🚓', culture: '🎭', hospital: '🏥', mall: '🛍', stadium: '🏟', temple: '⛩' };
+  const ICON = { home: '🏠', school: '🏫', library: '📚', bookshop: '📖', museum: '🏛', station: '🚆', shop: '🧸', grocery: '🛒', park: '🎡', townhall: '🏢', square: '⛲', restaurant: '🍜', bakery: '🥐',
+    bank: '🏦', post: '📮', market: '🧺', lakepark: '🌳', cinema: '🎬', police: '🚓', culture: '🎭', hospital: '🏥', mall: '🛍', stadium: '🏟', temple: '🛕' };
   const FONT = 'system-ui, "Segoe UI", Arial, sans-serif';
   const text = (c, s, x, y, size, fill, bold, align) => { c.font = (bold === false ? '600 ' : '800 ') + size + 'px ' + FONT; c.textAlign = align || 'center'; c.textBaseline = 'middle'; c.fillStyle = fill; c.fillText(s, x, y); };
   function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -37,58 +37,79 @@ TT.ui = TT.ui || {};
     c.save(); c.translate(sx, sy); c.scale(-1, 1); c.drawImage(p, -a.ax, -a.ay, a.pw, a.ph); c.restore();
   }
 
-  // ---- the ground: forest, grass, the river, squares, the lake, pavements and streets. Drawn flat and tilted by the canvas. ----
-  const FOREST = '#3f8f52', GRASS = '#8fd07c', LAWN = '#9bdb86', PAVEMENT = '#ddd6c4', CURB = '#bdb5a0', ASPHALT = '#5f6672';
+  // ---- the streets as lines: where a point is along a street, and which way it runs there ----------------------
+  const streets = map.streets.map(s => {
+    const pts = s.nd.map(n => ({ x: map.nodes[n][0], y: map.nodes[n][1] })), cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    return { n: s.n, k: s.k, pts, cum, L: cum[cum.length - 1] };
+  });
+  function along(s, pos) {
+    let i = 1;
+    while (i < s.pts.length - 1 && s.cum[i] < pos) i++;
+    const a = s.pts[i - 1], b = s.pts[i], len = (s.cum[i] - s.cum[i - 1]) || 1, f = Math.max(0, Math.min(1, (pos - s.cum[i - 1]) / len));
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, ux: (b.x - a.x) / len, uy: (b.y - a.y) / len };
+  }
+  // which way somebody faces on the map when they go along (ux, uy)
+  const facing = (ux, uy) => (Math.abs(ux) >= Math.abs(uy) ? (ux > 0 ? 'down-right' : 'up-left') : (uy > 0 ? 'down-left' : 'up-right'));
+
+  // ---- the ground: grass, parks, water, the railway, the streets with their pavements. Drawn flat and tilted by the canvas. ----
+  const FOREST = '#3f8f52', GRASS = '#8fd07c', PARK = '#7cc76c', PAVEMENT = '#ddd6c4', CURB = '#bdb5a0', ASPHALT = '#5f6672', LANE = '#8b919b', WATER = '#4fa9de', BANK = '#d9cfa8';
   const NOSHADE = /^(wheel|parkgate|marketgate|goal|lamp|coaster|jet|arch|bench|bed|bus|boat|statue)/;
   const round = (c, x, y, w, d, r) => { c.beginPath(); c.roundRect(x, y, w, d, r); };
-  function ground(c, ox, oy, z, t, seen) {
+  let G = null;           // the shapes of the ground, made once
+  function shapes() {
+    const line = list => { const p = new Path2D(); for (const pts of list) pts.forEach((q, i) => (i ? p.lineTo(q.x, q.y) : p.moveTo(q.x, q.y))); return p; };
+    const area = list => { const p = new Path2D(); for (const pts of list) { pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); } return p; };
+    const g = { water: area(map.water.map(w => w.p)), parks: area(map.parks.map(w => w.p)), rail: line(map.rail.map(r => r.map(([x, y]) => ({ x, y })))), streets: {}, paths: new Path2D(), zebra: new Path2D() };
+    for (const k in ROAD) g.streets[k] = line(streets.filter(s => s.k === k).map(s => s.pts));
+    for (const [[ax, ay], [bx, by]] of map.paths) { g.paths.moveTo(ax, ay); g.paths.lineTo(bx, by); }
+    // zebra crossings on every arm of a crossing of two real streets
+    city.nodes.forEach(n => {
+      const arms = n.to.filter(l => l[2] !== 'lane');
+      if (arms.length < 3) return;
+      const wide = Math.max(...arms.map(l => EDGE[l[2]]));
+      for (const [m, len, k] of arms) {
+        if (len < wide + 1.4) continue;
+        const ux = (city.nodes[m].x - n.x) / len, uy = (city.nodes[m].y - n.y) / len, vx = -uy, vy = ux, cx = n.x + ux * (wide + 0.45), cy = n.y + uy * (wide + 0.45);
+        for (let s = -ROAD[k] + 0.12; s < ROAD[k] - 0.15; s += 0.38) {
+          const px = cx + vx * s, py = cy + vy * s;
+          g.zebra.moveTo(px - ux * 0.3, py - uy * 0.3); g.zebra.lineTo(px + ux * 0.3, py + uy * 0.3); g.zebra.lineTo(px + ux * 0.3 + vx * 0.2, py + uy * 0.3 + vy * 0.2); g.zebra.lineTo(px - ux * 0.3 + vx * 0.2, py - uy * 0.3 + vy * 0.2); g.zebra.closePath();
+        }
+      }
+    });
+    return g;
+  }
+  function ground(c, ox, oy, z, t, seen, view) {
+    G = G || shapes();
     c.setTransform(TW * z, TH * z, -TW * z, TH * z, ox, oy);
-    c.fillStyle = GRASS; c.fillRect(-10.3, R.y0 - 10.3, W + 20.6, H - R.y0 + 20.6);      // the edge is hidden under the trees of the forest
-    // the river, its banks, and light on the water that drifts slowly
-    c.fillStyle = '#d9cfa8'; c.fillRect(-60, R.y0 - 0.3, W + 120, R.y1 - R.y0 + 0.6);
-    c.fillStyle = '#4fa9de'; c.fillRect(-60, R.y0, W + 120, R.y1 - R.y0);
-    c.fillStyle = '#6bbbe8'; c.fillRect(-60, R.y0 + 1.2, W + 120, R.y1 - R.y0 - 2.4);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.fillStyle = GRASS; c.fillRect(-11, -11, W + 22, H + 22);      // the edge is hidden under the trees of the forest
+    c.fillStyle = PARK; c.fill(G.parks);
+    // the river and the lakes, their banks, and light on the water that drifts slowly
+    c.strokeStyle = BANK; c.lineWidth = 0.7; c.stroke(G.water);
+    c.fillStyle = WATER; c.fill(G.water);
+    c.save(); c.clip(G.water);
+    c.strokeStyle = '#6bbbe8'; c.lineWidth = 1.6; c.stroke(G.water);
     c.fillStyle = 'rgba(255,255,255,.22)';
     const drift = (t / 700) % 7;
-    for (let y = R.y0 + 0.7, n = 0; y < R.y1 - 0.3; y += 0.9, n++) for (let x = -20 + (n * 2.7) % 7 + drift; x < W + 20; x += 7) c.fillRect(x, y, 1.6 + (n % 3) * 0.5, 0.1);
-    // the streets: pavement first, the roadway on top. They run out into the forest; one crosses the river.
-    const x0 = -6, x1 = W + 6, y1 = H + 6, top = RY[0] - EDGE, far = R.y0 - 6;
-    c.fillStyle = PAVEMENT;
-    for (const y of RY) c.fillRect(x0, y - EDGE, x1 - x0, EDGE * 2);
-    for (const x of RX) c.fillRect(x - EDGE, top, EDGE * 2, y1 - top);
-    c.fillStyle = '#cfd6dd'; c.fillRect(R.bridge - EDGE, far, EDGE * 2, top - far);
-    c.fillStyle = ASPHALT;
-    for (const y of RY) c.fillRect(x0, y - ROAD, x1 - x0, ROAD * 2);
-    for (const x of RX) c.fillRect(x - ROAD, RY[0] - ROAD, ROAD * 2, y1 - RY[0] + ROAD);
-    c.fillRect(R.bridge - ROAD, far, ROAD * 2, RY[0] - far);
-    c.strokeStyle = '#f2e6b0'; c.lineWidth = 0.09; c.setLineDash([0.7, 0.6]);
-    c.beginPath();
-    for (const y of RY) { c.moveTo(x0, y); c.lineTo(x1, y); }
-    for (const x of RX) { c.moveTo(x, RY[0]); c.lineTo(x, y1); }
-    c.moveTo(R.bridge, far); c.lineTo(R.bridge, RY[0]);
-    c.stroke(); c.setLineDash([]);
-    c.fillStyle = ASPHALT;
-    for (const y of RY) for (const x of RX) c.fillRect(x - ROAD, y - ROAD, ROAD * 2, ROAD * 2);
-    // every block: a pavement with round corners, a kerb, and the lawn inside
-    c.lineWidth = 0.07; c.strokeStyle = CURB;
-    for (let i = 0; i + 1 < RX.length; i++) for (let j = 0; j + 1 < RY.length; j++) {
-      round(c, RX[i] + ROAD, RY[j] + ROAD, 12 - 2 * ROAD, 12 - 2 * ROAD, 1.1); c.fillStyle = PAVEMENT; c.fill(); c.stroke();
-      round(c, RX[i] + EDGE, RY[j] + EDGE, BLOCK, BLOCK, 0.6); c.fillStyle = LAWN; c.fill();
-    }
+    for (let y = Math.floor(view.y0), n = 0; y < view.y1; y += 0.9, n++) for (let x = Math.floor(view.x0 / 7) * 7 + (n * 2.7) % 7 + drift - 7; x < view.x1; x += 7) c.fillRect(x, y, 1.6 + (n % 3) * 0.5, 0.1);
+    c.restore();
+    // the railway: stones, sleepers and two rails
+    c.strokeStyle = '#b8ab95'; c.lineWidth = 1.1; c.stroke(G.rail);
+    c.strokeStyle = '#7a5b3e'; c.lineWidth = 0.75; c.setLineDash([0.14, 0.32]); c.stroke(G.rail); c.setLineDash([]);
+    c.strokeStyle = '#8d939c'; c.lineWidth = 0.5; c.stroke(G.rail);
+    c.strokeStyle = '#b8ab95'; c.lineWidth = 0.36; c.setLineDash([0.14, 0.32]); c.lineDashOffset = 0.23; c.stroke(G.rail); c.setLineDash([]); c.lineDashOffset = 0;
+    // a path from the door of every place to its street
+    c.strokeStyle = '#e6dcc2'; c.lineWidth = 0.9; c.lineCap = 'butt'; c.stroke(G.paths); c.lineCap = 'round';
+    // the streets: kerb, pavement, roadway, the line down the middle of the big ones
+    const order = ['lane', 'mid', 'big'];
+    for (const k of order) { c.strokeStyle = CURB; c.lineWidth = EDGE[k] * 2 + 0.14; c.stroke(G.streets[k]); }
+    for (const k of order) { c.strokeStyle = PAVEMENT; c.lineWidth = EDGE[k] * 2; c.stroke(G.streets[k]); }
+    for (const k of order) { c.strokeStyle = k === 'lane' ? LANE : ASPHALT; c.lineWidth = ROAD[k] * 2; c.stroke(G.streets[k]); }
+    c.fillStyle = '#f1eee4'; c.fill(G.zebra);
+    c.strokeStyle = '#f2e6b0'; c.lineWidth = 0.09; c.setLineDash([0.7, 0.6]); c.lineCap = 'butt'; c.stroke(G.streets.big); c.setLineDash([]);
+    // the grounds of the places: squares, a school yard, a field, a car park
     for (const g of city.grounds) {
-      if (g.kind === 'lake') {
-        const cx = g.x + g.w / 2, cy = g.y + g.d / 2;
-        c.fillStyle = '#e3dccb'; c.beginPath(); c.ellipse(cx, cy, g.w / 2 + 0.3, g.d / 2 + 0.3, 0, 0, 7); c.fill();
-        c.fillStyle = '#4fa9de'; c.beginPath(); c.ellipse(cx, cy, g.w / 2, g.d / 2, 0, 0, 7); c.fill();
-        c.fillStyle = '#74c2ec'; c.beginPath(); c.ellipse(cx, cy, g.w / 2 - 0.5, g.d / 2 - 0.45, 0, 0, 7); c.fill();
-        c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 0.06;
-        for (let k = 0; k < 3; k++) { const r = 0.5 + ((t / 900 + k * 0.5) % 1.5); c.globalAlpha = 1 - r / 2; c.beginPath(); c.ellipse(cx, cy, r, r * 0.8, 0, 0, 7); c.stroke(); }
-        c.globalAlpha = 1;
-        c.fillStyle = '#4aa55c';
-        for (const [dx, dy] of [[-0.3, 0.32], [-0.36, 0.2], [0.33, -0.28], [0.36, 0.25], [-0.2, -0.36]]) { c.beginPath(); c.ellipse(cx + dx * g.w, cy + dy * g.d, 0.22, 0.2, 0, 0.5, 6.3); c.lineTo(cx + dx * g.w, cy + dy * g.d); c.fill(); }
-        c.lineWidth = 0.07; c.strokeStyle = CURB;
-        continue;
-      }
       c.fillStyle = { paved: '#ebe3cf', yard: '#efe2c4', tarmac: '#9aa1ab', field: '#67b85c' }[g.kind];
       round(c, g.x, g.y, g.w, g.d, 0.5); c.fill();
       if (g.kind === 'paved') {                             // big square tiles
@@ -104,16 +125,6 @@ TT.ui = TT.ui || {};
         c.beginPath(); c.arc(g.x + g.w / 2, g.y + g.d / 2, Math.min(g.w, g.d) * 0.16, 0, 7); c.stroke();
       }
       if (g.kind === 'tarmac') { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 0.06; for (let x = g.x + 0.7; x < g.x + g.w - 0.3; x += 1.1) { c.beginPath(); c.moveTo(x, g.y + g.d - 1.5); c.lineTo(x, g.y + g.d - 0.2); c.stroke(); } }
-      c.lineWidth = 0.07; c.strokeStyle = CURB;
-    }
-    // a path from the door of every place to the pavement
-    c.fillStyle = '#e6dcc2';
-    for (const id in city.places) { const p = city.places[id], y1p = p.door.y - EDGE, yb = Math.min(p.y + p.d - 0.6, y1p - 0.5); c.fillRect(p.door.x - 0.45, yb, 0.9, y1p - yb + 0.1); }
-    // zebra crossings on the two sides of every corner where people cross
-    c.fillStyle = '#f1eee4';
-    for (const y of RY) for (const x of RX) for (let k = 0; k < 5; k++) {
-      c.fillRect(x - SIDE - 0.3, y - ROAD + 0.12 + k * 0.38, 0.6, 0.2);
-      c.fillRect(x - ROAD + 0.12 + k * 0.38, y - SIDE - 0.3, 0.2, 0.6);
     }
     // shadows: the sun stands to the left, so everything throws its shadow to the right
     c.fillStyle = 'rgba(24,46,40,.2)';
@@ -147,7 +158,7 @@ TT.ui = TT.ui || {};
     return k;
   }
   function statics() {
-    const all = city.items.map(it => ({ it })).concat(city.outside.map(it => ({ it, far: !/^(arch|boat|house)/.test(it.k) })));
+    const all = city.items.map(it => ({ it })).concat(city.outside.map(it => ({ it, far: true })));
     for (const s of all) { const it = s.it; s.cx = it.x + it.w / 2; s.cy = it.y + it.d / 2; s.key = it.x + it.y + (it.w + it.d) / 2; s.at = iso(it.x, it.y); }
     const bigs = all.filter(s => !s.far && (s.it.w >= 2 || s.it.d >= 2));
     const solid = bigs.filter(s => s.it.w >= 2 && s.it.d >= 2);
@@ -156,94 +167,100 @@ TT.ui = TT.ui || {};
   }
 
   // ---- traffic ---------------------------------------------------------------------------------------
-  // Vehicles keep to the right. road 'h': a street along x (pos is x); road 'v': a street along y (pos is y).
+  // Vehicles drive up and down the real streets (not the alleys), keeping to the right. At the end of a street
+  // they turn round out of sight: they fade there, as if they had turned into another street.
   const CARS = ['car_red', 'car_blue', 'car_white', 'car_green', 'taxi'], BIKES = ['bike_red', 'bike_blue'];
   function traffic() {
     const r = rng(7), list = [];
-    const add = (road, idx, dir, pos) => {
-      const u = r(), kind = u < 0.1 && road === 'h' ? 'bus' : u < 0.45 ? BIKES[Math.floor(r() * 2)] : CARS[Math.floor(r() * CARS.length)];
-      // Streets run out into the forest. Only one crosses the river; on the others a car turns round before the riverside street.
-      const lo = road === 'h' ? -5.5 : RX[idx] === R.bridge ? R.y0 - 5.5 : RY[0] + 2.4, hi = (road === 'h' ? W : H) + 5.5;
-      list.push({ road, idx, dir, pos: Math.max(lo + 1, pos), kind, len: kind === 'bus' ? 2.7 : kind[0] === 'b' ? 0.8 : 1.6, lo, hi, hid: road === 'h' || RX[idx] === R.bridge });
-    };
-    RY.forEach((_, j) => { for (const dir of [1, -1]) for (let k = 0; k < 5; k++) add('h', j, dir, k * 17 + r() * 9); });
-    RX.forEach((_, i) => { for (const dir of [1, -1]) for (let k = 0; k < 3; k++) add('v', i, dir, k * 19 + r() * 9); });
+    for (const s of streets) {
+      if (s.k === 'lane' || s.L < 6) continue;
+      const n = Math.min(s.k === 'big' ? 4 : 2, Math.max(1, Math.round(s.L / (s.k === 'big' ? 11 : 17))));
+      for (const dir of [1, -1]) for (let i = 0; i < n; i++) {
+        const u = r(), kind = u < 0.1 && s.k === 'big' ? 'bus' : u < 0.45 ? BIKES[Math.floor(r() * 2)] : CARS[Math.floor(r() * CARS.length)];
+        list.push({ s, dir, pos: (i + r() * 0.7) * s.L / n, kind, len: kind === 'bus' ? 2.7 : kind[0] === 'b' ? 0.8 : 1.6, speed: s.k === 'big' ? 4.6 : 3.4 });
+      }
+    }
+    for (const s of streets) s.cars = [];
+    for (const v of list) v.s.cars.push(v);
     return list;
   }
-  // A car fades as it drives into the forest, and comes back out of it.
-  const shown = v => Math.max(0, Math.min(1, (v.hi - v.pos) / 2.5, v.hid ? (v.pos - v.lo) / 2.5 : 1));
-  const where = v => (v.road === 'h' ? { x: v.pos, y: RY[v.idx] + v.dir * 0.5 } : { x: RX[v.idx] - v.dir * 0.5, y: v.pos });
-  // Is something in front of this vehicle? The detective on the street, the vehicle ahead, or, for the
-  // streets that run along y, traffic passing on the street they are about to cross.
+  const shown = v => Math.max(0, Math.min(1, v.pos / 1.4, (v.s.L - v.pos) / 1.4));
+  function where(v) {
+    const p = along(v.s, v.pos), ux = p.ux * v.dir, uy = p.uy * v.dir, o = ROAD[v.s.k] / 2;
+    return { x: p.x - uy * o, y: p.y + ux * o, ux, uy };
+  }
+  // Is something in front of this vehicle? The detective on the street, or the vehicle ahead.
   function mustWait(v, all, me) {
-    const mid = v.road === 'h' ? RY[v.idx] : RX[v.idx];
-    const along = v.road === 'h' ? me.x : me.y, across = v.road === 'h' ? me.y : me.x;
-    const d = (along - v.pos) * v.dir;
-    if (Math.abs(across - mid) < ROAD + 0.05 && d > 0 && d < v.len / 2 + 1.6) return true;
-    for (const o of all) {
-      if (o === v || o.road !== v.road || o.idx !== v.idx || o.dir !== v.dir) continue;
+    const p = where(v), rx = me.x - p.x, ry = me.y - p.y, ahead = rx * p.ux + ry * p.uy;
+    if (ahead > 0 && ahead < v.len / 2 + 1.6 && Math.abs(rx * p.uy - ry * p.ux) < ROAD[v.s.k]) return true;
+    for (const o of v.s.cars) {
+      if (o === v || o.dir !== v.dir) continue;
       const gap = (o.pos - v.pos) * v.dir;
       if (gap > 0 && gap < (o.len + v.len) / 2 + 0.7) return true;
-    }
-    if (v.road === 'v') for (let j = v.lo > 0 ? 1 : 0; j < RY.length; j++) {
-      const toLine = (RY[j] - v.pos) * v.dir;
-      if (toLine < ROAD + 0.3 + v.len / 2 || toLine > ROAD + 1.7 + v.len / 2) continue;
-      for (const o of all) if (o.road === 'h' && o.idx === j) { const s = (RX[v.idx] - o.pos) * o.dir; if (s > -2.6 && s < 8) return true; }
     }
     return false;
   }
   function moveTraffic(all, dt, me) {
     for (const v of all) {
       if (mustWait(v, all, me)) continue;
-      v.pos += v.dir * (v.road === 'h' ? 4.6 : 3.6) * dt;
-      if (v.pos > v.hi) v.dir = -1; else if (v.pos < v.lo) v.dir = 1;
+      v.pos += v.dir * v.speed * dt;
+      if (v.pos > v.s.L) { v.pos = v.s.L; v.dir = -1; } else if (v.pos < 0) { v.pos = 0; v.dir = 1; }
     }
   }
 
-  // People walk round their block on the pavement, some one way and some the other.
+  // People walk up and down the pavements, some one way and some the other.
   function walkers() {
     const r = rng(23), list = [], cast = Object.values(TT.cast.looks);
     const pick = a => a[Math.floor(r() * a.length)];
-    for (let i = 0; i + 1 < RX.length; i++) for (let j = 0; j + 1 < RY.length; j++) {
-      const n = 1 + Math.floor(r() * 3);
+    for (const s of streets) {
+      if (s.L < 4) continue;
+      const n = Math.floor(s.L / 14 + r());
       for (let k = 0; k < n; k++) {
         const look = r() < 0.22 ? pick(cast) : { skin: pick(['#f2c9a0', '#e3b184', '#eec39a', '#d9a877']), hair: pick(['#2a1c14', '#15110f', '#3a2418', '#8b8d93']), style: pick(['short', 'bob', 'long', 'pony', 'spiky', 'bun']),
           shirt: pick(['#e0624a', '#3f7fd6', '#f2c230', '#6cc070', '#8e5bb5', '#f08aa8', '#2f9e8f', '#f4f4f0']), pants: pick(['#3a4660', '#22252c', '#5a4634', '#4b5a8a']), adult: r() < 0.6 };
-        list.push({ look, x0: RX[i] + SIDE, y0: RY[j] + SIDE, side: 12 - 2 * SIDE, t: r() * 4, dir: r() < 0.5 ? 1 : -1, v: 1.1 + r() * 0.9, walk: r() * 6 });
+        list.push({ look, s, pos: r() * s.L, side: r() < 0.5 ? 1 : -1, dir: r() < 0.5 ? 1 : -1, v: 1.1 + r() * 0.9, walk: r() * 6 });
       }
     }
     return list;
   }
-  // t runs 0..4 round the block: along the north side, down the east side, back along the south, up the west.
   function walkerAt(w) {
-    const t = ((w.t % 4) + 4) % 4, f = (t % 1) * w.side, s = Math.floor(t), fwd = w.dir > 0;
-    if (s === 0) return { x: w.x0 + f, y: w.y0, dir: fwd ? 'down-right' : 'up-left' };
-    if (s === 1) return { x: w.x0 + w.side, y: w.y0 + f, dir: fwd ? 'down-left' : 'up-right' };
-    if (s === 2) return { x: w.x0 + w.side - f, y: w.y0 + w.side, dir: fwd ? 'up-left' : 'down-right' };
-    return { x: w.x0, y: w.y0 + w.side - f, dir: fwd ? 'up-right' : 'down-left' };
+    const p = along(w.s, w.pos), o = city.SIDE[w.s.k] * w.side;
+    return { x: p.x - p.uy * o, y: p.y + p.ux * o, dir: facing(p.ux * w.dir, p.uy * w.dir) };
+  }
+  function moveWalkers(list, dt) {
+    for (const w of list) {
+      w.pos += w.dir * w.v * dt; w.walk += dt * 7;
+      if (w.pos > w.s.L) { w.pos = w.s.L; w.dir = -1; } else if (w.pos < 0) { w.pos = 0; w.dir = 1; }
+    }
   }
   const person = (c, look, sx, sy, dir, walk, time, k) => { c.save(); c.translate(sx, sy); c.scale(k, k); A.char(c, look, 0, 0, dir, walk, time); c.restore(); };
 
-  // ---- the detective on the map ------------------------------------------------------------------------
-  // Streets are walked on the north pavement, and on the west pavement of the streets that run along y.
-  const onStreet = n => ({ x: RX.includes(n.x) ? n.x - SIDE : n.x, y: n.y - SIDE, node: n });
-  // At a place the detective stands on the pavement in front of it, where the path to its door begins.
-  const stand = id => { const p = city.places[id]; return { x: p.door.x, y: p.door.y - SIDE }; };
+  // The names of the streets, on small blue plates like the real ones: one plate for every street, half-way along it.
+  const signs = (() => {
+    const best = {};
+    for (const s of streets) if (s.n && s.k !== 'lane' && (!best[s.n] || best[s.n].L < s.L)) best[s.n] = s;
+    return Object.values(best).filter(s => s.L > 5).map(s => { const p = along(s, s.L / 2); return { n: s.n, x: p.x, y: p.y }; });
+  })();
 
+  // ---- the detective on the map ------------------------------------------------------------------------
   let live = null;      // the open map
   let hurry = 1;        // the test detective walks faster
 
+  // The walk goes along the pavements (city.walk). Half-way through a walk the detective carries on to the
+  // corner ahead and turns there.
   function goTo(id) {
     const m = live;
     if (!m || !city.places[id] || m.panel) return;
     m.follow = true;
     if (!m.queue.length && m.at === id) return arrive();
-    // Half-way through a walk the detective carries on to the corner ahead and turns there.
-    const i = m.queue.findIndex(q => q.node);
-    const head = !m.queue.length ? [onStreet(city.places[m.at].door)] : i >= 0 ? m.queue.slice(0, i + 1) : [onStreet(city.places[m.target].door)];
-    const way = city.route(head[head.length - 1].node, id);
-    if (!way) return;
-    m.queue = head.concat(way.map(onStreet));
+    let way;
+    if (!m.queue.length) way = city.walk(m.at, id);
+    else {
+      const i = m.queue.findIndex(q => q.node !== undefined);
+      way = i >= 0 ? m.queue.slice(0, i + 1).concat(city.walk(m.queue[i].node, id) || []) : m.queue.concat(city.walk(m.target, id) || []);
+    }
+    if (!way || !way.length) return;
+    m.queue = way;
     m.target = id; m.at = null;
     mark();
   }
@@ -263,7 +280,7 @@ TT.ui = TT.ui || {};
       const q = m.queue[0], dx = q.x - m.me.x, dy = q.y - m.me.y, d = Math.hypot(dx, dy);
       if (d <= left) { m.me.x = q.x; m.me.y = q.y; left -= d; m.queue.shift(); if (!m.queue.length) { m.me.dir = 'down'; arrive(); } continue; }
       m.me.x += dx / d * left; m.me.y += dy / d * left;
-      m.me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'down-right' : 'up-left') : (dy > 0 ? 'down-left' : 'up-right');
+      m.me.dir = facing(dx, dy);
       m.me.walk += left * 3.2; left = 0;
     }
   }
@@ -300,7 +317,10 @@ TT.ui = TT.ui || {};
       list.push({ key: s.key, draw: () => stamp(c, k, s.at.x, s.at.y, s.it.flip) });
       if (s.it.of) m.hits.push({ id: s.it.of, key: s.key, x0: X(x0) + 5, y0: Y(y0) + 5, x1: X(x0 + a.pw) - 5, y1: Y(y0 + a.ph) - 2 });
     }
-    ground(c, ox, oy, z, t, shown0);
+    // the part of the flat map that is on the screen
+    const corners = [[v0x, v0y], [v1x, v0y], [v0x, v1y], [v1x, v1y]].map(([sx, sy]) => [(sx / TW + sy / TH) / 2, (sy / TH - sx / TW) / 2]);
+    const view = { x0: Math.min(...corners.map(p => p[0])), x1: Math.max(...corners.map(p => p[0])), y0: Math.min(...corners.map(p => p[1])), y1: Math.max(...corners.map(p => p[1])) };
+    ground(c, ox, oy, z, t, shown0, view);
     c.setTransform(z, 0, 0, z, ox, oy);
     // the plot of the place under the mouse, and of the place the detective is walking to, lights up
     for (const id of [m.hover, m.target]) if (id) {
@@ -310,8 +330,8 @@ TT.ui = TT.ui || {};
     for (const v of m.cars) {
       const p = where(v), q = iso(p.x, p.y), al = shown(v);
       if (al <= 0 || !seen(q.x - 70, q.y - 80, q.x + 70, q.y + 40)) continue;
-      const k = v.kind + (v.dir > 0 ? '_a' : '_b');
-      list.push({ key: depth(p.x, p.y, m.fixed.bigs), draw: () => { c.globalAlpha = al; stamp(c, k, q.x, q.y, v.road === 'v'); c.globalAlpha = 1; } });
+      const across = Math.abs(p.ux) >= Math.abs(p.uy), k = v.kind + ((across ? p.ux : p.uy) > 0 ? '_a' : '_b');
+      list.push({ key: depth(p.x, p.y, m.fixed.bigs), draw: () => { c.globalAlpha = al; stamp(c, k, q.x, q.y, !across); c.globalAlpha = 1; } });
     }
     for (const w of m.people) {
       const p = walkerAt(w), q = iso(p.x, p.y);
@@ -330,6 +350,15 @@ TT.ui = TT.ui || {};
     const mx = X(me.x), my = Y(me.y) - 112 * big * z + Math.sin(t / 250) * 3;
     poly(c, [mx - 9, my, mx + 9, my, mx, my + 13], '#ffd24d', '#7a4a00', 2);
 
+    // the names of the streets, when the map is near enough to read them
+    if (z >= 0.72) for (const s of signs) {
+      const q = iso(s.x, s.y), x = X(q.x), y = Y(q.y);
+      if (x < -80 || x > VW + 80 || y < 40 || y > VH + 20) continue;
+      c.font = '700 12px ' + FONT;
+      const w = c.measureText(s.n).width + 14;
+      rr(c, x - w / 2, y - 11, w, 20, 4, 'rgba(29,86,166,.92)', '#fff', 1.5);
+      text(c, s.n, x, y - 0.5, 12, '#fff', false);
+    }
     // names over the places; a jumping mark where a new case waits
     m.chips = [];
     for (const id in city.places) {
@@ -359,26 +388,31 @@ TT.ui = TT.ui || {};
       }
     }
     minimap(c, m);
+    // the map data is OpenStreetMap's, and says so
+    c.font = '600 11px ' + FONT;
+    const credit = 'Bản đồ phố: © OpenStreetMap contributors', cw = c.measureText(credit).width + 12;
+    rr(c, VW - cw - 8, 54, cw, 18, 5, 'rgba(19,26,43,.6)');
+    text(c, credit, VW - 14, 63.5, 11, '#e9eef8', false, 'right');
   }
-
   // The whole town in a corner: where the detective is, where the cases are, what the screen shows.
   const MINI = { x: 12, y: VH - 12 - 116, w: 216, h: 116 };
   MINI.k = 200 / ((W + H) * TW);
-  MINI.ox = MINI.x + 8 + H * TW * MINI.k; MINI.oy = MINI.y + 5 + (2 - R.y0) * TH * MINI.k;
+  MINI.ox = MINI.x + 8 + H * TW * MINI.k; MINI.oy = MINI.y + 8;
   function miniBack() {
+    G = G || shapes();
     const pic = document.createElement('canvas');
     pic.width = MINI.w; pic.height = MINI.h;
     const c = pic.getContext('2d'), k = MINI.k;
     rr(c, 0, 0, MINI.w, MINI.h, 10, '#2c6a40', '#f0a820', 2);
     c.save(); rr(c, 2, 2, MINI.w - 4, MINI.h - 4, 8, null); c.clip();
     c.setTransform(TW * k, TH * k, -TW * k, TH * k, MINI.ox - MINI.x, MINI.oy - MINI.y);
-    c.fillStyle = '#4fa9de'; c.fillRect(-30, R.y0, W + 60, R.y1 - R.y0);
-    c.fillStyle = ASPHALT; c.fillRect(RX[0] - 1, RY[0] - 1, RX[RX.length - 1] - RX[0] + 2, RY[RY.length - 1] - RY[0] + 2); c.fillRect(R.bridge - 1, R.y0 - 2, 2, RY[0] - R.y0 + 2);
-    for (let i = 0; i + 1 < RX.length; i++) for (let j = 0; j + 1 < RY.length; j++) {
-      const g = city.grounds.find(q => q.x >= RX[i] && q.x < RX[i + 1] && q.y >= RY[j] && q.y < RY[j + 1]);
-      c.fillStyle = !g ? LAWN : g.kind === 'lake' ? '#6fbde6' : g.kind === 'field' ? '#67b85c' : '#e6dfcd';
-      c.fillRect(RX[i] + 1.2, RY[j] + 1.2, 9.6, 9.6);
-    }
+    c.fillStyle = '#7cc76c'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#5aa850'; c.fill(G.parks);
+    c.fillStyle = '#4fa9de'; c.fill(G.water);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = '#e8e2d2'; c.lineWidth = 1.2; c.stroke(G.streets.mid); c.lineWidth = 0.8; c.stroke(G.streets.lane);
+    c.strokeStyle = '#fff3c4'; c.lineWidth = 2.2; c.stroke(G.streets.big);
+    c.strokeStyle = '#6b4a2e'; c.lineWidth = 1; c.stroke(G.rail);
     c.restore();
     return pic;
   }
@@ -396,7 +430,6 @@ TT.ui = TT.ui || {};
     c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(MINI.ox + m.cam.x * k - vw / 2, MINI.oy + m.cam.y * k - vh / 2, vw, vh);
     c.restore();
   }
-
   function frame(t) {
     const m = live;
     if (!m || !m.canvas.isConnected) { live = null; return; }      // another page took the screen: the map stops by itself
@@ -407,16 +440,16 @@ TT.ui = TT.ui || {};
     if (moving) step(m, dt);
     if (moving && Math.floor(m.me.walk / Math.PI) !== m.foot) { m.foot = Math.floor(m.me.walk / Math.PI); TT.audio.step(); }
     moveTraffic(m.cars, dt, m.me);
-    for (const w of m.people) { w.t += w.dir * w.v * dt / w.side; w.walk += dt * 7; }
+    moveWalkers(m.people, dt);
     if (m.follow) { const g = iso(m.me.x, m.me.y), k = Math.min(1, dt * 5); m.cam.x += (g.x - m.cam.x) * k; m.cam.y += (g.y - 40 - m.cam.y) * k; }
     clamp(m);
     draw(m, t);
   }
-  // The middle of the screen stays over the town (and a little over the river).
+  // The middle of the screen stays over the town.
   function clamp(m) {
     const pad = Math.min(360 / zoom, 900);
     m.cam.x = Math.max(-H * TW + pad, Math.min(W * TW - pad, m.cam.x));
-    m.cam.y = Math.max(R.y0 * TH + 200 / zoom, Math.min((W + H) * TH - 200 / zoom, m.cam.y));
+    m.cam.y = Math.max(200 / zoom, Math.min((W + H) * TH - 200 / zoom, m.cam.y));
   }
   function setZoom(i) {
     const now = ZOOMS.indexOf(zoom), next = Math.max(0, Math.min(ZOOMS.length - 1, i));
@@ -590,7 +623,7 @@ TT.ui = TT.ui || {};
     for (const k in TT.cityArt) pic(k);
     const saved = store.setting('cityZoom');
     if (Number.isInteger(saved) && ZOOMS[saved]) zoom = ZOOMS[saved];
-    const start = stand(at), cam = iso(start.x, start.y);
+    const start = city.places[at].stand, cam = iso(start.x, start.y);
     const first = !live;
     live = { profile, go, canvas, root, look, at, target: null, queue: [], panel: null, hover: null, follow: true, states: {}, hits: [], chips: [],
       me: { x: start.x, y: start.y, dir: 'down', walk: 0 }, cam: { x: cam.x, y: cam.y - 40 }, foot: 0, cars: traffic(), people: walkers(), fixed: statics(), mini: miniBack(), last: 0 };

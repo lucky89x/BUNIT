@@ -31,18 +31,19 @@ Không làm (ít nhất là chưa): chơi nhiều người, mua bán bằng ti�
 | 6 | (sẽ viết) | Chợ Tết | 6 | Tết, should / shouldn't, some / any |
 | 7 | (sẽ viết) | Rạp chiếu phim | 7 | phim và TV, câu hỏi Wh-, and / but / so / because |
 | 8 | The Missing Trophy (Chiếc cúp biến mất) — **vụ lớn** | Trường học | 8 | quá khứ đơn |
-| 9+ | (sau này) | Sân bay… | 9–12 | |
+| 9+ | (sau này) | Nhà ga, ga tàu… | 9–12 | |
 
 Các vụ diễn ra quanh trường THCS Sao Mai và thành phố, dùng lại các nhân vật đã vẽ (cô Mai, bác Long, cô Hoa, Minh, Phong, Lan, Nam) để không phải vẽ lại. Nhân vật mới: Claude gửi câu lệnh, bạn vẽ bằng ChatGPT; khi chưa có hình, game tự vẽ tạm.
 
 ## 4. Bản đồ thành phố (bước 1)
 
 - Thay cho màn hình “Hồ sơ vụ án” là **bản đồ thành phố kiểu 2.5D** (nhìn chéo từ trên xuống), theo hình mẫu bạn gửi: nhìn từ xa thấy nhiều phố, cây cối rậm rạp, mỗi toà nhà có **biển tên bằng gỗ**, có nút **− / +** để thu phóng và nút toàn màn hình.
-- Thành phố gồm **24 khu phố** (6 × 4), mỗi khu có tên. Phía bắc là **dòng sông** có **cầu vòm** bắc qua, bờ bên kia có nhà và núi; ba phía còn lại là **rừng cây**, đường chạy vào rừng.
-- **25 nơi vào được**: Nhà của thám tử, Trường Sao Mai, Thư viện, Cửa hàng sách, Bảo tàng, Sân bay, Nhà ga, Cửa hàng đồ chơi, Tiệm tạp hoá, Khu vui chơi (đu quay, tàu lượn), Uỷ ban nhân dân, Quảng trường, Nhà hàng, Tiệm bánh, Ngân hàng, Bưu điện, Chợ, Công viên trung tâm (hồ phun nước, nhà thuỷ tạ), Rạp chiếu phim, Công an, Nhà văn hoá, Bệnh viện, Trung tâm thương mại, Sân vận động, Đền Mẫu (trên đồi). Mỗi nơi có tên tiếng Anh, phiên âm và nút nghe. Nơi chưa có vụ án thì báo “chưa có vụ án nào”.
+- Thành phố dựng theo **bản đồ thật của trung tâm Hải Dương** (dữ liệu OpenStreetMap, có ghi nguồn trên bản đồ): khoảng 1,7 × 1,7 km quanh trung tâm, từ ga Hải Dương ở phía bắc đến bên kia sông Sặt ở phía nam, hồ Bạch Đằng ở phía đông. Một ô đất trong game ứng với khoảng 11 m ngoài đời; bản đồ được xoay nhẹ (13°) cho các phố chạy theo hướng của nhà. Phố giữ **tên thật**; ngõ nhỏ không tên thì bỏ bớt.
+- **24 nơi vào được**: Nhà của thám tử, Trường Sao Mai, Thư viện, Cửa hàng sách, Bảo tàng, Nhà ga, Cửa hàng đồ chơi, Tiệm tạp hoá, Khu vui chơi (đu quay, tàu lượn), Uỷ ban nhân dân, Quảng trường, Nhà hàng, Tiệm bánh, Ngân hàng, Bưu điện, Chợ, Công viên bờ hồ (nhà thuỷ tạ, đài phun nước giữa hồ), Rạp chiếu phim, Công an, Nhà văn hoá, Bệnh viện, Trung tâm thương mại, Sân vận động, Chùa. Mỗi nơi có tên tiếng Anh, phiên âm và nút nghe. Nơi chưa có vụ án thì báo “chưa có vụ án nào”.
+- Nơi nào ngoài đời có thật (nhà ga, bảo tàng, thư viện, sân vận động, chợ, bưu điện, chùa…) thì đặt gần chỗ thật nhưng chỉ ghi **tên chung**; trường học, nhà thám tử, cửa hàng là tưởng tượng. Không có sân bay nữa (Hải Dương không có).
 - Bấm vào một nơi: thám tử **tự đi theo vỉa hè** tới đó, rồi hiện bảng vụ án của nơi ấy (tên, Unit, cỡ, số sao đã đạt). Bản đồ tự cuộn theo thám tử; kéo chuột để xem chỗ khác; có bản đồ nhỏ ở góc và danh sách địa điểm.
 - Nơi có vụ mới thì **nháy dấu chấm than**; nếu ở ngoài màn hình thì có thẻ chỉ hướng ở mép.
-- Cây trong phố được **trồng tự động** dọc mép từng khu và ở chỗ trống (hơn 250 cây), nhưng không bao giờ che mặt trước của toà nhà quay ra đường, không mọc trên sân bóng, bãi xe, mặt hồ.
+- Nhà dân, cửa hàng, chung cư được **xếp tự động** thành dãy dọc hai bên phố (hơn 400 nhà, hơn 30 cửa hàng; cửa hàng luôn quay biển hiệu ra phố); công viên để trống cho cây. Cây (hơn 500 cây) mọc trong công viên và chỗ đất trống, không mọc trên sân bóng, bãi xe, quảng trường, mặt nước.
 - Trên đường đi có thể gặp **sự việc đột xuất** (làm ở đợt 2).
 - Nhà cửa, cây, xe đều do Claude **dựng bằng Blender** (có nắng, có bóng đổ, mái ngói) rồi xuất thành hình (thư mục `hinh-anh/thanh-pho`), không dùng hình của ai khác. Hình mẫu của bạn chỉ dùng để tham khảo bố cục và phong cách.
 
@@ -87,7 +88,7 @@ Khi ví không đủ sao:
 - Từ điển dùng chung nằm ở `cases/tu-dien.js`; mỗi vụ thêm từ riêng.
 - Mã manh mối (clue id) phải khác nhau giữa các vụ vì hình manh mối dùng chung một bảng.
 - Hồ sơ người chơi có thêm `earned` (sao thành tích), `wallet` (ví), `items` (đồ đã mua).
-- Ngoài thị trấn (`city.outside`): rừng, núi, bờ sông bên kia, hai vòm cầu. Sông ở `city.river` (`y0`, `y1`, `bridge`: con đường có cầu).
-- Bản đồ: `js/world/city.js` xếp thành phố trên lưới ô vuông (đường ở `RX`, `RY`; mỗi vật là `{k, x, y, w, d}`; mỗi nơi vào được có `door` trên đường phía nam). `js/ui/city.js` vẽ kiểu 2.5D: một ô đất là hình thoi 64 × 32 điểm ảnh, vật ở xa vẽ trước, vật ở gần vẽ sau.
+- Bản đồ phố: `python3 -I tools/ban-do.py` (cần `pip install shapely numpy`) tải dữ liệu OpenStreetMap của trung tâm Hải Dương một lần vào `tools/osm/` (không đưa lên git), đổi ra ô vuông của game, đặt các nơi vào được, xếp nhà và cây, rồi ghi `js/world/ban-do.js` (`TT.cityMap`: `nodes`, `streets` {n: tên, k: 'big' | 'mid' | 'lane', nd: các điểm}, `water`, `parks`, `rail`, `places`, `items`, `grounds`, `paths`, `outside`). Thêm `--picture tep.png` để xem hình phẳng từ trên xuống. Muốn dời một nơi: sửa `near` của nơi đó trong `PLACES` rồi chạy lại công cụ.
+- `js/world/city.js` đọc bản đồ đó: dựng mạng đường (mỗi cửa là một điểm trên phố), tìm đường ngắn nhất (`route`), và đường đi bộ trên vỉa hè bên phải (`walk`). `js/ui/city.js` vẽ kiểu 2.5D: một ô đất là hình thoi 64 × 32 điểm ảnh, vật ở xa vẽ trước, vật ở gần vẽ sau; phố, sông, hồ, đường sắt vẽ bằng nét theo đúng hình trên bản đồ; xe chạy dọc từng phố và quay đầu khuất ở cuối phố.
 - Hình thành phố: chạy `python3 -I tools/blender/thanh-pho.py` (cần `pip install bpy`) để dựng lại toàn bộ; thêm tên là chỉ dựng những hình đó. Tệp `hinh-anh/thanh-pho/danh-sach.js` ghi kích thước và điểm đặt của từng hình, do công cụ tự viết.
-- Thêm một toà nhà: viết hàm dựng trong `thanh-pho.py`, thêm vào `BUILD`, chạy công cụ, rồi đặt vào một khu trong `js/world/city.js`. Bài kiểm thử `tests/city.test.js` báo nếu nhà đè lên nhau hay lấn ra đường.
+- Thêm một toà nhà: viết hàm dựng trong `thanh-pho.py`, thêm vào `BUILD`, chạy công cụ, rồi thêm vào `PLACES` (hoặc danh sách nhà) trong `tools/ban-do.py` và chạy lại. Bài kiểm thử `tests/city.test.js` báo nếu nhà đè lên nhau hay lấn ra đường.

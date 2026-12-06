@@ -115,7 +115,8 @@ function autoplayer() {
   assert.deepStrictEqual([await placeState('school'), await placeState('cinema'), await placeState('home')], ['new', 'none', 'own']);
   await page.waitForFunction(() => TT.ui.city.test.pictures() === Object.keys(TT.cityArt).length, null, { timeout: 10000 });   // every picture of the town is in the folder
   assert.ok(await city('screenOf', 'home'), 'the map opens on the detective’s home');
-  assert.strictEqual(await city('screenOf', 'airport'), null, 'the town is much bigger than the screen');
+  assert.strictEqual(await city('screenOf', 'school'), null, 'the town is much bigger than the screen');
+  assert.ok(await page.evaluate(() => /OpenStreetMap/.test(TT.cityMap.source)), 'the map of the streets says where it comes from');
   assert.match(await page.textContent('#city-tip'), /Trường Sao Mai/, 'the map says where the new case is');
   assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'home', 'a new detective starts at home');
   const cars = await page.evaluate(() => TT.ui.city.test.traffic());
@@ -135,11 +136,14 @@ function autoplayer() {
   await page.waitForFunction(x => Math.abs(TT.ui.city.test.screenOf('home').x - x) < 4, seen.x);
   // the map can be brought nearer and farther; the choice is kept
   const z0 = await city('zoom');
+  const onScreen = () => page.evaluate(() => Object.keys(TT.city.places).filter(id => TT.ui.city.test.screenOf(id)).length);
+  const placesNear = await onScreen();
   await page.click('#city-zoom-out');
   assert.ok(await city('zoom') < z0, '− shows more of the town');
   await page.click('#city-zoom-out');
   assert.strictEqual(await page.isDisabled('#city-zoom-out'), true, 'the farthest view');
-  assert.ok(await city('screenOf', 'townhall'), 'from far away the middle of the town is on the screen too');
+  await page.waitForTimeout(100);
+  assert.ok(await onScreen() > placesNear, 'from far away more places are on the screen');
   for (let i = 0; i < 2; i++) await page.click('#city-zoom-in');
   assert.strictEqual(await city('zoom'), z0);
   await page.mouse.move(640, 400); await page.mouse.wheel(0, -200);
@@ -150,14 +154,20 @@ function autoplayer() {
   await page.click('#city-me');
   await page.waitForFunction(x => { const p = TT.ui.city.test.screenOf('home'); return p && Math.abs(p.x - x) < 4; }, seen.x);
   // a click on a building walks the detective there along the pavements
-  const school = await city('screenOf', 'school');
-  await page.mouse.click(school.x, school.y);
+  // (the place on the screen, clear of the bars, that is the longest walk away)
+  const far = await page.evaluate(() => {
+    const T = TT.ui.city.test, len = w => w.reduce((s, p, i) => s + (i ? Math.hypot(p.x - w[i - 1].x, p.y - w[i - 1].y) : 0), 0);
+    return Object.keys(TT.city.places).filter(id => { const p = T.screenOf(id); return id !== 'home' && p && p.x > 260 && p.x < 1080 && p.y > 110 && p.y < 560; })
+      .sort((a, b) => len(TT.city.walk('home', b)) - len(TT.city.walk('home', a)))[0];
+  });
+  const there = await city('screenOf', far);
+  await page.mouse.click(there.x, there.y);
   await page.waitForFunction(() => TT.ui.city.test.walking());
   const p0 = await city('pos');
   await page.waitForTimeout(300);
   const p1 = await city('pos');
   assert.ok(Math.hypot(p1.x - p0.x, p1.y - p0.y) > 1, 'a click on a place walks the detective along the streets');
-  assert.match(await page.textContent('#city-tip'), /Đang đi tới Trường Sao Mai/);
+  assert.strictEqual(await page.textContent('#city-tip'), 'Đang đi tới ' + (await page.evaluate(id => TT.city.places[id].nameVi, far)) + '…');
   await page.click('#city-list');                            // changing one's mind half-way: the detective waits while the list is open
   await city('hurry', 8);
   await page.click('[data-go="market"]');
@@ -174,11 +184,11 @@ function autoplayer() {
   assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'market');
   assert.ok(await city('screenOf', 'market'), 'and the map opens there');
   await city('hurry', 8);
-  await walk(page, 'airport');                               // right across the town
-  await page.waitForSelector('[data-panel="airport"]', { timeout: 20000 });
+  await walk(page, 'lakepark');                              // right across the town
+  await page.waitForSelector('[data-panel="lakepark"]', { timeout: 20000 });
   await page.click('[data-close]');
-  assert.ok(await city('screenOf', 'airport'), 'the map follows the detective');
-  await snap(page, 'city-airport');
+  assert.ok(await city('screenOf', 'lakepark'), 'the map follows the detective');
+  await snap(page, 'city-lake');
   await walk(page, 'school');
   await page.waitForSelector('[data-panel="school"]', { timeout: 20000 });
   assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'new');
