@@ -38,6 +38,20 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (num(p.wallet) === null) p.wallet = p.earned;
     p.earned = num(p.earned); p.wallet = num(p.wallet);
     p.items = Array.isArray(p.items) ? p.items.filter(x => typeof x === 'string') : [];
+    // best: the highest score reached in each case, so a case played again pays only what is new.
+    // solved: cases closed at least once; playing one again does not undo that.
+    const map = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+    const fresh = !map(p.best), best = map(p.best) || {}, solved = map(p.solved) || {};
+    p.best = {}; p.solved = {};
+    for (const id in best) if (num(best[id]) !== null) p.best[id] = num(best[id]);
+    for (const id in solved) if (solved[id] === true) p.solved[id] = true;
+    for (const id in p.cases) {
+      const S = p.cases[id];
+      if (!S || typeof S !== 'object') continue;
+      if (fresh && num(S.stars)) p.best[id] = num(S.stars);
+      if (S.finished === true) p.solved[id] = true;
+    }
+    p.at = typeof p.at === 'string' ? p.at : 'home';
     return p;
   }
 
@@ -65,7 +79,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const find = id => db.profiles.find(p => p.id === id);
 
   function createProfile(name, avatar) {
-    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [] };
+    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [], best: {}, solved: {}, at: 'home' };
     db.profiles.push(p);
     save();
     return p;
@@ -76,6 +90,19 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // Stars: `earned` is the record of everything won and never goes down; `wallet` is what can be spent.
   function earn(pid, n) { const p = find(pid); if (!p || !(n > 0)) return false; p.earned += n; p.wallet += n; save(); return true; }
+  // The stars of a case, counted once: `stars` is the score in the case now; only what is above the best
+  // score so far is new. Returns how many stars were added.
+  function earnCase(pid, caseId, stars) {
+    const p = find(pid);
+    if (!p || !(stars > 0)) return 0;
+    const more = stars - (p.best[caseId] || 0);
+    if (more <= 0) return 0;
+    p.best[caseId] = stars;
+    earn(pid, more);
+    return more;
+  }
+  function solve(pid, caseId) { const p = find(pid); if (!p) return false; p.solved[caseId] = true; return save(); }
+  function setAt(pid, place) { const p = find(pid); if (!p) return false; p.at = place; return save(); }
   function spend(pid, n) { const p = find(pid); if (!p || !(n > 0) || p.wallet < n) return false; p.wallet -= n; save(); return true; }
 
   function exportProfile(pid) {
@@ -92,7 +119,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (typeof p.id !== 'string' || typeof p.name !== 'string' || !p.cases || typeof p.cases !== 'object') {
       throw new Error('Tệp lưu bị hỏng hoặc thiếu dữ liệu.');
     }
-    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items });
+    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items, best: p.best, solved: p.solved, at: p.at });
   }
   // Adds a profile, replacing the one with the same id.
   function putProfile(clean) {
@@ -104,7 +131,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const importProfile = text => putProfile(parseImport(text));
 
   TT.store = {
-    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend,
+    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend, earnCase, solve, setAt,
     exportProfile, importProfile, parseImport, putProfile, hasProfile: id => !!find(id), getProfile: id => find(id) || null,
     corrupt: () => corrupt,
     setting: k => settings[k],

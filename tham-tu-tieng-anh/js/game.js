@@ -50,7 +50,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     const purse = { has: () => profile.wallet, pay: n => { const ok = store.spend(profile.id, n); hud(); return ok; } };
     const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong: n => { if (S.cur) { S.cur.wrong = n; save(); } }, purse });
     const gained = st.score(S, ch, res.wrong, res.revealed);
-    if (gained) store.earn(profile.id, gained);       // into the purse, and onto the record that never goes down
+    if (gained) store.earnCase(profile.id, C.id, S.stars);   // into the purse and onto the record, once: a case played again pays only above its best score
     save(); hud();
     if (gained) { TT.audio.sfx('star'); ui.toast('+' + gained + ' ⭐', 'star'); }
   }
@@ -111,6 +111,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       st.apply(S, C, step);
       S.cur = null;
       save();
+      store.solve(profile.id, C.id);
       TT.audio.sfx('chapter');
       ui.clear(); busy = false;
       showEnding();
@@ -210,14 +211,14 @@ var TT = globalThis.TT = globalThis.TT || {};
       ui.layer().appendChild(el('div', { class: 'card menu' }, el('h2', {}, '☰ Tạm dừng'),
         el('p', { class: 'muted' }, 'Tiến độ của bạn đã được lưu tự động. Bạn có thể tắt game bất cứ lúc nào.'),
         item('resume', '▸ Chơi tiếp', 'primary'), item('notebook', '📓 Sổ tay thám tử'), item('settings', '⚙ Cài đặt'),
-        item('export', '⬇ Xuất tệp lưu'), item('exit', '⏏ Về màn hình chính')));
+        item('export', '⬇ Xuất tệp lưu'), item('exit', '🏙 Về thành phố')));
       const off = ui.onKey(e => { if (e.key === 'Escape') end('resume'); });
     });
     if (pick === 'settings') { await ui.screens.settings(); hud(); }
     busy = false;
     if (pick === 'notebook') notebook();
     else if (pick === 'export') exportSave();
-    else if (pick === 'exit') { save(); showTitle(); }
+    else if (pick === 'exit') { save(); showCity(profile); }
   }
 
   function exportSave() {
@@ -231,18 +232,22 @@ var TT = globalThis.TT = globalThis.TT || {};
     mode = 'title'; world = null; S = null; busy = false; keys = {};
     ui.clear();
     ui.screens.title({
-      play: showCases,
-      create: () => ui.screens.newProfile(showCases, showTitle),
+      play: showCity,
+      create: () => ui.screens.newProfile(showCity, showTitle),
       settings: () => ui.screens.settings(),
     });
   }
 
-  function showCases(p) {
+  // The city map: where the detective is between cases.
+  function showCity(p) {
+    mode = 'title'; world = null; S = null; busy = false; keys = {};
     profile = p;
-    ui.screens.cases(p, {
+    ui.clear();
+    ui.city.open(p, {
       open: openCase,
       replay: id => { store.putCase(p.id, id, st.newCase(TT.cases[id])); openCase(id); },
       back: showTitle,
+      settings: () => ui.screens.settings(),
     });
   }
 
@@ -265,7 +270,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     mode = 'title'; world = null;
     setCtx();
     ui.screens.ending(profile, C, S, {
-      home: showTitle,
+      home: () => showCity(profile),
       notebook: () => ui.notebook.open('words'),
       save: exportSave,
       replay: () => { store.putCase(profile.id, C.id, st.newCase(C)); openCase(C.id); },

@@ -593,6 +593,16 @@ TT.art = TT.art || {};
         circle(c, kx, y + 16, 6.5, null, d, 1);
       }
     },
+    schoolbag(c, x, y, w, h) {
+      shadow(c, x + w / 2, y + h - 1, w / 2 + 4, 6);
+      const top = y - 26, col = '#d64545';
+      line(c, [x + w * 0.32, top + 2, x + w * 0.5, top - 10, x + w * 0.68, top + 2], '#5a2020', 5);
+      rr(c, x + 2, top, w - 4, h + 22, 10, grad(c, top, y + h, ['#e25a55', '#b93a37']), '#7a2422', 1.5);
+      rr(c, x + 2, top, w - 4, 18, 9, shade(col, -0.12), '#7a2422', 1.5);
+      rr(c, x + 9, top + 26, w - 18, h - 6, 5, shade(col, -0.2), '#7a2422', 1.2);
+      rr(c, x + w / 2 - 4, top + 14, 8, 8, 2, '#e7c36a', '#8a6a1c', 1);
+      line(c, [x + 8, top + 8, x + w * 0.45, top + 8], 'rgba(255,255,255,.3)', 3);
+    },
     // --- small things lying on the floor ---
     chip(c, x, y, w, h) {
       ell(c, x + 20, y + h - 5, 12, 3, 'rgba(25,18,10,.25)');

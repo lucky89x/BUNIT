@@ -15,7 +15,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
 function autoplayer() {
   window.__auto = async function (stop) {
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const T = TT.game.test, C = TT.cases.trophy;
+    const T = TT.game.test;
     for (let n = 0; n < 20000; n++) {
       await sleep(0);
       if (document.querySelector('#screen.ending')) return 'ending';
@@ -35,7 +35,7 @@ function autoplayer() {
         if (check && !check.disabled) { check.click(); continue; }
         continue;   // waiting (for example for the AI)
       }
-      const S = T.state();
+      const S = T.state(), C = TT.cases[S.caseId];
       if (stop === 'midbeat' && S.cur && S.cur.thing[0] !== '@' && S.cur.i >= 2 && document.querySelector('#overlay .dlg-text')) return 'midbeat';
       const next = document.querySelector('#overlay [data-next]');
       if (next) { next.click(); continue; }
@@ -62,6 +62,13 @@ function autoplayer() {
   const snap = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, String(++shot).padStart(2, '0') + '-' + name + '.png') }); };
   const state = page => page.evaluate(() => JSON.parse(JSON.stringify(TT.game.test.state())));
   const step = name => console.log('  ✓ ' + name);
+  // On the city map: walk to a place and take one of its cases.
+  const enter = async (pg, caseId, place) => {
+    await pg.waitForSelector('#city-map');
+    await pg.click('[data-place="' + (place || 'school') + '"]');
+    await pg.waitForSelector('[data-open="' + caseId + '"]', { timeout: 15000 });
+    await pg.click('[data-open="' + caseId + '"]');
+  };
 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, acceptDownloads: true });
   await ctx.addInitScript(autoplayer);
@@ -98,12 +105,84 @@ function autoplayer() {
   await page.fill('#profile-name', NAME);
   await page.click('[data-avatar="girl"]');
   await page.click('#profile-ok');
-  await page.waitForSelector('#case-open');
-  await snap(page, 'cases');
-  await page.click('#case-open');
+  await page.waitForSelector('#city-map');
+  await page.waitForFunction(() => window.__auto);
+  const placeState = id => page.getAttribute('[data-place="' + id + '"]', 'data-state');
+  assert.deepStrictEqual([await placeState('school'), await placeState('cinema'), await placeState('home')], ['new', 'soon', 'own']);
+  assert.match(await page.textContent('#city-tip'), /Trường Sao Mai/, 'the map says where the new case is');
+  assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'home', 'a new detective starts at home');
+  const cars = await page.evaluate(() => TT.ui.city.test.traffic());
+  await page.waitForTimeout(400);
+  assert.notDeepStrictEqual(await page.evaluate(() => TT.ui.city.test.traffic()), cars, 'the traffic moves');
+  await snap(page, 'city');
+  step('profile created; the city map opens with the detective at home, the school flashing a new case and traffic in the streets');
+
+  // ---- 2b. the city: walking, a place with nothing yet, the first short case --------------------
+  await page.click('[data-place="cinema"]');
+  await page.waitForFunction(() => TT.ui.city.test.walking());
+  const p0 = await page.evaluate(() => TT.ui.city.test.pos());
+  await page.waitForTimeout(300);
+  const p1 = await page.evaluate(() => TT.ui.city.test.pos());
+  assert.ok(Math.hypot(p1.x - p0.x, p1.y - p0.y) > 20, 'a click on a place walks the detective along the streets');
+  await page.click('[data-place="market"]');                 // changing one's mind half-way
+  await page.waitForSelector('[data-panel="market"]', { timeout: 15000 });
+  assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'market');
+  assert.match(await page.textContent('[data-panel="market"]'), /chưa có vụ án/);
+  await snap(page, 'city-market');
+  await page.keyboard.press('Escape');
+  assert.strictEqual(await page.locator('[data-panel]').count(), 0, 'Esc goes back to the street');
+  await page.reload();                                       // the detective is still where they stopped
+  await page.click('[data-play]');
+  await page.waitForSelector('#city-map');
+  assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'market');
+  await page.click('[data-place="school"]');
+  await page.waitForSelector('[data-panel="school"]', { timeout: 15000 });
+  assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'new');
+  assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'locked', 'the big case waits until a short one is solved');
+  assert.strictEqual(await page.locator('[data-open="trophy"]').count(), 0);
+  await snap(page, 'city-school');
+  await page.click('[data-open="pencil"]');
+  await page.waitForSelector('.chapter-card');
+  await snap(page, 'pencil-chapter');
+  await page.waitForFunction(() => window.__auto);
+  assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
+  await snap(page, 'pencil-classroom');
+  assert.strictEqual(await page.evaluate(() => window.__auto()), 'ending');
+  await page.waitForSelector('#rank-title');
+  const short = await state(page);
+  const shortTotal = await page.evaluate(() => TT.state.challenges(TT.cases.pencil).length);
+  assert.strictEqual(short.stars, shortTotal * 10, 'every answer right the first time');
+  assert.strictEqual(short.clues.length, 4);
+  await snap(page, 'pencil-ending');
+  await page.click('#end-home');
+  await page.waitForSelector('#city-map');
+  assert.strictEqual(await page.textContent('#city-earned'), '⭐ ' + short.stars);
+  assert.strictEqual(await page.textContent('#city-wallet'), '👛 ' + short.stars);
+  assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử nhí', 'stars on the record raise the rank in the city');
+  assert.strictEqual(await placeState('school'), 'new', 'the big case is open now');
+  await page.click('[data-place="school"]');
+  await page.waitForSelector('[data-panel="school"]');
+  assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'done');
+  // playing a solved case again: asked first, the purse stays, and the big case stays open
+  await page.click('[data-replay="pencil"]');
+  assert.match(await page.textContent('#overlay .card'), new RegExp(short.stars + ' ⭐'));
+  await page.click('#overlay .card .btn.primary');
+  await page.waitForSelector('.chapter-card');
+  assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
+  assert.ok((await state(page)).stars > 0, 'the case counts its own stars again');
+  assert.strictEqual((await page.evaluate(() => TT.store.profiles()[0])).wallet, short.stars, 'but the purse is paid only above the best score');
+  await page.keyboard.press('Escape');
+  await page.click('[data-menu="exit"]');
+  await page.waitForSelector('#city-map');
+  await page.click('[data-place="school"]');
+  await page.waitForSelector('[data-panel="school"]');
+  assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'going');
+  assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'new');
+  step('city: walks along the streets, remembers the place, the short case “The Red Pencil Case” is solved (' + short.stars + ' stars) and opens the big case; a replay does not pay twice');
+
+  await page.click('[data-open="trophy"]');
   await page.waitForSelector('.chapter-card');
   await snap(page, 'chapter-card');
-  step('profile created, case opened, chapter card shown');
 
   // ---- 3. a wrong answer explains itself and pays less ------------------------------------------
   await page.waitForFunction(() => window.__auto);
@@ -115,7 +194,7 @@ function autoplayer() {
   await page.reload();                                      // closing the game must not wipe the wrong answer
   await page.waitForSelector('[data-play]');
   await page.click('[data-play]');
-  await page.click('#case-open');
+  await enter(page, 'trophy');
   await page.click('#continue');
   await page.waitForSelector('[data-ch="c1_missing"]');
   assert.match(await page.textContent('.ch-stars'), /\+6/, 'after a reload the challenge still pays 6');
@@ -329,7 +408,7 @@ function autoplayer() {
   await page.waitForSelector('[data-play]');
   await snap(page, 'title-with-profile');
   await page.click('[data-play]');
-  await page.click('#case-open');
+  await enter(page, 'trophy');
   await page.waitForSelector('#continue');
   assert.match(await page.textContent('.welcome-body'), /Tóm tắt/);
   await snap(page, 'welcome-back');
@@ -409,14 +488,19 @@ function autoplayer() {
   assert.strictEqual(end.firstTry, total - 5);
   assert.strictEqual(end.stars, total * 10 - 4 * 4 - 9, 'four answers cost 4 stars each, the revealed one 9; hints about the way are free');
   const purse = await page.evaluate(() => TT.store.profiles()[0]);
-  assert.strictEqual(purse.earned, end.stars, 'every star is on the record');
-  assert.strictEqual(purse.wallet, end.stars, 'and in the purse');
+  assert.strictEqual(purse.earned, short.stars + end.stars, 'every star of both cases is on the record');
+  assert.strictEqual(purse.wallet, short.stars + end.stars, 'and in the purse');
+  assert.deepStrictEqual(purse.solved, { pencil: true, trophy: true });
   assert.strictEqual(end.clues.length, 13);
   assert.strictEqual(end.cur, null);
   step('case finished: ' + end.stars + ' stars, ' + total + ' challenges, rank “' + (await page.textContent('#rank-title')) + '”');
 
   // ---- 7. export, wipe, import -------------------------------------------------------------------
   await page.click('#end-home');
+  await page.waitForSelector('#city-map');
+  assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử tài ba');
+  await snap(page, 'city-after');
+  await page.click('#city-back');
   await page.waitForSelector('[data-export]');
   assert.match(await page.textContent('.profile-info'), /Đã phá án/);
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-export]')]);
@@ -454,7 +538,7 @@ function autoplayer() {
   await page.setInputFiles('#import-file', damaged);
   await page.waitForFunction(() => document.querySelectorAll('.profile').length === 2);
   await page.click('[data-profile="px"] [data-play]');
-  await page.click('#case-open');
+  await enter(page, 'pencil');
   await page.waitForSelector('.chapter-card');   // the damaged case simply starts again
   step('export → damaged storage is announced → import restores progress, asks before replacing; a broken file is refused');
   await ctx.close();
@@ -470,7 +554,7 @@ function autoplayer() {
   await page2.click('#new-profile');
   await page2.fill('#profile-name', 'Bình');
   await page2.keyboard.press('Enter');
-  await page2.click('#case-open');
+  await enter(page2, 'pencil');
   await page2.waitForSelector('.chapter-card');
   const box = await page2.locator('#stage').boundingBox();
   assert.ok(Math.abs(box.width - 1920) < 2 && Math.abs(box.height - 1080) < 2, 'the stage fills a 1920×1080 screen');

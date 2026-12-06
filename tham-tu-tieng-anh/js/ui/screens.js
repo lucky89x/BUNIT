@@ -1,4 +1,4 @@
-// Full-screen pages outside the 2D world: title, new profile, case list, welcome back, ending, settings.
+// Full-screen pages outside the 2D world: title, new profile, welcome back, ending, settings. (The city map is js/ui/city.js.)
 var TT = globalThis.TT = globalThis.TT || {};
 TT.ui = TT.ui || {};
 
@@ -12,13 +12,13 @@ TT.ui = TT.ui || {};
   }
   function hide() { const s = screen(); s.className = ''; s.innerHTML = ''; }
 
-  const face = (avatar, mood) => el('div', { class: 'face', html: TT.art.portrait(TT.cases.trophy.playerLooks[avatar === 'girl' ? 'girl' : 'boy'], mood || 'happy') });
+  const face = (avatar, mood) => el('div', { class: 'face', html: TT.art.portrait(TT.cast.detectives[avatar === 'girl' ? 'girl' : 'boy'], mood || 'happy') });
   const saveName = p => 'tham-tu-' + p.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() + '.json';
 
   function progressLine(p) {
     const parts = [];
-    for (const id in p.cases) {
-      const C = TT.cases[id], S = C && TT.state.repair(p.cases[id], C);
+    for (const C of TT.city.cases()) {
+      const S = TT.state.repair(p.cases[C.id], C);
       if (!S) continue;
       parts.push(S.finished ? 'Đã phá án “' + C.title + '” · ⭐ ' + S.stars : '“' + C.title + '”: chương ' + S.chapter + '/' + C.chapters.length + ' · ⭐ ' + S.stars + ' · ' + TT.util.fmtTime(S.time));
     }
@@ -62,7 +62,7 @@ TT.ui = TT.ui || {};
         el('button', { class: 'btn big primary', id: 'new-profile', onclick: go.create }, '＋ Hồ sơ mới'),
         el('button', { class: 'btn big', onclick: () => fileInput.click() }, '⬆ Nhập tệp lưu'),
         el('button', { class: 'btn big', id: 'open-settings', onclick: go.settings }, '⚙ Cài đặt'), fileInput),
-      el('div', { class: 'foot muted' }, 'Bản 1.0 · Chạy trên máy, không cần mạng · Dành cho học sinh lớp 6–9'));
+      el('div', { class: 'foot muted' }, 'Bản 2.0 · Thành phố Thám tử · Chạy trên máy, không cần mạng · Tiếng Anh lớp 6 (Global Success)'));
   }
 
   function newProfile(done, back) {
@@ -74,21 +74,6 @@ TT.ui = TT.ui || {};
       el('div', { class: 'title-actions' }, el('button', { class: 'btn big', onclick: () => { off(); back(); } }, '◂ Quay lại'), el('button', { class: 'btn big primary', id: 'profile-ok', onclick: go }, 'Bắt đầu ▸')));
     const off = ui.onKey(e => { if (e.key === 'Enter') go(); });
     setTimeout(() => name.focus(), 50);
-  }
-
-  // go: {open(caseId), replay(caseId), back()}
-  function cases(profile, go) {
-    const C = TT.cases.trophy, S = TT.state.repair(profile.cases[C.id], C);
-    const soon = [['Lớp 7', 'Vụ án thứ hai'], ['Lớp 8', 'Vụ án thứ ba'], ['Lớp 9', 'Vụ án thứ tư']];
-    show('cases', el('h2', {}, 'Hồ sơ vụ án của thám tử ' + profile.name),
-      el('div', { class: 'case-list' },
-        el('div', { class: 'case open' }, el('div', { class: 'case-grade' }, 'Lớp ' + C.grade), el('div', { class: 'case-art', html: TT.art.clue('trophy') }),
-          el('h3', {}, C.title), el('div', { class: 'case-vi' }, C.titleVi), el('p', {}, C.blurb),
-          el('div', { class: 'case-state' }, !S ? 'Chưa bắt đầu · khoảng 60 phút' : S.finished ? '✔ Đã phá án · ⭐ ' + S.stars + ' · ' + TT.state.rank(S, C).title : 'Đang điều tra: chương ' + S.chapter + '/5 · ⭐ ' + S.stars + ' · ' + TT.util.fmtTime(S.time)),
-          el('button', { class: 'btn primary', id: 'case-open', onclick: () => go.open(C.id) }, !S ? 'Nhận vụ án ▸' : S.finished ? 'Xem kết quả ▸' : 'Điều tra tiếp ▸'),
-          S ? el('button', { class: 'btn small ghost', onclick: async () => { if (await ui.confirm('Chơi lại từ đầu?', 'Tiến độ hiện tại của vụ án này sẽ bị xoá.', 'Chơi lại', 'Thôi')) go.replay(C.id); } }, '↺ Chơi lại từ đầu') : null),
-        soon.map(([g, t]) => el('div', { class: 'case locked' }, el('div', { class: 'case-grade' }, g), el('div', { class: 'case-art lock' }, '🔒'), el('h3', {}, t), el('div', { class: 'case-vi' }, 'Sắp ra mắt')))),
-      el('div', { class: 'title-actions' }, el('button', { class: 'btn big', onclick: go.back }, '◂ Đổi hồ sơ')));
   }
 
   // "Welcome back": what has happened so far, before play continues.
@@ -122,8 +107,8 @@ TT.ui = TT.ui || {};
       el('div', { class: 'title-actions' },
         el('button', { class: 'btn big', onclick: go.notebook }, '📓 Xem sổ tay'),
         el('button', { class: 'btn big', onclick: go.save }, '⬇ Xuất tệp lưu'),
-        el('button', { class: 'btn big', onclick: async () => { if (await ui.confirm('Chơi lại từ đầu?', 'Bạn sẽ điều tra lại vụ án này để đạt danh hiệu cao hơn. Kết quả hiện tại sẽ bị thay thế.', 'Chơi lại', 'Thôi')) go.replay(); } }, '↺ Chơi lại'),
-        el('button', { class: 'btn big primary', id: 'end-home', onclick: go.home }, 'Về màn hình chính ▸')));
+        el('button', { class: 'btn big', onclick: async () => { if (await ui.confirm('Chơi lại từ đầu?', 'Bạn sẽ điều tra lại vụ án này để đạt danh hiệu cao hơn. Kết quả hiện tại sẽ bị thay thế. Sao trong ví không mất; bạn chỉ được thêm sao khi vượt số sao cao nhất cũ.', 'Chơi lại', 'Thôi')) go.replay(); } }, '↺ Chơi lại'),
+        el('button', { class: 'btn big primary', id: 'end-home', onclick: go.home }, 'Về thành phố ▸')));
   }
 
   // Sound on or off.
@@ -157,5 +142,5 @@ TT.ui = TT.ui || {};
     });
   }
 
-  ui.screens = { title, newProfile, cases, welcome, ending, settings, hide, saveName };
+  ui.screens = { title, newProfile, welcome, ending, settings, hide, saveName };
 })();

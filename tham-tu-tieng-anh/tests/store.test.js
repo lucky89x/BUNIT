@@ -149,3 +149,39 @@ test('stars earned fill the purse and the record; spending empties only the purs
   assert.strictEqual(p.wallet, 10);
   assert.strictEqual(store.spend(p.id, -5), false);
 });
+
+// ---- the city: a case played again must not pay its stars twice ------------------------------------
+test('stars of a case reach the purse once: playing the case again pays only what goes above the best score', () => {
+  store.init(memory());
+  const p = store.createProfile('Lại', 'boy');
+  assert.strictEqual(store.earnCase(p.id, 'pencil', 10), 10);
+  assert.strictEqual(store.earnCase(p.id, 'pencil', 30), 20);
+  assert.deepStrictEqual([p.earned, p.wallet, p.best.pencil], [30, 30, 30]);
+  assert.strictEqual(store.earnCase(p.id, 'pencil', 10), 0, 'a second run starts below the best score');
+  assert.strictEqual(store.earnCase(p.id, 'pencil', 30), 0);
+  assert.strictEqual(store.earnCase(p.id, 'pencil', 36), 6, 'only the stars above the best score are new');
+  assert.strictEqual(store.earnCase(p.id, 'trophy', 10), 10, 'each case keeps its own best score');
+  assert.deepStrictEqual([p.earned, p.wallet], [46, 46]);
+});
+test('a solved case stays solved when it is played again, and the detective’s place in the city is remembered', () => {
+  const mem = memory();
+  store.init(mem);
+  const p = store.createProfile('Phố', 'girl');
+  assert.deepStrictEqual([p.solved, p.at], [{}, 'home']);
+  store.solve(p.id, 'pencil');
+  store.setAt(p.id, 'school');
+  store.putCase(p.id, 'pencil', { v: 1, caseId: 'pencil', stars: 0 });
+  store.init(mem);
+  assert.deepStrictEqual([store.profiles()[0].solved, store.profiles()[0].at], [{ pencil: true }, 'school']);
+});
+test('an older save gets its best scores and solved cases from the cases it holds', () => {
+  const old = { v: 1, profiles: [{ id: 'p1', name: 'Cũ', avatar: 'boy', cases: { case1: { v: 1, caseId: 'case1', stars: 120, finished: true }, x: 'junk' } }] };
+  store.init(memory({ tt_save_v1: JSON.stringify(old) }));
+  const p = store.profiles()[0];
+  assert.deepStrictEqual(p.best, { trophy: 120 });
+  assert.deepStrictEqual(p.solved, { trophy: true });
+  assert.strictEqual(p.at, 'home');
+  assert.strictEqual(store.earnCase('p1', 'trophy', 120), 0, 'stars already counted are not paid again');
+  const back = store.parseImport(store.exportProfile('p1'));
+  assert.deepStrictEqual([back.best, back.solved, back.at], [{ trophy: 120 }, { trophy: true }, 'home'], 'a save file carries them');
+});
