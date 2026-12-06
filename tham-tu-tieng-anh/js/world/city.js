@@ -1,12 +1,13 @@
-// The detective's city: twenty blocks between eleven streets, what stands on every block, the places a
+// The detective's city: twenty-four blocks between twelve streets, a river with a bridge, forest all round, what stands on every block, the places a
 // detective can go to, the way along the streets from one place to another, and which case happens where.
 // Everything is measured in squares of ground: x runs down and to the right on the map, y down and to the
 // left. The pictures come from Blender (hinh-anh/thanh-pho); the map itself is drawn by js/ui/city.js.
 var TT = globalThis.TT = globalThis.TT || {};
 
 (function () {
-  const RX = [3, 15, 27, 39, 51, 63], RY = [3, 15, 27, 39, 51];     // the middle of every street
-  const W = 66, H = 54;
+  const RX = [3, 15, 27, 39, 51, 63, 75], RY = [3, 15, 27, 39, 51];     // the middle of every street
+  const W = 78, H = 54;
+  const river = { y0: -9, y1: -2, bridge: RX[3] };                   // the river north of the town; one street crosses it
   const ROAD = 1, PAVE = 0.7, EDGE = ROAD + PAVE;                    // half a street; its pavement; where the plots begin
   const BLOCK = 12 - 2 * EDGE;                                       // a block is 8.6 squares each way
   const art = () => TT.cityArt || {};
@@ -14,7 +15,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   // ---- what stands where ---------------------------------------------------------------------------
   // items: {k: picture, x, y: the back corner of its plot, w, d: the plot, flip: mirrored, of: the place it belongs to}
   // grounds: flat patches painted on the ground {kind, x, y, w, d}
-  const items = [], grounds = [], places = {}, blocks = {};
+  // outside: forest, hills, the far bank of the river: everything that stands beyond the town
+  const items = [], grounds = [], places = {}, blocks = {}, outside = [];
   let col = 0, row = 0;
   const bx = () => RX[col] + EDGE, by = () => RY[row] + EDGE;
   function put(k, dx, dy, extra) {
@@ -34,6 +36,60 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
   const at = (c, r, name, fn) => { col = c; row = r; blocks[c + ',' + r] = name; fn(); };
 
+  // Trees along the edges of every block and in its free corners: a green town. Nothing is planted in
+  // front of a building that faces its street, on a field, a car park, a lake, or too close to anything.
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const within = (x, y, o, m) => x > o.x - m && x < o.x + o.w + m && y > o.y - m && y < o.y + o.d + m;
+  function plant() {
+    const big = items.filter(i => i.w >= 2 || i.d >= 2), small = items.filter(i => !(i.w >= 2 || i.d >= 2));
+    const bare = grounds.filter(g => g.kind !== 'paved' && g.kind !== 'yard'), yards = grounds.filter(g => g.kind === 'yard');
+    const kinds = ['tree1', 'tree2', 'tree3', 'tree1', 'tree2', 'blossom', 'tree3', 'bush'], done = [];
+    const street = o => RY.find(v => v > o.y);
+    const front = (x, y, o) => o.d >= 3 && o.w >= 3 && street(o) - (o.y + o.d) <= 2.2 && x > o.x - 0.3 && x < o.x + o.w + 0.3 && y > o.y + o.d - 0.3 && y < street(o);
+    // where a building really stands on its plot: a tree may grow beside it and behind it, but not at its door
+    const foot = o => { const a = art()[o.k]; return a && a.f && !o.flip && o.w >= 3 ? { x: o.x + a.f[0], y: o.y + a.f[1], w: a.f[2] - a.f[0], d: a.f[3] - a.f[1] } : o; };
+    const feet = big.map(o => [o, foot(o)]);
+    const door = (x, y, f) => f.d >= 1.5 && x > f.x - 0.2 && x < f.x + f.w + 0.2 && y >= f.y + f.d && y < f.y + f.d + 1.3;
+    const free = (x, y) => !feet.some(([o, f]) => within(x, y, f, 0.3) || door(x, y, f) || front(x, y, o)) && !bare.some(g => within(x, y, g, 0.35))
+      && !small.some(o => Math.hypot(o.x + o.w / 2 - x, o.y + o.d / 2 - y) < 1.0) && !done.some(p => Math.hypot(p[0] - x, p[1] - y) < 1.1)
+      && !Object.values(places).some(p => Math.abs(x - p.door.x) < 0.8 && y > p.y + p.d && y < p.door.y);
+    const set = (x, y, k) => { if (free(x, y)) { done.push([x, y]); items.push({ k: k || kinds[Math.floor(rnd() * kinds.length)], x: x - 0.5, y: y - 0.5, w: 1, d: 1 }); } };
+    for (let c = 0; c + 1 < RX.length; c++) for (let r = 0; r + 1 < RY.length; r++) {
+      const x0 = RX[c] + EDGE, y0 = RY[r] + EDGE, j = () => (rnd() - 0.5) * 0.3;
+      for (let t = 0.55; t < BLOCK - 0.4; t += 1.25) {
+        set(x0 + t + j(), y0 + 0.5); set(x0 + t + j(), y0 + BLOCK - 0.5); set(x0 + 0.5, y0 + t + j()); set(x0 + BLOCK - 0.5, y0 + t + j());
+      }
+      for (let n = 0; n < 26; n++) {
+        const x = x0 + 1.4 + rnd() * (BLOCK - 2.8), y = y0 + 1.4 + rnd() * (BLOCK - 2.8);
+        if (!yards.some(g => within(x, y, g, 0.3))) set(x, y);
+      }
+    }
+    // the bank of the river, between the first street and the water
+    for (let x = 0.8; x < W; x += 1.6 + rnd()) if (Math.abs(x - river.bridge) > 2.6 && !RX.some(v => Math.abs(v - x) < 1.7)) set(x, 0.55 + rnd() * 0.3, rnd() < 0.3 ? 'blossom' : undefined);
+  }
+
+  // Round the town: a belt of forest that the roads disappear into, hills far away, the other bank.
+  function surround() {
+    const out = (k, x, y, w, d) => outside.push({ k, x, y, w: w || 1, d: d || 1 });
+    out('arch', river.bridge - 2.2, river.y0 - 0.5, 1, 8); out('arch', river.bridge + 1.2, river.y0 - 0.5, 1, 8);
+    out('boat', 22, -6.4, 2, 1); out('boat', 57, -4.6, 2, 1);
+    for (const [k, x, y] of [['house1', 8, -13.5], ['house5', 20, -14], ['house3', 31, -13.2], ['house2', 47, -13.6], ['house6', 58, -14.2], ['house4', 69, -13.4]]) out(k, x, y, 3, 3);
+    for (let i = 0, x = -14; x < W + 12; x += 7.5, i++) out(i % 2 ? 'mount1' : 'mount2', x, -25 - (i % 3), 6, 6);
+    for (let i = 0, y = -14; y < H + 6; y += 8, i++) out(i % 2 ? 'mount2' : 'mount1', -19 - (i % 2) * 2, y, 6, 6);
+    const road = (x, y) => (RY.some(v => Math.abs(y - v) < 1.9) && x > -5.5 && x < W + 5.5) || (RX.some(v => Math.abs(x - v) < 1.9) && y > 0 && y < H + 5.5)
+      || (Math.abs(x - river.bridge) < 2.6 && y > river.y0 - 5.5 && y < 0);
+    const taken = (x, y) => outside.some(o => o.w >= 3 && within(x, y, o, 0.5));
+    for (let x = -11; x < W + 11; x += 2.0) for (let y = river.y0 - 11; y < H + 11; y += 2.0) {
+      const px = x + rnd() * 1.2, py = y + rnd() * 1.2;
+      if (px > -0.6 && px < W + 0.6 && py > river.y0 - 0.9 && py < H + 0.6) continue;              // the town and its river
+      if (py > river.y0 - 0.9 && py < river.y1 + 0.9) continue;                                    // the river runs on beyond the town
+      if (road(px, py) || taken(px, py)) continue;
+      const u = rnd();
+      out(u < 0.4 ? 'pine' : u < 0.65 ? 'tree3' : u < 0.82 ? 'tree1' : u < 0.96 ? 'tree2' : 'blossom', px - 0.5, py - 0.5);
+    }
+  }
+
   function build() {
     at(0, 0, 'Khu Hoa Sữa', () => {
       place('home', 'Home', 'Nhà của em', '/həʊm/', south('home', 5.2));
@@ -48,7 +104,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     });
     at(2, 0, 'Khu Sách', () => {
       place('library', 'Library', 'Thư viện', '/ˈlaɪbrəri/', south('library', 0.3));
-      south('bookshop', 5.5); put('house2', 0.5, 0.3); put('house4', 4.6, 0.3);
+      place('bookshop', 'Bookshop', 'Cửa hàng sách', '/ˈbʊkʃɒp/', south('bookshop', 5.5));
+      put('house2', 0.5, 0.3); put('house4', 4.6, 0.3);
       trees([4.0, 1.6], [8.2, 1.2, 'pine'], [8.2, 3.4, 'bush']);
     });
     at(3, 0, 'Khu Bảo tàng', () => {
@@ -72,29 +129,39 @@ var TT = globalThis.TT = globalThis.TT || {};
     });
     at(1, 1, 'Khu vui chơi', () => {
       ground('paved', 0, 0, BLOCK, BLOCK);
-      place('park', 'Fun park', 'Khu vui chơi', '/fʌn pɑːk/', put('wheel0', 0.4, 2.9));
+      place('park', 'Fun park', 'Khu vui chơi', '/fʌn pɑːk/', put('wheel0', 0.4, 3.7));
       places.park.door.x = bx() + 4.3;
-      put('parkgate', 2.8, 7.4, { of: 'park' }); put('tent', 5.3, 3.6, { of: 'park' }); put('carousel', 4.6, 0.3, { of: 'park' });
-      trees([0.6, 0.7, 'tree2'], [2.4, 0.7], [0.6, 7.6], [8.1, 7.6, 'tree2'], [1.9, 6.0, 'bush'], [8.2, 0.6, 'pine']);
-      put('bench', 6.2, 7.2); put('lamp', 1.6, 7.4); put('lamp', 5.9, 7.4);
+      put('parkgate', 2.8, 7.4, { of: 'park' }); put('tent', 5.4, 3.9, { of: 'park' }); put('carousel', 5.2, 0.4, { of: 'park' }); put('coaster', 0.5, 0.3, { of: 'park' });
+      trees([0.6, 7.6, 'blossom'], [8.1, 7.6, 'tree2'], [1.9, 6.4, 'bush'], [4.8, 3.2, 'bush']);
+      put('bench', 6.2, 7.2); put('lamp', 1.6, 7.4); put('lamp', 5.9, 7.4); put('bed1', 0.4, 6.4); put('bed2', 6.4, 6.9);
     });
-    at(2, 1, 'Quảng trường', () => {
-      ground('paved', 0, 0, BLOCK, BLOCK);
-      place('square', 'Square', 'Quảng trường', '/skweə(r)/', put('fountain', 2.8, 2.8));
-      put('statue', 3.8, 0.4);
-      for (const [dx, dy] of [[0.3, 0.3], [7.3, 0.3], [0.3, 7.3], [7.3, 7.3]]) put('lamp', dx, dy);
-      for (const [dx, dy] of [[1.4, 3.8], [6.2, 3.8]]) put('bench', dx, dy, { flip: true });
-      put('bench', 3.8, 6.3); put('bench', 2.6, 6.3); put('bench', 5.0, 6.3);
-      trees([1.5, 1.5, 'tree2'], [7.1, 1.5, 'tree2'], [1.5, 7.1, 'tree2'], [7.1, 7.1, 'tree2'], [2.9, 1.2, 'bush'], [5.7, 1.2, 'bush']);
+    at(2, 1, 'Quảng trường Trung tâm', () => {
+      ground('paved', 0, 4.2, BLOCK, BLOCK - 4.2);
+      place('townhall', 'Town hall', 'Uỷ ban nhân dân', '/ˈtaʊn hɔːl/', put('townhall', 0.8, 0.2));
+      places.townhall.door.x = bx() + 2.2;
+      place('square', 'Square', 'Quảng trường', '/skweə(r)/', put('fountain', 2.8, 5.0));
+      places.square.door.x = bx() + 6.4;
+      put('statue', 0.9, 5.2); put('statue', 6.7, 5.2);
+      for (const [dx, dy] of [[0.2, 7.5], [7.4, 7.5], [0.2, 4.3], [7.4, 4.3]]) put('lamp', dx, dy);
+      put('bench', 1.0, 7.0); put('bench', 6.6, 7.0);
+      put('bed1', 0.4, 6.2); put('bed2', 6.2, 6.2);
     });
     at(3, 1, 'Phố Ẩm thực', () => {
       place('restaurant', 'Restaurant', 'Nhà hàng', '/ˈrestrɒnt/', south('restaurant', 0.4));
-      south('cafe', 5.2); put('bakery', 0.5, 0.3); put('icecream', 5.0, 0.3);
+      south('cafe', 5.2); put('icecream', 5.0, 0.3);
+      place('bakery', 'Bakery', 'Tiệm bánh', '/ˈbeɪkəri/', put('bakery', 0.5, 0.3));
+      places.bakery.door.x = bx() + 4.7;
       trees([4.2, 1.6, 'tree2'], [4.8, 4.0, 'bush'], [8.3, 4.6]);
     });
-    at(4, 1, 'Khu Chung cư Bình Minh', () => {
-      south('flats1', 0.6); south('flats2', 5.0); put('house2', 0.5, 0.3); put('house3', 5.0, 0.3);
-      trees([4.3, 7.3], [4.2, 2.0, 'pine'], [4.3, 4.6, 'tree2'], [8.2, 4.4, 'bush']);
+    at(4, 1, 'Phố Ngân hàng', () => {
+      place('bank', 'Bank', 'Ngân hàng', '/bæŋk/', south('bank', 0.2));
+      place('post', 'Post office', 'Bưu điện', '/ˈpəʊst ɒfɪs/', south('post', 4.5));
+      put('flats1', 0.5, 0.3); put('flats2', 5.0, 0.3);
+      trees([4.2, 2.0, 'pine'], [8.2, 4.4, 'bush']);
+    });
+    at(5, 1, 'Khu Hoa Phượng', () => {
+      south('house1', 0.6); south('house6', 5.0); put('house3', 0.5, 0.3); put('house5', 5.0, 0.3);
+      trees([4.3, 7.3, 'blossom'], [4.3, 4.4, 'tree2'], [1.0, 4.4, 'bush']);
     });
 
     at(0, 2, 'Khu Hoa Mai', () => {
@@ -107,11 +174,12 @@ var TT = globalThis.TT = globalThis.TT || {};
       [[0.5, 4.6, 1], [3.3, 4.6, 2], [6.1, 4.6, 3], [0.5, 1.6, 2], [3.3, 1.6, 3], [6.1, 1.6, 1]].forEach(([dx, dy, n]) => put('stall' + n, dx, dy, { of: 'market' }));
       trees([0.5, 0.5], [8.1, 0.5, 'tree2'], [0.6, 7.7, 'bush'], [8.0, 7.7, 'bush']);
     });
-    at(2, 2, 'Công viên Hồ Xanh', () => {
-      ground('lake', 1.6, 1.8, 5.4, 4.6);
-      trees([0.6, 0.6, 'tree2'], [2.4, 0.7, 'pine'], [4.3, 0.5], [6.2, 0.7, 'pine'], [8.0, 0.6, 'tree2'], [0.6, 2.8], [0.5, 5.0, 'pine'], [8.1, 3.0, 'pine'], [8.1, 5.2],
-        [0.7, 7.8, 'tree2'], [2.6, 7.9, 'bush'], [6.0, 7.9, 'bush'], [8.0, 7.8, 'tree2']);
-      put('bench', 2.6, 6.9); put('bench', 5.2, 6.9); put('lamp', 3.9, 7.3);
+    at(2, 2, 'Công viên Trung tâm', () => {
+      ground('lake', 1.2, 1.0, 6.2, 4.6);
+      place('lakepark', 'Park', 'Công viên trung tâm', '/pɑːk/', south('gazebo', 3.3));
+      items.push({ k: 'jet', x: bx() + 3.3, y: by() + 2.3, w: 2, d: 2, of: 'lakepark' });
+      trees([0.6, 0.6, 'blossom'], [8.0, 0.6, 'blossom'], [0.5, 3.2, 'tree3'], [8.1, 3.4, 'blossom'], [0.7, 7.8, 'blossom'], [8.0, 7.8, 'tree2'], [1.2, 6.2, 'bush'], [7.4, 6.2, 'bush']);
+      put('bench', 1.6, 7.0); put('bench', 6.0, 7.0); put('lamp', 2.6, 7.4); put('lamp', 5.6, 7.4); put('bed1', 0.9, 6.0); put('bed2', 5.9, 6.0);
     });
     at(3, 2, 'Phố Điện ảnh', () => {
       place('cinema', 'Cinema', 'Rạp chiếu phim', '/ˈsɪnəmə/', south('cinema', 0.3));
@@ -119,9 +187,14 @@ var TT = globalThis.TT = globalThis.TT || {};
       trees([4.2, 1.6], [4.4, 3.6, 'bush'], [8.3, 4.2, 'tree2']);
     });
     at(4, 2, 'Khu Hành chính', () => {
-      place('police', 'Police station', 'Đồn cảnh sát', '/pəˈliːs ˈsteɪʃn/', south('police', 0.3));
-      south('post', 4.5); put('house1', 0.5, 0.3); put('house5', 5.0, 0.3);
-      trees([4.2, 1.6, 'pine'], [4.4, 3.8], [8.3, 4.4, 'bush']);
+      place('police', 'Police station', 'Công an', '/pəˈliːs ˈsteɪʃn/', south('police', 0.2));
+      place('culture', 'Culture house', 'Nhà văn hoá', '/ˈkʌltʃə haʊs/', south('culture', 4.4));
+      put('house1', 0.5, 0.3); put('house5', 5.0, 0.3);
+      trees([4.2, 1.6, 'pine'], [4.4, 3.8]);
+    });
+    at(5, 2, 'Khu Hoa Sen', () => {
+      south('house2', 0.6); south('house4', 5.0); put('house6', 0.5, 0.3); put('house1', 5.0, 0.3);
+      trees([4.3, 7.3, 'tree3'], [4.2, 1.6, 'blossom'], [4.3, 4.4, 'bush']);
     });
 
     at(0, 3, 'Khu Hoa Đào', () => {
@@ -134,30 +207,32 @@ var TT = globalThis.TT = globalThis.TT || {};
       trees([4.2, 1.6], [4.3, 3.6, 'tree2'], [8.3, 4.4, 'bush']);
     });
     at(2, 3, 'Khu Mua sắm', () => {
-      ground('tarmac', 0.4, 0.3, 4.2, 3.6);
-      place('supermarket', 'Supermarket', 'Siêu thị', '/ˈsuːpəmɑːkɪt/', south('supermarket', 1.3));
-      put('office', 5.3, 0.3);
-      trees([0.5, 6.0, 'bush'], [8.2, 6.0, 'bush'], [5.0, 2.0, 'tree2']);
+      ground('tarmac', 0.4, 0.3, 7.8, 2.8);
+      place('mall', 'Shopping mall', 'Trung tâm thương mại', '/ˈʃɒpɪŋ mɔːl/', south('mall', 0.8));
     });
     at(3, 3, 'Sân vận động', () => {
-      ground('field', 0.8, 1.2, 7, 5.4);
-      put('goal', 0.9, 2.9, { flip: true }); put('goal', 6.7, 2.9, { flip: true });
-      trees([0.5, 0.5, 'tree2'], [3.0, 0.5, 'pine'], [5.6, 0.5, 'pine'], [8.1, 0.5, 'tree2'], [0.5, 7.9], [8.1, 7.9]);
-      put('bench', 2.6, 7.3); put('bench', 3.8, 7.3); put('bench', 5.0, 7.3);
+      place('stadium', 'Stadium', 'Sân vận động', '/ˈsteɪdiəm/', put('stadium', 0.3, 0.3));
     });
-    at(4, 3, 'Khu Rừng Thông', () => {
-      south('house6', 0.6); south('house4', 5.0);
-      trees([0.8, 0.8, 'pine'], [2.4, 1.4, 'pine'], [4.0, 0.7, 'pine'], [5.6, 1.5, 'pine'], [7.4, 0.8, 'pine'], [1.5, 3.0, 'pine'], [3.4, 3.2, 'tree2'], [5.2, 3.4, 'pine'],
-        [7.0, 3.0, 'pine'], [8.2, 2.0, 'pine'], [4.3, 7.3, 'bush'], [8.2, 4.6]);
+    at(4, 3, 'Đồi Đền Mẫu', () => {
+      place('temple', 'Temple', 'Đền Mẫu', '/ˈtempl/', south('temple', 1.3));
+      trees([0.7, 0.7, 'pine'], [2.3, 0.6, 'pine'], [4.0, 0.5, 'blossom'], [5.8, 0.6, 'pine'], [7.6, 0.7, 'pine'], [0.6, 2.6, 'pine'], [8.1, 2.4, 'pine'], [0.6, 4.6, 'blossom'], [8.1, 4.8, 'pine'], [0.7, 6.8, 'pine'], [8.0, 6.9, 'blossom']);
     });
-    // a ring of trees round the town
-    let s = 5;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const edge = (x, y) => items.push({ k: r() < 0.55 ? 'pine' : r() < 0.5 ? 'tree1' : 'tree2', x: x - 0.5, y: y - 0.5, w: 1, d: 1 });
-    for (let x = 0.6; x < W - 1; x += 1.5 + r()) if (!RX.some(v => Math.abs(v - x) < 2.2)) { edge(x, 0.5 + r() * 0.4); edge(x, H - 0.5 - r() * 0.4); }
-    for (let y = 2; y < H - 2; y += 1.5 + r()) if (!RY.some(v => Math.abs(v - y) < 2.2)) { edge(0.5 + r() * 0.4, y); edge(W - 0.5 - r() * 0.4, y); }
+    at(5, 3, 'Vườn hoa Hướng Dương', () => {
+      south('house3', 0.6); south('house5', 5.0);
+      for (const [dx, dy, n] of [[0.6, 0.6, 1], [3.3, 0.6, 2], [6.0, 0.6, 1], [0.6, 2.4, 2], [3.3, 2.4, 1], [6.0, 2.4, 2]]) put('bed' + n, dx, dy);
+      put('bench', 2.8, 3.8); put('bench', 5.0, 3.8); put('lamp', 4.0, 1.5);
+      trees([4.3, 7.3, 'blossom'], [0.6, 4.2, 'blossom'], [8.0, 4.2, 'blossom']);
+    });
+    at(5, 0, 'Khu Nhà ga', () => {
+      ground('tarmac', 0, 0, BLOCK, 4.2);
+      place('station', 'Station', 'Nhà ga', '/ˈsteɪʃn/', south('station', 0.3));
+      put('shelter', 0.5, 0.4); put('shelter', 5.0, 0.4);
+      items.push({ k: 'bus_a', x: bx() + 2.2, y: by() + 2.6, w: 0, d: 0 }, { k: 'bus_a', x: bx() + 6.4, y: by() + 2.6, w: 0, d: 0 });
+    });
+    plant();
   }
   build();
+  surround();
 
   // ---- the streets as a graph -----------------------------------------------------------------------
   const key = (x, y) => x + ',' + y;
@@ -226,5 +301,5 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { title: RANKS[i][1], level: i + 1, next: up ? up[0] - earned : null, nextTitle: up ? up[1] : null };
   }
 
-  TT.city = { W, H, RX, RY, ROAD, PAVE, EDGE, BLOCK, places, items, grounds, blocks, route, cases, casesAt, status, rank };
+  TT.city = { W, H, RX, RY, ROAD, PAVE, EDGE, BLOCK, river, places, items, grounds, blocks, outside, route, cases, casesAt, status, rank };
 })();

@@ -29,12 +29,73 @@ OUT = os.path.join(ROOT, 'hinh-anh', 'thanh-pho')
 spec = importlib.util.spec_from_file_location('dovat', os.path.join(HERE, 'do-vat.py'))
 dv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(dv)
-dv.LIGHT = (-0.15, -0.5, 0.85)          # the roof is bright, the front a little darker, the right side darkest
+LIGHT = (-0.52, -0.40, 0.76)            # the sun: from the left of the picture, so shadows fall to the right
+SUN, SKY = 2.45, (0.62, 0.64, 0.72)     # warm sunlight; cool light from the sky fills the shadows
+
+
+def paint(hex_, glow=0.0, rows=0.0):
+    """A painted look: real light and shade from the sun and the sky, on plain colours.
+    rows > 0 draws that many dark lines for every unit of height: the rows of tiles on a roof."""
+    key = (hex_, glow, rows)
+    if key in dv.MATS:
+        return dv.MATS[key]
+    m = bpy.data.materials.new(hex_)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    dif = nt.nodes.new('ShaderNodeBsdfDiffuse')
+    dif.inputs['Color'].default_value = dv.lin(hex_)
+    if rows:
+        tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+        mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = rows
+        fr = nt.nodes.new('ShaderNodeMath'); fr.operation = 'FRACT'
+        ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
+        c = dv.lin(hex_)
+        els = ramp.color_ramp.elements
+        els[0].position, els[0].color = 0.0, tuple(v * 0.62 for v in c[:3]) + (1,)
+        els[1].position, els[1].color = 0.2, c
+        nt.links.new(tc.outputs['Object'], sep.inputs[0]); nt.links.new(sep.outputs[2], mul.inputs[0])
+        nt.links.new(mul.outputs[0], fr.inputs[0]); nt.links.new(fr.outputs[0], ramp.inputs['Fac'])
+        nt.links.new(ramp.outputs['Color'], dif.inputs['Color'])
+    if glow:                                            # glass, lamps: partly their own light
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = dv.lin(hex_)
+        mix = nt.nodes.new('ShaderNodeMixShader'); mix.inputs[0].default_value = glow
+        nt.links.new(dif.outputs[0], mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs['Surface'])
+    else:
+        nt.links.new(dif.outputs[0], out.inputs['Surface'])
+    dv.MATS[key] = m
+    return m
+
+
+dv.mat = lambda hex_, *a, **k: paint(hex_, 0.55 if hex_ in GLOW else 0.0)
+tiled = lambda hex_: paint(hex_, rows=6.0)
+
+
+def daylight(sc):
+    from mathutils import Vector
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = SUN; sun.angle = math.radians(4); sun.color = (1.0, 0.95, 0.84)
+    o = bpy.data.objects.new('sun', sun); sc.collection.objects.link(o)
+    o.rotation_euler = Vector(LIGHT).to_track_quat('Z', 'Y').to_euler()
+    w = bpy.data.worlds.new('sky'); w.use_nodes = True
+    bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = SKY + (1,); bg.inputs[1].default_value = 1.0
+    sc.world = w
+    sc.cycles.samples = 48
+    sc.cycles.max_bounces = 2
+    try:
+        sc.cycles.use_denoising = True
+    except Exception:
+        pass
+
+
 box, cyl, seg, ball, ring = dv.box, dv.cyl, dv.seg, dv.ball, dv.ring
 
 UNIT = 64 / math.sqrt(2)                # pixels for one square of ground, along the picture
 SUPER = 2                               # rendered twice as large, then shrunk: smooth edges
 GLASS, DOOR, WHITE, GREY, DARK = '#bfe3f5', '#8a5a34', '#fbf8ef', '#9aa3ad', '#3a3f4a'
+GLOW = {GLASS, '#e8f6ff', '#fff3b0', '#ffe9a8'}
 
 
 # ---- shapes -------------------------------------------------------------------------------------
@@ -59,7 +120,7 @@ def gable(x0, y0, x1, y1, z, h, colour, over=0.15):
     x0 -= over; x1 += over; y0 -= over; y1 += over
     ym = (y0 + y1) / 2
     solid([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), (x0, ym, z + h), (x1, ym, z + h)],
-          [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (0, 3, 2, 1)], colour)
+          [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (0, 3, 2, 1)], tiled(colour))
 
 
 def hip(x0, y0, x1, y1, z, h, colour, over=0.15, top=0.0):
@@ -69,7 +130,15 @@ def hip(x0, y0, x1, y1, z, h, colour, over=0.15, top=0.0):
     t = max(top, 0.02)
     solid([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z),
            (xm - t, ym - t, z + h), (xm + t, ym - t, z + h), (xm + t, ym + t, z + h), (xm - t, ym + t, z + h)],
-          [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (0, 3, 2, 1)], colour)
+          [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (0, 3, 2, 1)], tiled(colour))
+
+
+def hipr(x0, y0, x1, y1, z, h, colour, over=0.2):
+    """A long roof with a ridge from left to right and sloping ends."""
+    x0 -= over; x1 += over; y0 -= over; y1 += over
+    ym, r = (y0 + y1) / 2, (y1 - y0) / 2
+    solid([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), (x0 + r, ym, z + h), (x1 - r, ym, z + h)],
+          [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (0, 3, 2, 1)], tiled(colour))
 
 
 def awning(x0, x1, y, z, colour, out=0.5, drop=0.22):
@@ -99,12 +168,16 @@ def fwin(x, y, z, w=0.5, h=0.55, colour=GLASS):
     """A window on the front wall, centred on (x, z)."""
     block(x - w / 2 - 0.05, y - 0.03, x + w / 2 + 0.05, y, z - h / 2 - 0.05, z + h / 2 + 0.05, WHITE, bevel=0)
     block(x - w / 2, y - 0.05, x + w / 2, y, z - h / 2, z + h / 2, colour, bevel=0, ink=False)
+    block(x - 0.015, y - 0.06, x + 0.015, y, z - h / 2, z + h / 2, WHITE, bevel=0, ink=False)
+    block(x - w / 2 - 0.09, y - 0.09, x + w / 2 + 0.09, y, z - h / 2 - 0.1, z - h / 2 - 0.05, WHITE, bevel=0, ink=False)
 
 
 def swin(x, y, z, w=0.5, h=0.55, colour=GLASS):
     """A window on the right wall, centred on (y, z)."""
     block(x, y - w / 2 - 0.05, x + 0.03, y + w / 2 + 0.05, z - h / 2 - 0.05, z + h / 2 + 0.05, WHITE, bevel=0)
     block(x, y - w / 2, x + 0.05, y + w / 2, z - h / 2, z + h / 2, colour, bevel=0, ink=False)
+    block(x, y - 0.015, x + 0.06, y + 0.015, z - h / 2, z + h / 2, WHITE, bevel=0, ink=False)
+    block(x, y - w / 2 - 0.09, x + 0.09, y + w / 2 + 0.09, z - h / 2 - 0.1, z - h / 2 - 0.05, WHITE, bevel=0, ink=False)
 
 
 def fdoor(x, y, w=0.5, h=0.9, colour=DOOR, z=0.0):
@@ -118,10 +191,11 @@ def steps(x, y, w, n=2):
 
 
 def tree_at(x, y, s=1.0, leaf='#3f9550', leaf2='#58b56a'):
-    cyl(0.09 * s, 0.6 * s, (x, y, 0), '#7a5536', r2=0.07 * s)
-    ball(0.42 * s, (x, y, 0.85 * s), leaf)
-    ball(0.3 * s, (x + 0.2 * s, y - 0.12 * s, 1.12 * s), leaf2)
-    ball(0.26 * s, (x - 0.22 * s, y - 0.1 * s, 0.7 * s), leaf2)
+    """A full, round tree: a crown of several balls, lighter ones on the sunny side."""
+    cyl(0.1 * s, 0.8 * s, (x, y, 0), '#7a5536', r2=0.07 * s)
+    for dx, dy, z, r, c in ((0, 0, 1.1, 0.5, leaf), (0.34, 0.02, 0.95, 0.36, leaf), (-0.34, 0.05, 0.95, 0.36, leaf), (0.02, 0.3, 1.2, 0.38, leaf),
+                            (-0.16, -0.2, 1.36, 0.36, leaf2), (0.2, -0.3, 1.02, 0.3, leaf), (-0.3, -0.26, 0.98, 0.27, leaf2), (0.12, -0.05, 1.5, 0.28, leaf2)):
+        ball(r * s, (x + dx * s, y + dy * s, z * s), c)
 
 
 # ---- houses and shops (plots of 3 x 3) -----------------------------------------------------------
@@ -440,8 +514,8 @@ def tree(s, leaf, leaf2):
 
 
 def pine():
-    cyl(0.08, 0.4, (0.5, 0.5, 0), '#7a5536')
-    for i, (r, z) in enumerate(((0.5, 0.3), (0.4, 0.7), (0.28, 1.1))): cyl(r, 0.65, (0.5, 0.5, z), ('#2f7d4a', '#35894f', '#3f9550')[i], r2=0.02, verts=10)
+    cyl(0.09, 0.45, (0.5, 0.5, 0), '#7a5536')
+    for i, (r, z) in enumerate(((0.62, 0.32), (0.5, 0.8), (0.38, 1.28), (0.25, 1.72))): cyl(r, 0.75, (0.5, 0.5, z), ('#2b7545', '#2f7d4a', '#35894f', '#3f9550')[i], r2=0.02, verts=10)
 
 
 def bush():
@@ -500,6 +574,211 @@ def turned(build):
 
 # name: (build, w, d).  w = d = 0 marks a thing that drives: its picture hangs on the middle of the thing.
 H = house
+
+# ---- the big sights of the town --------------------------------------------------------------------
+YELLOW, TILE = '#f7dc8a', '#c8442e'
+
+
+def flagpole(x, y, h=3.4):
+    cyl(0.03, h, (x, y, 0), GREY)
+    block(x + 0.02, y - 0.02, x + 0.72, y + 0.02, h - 0.5, h - 0.04, '#da251d', bevel=0)
+    ball(0.1, (x + 0.37, y - 0.05, h - 0.27), '#ffde00', squash=(1, 0.2, 1), ink=False)
+
+
+def townhall():                                             # 7 x 4
+    block(0.3, 1.0, 6.7, 3.7, 0, 2.2, YELLOW); hipr(0.3, 1.0, 6.7, 3.7, 2.2, 0.85, TILE)
+    block(2.6, 0.7, 4.4, 3.7, 0, 2.9, '#fbe6a2'); gable(2.6, 0.7, 4.4, 2.2, 2.9, 0.7, TILE)
+    block(2.5, 0.3, 4.5, 0.75, 2.3, 2.5, WHITE)
+    for x in (2.7, 3.15, 3.85, 4.3): cyl(0.08, 2.1, (x, 0.42, 0.2), WHITE)
+    block(2.5, 0.25, 4.5, 0.75, 0, 0.2, '#d8d1bd')
+    ball(0.2, (3.5, 0.66, 3.2), '#d9342b', squash=(1, 0.25, 1)); ball(0.08, (3.5, 0.6, 3.2), '#ffde00', squash=(1, 0.25, 1), ink=False)
+    sign('TOWN HALL', 3.5, 0.3, 2.4, 1.9, 0.3, '#a8322a', size=0.2)
+    fdoor(3.5, 0.7, 0.7, 1.25, '#7a4a2a', z=0.2); steps(3.5, 0.25, 2.0, 2)
+    for x in (0.8, 1.4, 2.0, 5.0, 5.6, 6.2):
+        fwin(x, 1.0, 0.7, 0.36, 0.5); fwin(x, 1.0, 1.6, 0.36, 0.5)
+    for y in (1.6, 2.4, 3.2): swin(6.7, y, 0.7, 0.4); swin(6.7, y, 1.6, 0.4)
+    flagpole(5.6, 0.25)
+    for x in (0.55, 1.2, 1.85, 5.0, 6.3): ball(0.2, (x, 0.75, 0.15), '#3f9550')
+
+
+def bank():                                                 # 4 x 4
+    block(0.4, 1.0, 3.6, 3.6, 0, 2.3, '#e6eef6'); block(0.3, 0.9, 3.7, 3.7, 2.3, 2.5, '#5d7fa8')
+    block(0.6, 0.45, 3.4, 1.0, 1.9, 2.15, WHITE)
+    solid([(0.6, 0.45, 2.15), (3.4, 0.45, 2.15), (2.0, 0.45, 2.8), (0.6, 1.0, 2.15), (3.4, 1.0, 2.15), (2.0, 1.0, 2.8)],
+          [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2), (0, 3, 4, 1)], '#f4f8fb')
+    for x in (0.8, 1.6, 2.4, 3.2): cyl(0.1, 1.75, (x, 0.6, 0.15), WHITE)
+    block(0.5, 0.35, 3.5, 1.0, 0, 0.15, '#d8d1bd')
+    sign('BANK', 2.0, 0.45, 2.02, 1.3, 0.24, '#2f5d9a', size=0.2)
+    ball(0.16, (2.0, 0.42, 2.42), '#f2c230', squash=(1, 0.25, 1))
+    fdoor(2.0, 1.0, 0.7, 1.2, '#3c5f7a', z=0.15); steps(2.0, 0.35, 1.6, 1)
+    fwin(1.1, 1.0, 1.0, 0.4, 0.8); fwin(2.9, 1.0, 1.0, 0.4, 0.8)
+    for y in (1.6, 2.4, 3.2): swin(3.6, y, 0.75, 0.4); swin(3.6, y, 1.65, 0.4)
+
+
+def culture():                                              # 4 x 4
+    block(0.4, 1.0, 3.6, 3.6, 0, 2.0, '#f9e2a0'); hipr(0.4, 1.0, 3.6, 3.6, 2.0, 0.9, TILE, over=0.3)
+    block(1.1, 0.6, 2.9, 1.0, 0, 2.0, '#fbe9b4'); gable(1.1, 0.6, 2.9, 1.6, 2.0, 0.6, TILE)
+    sign('CULTURE HOUSE', 2.0, 0.6, 1.72, 1.7, 0.28, '#a8322a', size=0.14)
+    fdoor(1.75, 0.6, 0.45, 1.0, '#7a2a1c'); fdoor(2.25, 0.6, 0.45, 1.0, '#7a2a1c'); steps(2.0, 0.6, 1.3, 2)
+    fwin(0.75, 1.0, 0.9, 0.36, 0.6); fwin(3.25, 1.0, 0.9, 0.36, 0.6)
+    for y in (1.6, 2.4, 3.2): swin(3.6, y, 0.9, 0.4, 0.6)
+    for x in (1.2, 2.8): ball(0.11, (x, 0.55, 1.35), '#d9342b', squash=(1, 1, 1.25))
+    for x in (0.6, 3.4): ball(0.2, (x, 0.7, 0.15), '#3f9550'); ball(0.07, (x, 0.52, 0.28), '#f08aa8', ink=False)
+
+
+def mall():                                                 # 7 x 5
+    block(0.3, 0.9, 6.7, 4.6, 0, 2.7, '#eef3f7'); block(0.2, 0.8, 6.8, 4.7, 2.7, 2.9, '#c7d3df')
+    block(1.5, 1.6, 5.5, 4.0, 2.9, 3.3, '#9fd0ea')                           # the glass roof
+    block(0.6, 0.84, 6.4, 0.9, 0.25, 1.95, GLASS, bevel=0)
+    for i in range(9): block(0.58 + i * 0.725, 0.8, 0.64 + i * 0.725, 0.9, 0.25, 1.95, WHITE, bevel=0, ink=False)
+    block(0.6, 0.8, 6.4, 0.9, 1.08, 1.14, WHITE, bevel=0, ink=False)
+    sign('SHOPPING MALL', 3.5, 0.9, 2.33, 4.4, 0.46, '#d9342b', size=0.3)
+    awning(2.6, 4.4, 0.9, 1.2, '#d9342b', out=0.6)
+    fdoor(3.2, 0.9, 0.55, 0.95, '#4a6f8f'); fdoor(3.8, 0.9, 0.55, 0.95, '#4a6f8f'); steps(3.5, 0.9, 1.6, 1)
+    for y in (1.6, 2.6, 3.6): swin(6.7, y, 0.8, 0.7, 0.9); swin(6.7, y, 2.0, 0.7, 0.6)
+    for x in (0.7, 1.5, 5.5, 6.3): cyl(0.14, 0.2, (x, 0.45, 0), '#c97a4e', r2=0.17); ball(0.2, (x, 0.45, 0.36), '#3f9550')
+
+
+def station():                                              # 8 x 4
+    block(0.5, 0.7, 7.5, 3.7, 0, 1.3, '#f1f5f9')
+    cyl(1.5, 6.8, (4.0, 2.2, 1.3), '#dfeaf2', rot=(0, math.pi / 2, 0), verts=40)
+    for x in (0.75, 2.4, 4.0, 5.6, 7.25): cyl(1.53, 0.16, (x, 2.2, 1.3), '#3f7fd6', rot=(0, math.pi / 2, 0), verts=40)
+    block(0.9, 0.64, 7.1, 0.7, 0.25, 1.05, GLASS, bevel=0)
+    for i in range(8): block(0.88 + i * 0.885, 0.6, 0.94 + i * 0.885, 0.7, 0.25, 1.05, WHITE, bevel=0, ink=False)
+    awning(0.6, 7.4, 0.7, 1.32, '#3f7fd6', out=0.75, drop=0.12)
+    sign('STATION', 4.0, 0.0, 1.55, 2.0, 0.36, '#2f5d9a', size=0.26)
+    for x in (3.1, 4.9): cyl(0.03, 1.4, (x, 0.0, 0), GREY)
+    fdoor(4.0, 0.7, 0.9, 0.95, '#4a6f8f')
+
+
+def shelter():                                              # 3 x 1: where people wait for the bus
+    for x in (0.2, 2.8): cyl(0.04, 1.25, (x, 0.75, 0), GREY)
+    block(0.05, 0.2, 2.95, 0.9, 1.25, 1.33, '#3f7fd6'); block(0.2, 0.74, 2.8, 0.78, 0.3, 1.2, '#bfe3f5', bevel=0)
+    block(0.5, 0.5, 2.5, 0.72, 0.22, 0.28, '#cc9860')
+
+
+def stadium():                                              # 8 x 8, the long side from left to right
+    cx, cy, n = 4.0, 4.0, 48
+    P = lambda a, b, t, z: (cx + a * math.cos(t), cy + b * math.sin(t), z)
+    cyl(1, 0.04, (cx, cy, 0), '#d9654a').scale = (2.95, 2.15, 1)             # the running track
+    block(cx - 1.9, cy - 1.15, cx + 1.9, cy + 1.15, 0.03, 0.07, '#5cb85c', bevel=0)
+    ring(0.42, 0.015, (cx, cy, 0.075), WHITE, ink=False); block(cx - 0.01, cy - 1.15, cx + 0.01, cy + 1.15, 0.07, 0.075, WHITE, bevel=0, ink=False)
+    seats = ('#d9342b', '#3f7fd6', '#eeeeee', '#3f7fd6')
+    groups = {}
+    for i in range(n):
+        t0, t1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        mid = math.degrees((t0 + t1) / 2) % 360
+        if 255 < mid < 285: continue                                         # the way in, at the front
+        back = 15 < mid < 165
+        top = 1.9 if back else 1.25
+        g = groups.setdefault(seats[(i // 4) % 4], ([], []))
+        k = len(g[0])
+        g[0].extend([P(3.1, 2.3, t0, 0.15), P(3.1, 2.3, t1, 0.15), P(3.9, 3.1, t1, 1.25), P(3.9, 3.1, t0, 1.25)])
+        g[1].append((k, k + 1, k + 2, k + 3))
+        w = groups.setdefault('#d8dde3', ([], []))
+        k = len(w[0])
+        w[0].extend([P(3.9, 3.1, t0, 0), P(3.9, 3.1, t1, 0), P(3.9, 3.1, t1, top), P(3.9, 3.1, t0, top),
+                     P(3.1, 2.3, t0, 0), P(3.1, 2.3, t1, 0), P(3.1, 2.3, t1, 0.15), P(3.1, 2.3, t0, 0.15)])
+        w[1].extend([(k, k + 1, k + 2, k + 3), (k + 4, k + 5, k + 6, k + 7)])
+        if back:                                                             # a roof over the far stand
+            r = groups.setdefault(WHITE, ([], []))
+            k = len(r[0])
+            r[0].extend([P(4.0, 3.2, t0, 1.9), P(4.0, 3.2, t1, 1.9), P(3.2, 2.4, t1, 2.2), P(3.2, 2.4, t0, 2.2)])
+            r[1].append((k, k + 1, k + 2, k + 3))
+    for colour, (verts, faces) in groups.items():
+        me = bpy.data.meshes.new('stand'); me.from_pydata(verts, [], faces)
+        o = bpy.data.objects.new('stand', me); bpy.context.scene.collection.objects.link(o)
+        dv.finish(o, colour, ink=colour != '#d8dde3' or True)
+    for x, y in ((0.45, 0.6), (7.55, 0.6), (0.45, 7.4), (7.55, 7.4)):
+        cyl(0.05, 3.3, (x, y, 0), GREY); block(x - 0.3, y - 0.05, x + 0.3, y + 0.05, 3.2, 3.7, '#e8eef2'); 
+        for i in range(3): ball(0.07, (x - 0.18 + i * 0.18, y - 0.07, 3.45), '#fff3b0', ink=False)
+    sign('STADIUM', cx, 0.75, 0.75, 1.9, 0.34, '#2f5d9a', size=0.24)
+    for x in (cx - 0.85, cx + 0.85): cyl(0.04, 0.95, (x, 0.75, 0), GREY)
+
+
+def temple():                                               # 6 x 6: a small temple on a hill, steps up from the front
+    ball(1, (3.0, 3.3, 0), '#79b45c', squash=(2.9, 2.6, 1.3))
+    for x, y, r in ((0.7, 1.6, 0.4), (5.2, 1.5, 0.45), (1.3, 0.9, 0.3), (4.6, 0.85, 0.28), (5.5, 3.2, 0.35), (0.45, 3.4, 0.33)): ball(r, (x, y, r * 0.5), '#a9aaa0', squash=(1, 1, 0.8))
+    cyl(1.75, 0.22, (3.0, 3.5, 1.12), '#d8d1bd', verts=8)
+    for i in range(8): block(2.55, 0.45 + i * 0.26, 3.45, 2.9, 0.166 * i, 0.166 * (i + 1), '#e3dccb', bevel=0)
+    z = 1.34
+    block(2.15, 2.9, 3.85, 4.2, z, z + 0.85, '#f3d58a')
+    for x in (2.2, 2.75, 3.25, 3.8): cyl(0.07, 0.85, (x, 2.75, z), '#b5372b')
+    hip(2.15, 2.75, 3.85, 4.2, z + 0.85, 0.42, '#a8322a', over=0.5, top=0.45)
+    block(2.55, 3.1, 3.45, 3.95, z + 1.2, z + 1.6, '#f3d58a')
+    hip(2.55, 3.1, 3.45, 3.95, z + 1.6, 0.5, '#a8322a', over=0.42)
+    ball(0.09, (3.0, 3.52, z + 2.2), '#f2c230')
+    for x, y in ((1.65, 2.25), (4.35, 2.25), (1.65, 4.7), (4.35, 4.7)): ball(0.08, (x, y, z + 0.9), '#f2c230', ink=False)
+    fdoor(3.0, 2.9, 0.5, 0.65, '#7a2a1c', z=z)
+    for x in (2.45, 3.55):
+        cyl(0.06, 1.0, (x, 0.35, 0), '#b5372b'); ball(0.1, (x, 0.35, 1.05), '#f2c230')
+    block(2.3, 0.28, 3.7, 0.42, 0.95, 1.07, '#a8322a')
+    tree_at(1.2, 3.0, 0.85, '#f3a6c4', '#f9c9dc'); tree_at(4.9, 2.6, 0.8, '#3f9550', '#58b56a')
+
+
+def gazebo():                                               # 2 x 2
+    cyl(0.9, 0.16, (1, 1, 0), '#d8d1bd', verts=6)
+    for k in range(6):
+        a = k * math.pi / 3
+        cyl(0.045, 1.05, (1 + math.cos(a) * 0.75, 1 + math.sin(a) * 0.75, 0.16), '#b5372b')
+    cyl(1.12, 0.62, (1, 1, 1.2), TILE, r2=0.06, verts=6); cyl(1.12, 0.07, (1, 1, 1.15), '#f2d27a', verts=6)
+    ball(0.08, (1, 1, 1.86), '#f2c230')
+
+
+def jet():                                                  # 2 x 2: the fountain in the middle of the lake
+    cyl(0.4, 0.1, (1, 1, 0), '#d8d1bd')
+    cyl(0.1, 1.5, (1, 1, 0.1), '#e8f6ff', r2=0.02, ink=False)
+    for k in range(8):
+        a = k * math.pi / 4
+        p = [(1 + math.cos(a) * r, 1 + math.sin(a) * r, z) for r, z in ((0.05, 0.3), (0.3, 0.95), (0.55, 0.85), (0.72, 0.15))]
+        for u, v in zip(p, p[1:]): seg(u, v, 0.035, '#e8f6ff', ink=False)
+
+
+def arch():                                                 # 1 x 8: one side of the bridge
+    block(0.25, 0.1, 0.75, 7.9, 0, 0.22, '#cfd6dd')
+    block(0.44, 0.15, 0.56, 7.85, 0.5, 0.58, WHITE)
+    pts = [(0.5, 0.3 + 7.4 * i / 24, 0.25 + 2.3 * math.sin(math.pi * i / 24)) for i in range(25)]
+    for u, v in zip(pts, pts[1:]): seg(u, v, 0.09, WHITE)
+    for i in range(1, 24):
+        y = 0.3 + 7.4 * i / 24
+        seg((0.5, y, 0.22), (0.5, y, max(0.58, pts[i][2])), 0.022, '#e9eef2', ink=False)
+
+
+def mount(c1, c2):
+    def build():                                            # 6 x 6: hills far away
+        cyl(2.9, 3.4, (3.0, 3.3, 0), c1, r2=0.25, verts=9); cyl(2.0, 2.5, (4.3, 1.9, 0), c2, r2=0.2, verts=8); cyl(1.7, 2.0, (1.4, 1.7, 0), c2, r2=0.2, verts=7)
+    return build
+
+
+def coaster():                                              # 4 x 3
+    f = lambda t: (2.0 + 1.75 * math.cos(t), 1.5 + 1.15 * math.sin(t), 1.2 + 0.8 * math.sin(3 * t + 0.5))
+    pts = [f(2 * math.pi * i / 44) for i in range(45)]
+    for i, (u, v) in enumerate(zip(pts, pts[1:])):
+        seg(u, v, 0.055, '#d9342b')
+        if i % 4 == 0: seg((u[0], u[1], 0), u, 0.03, '#e9eef2', ink=False)
+    u = pts[30]
+    block(u[0] - 0.25, u[1] - 0.12, u[0] + 0.25, u[1] + 0.12, u[2] + 0.05, u[2] + 0.3, '#f2c230', bevel=0.04)
+
+
+def boat():                                                 # 2 x 1
+    block(0.15, 0.25, 1.85, 0.75, 0, 0.26, WHITE, bevel=0.06); block(0.15, 0.24, 1.85, 0.76, 0.1, 0.16, '#d9342b', bevel=0)
+    block(0.6, 0.32, 1.4, 0.68, 0.26, 0.56, '#9fd0ea'); block(0.55, 0.28, 1.45, 0.72, 0.56, 0.62, WHITE)
+
+
+def bed(*colours):
+    def build():                                            # 2 x 1: a bed of flowers
+        block(0.1, 0.15, 1.9, 0.85, 0, 0.1, '#c9a36a')
+        block(0.16, 0.21, 1.84, 0.79, 0.1, 0.14, '#4aa55c', bevel=0, ink=False)
+        for i in range(7):
+            for j in range(3):
+                ball(0.085, (0.3 + i * 0.235, 0.32 + j * 0.18, 0.18), colours[(i + j) % len(colours)], ink=False)
+    return build
+
+
+def hedge():                                                # 1 x 1
+    block(0.08, 0.3, 0.92, 0.7, 0, 0.42, '#3f9550', bevel=0.08)
+
+
 BUILD = {
     'home': (home, 3, 3),
     'house1': (H('#fbeccb', '#d9553f'), 3, 3), 'house2': (H('#e8f1f8', '#5d7fa8'), 3, 3), 'house3': (H('#ffe9d2', '#8a6a4a', 1), 3, 3),
@@ -517,14 +796,18 @@ BUILD = {
     'police': (civic(4, 4, 2, '#dfe8f4', '#2f4a7a', 'POLICE', '#2f4a7a', lamp_blue), 4, 4),
     'hospital': (civic(5, 4, 3, '#ffffff', '#c7d3df', 'HOSPITAL', '#d9342b', cross), 5, 4),
     'post': (civic(4, 3, 1, '#fff1d6', '#d9342b', 'POST OFFICE', '#d9342b', letterbox, size=0.2), 4, 3),
-    'supermarket': (civic(6, 4, 1, '#eef3f7', '#3f8f5a', 'SUPERMARKET', '#3f8f5a', size=0.24), 6, 4),
     'terminal': (terminal, 8, 4), 'plane': (plane, 5, 4),
     'flats1': (tower('#f3d9c2', GLASS, 4), 3, 3), 'flats2': (tower('#d6e3ee', GLASS, 5), 3, 3), 'office': (tower('#9fc4dc', '#e8f6ff', 7), 3, 3),
     'wheel0': (wheel(0), 4, 2), 'wheel1': (wheel(math.pi / 16), 4, 2), 'wheel2': (wheel(math.pi / 8), 4, 2), 'wheel3': (wheel(3 * math.pi / 16), 4, 2),
     'tent': (tent, 3, 3), 'carousel': (carousel, 3, 3), 'parkgate': (gate('FUN PARK', '#3f8f6a'), 3, 1), 'marketgate': (gate('MARKET', '#e7a43a'), 3, 1),
     'stall1': (stall('#e0624a', ('#f2c230', '#e7a43a')), 2, 2), 'stall2': (stall('#3f8f6a', ('#e0624a', '#b93a37')), 2, 2), 'stall3': (stall('#3f7fd6', ('#7cc46a', '#f2c230')), 2, 2),
     'fountain': (fountain, 3, 3), 'statue': (statue, 1, 1), 'lamp': (lamp, 1, 1), 'bench': (bench, 1, 1), 'goal': (goal, 2, 1),
-    'tree1': (tree(1.0, '#3f9550', '#58b56a'), 1, 1), 'tree2': (tree(1.25, '#4aa55c', '#7cc46a'), 1, 1), 'pine': (pine, 1, 1), 'bush': (bush, 1, 1),
+    'tree1': (tree(1.15, '#3f9550', '#58b56a'), 1, 1), 'tree2': (tree(1.4, '#4aa55c', '#7cc46a'), 1, 1), 'tree3': (tree(1.3, '#2f8046', '#3f9550'), 1, 1),
+    'blossom': (tree(1.1, '#f3a6c4', '#f9c9dc'), 1, 1), 'pine': (pine, 1, 1), 'bush': (bush, 1, 1), 'hedge': (hedge, 1, 1),
+    'bed1': (bed('#e0624a', '#f2c230', '#ffffff'), 2, 1), 'bed2': (bed('#f08aa8', '#ffffff', '#8e5bb5'), 2, 1),
+    'townhall': (townhall, 7, 4), 'bank': (bank, 4, 4), 'culture': (culture, 4, 4), 'mall': (mall, 7, 5), 'station': (station, 8, 4), 'shelter': (shelter, 3, 1),
+    'stadium': (stadium, 8, 8), 'temple': (temple, 6, 6), 'gazebo': (gazebo, 2, 2), 'jet': (jet, 2, 2), 'arch': (arch, 1, 8),
+    'mount1': (mount('#5f9f78', '#74b089'), 6, 6), 'mount2': (mount('#6aa58a', '#8cbf9f'), 6, 6), 'coaster': (coaster, 4, 3), 'boat': (boat, 2, 1),
 }
 for name, build in (('car_red', car('#e0624a')), ('car_blue', car('#3f7fd6')), ('car_white', car('#f4f4f0')), ('car_green', car('#6cc070')),
                     ('taxi', car('#f2c230', True)), ('bus', bus), ('bike_red', motorbike('#d9342b', '#3f7fd6')), ('bike_blue', motorbike('#3f7fd6', '#f4f4f0'))):
@@ -537,7 +820,8 @@ def render(name):
     build, w, d = BUILD[name]
     sc, dv.INK = dv.reset()
     for ls in sc.view_layers[0].freestyle_settings.linesets:      # a thinner outline than the props in the rooms: buildings are small
-        if ls.linestyle: ls.linestyle.thickness = 3.2
+        if ls.linestyle: ls.linestyle.thickness = 2.6
+    daylight(sc)
     build()
     pts = np.array([o.matrix_world @ v.co for o in sc.objects if o.type == 'MESH' for v in o.data.vertices])
     lo, hi = pts.min(0), pts.max(0)
@@ -569,7 +853,8 @@ def render(name):
     os.makedirs(OUT, exist_ok=True)
     im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(OUT, name + '.png'), optimize=True)
     print('%-12s %dx%d' % (name, im.width, im.height), flush=True)
-    return {'w': w, 'd': d, 'ax': round(ax, 1), 'ay': round(ay, 1), 'pw': im.width, 'ph': im.height}
+    foot = [round(float(v), 2) for v in (lo[0], d - hi[1], hi[0], d - lo[1])]
+    return {'w': w, 'd': d, 'ax': round(ax, 1), 'ay': round(ay, 1), 'pw': im.width, 'ph': im.height, 'h': round(float(hi[2]), 2), 'f': foot}
 
 
 if __name__ == '__main__':
@@ -584,5 +869,5 @@ if __name__ == '__main__':
     json.dump(known, open(listing, 'w', encoding='utf-8'), indent=0)
     with open(os.path.join(OUT, 'danh-sach.js'), 'w', encoding='utf-8') as fh:
         fh.write('// Made by tools/blender/thanh-pho.py: the pictures of the city and where each one stands on its plot.\n')
-        fh.write('// w, d: the plot in squares; ax, ay: the point of the picture at the back corner of the plot; pw, ph: its size.\n')
+        fh.write('// w, d: the plot in squares; ax, ay: the point of the picture at the back corner of the plot; pw, ph: its size;\n// h: how tall the thing is; f: where it stands on its plot (x0, y0, x1, y1).\n')
         fh.write('var TT = globalThis.TT = globalThis.TT || {};\nTT.cityArt = ' + json.dumps(known, separators=(',', ':')).replace('},', '},\n  ').replace('{"home"', '{\n  "home"') + ';\n')

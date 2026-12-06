@@ -133,6 +133,22 @@ function autoplayer() {
   assert.strictEqual(await city('walking'), false, 'a drag is not a click');
   await page.click('#city-me');
   await page.waitForFunction(x => Math.abs(TT.ui.city.test.screenOf('home').x - x) < 4, seen.x);
+  // the map can be brought nearer and farther; the choice is kept
+  const z0 = await city('zoom');
+  await page.click('#city-zoom-out');
+  assert.ok(await city('zoom') < z0, '− shows more of the town');
+  await page.click('#city-zoom-out');
+  assert.strictEqual(await page.isDisabled('#city-zoom-out'), true, 'the farthest view');
+  assert.ok(await city('screenOf', 'townhall'), 'from far away the middle of the town is on the screen too');
+  for (let i = 0; i < 2; i++) await page.click('#city-zoom-in');
+  assert.strictEqual(await city('zoom'), z0);
+  await page.mouse.move(640, 400); await page.mouse.wheel(0, -200);
+  assert.ok(await city('zoom') > z0, 'the mouse wheel does the same');
+  await page.mouse.wheel(0, 200);
+  assert.strictEqual(await city('zoom'), z0);
+  assert.strictEqual(await page.locator('#city-full').count(), 1);
+  await page.click('#city-me');
+  await page.waitForFunction(x => { const p = TT.ui.city.test.screenOf('home'); return p && Math.abs(p.x - x) < 4; }, seen.x);
   // a click on a building walks the detective there along the pavements
   const school = await city('screenOf', 'school');
   await page.mouse.click(school.x, school.y);
@@ -142,8 +158,9 @@ function autoplayer() {
   const p1 = await city('pos');
   assert.ok(Math.hypot(p1.x - p0.x, p1.y - p0.y) > 1, 'a click on a place walks the detective along the streets');
   assert.match(await page.textContent('#city-tip'), /Đang đi tới Trường Sao Mai/);
+  await page.click('#city-list');                            // changing one's mind half-way: the detective waits while the list is open
   await city('hurry', 8);
-  await walk(page, 'market');                                // changing one's mind half-way
+  await page.click('[data-go="market"]');
   await page.waitForSelector('[data-panel="market"]', { timeout: 15000 });
   assert.match(await page.textContent('[data-panel="market"] .place-en'), /Market.*\/ˈmɑːkɪt\//s, 'every place teaches its English name');
   assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'market');

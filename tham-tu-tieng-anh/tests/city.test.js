@@ -65,13 +65,13 @@ test('a route can start in the middle of a walk, from any street corner or door'
   assert.deepStrictEqual(r[r.length - 1], { x: city.places.home.door.x, y: city.places.home.door.y });
   assert.strictEqual(city.route({ x: 5, y: 5 }, 'home'), null, 'a point that is not on the streets has no route');
 });
-test('the city is big: twenty blocks with a name each, many houses, shops and trees', () => {
-  assert.strictEqual(Object.keys(city.blocks).length, 20);
+test('the city is big: twenty-four blocks with a name each, many houses, shops and trees', () => {
+  assert.strictEqual(Object.keys(city.blocks).length, 24);
   const count = re => city.items.filter(i => re.test(i.k)).length;
   assert.ok(count(/^house|^home|^flats/) >= 25, 'homes: ' + count(/^house|^home|^flats/));
-  assert.ok(count(/^(grocery|bakery|bookshop|cafe|pharmacy|flowers|toyshop|icecream|supermarket)$/) >= 9, 'shops');
-  assert.ok(count(/^(tree|pine|bush)/) >= 100, 'trees');
-  assert.ok(city.W >= 60 && city.H >= 50);
+  assert.ok(count(/^(grocery|bakery|bookshop|cafe|pharmacy|flowers|toyshop|icecream|mall)$/) >= 9, 'shops');
+  assert.ok(count(/^(tree|pine|bush|blossom)/) >= 250, 'a green town: ' + count(/^(tree|pine|bush|blossom)/) + ' trees');
+  assert.ok(city.W >= 70 && city.H >= 50);
 });
 
 test('every picture on the map exists, stands inside the town and off the streets; buildings do not overlap', () => {
@@ -104,4 +104,51 @@ test('every picture of the town is in the folder, and the page loads their list 
   for (const k in TT.cityArt) assert.ok(fs.existsSync(path.join(root, 'hinh-anh', 'thanh-pho', k + '.png')), k + '.png is missing');
   const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(page.indexOf('hinh-anh/thanh-pho/danh-sach.js') > 0 && page.indexOf('hinh-anh/thanh-pho/danh-sach.js') < page.indexOf('js/world/city.js'));
+});
+
+test('the sights of a Vietnamese town are there: town hall, temple, stadium, station, bank, post office, culture house, mall, a park with a lake', () => {
+  for (const id of ['townhall', 'temple', 'stadium', 'station', 'bank', 'post', 'culture', 'mall', 'lakepark', 'bookshop', 'bakery', 'police', 'hospital', 'library']) assert.ok(city.places[id], id);
+  assert.ok(Object.keys(city.places).length >= 24);
+  const doors = Object.values(city.places).map(p => p.door.x + ',' + p.door.y);
+  assert.strictEqual(new Set(doors).size, doors.length, 'no two places share a door');
+});
+
+test('a river runs along the north of the town, with one bridge that carries a street across', () => {
+  const r = city.river;
+  assert.ok(r.y1 < city.RY[0] - city.EDGE && r.y0 < r.y1 - 4, 'the river lies beyond the first street');
+  assert.ok(city.RX.includes(r.bridge));
+  const arches = city.outside.filter(i => i.k === 'arch');
+  assert.strictEqual(arches.length, 2, 'an arch on each side of the bridge');
+  for (const a of arches) assert.ok(Math.abs(a.x + a.w / 2 - r.bridge) > city.ROAD && a.y <= r.y0 && a.y + a.d >= r.y1, 'the arches stand beside the road and span the water');
+});
+
+test('round the town: forest, hills and the far bank; none of it stands in the town or on a road out', () => {
+  assert.ok(city.outside.length >= 300, 'a forest: ' + city.outside.length);
+  assert.ok(city.outside.some(i => /^mount/.test(i.k)) && city.outside.some(i => i.k === 'boat'));
+  for (const it of city.outside) {
+    assert.ok(TT.cityArt[it.k], 'no picture for ' + it.k);
+    const cx = it.x + it.w / 2, cy = it.y + it.d / 2;
+    assert.ok(cx < 0 || cx > city.W || cy < 0 || cy > city.H, it.k + ' stands inside the town');
+    if (it.k === 'arch') continue;
+    // the first squares of every road out of the town stay clear, so cars can be seen leaving
+    const onH = city.RY.some(y => Math.abs(cy - y) < 1.5) && cx > -5 && cx < city.W + 5;
+    const onV = city.RX.some(x => Math.abs(cx - x) < 1.5) && cy > 0 && cy < city.H + 5;
+    const onBridge = Math.abs(cx - city.river.bridge) < 1.5 && cy > city.river.y0 - 5 && cy < 0;
+    assert.ok(!onH && !onV && !onBridge, it.k + ' stands on a road at ' + cx.toFixed(1) + ',' + cy.toFixed(1));
+    if (it.k !== 'boat') assert.ok(cy < city.river.y0 - 0.2 || cy > city.river.y1 + 0.2 || cx < -6 || cx > city.W + 6, it.k + ' stands in the river');
+  }
+});
+
+test('nothing is planted in front of a building that faces its street, nor on a sports field or a car park', () => {
+  const tree = /^(tree|pine|bush|blossom)/;
+  for (const b of city.items.filter(i => i.d >= 3 && i.w >= 3)) {
+    const street = city.RY.find(y => y > b.y);
+    if (street - (b.y + b.d) > 2.2) continue;                 // a building at the back of its block
+    for (const t of city.items.filter(i => tree.test(i.k))) {
+      const cx = t.x + 0.5, cy = t.y + 0.5;
+      assert.ok(!(cx > b.x && cx < b.x + b.w && cy > b.y + b.d - 0.2 && cy < street), t.k + ' hides the front of ' + b.k);
+    }
+  }
+  for (const g of city.grounds.filter(g => g.kind === 'field' || g.kind === 'tarmac' || g.kind === 'lake'))
+    for (const t of city.items.filter(i => tree.test(i.k))) assert.ok(!(t.x + 0.5 > g.x + 0.2 && t.x + 0.5 < g.x + g.w - 0.2 && t.y + 0.5 > g.y + 0.2 && t.y + 0.5 < g.y + g.d - 0.2), t.k + ' stands on a ' + g.kind);
 });

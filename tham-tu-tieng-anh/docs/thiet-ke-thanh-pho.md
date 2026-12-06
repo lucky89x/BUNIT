@@ -37,13 +37,14 @@ Các vụ diễn ra quanh trường THCS Sao Mai và thành phố, dùng lại c
 
 ## 4. Bản đồ thành phố (bước 1)
 
-- Thay cho màn hình “Hồ sơ vụ án” là **bản đồ thành phố kiểu 2.5D** (nhìn chéo từ trên xuống): đường phố, nhà cửa, xe chạy, người đi lại.
-- Thành phố **rộng, gồm 20 khu phố** (5 × 4), mỗi khu có tên: các khu dân cư (Hoa Sữa, Hoa Mai, Hoa Đào, chung cư Bình Minh), công viên Hồ Xanh, sân vận động, rừng thông… Có hơn 25 ngôi nhà, hơn 9 cửa tiệm (tạp hoá, bánh, sách, cà phê, thuốc, hoa, đồ chơi, kem, siêu thị), hơn 100 cây.
-- Các nơi vào được (15 nơi): Nhà của thám tử, Trường Sao Mai, Thư viện, Bảo tàng, Sân bay, Cửa hàng đồ chơi, Tiệm tạp hoá, Khu vui chơi, Quảng trường, Nhà hàng, Chợ, Rạp chiếu phim, Đồn cảnh sát, Bệnh viện, Siêu thị. Mỗi nơi có tên tiếng Anh, phiên âm và nút nghe. Nơi chưa có vụ án thì báo “chưa có vụ án nào”.
+- Thay cho màn hình “Hồ sơ vụ án” là **bản đồ thành phố kiểu 2.5D** (nhìn chéo từ trên xuống), theo hình mẫu bạn gửi: nhìn từ xa thấy nhiều phố, cây cối rậm rạp, mỗi toà nhà có **biển tên bằng gỗ**, có nút **− / +** để thu phóng và nút toàn màn hình.
+- Thành phố gồm **24 khu phố** (6 × 4), mỗi khu có tên. Phía bắc là **dòng sông** có **cầu vòm** bắc qua, bờ bên kia có nhà và núi; ba phía còn lại là **rừng cây**, đường chạy vào rừng.
+- **25 nơi vào được**: Nhà của thám tử, Trường Sao Mai, Thư viện, Cửa hàng sách, Bảo tàng, Sân bay, Nhà ga, Cửa hàng đồ chơi, Tiệm tạp hoá, Khu vui chơi (đu quay, tàu lượn), Uỷ ban nhân dân, Quảng trường, Nhà hàng, Tiệm bánh, Ngân hàng, Bưu điện, Chợ, Công viên trung tâm (hồ phun nước, nhà thuỷ tạ), Rạp chiếu phim, Công an, Nhà văn hoá, Bệnh viện, Trung tâm thương mại, Sân vận động, Đền Mẫu (trên đồi). Mỗi nơi có tên tiếng Anh, phiên âm và nút nghe. Nơi chưa có vụ án thì báo “chưa có vụ án nào”.
 - Bấm vào một nơi: thám tử **tự đi theo vỉa hè** tới đó, rồi hiện bảng vụ án của nơi ấy (tên, Unit, cỡ, số sao đã đạt). Bản đồ tự cuộn theo thám tử; kéo chuột để xem chỗ khác; có bản đồ nhỏ ở góc và danh sách địa điểm.
 - Nơi có vụ mới thì **nháy dấu chấm than**; nếu ở ngoài màn hình thì có thẻ chỉ hướng ở mép.
+- Cây trong phố được **trồng tự động** dọc mép từng khu và ở chỗ trống (hơn 250 cây), nhưng không bao giờ che mặt trước của toà nhà quay ra đường, không mọc trên sân bóng, bãi xe, mặt hồ.
 - Trên đường đi có thể gặp **sự việc đột xuất** (làm ở đợt 2).
-- Nhà cửa, cây, xe đều do Claude **dựng bằng Blender** rồi xuất thành hình (thư mục `hinh-anh/thanh-pho`), không dùng hình của ai khác.
+- Nhà cửa, cây, xe đều do Claude **dựng bằng Blender** (có nắng, có bóng đổ, mái ngói) rồi xuất thành hình (thư mục `hinh-anh/thanh-pho`), không dùng hình của ai khác. Hình mẫu của bạn chỉ dùng để tham khảo bố cục và phong cách.
 
 ## 5. Sao: thành tích và ví
 
@@ -86,6 +87,7 @@ Khi ví không đủ sao:
 - Từ điển dùng chung nằm ở `cases/tu-dien.js`; mỗi vụ thêm từ riêng.
 - Mã manh mối (clue id) phải khác nhau giữa các vụ vì hình manh mối dùng chung một bảng.
 - Hồ sơ người chơi có thêm `earned` (sao thành tích), `wallet` (ví), `items` (đồ đã mua).
+- Ngoài thị trấn (`city.outside`): rừng, núi, bờ sông bên kia, hai vòm cầu. Sông ở `city.river` (`y0`, `y1`, `bridge`: con đường có cầu).
 - Bản đồ: `js/world/city.js` xếp thành phố trên lưới ô vuông (đường ở `RX`, `RY`; mỗi vật là `{k, x, y, w, d}`; mỗi nơi vào được có `door` trên đường phía nam). `js/ui/city.js` vẽ kiểu 2.5D: một ô đất là hình thoi 64 × 32 điểm ảnh, vật ở xa vẽ trước, vật ở gần vẽ sau.
 - Hình thành phố: chạy `python3 -I tools/blender/thanh-pho.py` (cần `pip install bpy`) để dựng lại toàn bộ; thêm tên là chỉ dựng những hình đó. Tệp `hinh-anh/thanh-pho/danh-sach.js` ghi kích thước và điểm đặt của từng hình, do công cụ tự viết.
 - Thêm một toà nhà: viết hàm dựng trong `thanh-pho.py`, thêm vào `BUILD`, chạy công cụ, rồi đặt vào một khu trong `js/world/city.js`. Bài kiểm thử `tests/city.test.js` báo nếu nhà đè lên nhau hay lấn ra đường.

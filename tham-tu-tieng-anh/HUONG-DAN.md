@@ -15,13 +15,15 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 
 ### Thành phố Thám tử (bản đồ 2.5D)
 
-Vào game là thấy **thành phố**: 20 khu phố với nhà dân, tiệm tạp hoá, tiệm bánh, hiệu sách, trường học, thư viện, bảo tàng, sân bay, khu vui chơi, quảng trường, chợ, nhà hàng, rạp chiếu phim, đồn cảnh sát, bệnh viện, siêu thị… Xe chạy trên đường, người đi lại trên vỉa hè.
+Vào game là thấy **thành phố**: 24 khu phố bên một dòng sông có cầu, rừng cây và núi bao quanh. Trong phố có nhà dân, tiệm tạp hoá, tiệm bánh, hiệu sách, trường học, thư viện, bảo tàng, sân bay, nhà ga, uỷ ban nhân dân, quảng trường, công viên có hồ phun nước, khu vui chơi, chợ, nhà hàng, rạp chiếu phim, ngân hàng, bưu điện, công an, nhà văn hoá, bệnh viện, trung tâm thương mại, sân vận động, đền trên đồi… Xe chạy trên đường, người đi lại trên vỉa hè.
 
-- **Bấm vào một toà nhà có tên**: thám tử tự đi bộ theo vỉa hè tới đó, rồi hiện các vụ án của nơi ấy. Mỗi nơi đều có tên tiếng Anh, phiên âm và nút 🔊 để nghe.
-- Thành phố rộng hơn màn hình: **giữ chuột rồi kéo** để xem chỗ khác; bấm **📍 Thám tử** để bản đồ quay về chỗ thám tử. Bản đồ nhỏ ở góc dưới bên trái cho biết mình đang ở đâu; bấm vào đó để nhìn sang khu khác.
+- **Bấm vào một toà nhà có biển tên**: thám tử tự đi bộ theo vỉa hè tới đó, rồi hiện các vụ án của nơi ấy. Mỗi nơi đều có tên tiếng Anh, phiên âm và nút 🔊 để nghe.
+- Nút **−** và **+** ở góc dưới bên phải (hoặc **lăn chuột**): thu nhỏ để nhìn được nhiều phố, phóng to để nhìn gần. Nút **⛶** mở toàn màn hình.
+- **Giữ chuột rồi kéo** để xem chỗ khác; bấm **📍 Thám tử** để bản đồ quay về chỗ thám tử. Bản đồ nhỏ ở góc dưới bên trái cho biết mình đang ở đâu; bấm vào đó để nhìn sang khu khác.
 - Nút **🗺 Địa điểm** mở danh sách tất cả các nơi; bấm một dòng là thám tử đi tới nơi đó (tiện khi chưa thuộc đường).
 - Nơi có **dấu ! đỏ** là có vụ án mới. Nếu nơi đó nằm ngoài màn hình, ở mép màn hình có thẻ chỉ hướng, bấm vào thẻ cũng được.
 - Vụ ngắn (khoảng 20 phút) mở sẵn. Vụ lớn mở sau khi phá xong một vụ ngắn.
+- Nếu máy chạy bản đồ bị giật, hãy bấm **+** để phóng to: màn hình phải vẽ ít nhà và cây hơn.
 
 ### Trong một vụ án
 
