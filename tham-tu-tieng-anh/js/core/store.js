@@ -23,6 +23,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // Brings a profile from an earlier version up to date. Nothing a player has done is lost:
   // the trophy case was once called case1, and stars were counted per case only.
+  const map = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
   function upgrade(p) {
     if (p.cases.case1 && !p.cases.trophy) {
       p.cases.trophy = p.cases.case1;
@@ -38,9 +39,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (num(p.wallet) === null) p.wallet = p.earned;
     p.earned = num(p.earned); p.wallet = num(p.wallet);
     p.items = Array.isArray(p.items) ? p.items.filter(x => typeof x === 'string') : [];
+    // wear: what is worn, { place: thing }, only things owned (js/core/shop.js).
+    const wear = map(p.wear) || {};
+    p.wear = {};
+    for (const slot in wear) if (typeof wear[slot] === 'string' && p.items.includes(wear[slot])) p.wear[slot] = wear[slot];
     // best: the highest score reached in each case, so a case played again pays only what is new.
     // solved: cases closed at least once; playing one again does not undo that.
-    const map = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
     const fresh = !map(p.best), best = map(p.best) || {}, solved = map(p.solved) || {};
     p.best = {}; p.solved = {};
     for (const id in best) if (num(best[id]) !== null) p.best[id] = num(best[id]);
@@ -83,7 +87,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const find = id => db.profiles.find(p => p.id === id);
 
   function createProfile(name, avatar) {
-    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [], best: {}, solved: {}, at: 'home', seen: { notes: {}, news: {} } };
+    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [], wear: {}, best: {}, solved: {}, at: 'home', seen: { notes: {}, news: {} } };
     db.profiles.push(p);
     save();
     return p;
@@ -117,6 +121,26 @@ var TT = globalThis.TT = globalThis.TT || {};
     return changed;
   }
   function spend(pid, n) { const p = find(pid); if (!p || !(n > 0) || p.wallet < n) return false; p.wallet -= n; save(); return true; }
+  // The shop (js/core/shop.js): a thing is bought once, paid from the wallet, and put on at once.
+  function buy(pid, id, price) {
+    const p = find(pid);
+    if (!p || typeof id !== 'string' || p.items.includes(id) || !(price > 0) || p.wallet < price) return false;
+    p.wallet -= price; p.items.push(id);
+    const it = TT.shop && TT.shop.item(id);
+    if (it) p.wear[it.slot] = id;
+    save();
+    return true;
+  }
+  // Puts on a thing owned (one per place), or with id null takes off what is in that place.
+  function wear(pid, slot, id) {
+    const p = find(pid);
+    if (!p || typeof slot !== 'string') return false;
+    if (id == null) delete p.wear[slot];
+    else if (p.items.includes(id)) p.wear[slot] = id;
+    else return false;
+    save();
+    return true;
+  }
 
   function exportProfile(pid) {
     return JSON.stringify({ app: APP, v: VERSION, saved: new Date().toISOString(), profile: find(pid) });
@@ -132,7 +156,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (typeof p.id !== 'string' || typeof p.name !== 'string' || !p.cases || typeof p.cases !== 'object') {
       throw new Error('Tệp lưu bị hỏng hoặc thiếu dữ liệu.');
     }
-    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items, best: p.best, solved: p.solved, at: p.at, seen: p.seen });
+    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items, wear: p.wear, best: p.best, solved: p.solved, at: p.at, seen: p.seen });
   }
   // Adds a profile, replacing the one with the same id.
   function putProfile(clean) {
@@ -144,7 +168,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const importProfile = text => putProfile(parseImport(text));
 
   TT.store = {
-    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend, earnCase, solve, setAt, see,
+    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend, buy, wear, earnCase, solve, setAt, see,
     exportProfile, importProfile, parseImport, putProfile, hasProfile: id => !!find(id), getProfile: id => find(id) || null,
     corrupt: () => corrupt,
     setting: k => settings[k],
