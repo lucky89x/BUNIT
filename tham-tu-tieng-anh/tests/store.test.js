@@ -13,18 +13,18 @@ test('a profile and its case progress survive a restart', () => {
   const mem = memory();
   store.init(mem);
   const p = store.createProfile('Bình', 'girl');
-  store.putCase(p.id, 'case1', { v: 1, stars: 30, chapter: 2 });
+  store.putCase(p.id, 'trophy', { v: 1, stars: 30, chapter: 2 });
   store.init(mem);
   assert.strictEqual(store.profiles().length, 1);
   assert.strictEqual(store.profiles()[0].name, 'Bình');
-  assert.strictEqual(store.getCase(p.id, 'case1').stars, 30);
+  assert.strictEqual(store.getCase(p.id, 'trophy').stars, 30);
 });
 test('blocked storage reports unavailable and never throws', () => {
   store.init(broken);
   assert.strictEqual(store.available(), false);
   const p = store.createProfile('A', 'boy');
-  store.putCase(p.id, 'case1', { v: 1, stars: 1 });
-  assert.strictEqual(store.getCase(p.id, 'case1').stars, 1);
+  store.putCase(p.id, 'trophy', { v: 1, stars: 1 });
+  assert.strictEqual(store.getCase(p.id, 'trophy').stars, 1);
 });
 test('corrupt saved data starts with no profiles', () => {
   store.init(memory({ tt_save_v1: '{not json', tt_settings_v1: 'xx' }));
@@ -53,12 +53,12 @@ test('import rejects bad files and leaves profiles untouched', () => {
 test('import replaces only the profile with the same id', () => {
   store.init(memory());
   const a = store.createProfile('An', 'boy'), b = store.createProfile('Bình', 'girl');
-  store.putCase(a.id, 'case1', { v: 1, stars: 5 });
+  store.putCase(a.id, 'trophy', { v: 1, stars: 5 });
   const file = store.exportProfile(a.id);
-  store.putCase(a.id, 'case1', { v: 1, stars: 99 });
+  store.putCase(a.id, 'trophy', { v: 1, stars: 99 });
   store.importProfile(file);
   assert.strictEqual(store.profiles().length, 2);
-  assert.strictEqual(store.getCase(a.id, 'case1').stars, 5);
+  assert.strictEqual(store.getCase(a.id, 'trophy').stars, 5);
   assert.strictEqual(store.profiles().find(p => p.id === b.id).name, 'Bình');
 });
 test('removeProfile deletes one profile', () => {
@@ -103,14 +103,14 @@ test('reading a save file does not replace anything until it is put in', () => {
   const mem = memory();
   store.init(mem);
   const p = store.createProfile('An', 'boy');
-  store.putCase(p.id, 'case1', { v: 1, stars: 90 });
-  const file = JSON.stringify({ app: 'tham-tu-tieng-anh', v: 1, profile: { id: p.id, name: 'An cũ', avatar: 'boy', cases: { case1: { v: 1, stars: 10 } } } });
+  store.putCase(p.id, 'trophy', { v: 1, stars: 90 });
+  const file = JSON.stringify({ app: 'tham-tu-tieng-anh', v: 1, profile: { id: p.id, name: 'An cũ', avatar: 'boy', cases: { trophy: { v: 1, stars: 10 } } } });
   const incoming = store.parseImport(file);
   assert.strictEqual(incoming.name, 'An cũ');
   assert.strictEqual(store.hasProfile(incoming.id), true);
-  assert.strictEqual(store.getCase(p.id, 'case1').stars, 90, 'nothing replaced yet');
+  assert.strictEqual(store.getCase(p.id, 'trophy').stars, 90, 'nothing replaced yet');
   store.putProfile(incoming);
-  assert.strictEqual(store.getCase(p.id, 'case1').stars, 10);
+  assert.strictEqual(store.getCase(p.id, 'trophy').stars, 10);
   assert.strictEqual(store.profiles().length, 1);
   assert.strictEqual(store.hasProfile('nobody'), false);
 });
@@ -121,4 +121,31 @@ test('an AI key left behind by an earlier version of the game is thrown away', (
   assert.strictEqual(store.setting('apiKey'), undefined);
   assert.strictEqual(store.setting('mute'), true);
   assert.ok(!mem._m.tt_settings_v1.includes('OLD-KEY'));
+});
+
+test('a save from before the city keeps its progress: the trophy case moves to its new name, its stars fill the purse', () => {
+  const old = { v: 1, profiles: [{ id: 'p1', name: 'Cũ', avatar: 'boy', cases: { case1: { v: 1, caseId: 'case1', stars: 120, chapter: 3 } } }] };
+  store.init(memory({ tt_save_v1: JSON.stringify(old) }));
+  const p = store.profiles()[0];
+  assert.strictEqual(store.getCase('p1', 'trophy').stars, 120);
+  assert.strictEqual(store.getCase('p1', 'trophy').caseId, 'trophy');
+  assert.strictEqual(store.getCase('p1', 'case1'), null);
+  assert.strictEqual(p.earned, 120);
+  assert.strictEqual(p.wallet, 120);
+  assert.deepStrictEqual(p.items, []);
+  const file = JSON.stringify({ app: 'tham-tu-tieng-anh', v: 1, profile: old.profiles[0] });
+  assert.strictEqual(store.parseImport(file).cases.trophy.caseId, 'trophy', 'an old save file is moved the same way');
+});
+
+test('stars earned fill the purse and the record; spending empties only the purse and never goes below zero', () => {
+  store.init(memory());
+  const p = store.createProfile('Sao', 'girl');
+  assert.strictEqual(p.earned, 0);
+  store.earn(p.id, 40);
+  assert.deepStrictEqual([p.earned, p.wallet], [40, 40]);
+  assert.strictEqual(store.spend(p.id, 30), true);
+  assert.deepStrictEqual([p.earned, p.wallet], [40, 10], 'the record never goes down');
+  assert.strictEqual(store.spend(p.id, 30), false, 'not enough in the purse');
+  assert.strictEqual(p.wallet, 10);
+  assert.strictEqual(store.spend(p.id, -5), false);
 });

@@ -34,6 +34,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     const room = C.rooms[world ? world.pos().room : S.room];
     $('hud-room').textContent = '📍 ' + room.nameVi + ' · ' + room.name;
     $('hud-stars').textContent = '⭐ ' + S.stars;
+    $('hud-wallet').textContent = '👛 ' + profile.wallet;
     $('btn-mute').textContent = TT.audio.muted() ? '🔇 Đang tắt tiếng' : '🔊 Âm thanh';
     clock();
   }
@@ -46,8 +47,10 @@ var TT = globalThis.TT = globalThis.TT || {};
   async function challenge(ch) {
     if (S.chDone[ch.id]) return;
     // Wrong answers are written into the save at once, so closing the game cannot wipe them.
-    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong: n => { if (S.cur) { S.cur.wrong = n; save(); } } });
+    const purse = { has: () => profile.wallet, pay: n => { const ok = store.spend(profile.id, n); hud(); return ok; } };
+    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong: n => { if (S.cur) { S.cur.wrong = n; save(); } }, purse });
     const gained = st.score(S, ch, res.wrong, res.revealed);
+    if (gained) store.earn(profile.id, gained);       // into the purse, and onto the record that never goes down
     save(); hud();
     if (gained) { TT.audio.sfx('star'); ui.toast('+' + gained + ' ⭐', 'star'); }
   }
@@ -181,13 +184,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     const goals = st.goals(S, C), i = goals.findIndex(g => !g.done);
     if (i < 0 || !goals[i].hints.length) ui.toast('Hiện chưa có gợi ý nào.', '');
     else {
-      const level = S.hintAt[S.chapter + ':' + i] || 0, more = level < goals[i].hints.length;
-      const text = more ? 'Gợi ý ' + (level + 1) + ' sẽ trừ ' + (level ? 10 : 5) + ' ⭐ của bạn.' + (level ? '' : ' Nếu vẫn chưa ra, gợi ý thứ hai rõ hơn sẽ trừ 10 ⭐.') : 'Bạn đã mở hết gợi ý cho việc này. Xem lại không mất sao.';
-      if (await ui.confirm('💡 Xem gợi ý?', 'Việc cần làm: “' + goals[i].text + '”. ' + text, 'Xem gợi ý', 'Thôi')) {
-        const h = st.hint(S, C);
-        save(); hud();
-        await ui.card({ tag: 'GỢI Ý ' + h.level, cls: 'hint-card', body: el('p', {}, h.text), extra: h.cost ? el('span', { class: 'muted' }, '−' + h.cost + ' ⭐') : null, button: 'Đã hiểu ▸' });
-      }
+      // Where to go next is told for free: being lost is not the lesson. Thinking help (the magnifying glass) is what costs.
+      const h = st.hint(S, C);
+      save(); hud();
+      await ui.card({ tag: 'CHỈ ĐƯỜNG ' + h.level, cls: 'hint-card', title: 'Việc cần làm: ' + goals[i].text, body: el('p', {}, h.text),
+        extra: el('span', { class: 'muted' }, h.last ? 'Miễn phí' : 'Miễn phí · bấm Gợi ý lần nữa để xem chỉ dẫn rõ hơn'), button: 'Đã hiểu ▸' });
     }
     busy = false;
   }

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'cases/case1/data.js', 'cases/case1/story.js');
-const st = TT.state, g = TT.grader, C = TT.cases.case1;
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'cases/tu-dien.js', 'cases/chung.js', 'cases/trophy/data.js', 'cases/trophy/story.js');
+const st = TT.state, g = TT.grader, C = TT.cases.trophy;
 
 const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 const allSteps = [];

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/world/world.js', 'cases/case1/data.js', 'cases/case1/story.js');
-const W = TT.world, C = TT.cases.case1;
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/world/world.js', 'cases/tu-dien.js', 'cases/chung.js', 'cases/trophy/data.js', 'cases/trophy/story.js');
+const W = TT.world, C = TT.cases.trophy;
 
 test('blocked stops the player at walls and at furniture', () => {
   const rects = [{ x0: 5, y0: 3, x1: 7, y1: 4 }];

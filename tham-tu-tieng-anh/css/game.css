@@ -321,3 +321,10 @@ label.row input { width: 22px; height: 22px; }
 /* Help mode: the verb a past form comes from, small, after it: saw (see). */
 .past-base { font-size: .62em; color: #2f6fb0; font-family: system-ui, sans-serif; font-weight: 600; margin: 0 .25em 0 .12em; vertical-align: .35em; }
 .small-note { margin-top: -6px; font-size: 15px; }
+
+/* The magnifying glass in a challenge, and what it does. */
+.btn.lens { border-color: #b88a2a; background: #fff3cf; }
+.btn.lens:disabled { opacity: .45; }
+.btn.opt.gone, .btn.pick.gone { opacity: .25; text-decoration: line-through; }
+.ch-fb.tip { padding: 9px 14px; background: #eaf3ff; border-color: #6a9bd8; color: #1d3f6e; }
+#hud-wallet { color: #ffe9a8; margin-left: 12px; }

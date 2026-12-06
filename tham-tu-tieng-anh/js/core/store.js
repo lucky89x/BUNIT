@@ -21,6 +21,26 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   const isProfile = p => !!p && typeof p === 'object' && typeof p.id === 'string' && typeof p.name === 'string' && !!p.cases && typeof p.cases === 'object';
 
+  // Brings a profile from an earlier version up to date. Nothing a player has done is lost:
+  // the trophy case was once called case1, and stars were counted per case only.
+  function upgrade(p) {
+    if (p.cases.case1 && !p.cases.trophy) {
+      p.cases.trophy = p.cases.case1;
+      if (p.cases.trophy && typeof p.cases.trophy === 'object') p.cases.trophy.caseId = 'trophy';
+    }
+    delete p.cases.case1;
+    const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : null);
+    if (num(p.earned) === null) {
+      let sum = 0;
+      for (const id in p.cases) { const S = p.cases[id]; if (S && typeof S === 'object') sum += num(S.stars) || 0; }
+      p.earned = sum;
+    }
+    if (num(p.wallet) === null) p.wallet = p.earned;
+    p.earned = num(p.earned); p.wallet = num(p.wallet);
+    p.items = Array.isArray(p.items) ? p.items.filter(x => typeof x === 'string') : [];
+    return p;
+  }
+
   function init(s) {
     storage = s;
     try { storage.setItem('tt_probe', '1'); ok = storage.getItem('tt_probe') === '1'; storage.removeItem('tt_probe'); }
@@ -32,6 +52,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (!db || !Array.isArray(db.profiles)) db = { v: VERSION, profiles: [] };
     const sound = db.profiles.filter(isProfile);
     if (sound.length !== db.profiles.length) { corrupt = true; db.profiles = sound; }
+    db.profiles.forEach(upgrade);
     // What could not be read is kept aside: the next save would otherwise overwrite it for good.
     if (corrupt) { try { storage.setItem(BAD_KEY, raw); } catch (e) { /* nothing more can be done */ } }
     settings = ok ? read(SETTINGS_KEY, {}) : {};
@@ -44,7 +65,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const find = id => db.profiles.find(p => p.id === id);
 
   function createProfile(name, avatar) {
-    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {} };
+    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [] };
     db.profiles.push(p);
     save();
     return p;
@@ -52,6 +73,10 @@ var TT = globalThis.TT = globalThis.TT || {};
   function removeProfile(id) { db.profiles = db.profiles.filter(p => p.id !== id); save(); }
   function getCase(pid, caseId) { const p = find(pid); return p && p.cases[caseId] ? p.cases[caseId] : null; }
   function putCase(pid, caseId, S) { const p = find(pid); if (!p) return false; p.cases[caseId] = S; return save(); }
+
+  // Stars: `earned` is the record of everything won and never goes down; `wallet` is what can be spent.
+  function earn(pid, n) { const p = find(pid); if (!p || !(n > 0)) return false; p.earned += n; p.wallet += n; save(); return true; }
+  function spend(pid, n) { const p = find(pid); if (!p || !(n > 0) || p.wallet < n) return false; p.wallet -= n; save(); return true; }
 
   function exportProfile(pid) {
     return JSON.stringify({ app: APP, v: VERSION, saved: new Date().toISOString(), profile: find(pid) });
@@ -67,7 +92,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (typeof p.id !== 'string' || typeof p.name !== 'string' || !p.cases || typeof p.cases !== 'object') {
       throw new Error('Tệp lưu bị hỏng hoặc thiếu dữ liệu.');
     }
-    return { id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases };
+    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items });
   }
   // Adds a profile, replacing the one with the same id.
   function putProfile(clean) {
@@ -79,7 +104,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const importProfile = text => putProfile(parseImport(text));
 
   TT.store = {
-    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase,
+    init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend,
     exportProfile, importProfile, parseImport, putProfile, hasProfile: id => !!find(id), getProfile: id => find(id) || null,
     corrupt: () => corrupt,
     setting: k => settings[k],

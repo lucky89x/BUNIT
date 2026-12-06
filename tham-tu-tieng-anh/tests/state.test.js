@@ -97,13 +97,18 @@ test('recap lists only what has been found, with the chapter story', () => {
   assert.deepStrictEqual(r.people.map(p => p.name), ['Mr. Long']);
   assert.deepStrictEqual(r.goals.map(g => g.text), ['Tìm nắp']);
 });
-test('hint costs 5 stars then 10 and never drops below zero', () => {
+test('a hint about where to go next is free: being lost is not the lesson', () => {
   const C = fixture(), S = st.newCase(C);
   S.stars = 12;
   assert.strictEqual(st.hint(S, C).text, 'h1');
-  assert.strictEqual(S.stars, 7);
   assert.strictEqual(st.hint(S, C).text, 'h2');
-  assert.strictEqual(S.stars, 0);
+  assert.strictEqual(S.stars, 12);
+  assert.strictEqual(S.hints, 2);
+});
+test('the magnifying glass costs 30 stars the first time in a challenge, 50 the second, and then is used up', () => {
+  assert.strictEqual(st.lensCost(0), 30);
+  assert.strictEqual(st.lensCost(1), 50);
+  assert.strictEqual(st.lensCost(2), null);
 });
 test('rank picks the highest rank the stars reach', () => {
   const C = fixture(), S = st.newCase(C);
@@ -221,7 +226,7 @@ test('repair keeps how many wrong answers were given on the challenge in progres
 });
 
 test('notes with a time in them are gathered for putting the timeline in order', () => {
-  const C = require('./load')('cases/case1/data.js', 'cases/case1/story.js').cases.case1;
+  const C = require('./load')('cases/tu-dien.js', 'cases/chung.js', 'cases/trophy/data.js', 'cases/trophy/story.js').cases.trophy;
   const S = st.newCase(C);
   S.stmts.push('long_430', 'lan_art');
   S.clues.push('receipt', 'glue');
@@ -233,7 +238,7 @@ test('notes with a time in them are gathered for putting the timeline in order',
 });
 
 test('a past verb shows the verb it comes from, for players who have not learnt the past yet', () => {
-  const C = TT.cases.case1;
+  const C = TT.cases.trophy;
   assert.strictEqual(st.pastBase(C, 'saw'), 'see');
   assert.strictEqual(st.pastBase(C, 'Took'), 'take');
   assert.strictEqual(st.pastBase(C, 'was'), 'is');

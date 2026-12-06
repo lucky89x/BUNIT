@@ -3,7 +3,7 @@
 var TT = globalThis.TT = globalThis.TT || {};
 
 (function () {
-  const C = TT.cases.case1;
+  const C = TT.cases.trophy;
 
   // ---- short builders ------------------------------------------------------------------------------
   const say = (who, en, vi) => ['say', who, en, vi];

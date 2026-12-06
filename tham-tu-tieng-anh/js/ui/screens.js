@@ -12,7 +12,7 @@ TT.ui = TT.ui || {};
   }
   function hide() { const s = screen(); s.className = ''; s.innerHTML = ''; }
 
-  const face = (avatar, mood) => el('div', { class: 'face', html: TT.art.portrait(TT.cases.case1.playerLooks[avatar === 'girl' ? 'girl' : 'boy'], mood || 'happy') });
+  const face = (avatar, mood) => el('div', { class: 'face', html: TT.art.portrait(TT.cases.trophy.playerLooks[avatar === 'girl' ? 'girl' : 'boy'], mood || 'happy') });
   const saveName = p => 'tham-tu-' + p.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() + '.json';
 
   function progressLine(p) {
@@ -78,7 +78,7 @@ TT.ui = TT.ui || {};
 
   // go: {open(caseId), replay(caseId), back()}
   function cases(profile, go) {
-    const C = TT.cases.case1, S = TT.state.repair(profile.cases[C.id], C);
+    const C = TT.cases.trophy, S = TT.state.repair(profile.cases[C.id], C);
     const soon = [['Lớp 7', 'Vụ án thứ hai'], ['Lớp 8', 'Vụ án thứ ba'], ['Lớp 9', 'Vụ án thứ tư']];
     show('cases', el('h2', {}, 'Hồ sơ vụ án của thám tử ' + profile.name),
       el('div', { class: 'case-list' },

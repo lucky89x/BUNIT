@@ -16,15 +16,31 @@ TT.ui = TT.ui || {};
     return new Promise(resolve => {
       ui.clear();
       let wrong = Math.min(opts.wrong || 0, MAX_WRONG), over = false, off = () => {};
+      // The magnifying glass: help that costs many stars (opts.purse: {has(), pay(n)}), so the player thinks first.
+      let used = 0, helper = null;
+      const lens = el('button', { class: 'btn small lens' + (opts.purse ? '' : ' hidden'), 'data-lens': '1', title: 'Gợi ý cho câu này. Tốn nhiều sao, hãy tự nghĩ trước!' });
+      const lensLabel = () => { const c = TT.state.lensCost(used); lens.textContent = c ? '🔍 Kính lúp · ' + c + ' ⭐' : '🔍 Đã dùng hết'; lens.disabled = !c || over; };
+      lens.addEventListener('click', () => {
+        const cost = TT.state.lensCost(used);
+        if (over || !cost || !opts.purse) return;
+        const have = opts.purse.has();
+        if (have < cost) return api.note('warn', 'Kính lúp cần ' + cost + ' ⭐ nhưng ví của bạn chỉ có ' + have + ' ⭐. Cứ thử trả lời nhé: nếu sai, game sẽ giải thích miễn phí.');
+        const msg = helper ? helper(used + 1) : null;
+        if (!msg) return api.note('warn', 'Câu này không còn gì để gợi ý thêm. Bạn không mất sao.');
+        opts.purse.pay(cost); used++;
+        api.note('tip', '🔍 ' + msg);
+        lensLabel();
+      });
+      lensLabel();
       const stars = el('span', { class: 'ch-stars' + (ch.noStars ? ' hidden' : '') }, '⭐ +' + REWARD[Math.min(wrong, 3)]);
       const body = el('div', { class: 'ch-body' }), fb = el('div', { class: 'ch-fb' }), foot = el('div', { class: 'ch-foot' });
       ui.layer().className = 'dim';
       ui.layer().appendChild(el('div', { class: 'challenge ch-' + ch.type, 'data-ch': ch.id },
         el('div', { class: 'ch-head' }, el('span', { class: 'ch-label' }, ch.listen ? 'Nghe và chọn' : LABEL[ch.type]),
-          el('span', { class: 'ch-head-right' }, ui.notebook.button(), stars)), body, fb, foot));
+          el('span', { class: 'ch-head-right' }, lens, ui.notebook.button(), stars)), body, fb, foot));
 
       function finish(revealed) {
-        over = true;
+        over = true; lensLabel();
         foot.innerHTML = '';
         const done = () => { off(); offKey(); ui.clear(); resolve({ wrong, revealed }); };
         const btn = el('button', { class: 'btn primary', 'data-next': '1', onclick: done }, revealed ? 'Đã hiểu ▸' : 'Tiếp ▸');
@@ -55,6 +71,8 @@ TT.ui = TT.ui || {};
           return false;
         },
         onClose(fn) { off = fn; },
+        // fn(level 1 | 2) gives the help and returns what to tell the player, or null when there is none to give.
+        setHelp(fn) { helper = fn; },
       };
       BUILD[ch.type](ch, api);
     });
@@ -97,7 +115,17 @@ TT.ui = TT.ui || {};
     const lock = () => list.querySelectorAll('button').forEach(b => { b.disabled = true; });
     const mark = () => list.querySelector('[data-ok]').classList.add('right');
     host.appendChild(list);
+    api.setHelp(() => dropWrong(list));
     return e => { const b = list.querySelector('[data-n="' + e.key + '"]'); if (b) b.click(); };
+  }
+
+  // The magnifying glass on a list of choices: takes one wrong choice away.
+  function dropWrong(list) {
+    const wrongs = [...list.querySelectorAll('button:not([data-ok]):not(:disabled)')];
+    if (!wrongs.length) return null;
+    const b = wrongs[Math.floor(Math.random() * wrongs.length)];
+    b.disabled = true; b.classList.add('gone');
+    return 'Đã bỏ đi một đáp án sai.';
   }
 
   // Tiles to put in order. items: [{t, slot?}], given in the right order. done() on success.
@@ -122,6 +150,16 @@ TT.ui = TT.ui || {};
       for (const p of pool) tray.appendChild(el('button', { class: 'tile', 'data-ord': p.ord, onclick: () => { if (!api.over) { pool.splice(pool.indexOf(p), 1); placed.push(p); draw(); } } }, opts.long ? ui.english(p.t) : p.t));
       check.disabled = pool.length > 0;
     }
+    // The magnifying glass: the first tiles are put in place (two the first time, half of them the second).
+    api.setHelp(level => {
+      const n = items.length, k = Math.min(n - 1, level === 1 ? 2 : Math.max(3, Math.ceil(n / 2)));
+      let have = 0; while (have < placed.length && placed[have].t === wanted[have]) have++;
+      if (k <= have && have === placed.length) return null;
+      placed = items.slice(0, Math.max(k, 1)).map((it, i) => ({ t: it.t, ord: i }));
+      pool = TT.util.shuffle(items.slice(placed.length).map((it, i) => ({ t: it.t, ord: i + placed.length })));
+      draw();
+      return 'Đã đặt sẵn ' + placed.length + ' ô đầu tiên cho bạn. Xếp tiếp phần còn lại.';
+    });
     check.addEventListener('click', () => {
       if (api.over || pool.length) return;
       if (placed.every((p, i) => p.t === wanted[i]) || (opts.also && G.sameOrder(placed.map(p => p.t), opts.also))) { line.classList.add('right'); return done(); }
@@ -211,6 +249,7 @@ TT.ui = TT.ui || {};
           list.appendChild(b);
         });
         api.body.appendChild(list);
+        api.setHelp(() => dropWrong(list));
       } else {
         const input = el('input', { class: 'type', type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: 30, placeholder: 'Gõ từ còn thiếu', 'data-answer': ch.answer[0] });
         const check = el('button', { class: 'btn primary', 'data-check': '1' }, 'Kiểm tra');
@@ -221,6 +260,10 @@ TT.ui = TT.ui || {};
           else if (api.bad(ch.why, ch.answer[0])) { input.value = ch.answer[0]; input.disabled = true; }
         };
         check.addEventListener('click', go);
+        api.setHelp(level => {
+          const a = ch.answer[0], shown = level === 1 ? 1 : Math.max(2, Math.ceil(a.length / 2));
+          return 'Từ cần điền có ' + a.replace(/[^A-Za-z]/g, '').length + ' chữ cái và bắt đầu bằng “' + a.slice(0, shown) + '…”.';
+        });
         api.body.appendChild(el('div', { class: 'type-row' }, input));
         api.foot.appendChild(check);
         api.onClose(ui.onKey(e => { if (e.key === 'Enter' && !api.over) { go(); return false; } }));
@@ -246,6 +289,13 @@ TT.ui = TT.ui || {};
         });
         return b;
       }));
+      api.setHelp(level => {
+        if (level === 1) { const b = api.body.querySelector('.contra-col .pick[data-ok]'); if (b) b.click(); return 'Lời khai cần xem đã được chọn sẵn. Giờ hãy tìm chứng cứ nói điều ngược lại.'; }
+        const cols = api.body.querySelectorAll('.contra-col'), wrongs = [...cols[1].querySelectorAll('.pick:not([data-ok]):not(:disabled)')];
+        if (wrongs.length < 2) return null;
+        wrongs.slice(0, Math.ceil(wrongs.length / 2)).forEach(b => { b.disabled = true; b.classList.add('gone'); });
+        return 'Đã bỏ bớt mấy chứng cứ không liên quan.';
+      });
       api.body.appendChild(el('div', { class: 'ch-q' }, ch.q));
       api.body.appendChild(el('div', { class: 'contra' }, column('Lời khai', ch.stmts, true), column('Chứng cứ bác bỏ', ch.evid, false)));
       api.foot.appendChild(check);
@@ -270,6 +320,10 @@ TT.ui = TT.ui || {};
         el('div', { class: 'write-note' }, 'Viết đúng chính tả và đủ dấu nháy (’). Không cần viết hoa hay dấu chấm cuối câu.')));
       api.foot.appendChild(check);
       const model = () => el('span', {}, ui.english(ch.model), ui.speakBtn(ch.model));
+      api.setHelp(level => {
+        const words = ch.model.split(' '), k = Math.min(words.length - 1, level === 1 ? 2 : Math.max(3, Math.ceil(words.length / 2)));
+        return 'Câu có ' + words.length + ' từ và bắt đầu bằng: “' + words.slice(0, k).join(' ') + ' …”';
+      });
       function go() {
         const text = input.value.trim();
         if (api.over || !text) return;

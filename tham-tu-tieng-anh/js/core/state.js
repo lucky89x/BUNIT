@@ -89,11 +89,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (i < 0 || !list[i].hints.length) return null;
     const key = S.chapter + ':' + i;
     const level = Math.min((S.hintAt[key] || 0) + 1, list[i].hints.length);
-    const cost = level === 1 ? 5 : 10;
-    const repeat = S.hintAt[key] === level;
-    if (!repeat) { S.stars = Math.max(0, S.stars - cost); S.hints++; S.hintAt[key] = level; }
-    return { level, text: list[i].hints[level - 1], cost: repeat ? 0 : cost };
+    if (S.hintAt[key] !== level) { S.hints++; S.hintAt[key] = level; }
+    return { level, last: level === list[i].hints.length, text: list[i].hints[level - 1] };
   }
+  // The magnifying glass inside a challenge: dear, so the player thinks first. used: times used in this challenge.
+  const lensCost = used => [30, 50][used] || null;
 
   function recap(S, C) {
     return {
@@ -266,7 +266,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
 
   TT.state = {
-    timedNotes, pastBase, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
+    timedNotes, pastBase, lensCost, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk,
   };
 })();

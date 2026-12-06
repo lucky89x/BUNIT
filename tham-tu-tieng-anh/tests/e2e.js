@@ -15,7 +15,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
 function autoplayer() {
   window.__auto = async function (stop) {
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const T = TT.game.test, C = TT.cases.case1;
+    const T = TT.game.test, C = TT.cases.trophy;
     for (let n = 0; n < 20000; n++) {
       await sleep(0);
       if (document.querySelector('#screen.ending')) return 'ending';
@@ -136,7 +136,7 @@ function autoplayer() {
 
   // the mouse: pointing at a person from far away only says "come closer"; next to her it starts the talk
   const canvas = await page.locator('#world').boundingBox();
-  const mai = await page.evaluate(() => TT.cases.case1.things.mai);
+  const mai = await page.evaluate(() => TT.cases.trophy.things.mai);
   const clickMai = () => page.mouse.click(canvas.x + mai.x * 64, canvas.y + mai.y * 64 - 50);
   // Every line read aloud is recorded, with the voice asked for (this browser may have no voice of its own).
   await page.evaluate(() => { window.__said = []; const speak = TT.audio.speak; TT.audio.speak = (text, who) => { window.__said.push({ text, who: who || null }); return speak(text, who); }; });
@@ -233,12 +233,12 @@ function autoplayer() {
   const cells = await page.evaluate(() => { window.__undraw(); return window.__cells; });
   assert.ok(cells.length > 0, 'her sheet is drawn');
   assert.ok(cells.every(a => a.join() === '0,0,60,100'), 'Ms. Mai is drawn from the front-standing cell of her sheet');
-  const face = await page.evaluate(() => TT.art.portrait(TT.cases.case1.people.mai.look, 'surprised'));
+  const face = await page.evaluate(() => TT.art.portrait(TT.cases.trophy.people.mai.look, 'surprised'));
   assert.match(face, /<image href="data:image\/png/);
   assert.match(face, /viewBox="300 0 100 100"/, 'the fourth face (surprised) is shown');
   await page.evaluate(() => { TT.pics.forget('people', 'mai'); TT.pics.forget('portraits', 'mai'); });
   step('a picture sheet listed for a person replaces the drawn figure and the portrait');
-  await page.evaluate(() => { const s = TT.cases.case1.start; TT.game.test.warp(s.room, s.x, s.y); });
+  await page.evaluate(() => { const s = TT.cases.trophy.start; TT.game.test.warp(s.room, s.x, s.y); });
   await page.keyboard.down('ArrowLeft');
   await page.waitForFunction(() => TT.game.test.pos().x <= 3.6);
   await page.keyboard.up('ArrowLeft');
@@ -287,13 +287,35 @@ function autoplayer() {
 
   const preHint = (await state(page)).stars;
   await page.keyboard.press('h');
-  await page.click('#overlay .card .btn.primary');
   await page.waitForSelector('.hint-card');
-  assert.strictEqual((await state(page)).stars, preHint - 5, 'the first hint costs 5 stars');
+  assert.strictEqual((await state(page)).stars, preHint, 'being told where to go costs nothing');
   await page.click('#overlay [data-next]');
-  step('notebook opens with N, a hint costs stars');
+  step('notebook opens with N; H tells where to go next, free');
 
-  await page.evaluate(() => { const t = TT.cases.case1.things.long1; TT.game.test.warp(t.room, t.x, t.y + 0.9); });
+  // the magnifying glass inside a challenge: dear, refused when the purse is too light, and it really helps
+  const lensQ = purse => page.evaluate(have => { window.__paid = []; TT.ui.challenge.run({ id: 'zz_lens', type: 'mcq', q: 'Chọn câu đúng.', opts: [{ t: 'She is a student.', ok: true }, { t: 'She are a student.', why: '.' }, { t: 'She am a student.', why: '.' }] }, { purse: { has: () => have, pay: n => { window.__paid.push(n); return true; } } }); }, purse);
+  await lensQ(20);
+  assert.match(await page.textContent('[data-ch="zz_lens"] [data-lens]'), /30/);
+  await page.click('[data-ch="zz_lens"] [data-lens]');
+  assert.match(await page.textContent('[data-ch="zz_lens"] .ch-fb.warn'), /chỉ có 20/);
+  assert.strictEqual(await page.locator('[data-ch="zz_lens"] .opt.gone').count(), 0, 'no help without the stars');
+  assert.deepStrictEqual(await page.evaluate(() => window.__paid), []);
+  await page.click('[data-ch="zz_lens"] .opt[data-ok]');
+  await page.click('[data-ch="zz_lens"] [data-next]');
+  await lensQ(500);
+  await page.click('[data-ch="zz_lens"] [data-lens]');
+  assert.strictEqual(await page.locator('[data-ch="zz_lens"] .opt.gone').count(), 1, 'one wrong choice is taken away');
+  assert.match(await page.textContent('[data-ch="zz_lens"] [data-lens]'), /50/, 'the second time costs more');
+  await page.click('[data-ch="zz_lens"] [data-lens]');
+  assert.strictEqual(await page.locator('[data-ch="zz_lens"] .opt.gone').count(), 2);
+  assert.deepStrictEqual(await page.evaluate(() => window.__paid), [30, 50]);
+  assert.strictEqual(await page.isDisabled('[data-ch="zz_lens"] [data-lens]'), true, 'two uses a challenge, no more');
+  await snap(page, 'lens');
+  await page.click('[data-ch="zz_lens"] .opt[data-ok]');
+  await page.click('[data-ch="zz_lens"] [data-next]');
+  step('the magnifying glass costs 30 then 50 stars, is refused when the purse is too light, and takes wrong choices away');
+
+  await page.evaluate(() => { const t = TT.cases.trophy.things.long1; TT.game.test.warp(t.room, t.x, t.y + 0.9); });
   assert.strictEqual(await page.evaluate(() => TT.game.test.near()), 'long1');
   await page.keyboard.press('e');
   await page.waitForSelector('#overlay .dialogue');
@@ -368,7 +390,7 @@ function autoplayer() {
       assert.ok((await said()).includes(model), 'after three misses the right sentence is shown');
     }
     const then = await page.evaluate(() => window.__auto('idle'));
-    if (then === 'stuck') { const s = await state(page); console.log('STUCK after', id, 'k=' + k, JSON.stringify({ ch: s.chapter, cur: s.cur, goals: await page.evaluate(() => TT.state.goals(TT.game.test.state(), TT.cases.case1)) }), await page.evaluate(() => document.querySelector('#overlay').innerHTML.slice(0, 600))); }
+    if (then === 'stuck') { const s = await state(page); console.log('STUCK after', id, 'k=' + k, JSON.stringify({ ch: s.chapter, cur: s.cur, goals: await page.evaluate(() => TT.state.goals(TT.game.test.state(), TT.cases.trophy)) }), await page.evaluate(() => document.querySelector('#overlay').innerHTML.slice(0, 600))); }
     assert.notStrictEqual(then, 'stuck');
     const s = await state(page);
     assert.ok(s.chDone[id], id + ' is done');
@@ -380,12 +402,15 @@ function autoplayer() {
   await page.waitForSelector('#rank-title');
   await snap(page, 'ending');
   const end = await state(page);
-  const total = await page.evaluate(() => TT.state.challenges(TT.cases.case1).length);
+  const total = await page.evaluate(() => TT.state.challenges(TT.cases.trophy).length);
   assert.strictEqual(end.finished, true);
   assert.strictEqual(end.chapter, 5);
   assert.strictEqual(end.tries, total, 'every challenge was played exactly once');
   assert.strictEqual(end.firstTry, total - 5);
-  assert.strictEqual(end.stars, total * 10 - 4 * 4 - 9 - 5, 'four answers cost 4 stars each, the revealed one 9, the hint 5');
+  assert.strictEqual(end.stars, total * 10 - 4 * 4 - 9, 'four answers cost 4 stars each, the revealed one 9; hints about the way are free');
+  const purse = await page.evaluate(() => TT.store.profiles()[0]);
+  assert.strictEqual(purse.earned, end.stars, 'every star is on the record');
+  assert.strictEqual(purse.wallet, end.stars, 'and in the purse');
   assert.strictEqual(end.clues.length, 13);
   assert.strictEqual(end.cur, null);
   step('case finished: ' + end.stars + ' stars, ' + total + ' challenges, rank “' + (await page.textContent('#rank-title')) + '”');

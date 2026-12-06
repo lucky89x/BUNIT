@@ -2,8 +2,8 @@
 // Run: node tools/wordlist.js
 const fs = require('node:fs');
 const path = require('node:path');
-const TT = require('../tests/load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'cases/case1/data.js', 'cases/case1/story.js');
-const C = TT.cases.case1;
+const TT = require('../tests/load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'cases/tu-dien.js', 'cases/chung.js', 'cases/trophy/data.js', 'cases/trophy/story.js');
+const C = TT.cases.trophy;
 const out = [];
 out.push('# Từ vựng và mẫu câu — Vụ án 1: ' + C.title + ' (' + C.titleVi + ')', '');
 out.push('Danh sách này được tạo tự động từ nội dung game (chạy `node tools/wordlist.js`). Dùng để giáo viên rà soát, đối chiếu với sách giáo khoa trước khi cho học sinh chơi.', '',

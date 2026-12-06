@@ -4,8 +4,8 @@ var TT = globalThis.TT = globalThis.TT || {};
 TT.cases = TT.cases || {};
 
 (function () {
-  const C = TT.cases.case1 = {
-    id: 'case1',
+  const C = TT.cases.trophy = {
+    id: 'trophy',
     title: 'The Missing Trophy',
     titleVi: 'Chiếc cúp biến mất',
     grade: 6,
@@ -22,26 +22,24 @@ TT.cases = TT.cases || {};
   };
 
   // look: colours and features used to draw both the walking figure and the close-up portrait.
+  const LOOK = TT.cast.looks;
   C.people = {
     mai: { name: 'Ms. Mai', role: 'Cô giáo tiếng Anh, cố vấn Câu lạc bộ Thám tử', about: 'Cô Mai giao vụ án cho bạn và luôn sẵn sàng giảng lại bài.',
-      look: { sex: 'f', skin: '#f2c9a0', hair: '#2b1d16', style: 'long', shirt: '#8e5bb5', pants: '#3d3554', adult: true } },
+      look: LOOK.mai },
     long: { name: 'Mr. Long', role: 'Bác bảo vệ', about: 'Bác Long giữ tất cả chìa khoá của trường. Bác là người phát hiện chiếc cúp biến mất.',
-      look: { sex: 'm', skin: '#d9a877', hair: '#8b8d93', style: 'cap', hat: '#2f4a7a', shirt: '#4a6fa5', pants: '#2c3550', adult: true, moustache: true } },
+      look: LOOK.long },
     hoa: { name: 'Ms. Hoa', role: 'Cô thủ thư', about: 'Cô Hoa quản lý thư viện và biết rõ thói quen đọc sách của học sinh.',
-      look: { sex: 'f', skin: '#f0c59b', hair: '#3a2a22', style: 'bun', shirt: '#4f9a6b', pants: '#5a4634', adult: true, glasses: true } },
+      look: LOOK.hoa },
     minh: { name: 'Minh', role: 'Lớp 6A, đội trưởng đội bóng', suspect: true, about: 'Cao, khoẻ, tự tin. Năm ngoái đội 6A thua trận chung kết.',
-      look: { sex: 'm', skin: '#e3b184', hair: '#1f1a17', style: 'spiky', shirt: '#d64545', pants: '#22252c', tall: true } },
+      look: LOOK.minh },
     phong: { name: 'Phong', role: 'Lớp 6B, tiền đạo', suspect: true, about: 'Vui tính, hay khoe. Đội 6B của Phong đang giữ chức vô địch.',
-      look: { sex: 'm', skin: '#e8b98c', hair: '#3b2a1c', style: 'short', shirt: '#f0b429', pants: '#1f3a5f', tall: true, headband: '#ffffff' } },
+      look: LOOK.phong },
     lan: { name: 'Lan', role: 'Lớp 6A, câu lạc bộ mỹ thuật', suspect: true, about: 'Nhỏ nhắn, khéo tay. Đang vẽ băng rôn cho Ngày hội thể thao.',
-      look: { sex: 'f', skin: '#f4cfa8', hair: '#241a15', style: 'pony', shirt: '#f08aa8', pants: '#4b5a8a', apron: '#f6f1e3', backpack: '#3f7fd6' } },
+      look: LOOK.lan },
     nam: { name: 'Nam', role: 'Lớp 6A, học sinh mới', suspect: true, about: 'Nhỏ người, ít nói, thích rô-bốt và chụp ảnh.',
-      look: { sex: 'm', skin: '#eec39a', hair: '#15110f', style: 'short', shirt: '#f4f4f0', pants: '#2f3b52', glasses: true, backpack: '#3f7fd6' } },
+      look: LOOK.nam },
   };
-  C.playerLooks = {
-    boy: { sex: 'm', skin: '#eebf94', hair: '#2a1c14', style: 'short', shirt: '#e8833a', pants: '#3a4660', hat: '#7a5a3a', detective: true },
-    girl: { sex: 'f', skin: '#f3cba4', hair: '#3a2418', style: 'bob', shirt: '#2f9e8f', pants: '#4a3f63', hat: '#7a5a3a', detective: true },
-  };
+  C.playerLooks = TT.cast.detectives;
 
   // Rooms are 20 x 9 tiles with a wall all round. Positions are in tiles; (1,1) is the top-left corner of the floor.
   // props: {k: kind, x, y: centre, w, h: size in tiles, flat: can be walked over}
@@ -307,315 +305,6 @@ TT.cases = TT.cases || {};
     Q('lq_should', 'Bạn làm vỡ đồ của trường. Lời khuyên nào đúng?', [['You should tell a teacher.', 1], ['You should to tell a teacher.', 'Sau “should” là động từ nguyên mẫu, không có “to”.'], ['You shouldn’t tell a teacher.', '“shouldn’t” là không nên. Lời khuyên đúng là NÊN nói với thầy cô.']])),
   };
 
-  // Everyday words that appear in the case. Clicking one shows this meaning.
-  C.dict = TT.state.parseDict(`
-a.m.=buổi sáng (trước 12 giờ trưa)
-p.m.=buổi chiều, tối (sau 12 giờ trưa)
-didn't=đã không (did not)
-doesn't=không (does not, đi với he / she / it)
-don't=không (do not); đừng
-i'm=tôi là, tớ là (I am)
-isn't=không là, không ở (is not)
-again=lại, lần nữa
-anyone=ai đó (dùng trong câu hỏi, câu phủ định)
-believe=tin
-cat=con mèo
-done=xong, hoàn thành (well done = làm tốt lắm)
-early=sớm
-er=ờ… (tiếng ngập ngừng)
-everything=mọi thứ
-face=khuôn mặt
-hey=này
-hope=hy vọng, mong
-listen=nghe
-luck=sự may mắn
-lunch=bữa trưa
-more=thêm, nhiều hơn
-or=hoặc
-order=thứ tự
-paper=giấy
-poster=áp phích
-pot=cái lọ, cái hũ
-practise=luyện tập
-put=đặt, để
-ready=sẵn sàng
-report=bản báo cáo
-same=giống nhau
-shoe=chiếc giày
-someone=ai đó
-sport=thể thao
-these=những cái này
-us=chúng tôi, chúng ta (tân ngữ)
-will=sẽ
-win=thắng
-work=công việc; làm việc
-wow=ồ, chà
-write=viết
-a=một
-about=về; khoảng
-afternoon=buổi chiều
-all=tất cả, cả
-always=luôn luôn
-am=là, ở (đi với I)
-an=một
-and=và
-angry=tức giận
-answer=câu trả lời; trả lời
-anybody=ai đó (dùng trong câu hỏi, câu phủ định)
-are=là, ở (đi với you / we / they)
-art=mỹ thuật
-ask=hỏi
-corridor=hành lang
-at=ở, tại; vào lúc
-away=đi xa, cất đi
-back=trở lại; phía sau
-bad=xấu, tệ
-bag=cái túi
-basketball=bóng rổ
-be=là, ở
-because=bởi vì
-before=trước, trước khi
-big=to, lớn
-black=màu đen
-blue=màu xanh dương
-book=quyển sách
-books=những quyển sách
-boots=giày cao cổ, giày đá bóng
-bottom=đáy, đế (giày)
-bought=đã mua (quá khứ của buy)
-box=cái hộp
-boy=con trai, cậu bé
-bring=mang đến
-broke=đã làm vỡ, đã gãy (quá khứ của break)
-but=nhưng
-buy=mua
-came=đã đến (quá khứ của come)
-can=có thể
-careful=cẩn thận
-champions=nhà vô địch
-circles=hình tròn
-class=lớp học
-classroom=phòng học
-clean=sạch; lau dọn
-close=đóng
-closed=đóng cửa; đã đóng
-club=câu lạc bộ
-come=đến
-day=ngày
-detectives=các thám tử
-did=đã (trợ động từ quá khứ của do)
-do=làm; (trợ động từ)
-does=làm; (trợ động từ, đi với he / she / it)
-doing=đang làm
-door=cửa ra vào
-draw=vẽ
-drew=đã vẽ (quá khứ của draw)
-drink=uống
-eat=ăn
-English=tiếng Anh
-every=mỗi, mọi
-everybody=mọi người
-everyone=mọi người
-sir=thưa ông, thưa bác (cách gọi lịch sự)
-false=sai, không đúng sự thật
-fast=nhanh
-find=tìm thấy
-fine=ổn, tốt
-first=đầu tiên, thứ nhất
-five=năm (5)
-fix=sửa
-football=bóng đá
-for=cho, dành cho
-forgot=đã quên (quá khứ của forget)
-found=đã tìm thấy (quá khứ của find)
-four=bốn (4)
-Friday=thứ Sáu
-friend=bạn bè
-from=từ
-gate=cổng
-girl=con gái, cô bé
-give=đưa, cho
-go=đi
-good=tốt, giỏi
-got=đã có, đã nhận (quá khứ của get)
-great=tuyệt vời
-had=đã có (quá khứ của have)
-hair=tóc
-hands=bàn tay
-happy=vui, hạnh phúc
-has=có (đi với he / she / it)
-have=có
-he=cậu ấy, anh ấy, ông ấy
-hello=xin chào
-help=giúp đỡ
-her=của cô ấy; cô ấy
-here=ở đây
-hi=chào
-him=cậu ấy, anh ấy (tân ngữ)
-his=của cậu ấy, của anh ấy
-I=tôi, tớ, em
-idea=ý kiến, ý tưởng
-in=ở trong
-into=vào trong
-is=là, ở (đi với he / she / it)
-it=nó
-kit=bộ dụng cụ, bộ lắp ráp
-know=biết
-last=cuối cùng; vừa qua
-learn=học
-let's=chúng ta hãy
-lie=nói dối
-like=thích
-long=dài
-look=nhìn
-lost=đã thua; đã làm mất (quá khứ của lose)
-lot=nhiều (a lot of)
-me=tôi, tớ (tân ngữ)
-milk=sữa
-Monday=thứ Hai
-morning=buổi sáng
-much=nhiều
-must=phải
-mustn't=không được phép
-my=của tôi, của tớ
-name=tên
-near=gần
-need=cần
-new=mới
-no=không
-nobody=không ai cả
-not=không
-now=bây giờ
-o'clock=giờ đúng
-of=của
-often=thường xuyên
-oh=ồ
-OK=được rồi, ổn
-old=cũ; già
-on=ở trên; vào (ngày)
-one=một
-only=chỉ
-open=mở; đang mở
-opens=mở cửa
-our=của chúng ta
-out=ra ngoài
-part=bộ phận, phần
-pen=cái bút
-people=mọi người
-person=người (một người)
-photo=bức ảnh
-photos=những bức ảnh
-play=chơi
-please=làm ơn, xin vui lòng
-plants=cây cối
-problem=vấn đề, rắc rối
-question=câu hỏi
-read=đọc; đã đọc
-really=thật sự
-red=màu đỏ
-right=đúng; bên phải
-robot=rô-bốt
-robots=những con rô-bốt
-room=căn phòng
-said=đã nói (quá khứ của say)
-sandals=dép xăng đan
-saw=đã nhìn thấy (quá khứ của see)
-say=nói
-scared=sợ hãi
-school=trường học
-secret=bí mật
-see=nhìn thấy
-send=gửi
-she=cô ấy, bạn ấy (nữ)
-shoes=đôi giày
-short=thấp; ngắn
-should=nên
-shouldn't=không nên
-show=cho xem, chỉ ra
-shows=cho thấy
-size=cỡ, kích cỡ
-small=nhỏ
-so=vì vậy; rất
-some=một ít, một vài
-somebody=ai đó
-something=cái gì đó
-sorry=xin lỗi; hối hận
-special=đặc biệt
-sports=thể thao
-still=vẫn
-strong=mạnh, chắc
-student=học sinh
-students=các học sinh
-table=cái bàn
-take=lấy, cầm; chụp (ảnh)
-taking=đang lấy; việc chụp (ảnh)
-talk=nói chuyện
-tall=cao
-tea=trà
-teacher=giáo viên
-teachers=các giáo viên
-teachers'=của các giáo viên
-tell=nói, kể
-thank=cảm ơn
-thanks=cảm ơn
-that=đó, kia; rằng
-that's=đó là
-the=(mạo từ, chỉ vật đã xác định)
-their=của họ
-them=họ, chúng (tân ngữ)
-then=sau đó
-there=ở đó; có (there is / there are)
-they=họ, chúng
-thing=đồ vật, thứ
-things=các đồ vật
-think=nghĩ
-thirty=ba mươi (30)
-this=này, đây
-three=ba (3)
-Thursday=thứ Năm
-Thursdays=các ngày thứ Năm
-time=thời gian; giờ
-times=giờ giấc; lần
-to=đến; để
-today=hôm nay
-tomorrow=ngày mai
-too=cũng; quá
-took=đã lấy; đã chụp (quá khứ của take)
-topic=chủ đề
-touch=chạm vào
-true=đúng, đúng sự thật
-tube=tuýp, ống
-two=hai (2)
-use=dùng
-used=đã dùng
-very=rất
-want=muốn
-wanted=đã muốn
-was=là, ở (quá khứ của am / is)
-wasn't=đã không là, đã không ở
-water=nước; tưới
-we=chúng ta, chúng tôi
-wear=mặc, đeo, đi (giày)
-wearing=đang mặc, đang đeo, đang đi (giày)
-Wednesday=thứ Tư
-week=tuần
-well=tốt, giỏi
-went=đã đi (quá khứ của go)
-were=là, ở (quá khứ của are)
-weren't=đã không là, đã không ở
-what=cái gì
-when=khi nào
-where=ở đâu
-white=màu trắng
-who=ai
-whose=của ai
-why=tại sao
-window=cửa sổ
-with=với, cùng với
-year=năm
-yes=có, vâng
-yesterday=hôm qua
-you=bạn, em
-your=của bạn
-`);
+  // Everyday words: the dictionary shared by every case (cases/tu-dien.js). Clicking a word shows its meaning.
+  C.dict = TT.dict;
 })();
