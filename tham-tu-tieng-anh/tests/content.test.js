@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/world/world.js', 'cases/tu-dien.js', 'cases/chung.js',
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/core/opening.js', 'js/core/audio.js', 'js/world/world.js', 'cases/tu-dien.js', 'cases/chung.js',
   'cases/trophy/data.js', 'cases/trophy/story.js', 'cases/pencil/data.js', 'cases/pencil/story.js', 'cases/bracelet/data.js', 'cases/bracelet/story.js');
 const st = TT.state, g = TT.grader;
 
@@ -97,6 +97,39 @@ function rules(C, spec) {
     }
   });
 
+  // The film before the case: the moment of the crime, with the culprit as a black figure.
+  test(C.id + ': ' + 'the opening film shows the moment of the crime without telling who did it', () => {
+    const op = C.opening, O = TT.opening;
+    assert.ok(op, 'every case begins with an opening film');
+    assert.ok(C.rooms[op.room], 'room');
+    assert.ok(op.when && op.when[0] && VI.test(op.when[1]), 'the day and time, in English and Vietnamese');
+    assert.ok(op.cast.culprit, 'the culprit is in the film, as a black figure');
+    assert.ok(!op.cast[C.culprit], 'the culprit is never shown by name');
+    for (const id in op.cast) if (id !== 'culprit') assert.ok(C.people[id], 'cast: ' + id);
+    for (const id in op.items || {}) assert.ok(op.items[id].prop, 'item: ' + id);
+    const inside = (x, y, what) => assert.ok(x >= 0.5 && x <= 19.5 && y >= 0.5 && y <= 8.6, what + ` (${x}, ${y}) is outside the room`);
+    for (const id in op.cast) inside(op.cast[id].x, op.cast[id].y, id);
+    const flat = []; const walk = steps => steps.forEach(s => (s[0] === 'together' ? walk(s.slice(1)) : flat.push(s))); walk(op.steps);
+    const actor = id => assert.ok(op.cast[id], 'no such person in the film: ' + id), item = id => assert.ok((op.items || {})[id], 'no such thing in the film: ' + id);
+    const sounds = TT.audio.sounds();
+    for (const s of flat) {
+      const [k, a, b, c] = s;
+      if (k === 'line') assert.ok(a && VI.test(b), 'a caption needs English and Vietnamese: ' + a);
+      else if (k === 'walk') { actor(a); b.forEach(p => inside(p[0], p[1], a)); }
+      else if (k === 'face') actor(a);
+      else if (k === 'take') { actor(a); item(b); }
+      else if (k === 'put' || k === 'fall') { item(a); inside(b, c, a); }
+      else if (k === 'swap' || k === 'wobble') item(a);
+      else if (k === 'show' || k === 'hide') assert.ok(op.cast[a] || (op.items || {})[a], k + ' ' + a);
+      else if (k === 'sfx') assert.ok(sounds.includes(a), 'no such sound: ' + a);
+      else assert.ok(['clear', 'flash', 'shake', 'light', 'wait'].includes(k), 'unknown step ' + k);
+    }
+    const who = C.people[C.culprit].name.toLowerCase();
+    for (const s of flat.filter(s => s[0] === 'line')) assert.ok(!s[1].toLowerCase().includes(who) && !s[2].toLowerCase().includes(who), 'the caption gives away the culprit: ' + s[1]);
+    const len = O.timeline(op).length;
+    assert.ok(len >= 15 && len <= 50, 'a short film: ' + Math.round(len) + ' seconds');
+  });
+
   test(C.id + ': ' + 'beat ids and challenge ids are unique', () => {
     const beats = Object.values(C.things).flatMap(t => (t.beats || []).map(b => b.id));
     assert.strictEqual(new Set(beats).size, beats.length);
@@ -146,6 +179,7 @@ function rules(C, spec) {
     for (const id in C.vocab) add('vocab ' + id, C.vocab[id].ex);
     for (const id in C.docs) { const d = C.docs[id]; add('doc ' + id, d.title); (d.lines || []).forEach(l => add('doc ' + id, l)); (d.head || []).forEach(l => add('doc ' + id, l)); (d.rows || []).flat().forEach(l => add('doc ' + id, l)); }
     for (const id in C.lessons) (C.lessons[id].examples || []).forEach(e => add('lesson ' + id, e[0]));
+    if (C.opening) { TT.opening.lines(C.opening).forEach(l => add('opening', l)); add('opening time', C.opening.when[0]); }
     const fromMcq = c => { add(c.id, c.q); add(c.id, c.listen); c.opts.forEach(o => add(c.id, o.t)); };
     for (const c of chs) {
       if (c.type === 'mcq') fromMcq(c);

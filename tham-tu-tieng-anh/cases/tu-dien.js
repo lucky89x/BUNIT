@@ -351,4 +351,12 @@ hmm=hừm… (tiếng ngẫm nghĩ)
 aha=a ha! (tiếng reo khi nghĩ ra)
 can't=không thể (cannot)
 course=(of course = tất nhiên rồi)
+pm=giờ chiều, tối (sau 12 giờ trưa)
+glass=kính, thuỷ tinh; cái cốc thuỷ tinh
+click=tách (tiếng máy ảnh, tiếng khoá cửa)
+clang=choang (tiếng đồ kim loại rơi)
+plop=tõm (tiếng vật rơi xuống nước)
+shadow=cái bóng
+fall=rơi, ngã
+falls=rơi, ngã (fall)
 `);

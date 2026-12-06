@@ -71,6 +71,12 @@ function autoplayer() {
     await walk(pg, place || 'school');
     await pg.waitForSelector('[data-open="' + caseId + '"]', { timeout: 15000 });
     await pg.click('[data-open="' + caseId + '"]');
+    await skipFilm(pg);
+  };
+  // A new case begins with its film; the tests watch it once (section 2b) and skip it everywhere else.
+  const skipFilm = async pg => {
+    await pg.waitForTimeout(150);
+    if (await pg.locator('#opening').count()) await pg.click('#opening-skip');
   };
 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, acceptDownloads: true });
@@ -197,7 +203,22 @@ function autoplayer() {
   assert.strictEqual(await placeState('bakery'), 'locked', 'the bracelet case waits for the first case');
   await snap(page, 'city-school');
   await page.click('[data-open="pencil"]');
+  // ---- 2b. the film before the case: the moment of the crime, the culprit a black figure ----
+  await page.waitForSelector('#opening');
+  assert.match(await page.textContent('#opening .op-tag'), /CẢNH MỞ ĐẦU/);
+  assert.match(await page.textContent('#opening .op-when'), /Monday/);
+  await page.evaluate(() => TT.ui.opening.test.speed(4));
+  await page.waitForFunction(() => { const n = TT.ui.opening.test.now(); return n && n.frame && n.frame.actors.some(a => a.id === 'culprit' && !a.hidden); }, null, { timeout: 20000 });
+  assert.strictEqual(await page.evaluate(() => TT.ui.opening.test.now().reveal), false, 'the culprit is a black figure');
+  await page.waitForTimeout(400);
+  await snap(page, 'opening-pencil');
+  assert.ok((await page.textContent('#opening .op-en')).length > 3, 'a caption in English');
+  await page.waitForSelector('#opening-go', { state: 'visible', timeout: 30000 });
+  await page.evaluate(() => TT.ui.opening.test.speed(1));
+  await page.click('#opening-go');
   await page.waitForSelector('.chapter-card');
+  assert.strictEqual(await page.locator('#opening').count(), 0);
+  assert.strictEqual((await state(page)).flags.opening, true, 'the film is shown once');
   await snap(page, 'pencil-chapter');
   await page.waitForFunction(() => window.__auto);
   assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
@@ -209,6 +230,16 @@ function autoplayer() {
   assert.strictEqual(short.stars, shortTotal * 10, 'every answer right the first time');
   assert.strictEqual(short.clues.length, 4);
   await snap(page, 'pencil-ending');
+  await page.click('#end-truth');                             // the same film again, now with the real culprit
+  await page.waitForSelector('#opening.truth');
+  await page.evaluate(() => TT.ui.opening.test.speed(4));
+  await page.waitForFunction(() => { const n = TT.ui.opening.test.now(); return n && n.frame && n.frame.actors.some(a => a.id === 'culprit' && !a.hidden); }, null, { timeout: 20000 });
+  assert.strictEqual(await page.evaluate(() => TT.ui.opening.test.now().reveal), true);
+  await page.waitForTimeout(400);
+  await snap(page, 'truth-pencil');
+  await page.evaluate(() => TT.ui.opening.test.speed(1));
+  await page.click('#opening-skip');
+  await page.waitForSelector('#end-home');
   await page.click('#end-home');
   await page.waitForSelector('#city-map');
   assert.strictEqual(await page.textContent('#city-earned'), '⭐ ' + short.stars);
@@ -225,8 +256,14 @@ function autoplayer() {
   await page.click('[data-replay="pencil"]');
   assert.match(await page.textContent('#overlay .card'), new RegExp(short.stars + ' ⭐'));
   await page.click('#overlay .card .btn.primary');
+  await skipFilm(page);
   await page.waitForSelector('.chapter-card');
   assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
+  await page.keyboard.press('Escape');                       // the film can be watched again from the menu
+  await page.click('[data-menu="film"]');
+  await page.waitForSelector('#opening');
+  await page.click('#opening-skip');
+  assert.strictEqual(await page.locator('#opening').count(), 0);
   assert.ok((await state(page)).stars > 0, 'the case counts its own stars again');
   assert.strictEqual((await page.evaluate(() => TT.store.profiles()[0])).wallet, short.stars, 'but the purse is paid only above the best score');
   await page.keyboard.press('Escape');
@@ -240,6 +277,12 @@ function autoplayer() {
   step('city: walks along the streets, remembers the place, the short case “The Red Pencil Case” is solved (' + short.stars + ' stars) and opens the big case; a replay does not pay twice');
 
   await page.click('[data-open="trophy"]');
+  await page.waitForSelector('#opening');
+  await page.evaluate(() => TT.ui.opening.test.speed(3));
+  await page.waitForFunction(() => { const n = TT.ui.opening.test.now(); return n && n.frame && n.frame.flash > 0; }, null, { timeout: 30000 });
+  await snap(page, 'opening-trophy');
+  await page.evaluate(() => TT.ui.opening.test.speed(1));
+  await page.click('#opening-skip');
   await page.waitForSelector('.chapter-card');
   await snap(page, 'chapter-card');
 
@@ -578,6 +621,13 @@ function autoplayer() {
   assert.strictEqual(await page.getAttribute('[data-case="bracelet"]', 'data-status'), 'new');
   await snap(page, 'city-bakery');
   await page.click('[data-open="bracelet"]');
+  await page.waitForSelector('#opening');
+  await page.evaluate(() => TT.ui.opening.test.speed(3));
+  await page.waitForFunction(() => { const n = TT.ui.opening.test.now(); return n && n.frame && n.frame.actors.some(a => a.id === 'culprit' && !a.hidden); }, null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  await snap(page, 'opening-bracelet');
+  await page.evaluate(() => TT.ui.opening.test.speed(1));
+  await page.click('#opening-skip');
   await page.waitForSelector('.chapter-card');
   assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
   await snap(page, 'bracelet-living-room');
@@ -592,6 +642,14 @@ function autoplayer() {
   const brTotal = await page.evaluate(() => TT.state.challenges(TT.cases.bracelet).length);
   assert.strictEqual(br.stars, brTotal * 10, 'every answer right the first time');
   assert.strictEqual(br.clues.length, 6);
+  await page.click('#end-truth');                             // the truth: the big shadow was the cat
+  await page.waitForSelector('#opening.truth');
+  await page.evaluate(() => TT.ui.opening.test.speed(3));
+  await page.waitForFunction(() => { const n = TT.ui.opening.test.now(); return n && n.frame && n.frame.actors.some(a => a.id === 'culprit' && !a.hidden); }, null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  await snap(page, 'truth-bracelet');
+  await page.evaluate(() => TT.ui.opening.test.speed(1));
+  await page.click('#opening-skip');
   assert.strictEqual(br.met.muop, true, 'the cat has had its say');
   await snap(page, 'bracelet-ending');
   await page.click('#end-home');                             // the street newspaper comes out before the city

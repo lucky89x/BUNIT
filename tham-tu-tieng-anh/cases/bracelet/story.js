@@ -18,6 +18,33 @@ var TT = globalThis.TT = globalThis.TT || {};
   const write = (id, vi, model, accepted, extra) => ['ch', Object.assign({ id, type: 'write', vi, model, accepted }, extra)];
 
   // ---- opening -------------------------------------------------------------------------------------
+  // The film before the case (js/core/opening.js): Grandma locks her room, and something comes in.
+  // shadow 'big': the culprit is shown only as a long blurry shadow on the floor, in the morning sun.
+  C.opening = {
+    room: 'bedroom', when: ['Sunday, 7:30 am', 'Chủ nhật, 7 giờ 30 sáng'], light: 0.1,
+    cast: {
+      hanh: { x: 6.2, y: 4.4, dir: 'down' },
+      culprit: { x: 12.2, y: 1.25, dir: 'right', hidden: true, shadow: 'big' },
+    },
+    items: { ring: { prop: 'ring', x: 13.75, y: 1.9, w: 0.4, h: 0.25, lift: 0.72 } },
+    steps: [
+      ['line', 'Grandma goes to the bakery. She locks her door.', 'Bà ra tiệm bánh. Bà khoá cửa phòng.'],
+      ['walk', 'hanh', [[4.4, 6], [4.4, 8.5]], 1.6],
+      ['hide', 'hanh'], ['sfx', 'click'],
+      ['line', 'The bracelet is on the table, next to the vase.', 'Chiếc vòng nằm trên bàn, cạnh lọ hoa.'],
+      ['line', 'The window is open…', 'Cửa sổ đang mở…'],
+      ['sfx', 'tense'], ['show', 'culprit'],
+      ['line', 'A big black shadow!', 'Một cái bóng đen thật to!'],
+      ['walk', 'culprit', [[13.5, 1.6]], 1.2],
+      ['wobble', 'ring'], ['sfx', 'plop'], ['hide', 'ring'],
+      ['line', 'Plop! Something falls into the water.', 'Tõm! Có thứ gì đó rơi xuống nước.'],
+      ['walk', 'culprit', [[12.2, 1.25]], 1.6],
+      ['hide', 'culprit'],
+      ['line', 'The bracelet is not on the table now. And the door is locked!', 'Giờ chiếc vòng không còn trên bàn. Mà cửa thì vẫn khoá!'],
+      ['wait', 0.5], ['clear'],
+    ],
+  };
+
   C.intro = [
     nar('Sáng Chủ nhật. Lan mời bạn đến nhà chơi. Nhà Lan ở phố Bạch Đằng, ngay cạnh nhà bạn: tiệm bánh ở phía trước, cả gia đình sống ở phía sau.'),
     say('lan', 'Welcome to my house, detective! This is the living room.', 'Chào mừng cậu đến nhà tớ, thám tử! Đây là phòng khách.'),

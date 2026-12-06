@@ -430,3 +430,23 @@ label.row input { width: 22px; height: 22px; }
 .news-cap { font-size: 13.5px; font-style: italic; color: var(--soft); text-align: center; margin-top: 4px; }
 .news-next { margin-top: 12px; border-top: 2px solid #2b2118; padding-top: 8px; font-size: 16px; font-weight: 700; }
 .news-rows { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- the opening film of a case (js/ui/opening.js) ---- */
+.opening { position: absolute; inset: 0; z-index: 36; background: #06070c; color: #f4ecd8; display: flex; flex-direction: column; user-select: none; }
+.op-top { height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: #000; border-bottom: 1px solid #222; }
+.op-tag { font-weight: 800; letter-spacing: .12em; color: var(--amber2); font-size: 15px; }
+.opening.truth .op-tag { color: #8be0b9; }
+.op-name { flex: 1; color: #b9c0d4; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-stage { position: relative; height: 576px; }
+.op-film { display: block; width: 1280px; height: 576px; }
+.op-when { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; pointer-events: none;
+  animation: op-when 3.2s ease-in-out forwards; text-shadow: 0 3px 14px rgba(0, 0, 0, .9); }
+.op-when b { display: block; font: 700 44px Georgia, serif; color: #fff7e2; letter-spacing: .04em; }
+.op-when span { display: block; font-size: 20px; color: #d8dcea; margin-top: 4px; }
+@keyframes op-when { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.op-note { position: absolute; left: 16px; top: 12px; background: rgba(20, 90, 64, .85); color: #eafff5; padding: 6px 12px; border-radius: 8px; font-size: 15px; }
+.op-cap { height: 100px; display: flex; align-items: center; gap: 20px; padding: 0 28px; background: #000; border-top: 1px solid #222; }
+.op-words { flex: 1; text-align: center; }
+.op-en { font: 600 27px Georgia, serif; color: #fff; min-height: 34px; }
+.op-vi { font-size: 18px; color: #aab3c8; margin-top: 4px; min-height: 22px; }
+.opening .hidden { display: none; }

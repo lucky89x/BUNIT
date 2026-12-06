@@ -18,6 +18,36 @@ var TT = globalThis.TT = globalThis.TT || {};
   const write = (id, vi, model, accepted, extra) => ['ch', Object.assign({ id, type: 'write', vi, model, accepted }, extra)];
 
   // ---- opening -------------------------------------------------------------------------------------
+  // The film before the case (js/core/opening.js): break time, and somebody takes the red pencil case.
+  C.opening = {
+    room: 'class6a', when: ['Monday, 9:15 am', 'Thứ Hai, 9 giờ 15 sáng'], light: 0,
+    cast: {
+      lan: { x: 4.5, y: 5.4, dir: 'up' }, nam: { x: 12, y: 5.5, dir: 'up' },
+      culprit: { x: 16.2, y: 5.6, dir: 'left', hidden: true },
+    },
+    items: { box: { prop: 'redcase', x: 6.2, y: 4.75, w: 0.6, h: 0.3, lift: 0.5 } },
+    steps: [
+      ['sfx', 'chapter'],
+      ['line', 'It is break time!', 'Đến giờ ra chơi rồi!'],
+      ['together',
+        ['walk', 'lan', [[3.5, 6.2], [3.5, 8.5]]],
+        ['walk', 'nam', [[11, 5.6], [4.2, 5.6], [3.5, 6.4], [3.5, 8.5]]]],
+      ['hide', 'lan'], ['hide', 'nam'],
+      ['line', 'The classroom is quiet now.', 'Lớp học vắng tanh.'],
+      ['show', 'culprit'], ['sfx', 'tense'],
+      ['line', 'But somebody is here…', 'Nhưng vẫn còn có người ở đây…'],
+      ['walk', 'culprit', [[8, 5.6], [6.4, 5.5]], 2.8],
+      ['face', 'culprit', 'up'],
+      ['wait', 0.6],
+      ['take', 'culprit', 'box'], ['sfx', 'click'],
+      ['line', 'A red pencil case!', 'Một chiếc hộp bút màu đỏ!'],
+      ['walk', 'culprit', [[4.2, 5.7], [3.5, 6.6], [3.5, 8.5]], 3.2],
+      ['hide', 'culprit'], ['hide', 'box'],
+      ['line', 'Where is it now?', 'Bây giờ nó ở đâu?'],
+      ['wait', 0.5], ['clear'],
+    ],
+  };
+
   C.intro = [
     nar('Sáng thứ Hai, tuần đầu tiên ở trường THCS Sao Mai. Bạn vừa vào Câu lạc bộ Thám tử. Sắp đến giờ ra chơi thì cô Mai gọi bạn.'),
     nar('Mẹo: bấm vào bất kỳ từ tiếng Anh nào để xem nghĩa. Bấm “Dịch” để xem nghĩa cả câu, bấm 🔊 để nghe lại.'),

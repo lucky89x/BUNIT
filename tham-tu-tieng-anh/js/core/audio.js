@@ -76,6 +76,14 @@ var TT = globalThis.TT = globalThis.TT || {};
     door: [[300, 0, 0.06], [240, 0.06, 0.08]],
     star: [[988, 0, 0.07], [1319, 0.07, 0.12]],
     chapter: [[392, 0, 0.14], [523, 0.14, 0.14], [659, 0.28, 0.14], [784, 0.42, 0.3]],
+    // for the opening films
+    snap: [[1800, 0, 0.03], [900, 0.03, 0.05]],                       // a camera
+    clang: [[1240, 0, 0.05], [930, 0.04, 0.12], [620, 0.12, 0.3]],     // metal on the floor
+    thud: [[110, 0, 0.1], [80, 0.08, 0.16]],
+    plop: [[700, 0, 0.04], [420, 0.04, 0.1]],                         // into water
+    creak: [[180, 0, 0.12], [210, 0.12, 0.12], [170, 0.24, 0.18]],    // a door or a window
+    steps: [[160, 0, 0.05], [150, 0.22, 0.05], [160, 0.44, 0.05]],
+    tense: [[220, 0, 0.3], [208, 0.3, 0.3], [196, 0.6, 0.5]],
   };
   function sfx(name) {
     if (muted || !SOUNDS[name]) return;
@@ -196,7 +204,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
 
   TT.audio = {
-    speak, hush, sexOf, castVoices, voiceSettings, sfx, step, tune: tuneInfo, startMusic, stopMusic, wantsMusic,
+    speak, hush, sexOf, castVoices, voiceSettings, sfx, sounds: () => Object.keys(SOUNDS), step, tune: tuneInfo, startMusic, stopMusic, wantsMusic,
     setMusic(on) { musicOn = !!on; if (wantsMusic()) startMusic(); else stopMusic(); },
     music: () => musicOn,
     playing: () => !!timer,

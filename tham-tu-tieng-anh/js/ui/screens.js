@@ -105,6 +105,7 @@ TT.ui = TT.ui || {};
           ? el('div', { class: 'chips' }, weak.map(id => el('span', { class: 'chip word' }, el('b', {}, C.vocab[id].en), ' — ' + C.vocab[id].vi)))
           : el('p', {}, 'Tuyệt vời! Bạn không trả lời sai từ nào.'))),
       el('div', { class: 'title-actions' },
+        go.truth ? el('button', { class: 'btn big', id: 'end-truth', onclick: go.truth }, '🎬 Xem sự thật') : null,
         el('button', { class: 'btn big', onclick: go.notebook }, '📓 Xem sổ tay'),
         el('button', { class: 'btn big', onclick: go.save }, '⬇ Xuất tệp lưu'),
         el('button', { class: 'btn big', onclick: async () => { if (await ui.confirm('Chơi lại từ đầu?', 'Bạn sẽ điều tra lại vụ án này để đạt danh hiệu cao hơn. Kết quả hiện tại sẽ bị thay thế. Sao trong ví không mất; bạn chỉ được thêm sao khi vượt số sao cao nhất cũ.', 'Chơi lại', 'Thôi')) go.replay(); } }, '↺ Chơi lại'),

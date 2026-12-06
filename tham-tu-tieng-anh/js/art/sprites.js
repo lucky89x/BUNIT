@@ -751,6 +751,28 @@ TT.art = TT.art || {};
     },
   });
 
+  // Small things carried in the opening films (js/ui/opening.js).
+  Object.assign(PROPS, {
+    redcase(c, x, y, w, h) {
+      const cx = x + w / 2, cy = y + h / 2;
+      ell(c, cx, cy + 7, w * 0.5, 4, 'rgba(25,18,10,.22)');
+      rr(c, cx - 17, cy - 7, 34, 14, 6, grad(c, cy - 7, cy + 7, ['#e8504a', '#b92f2c']), '#6e1916', 1.5);
+      line(c, [cx - 13, cy - 1, cx + 13, cy - 1], 'rgba(255,255,255,.35)', 1.4);
+    },
+    goldcup(c, x, y, w, h) { silverCup(c, x + w / 2, y + h / 2 - 4, 1.35, '#e6b422'); },
+    goldcupbroken(c, x, y, w, h) {
+      const cx = x + w / 2, cy = y + h / 2;
+      c.save(); c.translate(cx, cy); c.rotate(1.35); silverCup(c, 0, -2, 1.35, '#e6b422'); c.restore();
+      c.save(); c.translate(cx + 20, cy + 8); c.rotate(-0.5); c.beginPath(); c.arc(0, 0, 5, 0.3, 3.4); c.strokeStyle = '#a77d12'; c.lineWidth = 2.4; c.stroke(); c.restore();
+      for (const [dx, dy] of [[-16, 9], [14, -6], [24, 2]]) poly(c, [cx + dx, cy + dy, cx + dx + 4, cy + dy - 2, cx + dx + 2, cy + dy + 3], '#f2cf5a');
+    },
+    ring(c, x, y, w, h) {
+      const cx = x + w / 2, cy = y + h / 2;
+      c.beginPath(); c.ellipse(cx, cy, 10, 5.5, 0, 0, Math.PI * 2); c.strokeStyle = '#2f9b7c'; c.lineWidth = 4; c.stroke();
+      c.beginPath(); c.ellipse(cx, cy - 1, 9, 4.5, 0, 3.6, 5.4); c.strokeStyle = 'rgba(220,255,240,.8)'; c.lineWidth = 1.5; c.stroke();
+    },
+  });
+
   PROPS.phototable = PROPS.table;                           // the trophy room's table, with team photos in a picture
 
   // Furniture is drawn once into its own small picture and reused every frame.

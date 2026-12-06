@@ -210,11 +210,12 @@ var TT = globalThis.TT = globalThis.TT || {};
       ui.layer().className = 'dim';
       ui.layer().appendChild(el('div', { class: 'card menu' }, el('h2', {}, '☰ Tạm dừng'),
         el('p', { class: 'muted' }, 'Tiến độ của bạn đã được lưu tự động. Bạn có thể tắt game bất cứ lúc nào.'),
-        item('resume', '▸ Chơi tiếp', 'primary'), item('notebook', '📓 Sổ tay thám tử'), item('settings', '⚙ Cài đặt'),
+        item('resume', '▸ Chơi tiếp', 'primary'), item('notebook', '📓 Sổ tay thám tử'), C.opening ? item('film', '🎬 Xem lại cảnh mở đầu') : null, item('settings', '⚙ Cài đặt'),
         item('export', '⬇ Xuất tệp lưu'), item('exit', '🏙 Về thành phố')));
       const off = ui.onKey(e => { if (e.key === 'Escape') end('resume'); });
     });
     if (pick === 'settings') { await ui.screens.settings(); hud(); }
+    if (pick === 'film') await ui.opening.play(C, { go: 'Chơi tiếp ▸' });
     busy = false;
     if (pick === 'notebook') notebook();
     else if (pick === 'export') exportSave();
@@ -277,6 +278,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         showCity(profile);
       },
       notebook: () => ui.notebook.open('words'),
+      truth: ended.opening ? () => ui.opening.play(ended, { reveal: true, go: 'Xong ▸' }) : null,
       save: exportSave,
       replay: () => { store.putCase(profile.id, C.id, st.newCase(C)); openCase(C.id); },
     });
@@ -295,7 +297,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     const steps = S.cur && stepsOf(S.cur);
     if (steps) return runSeq(S.cur.thing, S.cur.beat, steps, Math.min(S.cur.i, steps.length));
     S.cur = null;
-    if (!S.flags.intro) { await chapterCard(); return runSeq('@intro', '@intro', C.intro, 0); }
+    if (!S.flags.intro) {
+      // A new case begins with its film: the moment of the crime, the culprit a black figure. Once only.
+      if (C.opening && !S.flags.opening) { S.flags.opening = true; save(); await ui.opening.play(C); }
+      await chapterCard();
+      return runSeq('@intro', '@intro', C.intro, 0);
+    }
     busy = false;
     await afterSeq();
   }

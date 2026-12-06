@@ -19,6 +19,39 @@ var TT = globalThis.TT = globalThis.TT || {};
   const write = (id, vi, model, accepted, extra) => ['ch', Object.assign({ id, type: 'write', vi, model, accepted }, extra)];
 
   // ---- opening -------------------------------------------------------------------------------------
+  // The film before the case (js/core/opening.js): Thursday afternoon in the empty trophy room.
+  C.opening = {
+    room: 'trophy', when: ['Thursday, 4:45 pm', 'Thứ Năm, 4 giờ 45 chiều'], light: 0.28,
+    cast: { culprit: { x: 10.5, y: 8.4, dir: 'up', hidden: true } },
+    items: { cup: { prop: 'goldcup', x: 10, y: 1.75, w: 0.7, h: 0.5, lift: 0.55 } },
+    steps: [
+      ['line', 'The school is quiet. Tomorrow is Sports Day.', 'Trường đã vắng. Ngày mai là Ngày hội thể thao.'],
+      ['sfx', 'creak'], ['show', 'culprit'], ['sfx', 'tense'],
+      ['line', 'Somebody comes into the trophy room.', 'Có ai đó bước vào phòng truyền thống.'],
+      ['walk', 'culprit', [[10.5, 5.8], [10, 2.7]]],
+      ['face', 'culprit', 'up'], ['sfx', 'creak'],
+      ['line', 'The glass cabinet is not locked!', 'Tủ kính không khoá!'],
+      ['take', 'culprit', 'cup'],
+      ['walk', 'culprit', [[8, 3.8], [6.4, 4.5]]],
+      ['face', 'culprit', 'left'],
+      ['put', 'cup', 4.9, 4.4],
+      ['wait', 0.5],
+      ['sfx', 'snap'], ['flash'],
+      ['line', 'Click! A photo of the gold trophy.', 'Tách! Một bức ảnh chụp chiếc cúp vàng.'],
+      ['take', 'culprit', 'cup'],
+      ['walk', 'culprit', [[9, 3.6], [11, 3.1]]],
+      ['fall', 'cup', 11.6, 3.05], ['sfx', 'clang'], ['shake', 0.5],
+      ['swap', 'cup', 'goldcupbroken'],
+      ['line', 'CLANG! The trophy is on the floor. The handle is broken!', 'Choang! Chiếc cúp rơi xuống sàn. Quai cúp bị gãy!'],
+      ['face', 'culprit', 'down'], ['wait', 0.8],
+      ['take', 'culprit', 'cup'],
+      ['walk', 'culprit', [[12.3, 6.4], [11, 7.6], [10.5, 8.5]], 3.4],
+      ['hide', 'culprit'], ['hide', 'cup'],
+      ['line', 'The cabinet is empty now. Who is it?', 'Tủ kính giờ trống trơn. Đó là ai?'],
+      ['wait', 0.5], ['clear'],
+    ],
+  };
+
   C.intro = [
     nar('Chiều thứ Năm ở trường THCS Sao Mai. Ngày mai là Ngày hội thể thao. Bạn là thành viên Câu lạc bộ Thám tử, và cô Mai vừa gọi bạn lên lớp 6A.'),
     nar('Mẹo: bấm vào bất kỳ từ tiếng Anh nào để xem nghĩa. Bấm “Dịch” để xem nghĩa cả câu, bấm 🔊 để nghe đọc.'),

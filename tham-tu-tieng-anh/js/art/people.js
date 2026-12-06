@@ -16,6 +16,7 @@ TT.art = TT.art || {};
   // (x, y) is the point between the feet. walk > 0 animates the walk; time (ms) drives breathing and blinking.
   A.char = function (c, look, x, y, dir, walk, time) {
     const [fx, fy] = FACING[dir] || FACING.down;
+    if (look.animal === 'cat') return cat(c, look, x, y, fx, fy, walk, time);
     const s = look.adult ? 1.14 : look.tall ? 1.04 : 0.94;
     const back = fy < 0, side = fy === 0;
     const t = side ? 1 : fx ? 0.55 : 0;                    // how far the body is turned to the side
@@ -154,6 +155,30 @@ TT.art = TT.art || {};
     if (look.hat) hat(c, look, hx, hy, R, t, back);
     c.restore();
   };
+
+  // A cat that walks: seen from the side (or from behind / the front, smaller turns), tail up.
+  function cat(c, look, x, y, fx, fy, walk, time) {
+    const fur = look.fur || '#e8973a', dark = shade(fur, -0.25), light = '#fff7ea';
+    const sw = walk ? Math.sin(walk * 1.4) : 0, bob = walk ? Math.abs(Math.cos(walk * 1.4)) * 1.5 : Math.sin(time / 700) * 0.5;
+    c.save(); c.translate(x, y); c.scale(fx < 0 ? -1 : 1, 1);
+    ell(c, 0, 0, 20, 5, 'rgba(25,18,10,.24)');
+    if (fx === 0) {                               // seen from the front or the back: a round shape
+      ell(c, 0, -12 - bob, 12, 11, fur, INK, 1.4);
+      circle(c, 0, -26 - bob, 9.5, fur, INK, 1.4);
+      poly(c, [-8, -31 - bob, -6, -39 - bob, -2, -33 - bob], fur, INK, 1.2); poly(c, [8, -31 - bob, 6, -39 - bob, 2, -33 - bob], fur, INK, 1.2);
+      if (fy > 0) { circle(c, -3.5, -27 - bob, 1.4, '#2a2a2a'); circle(c, 3.5, -27 - bob, 1.4, '#2a2a2a'); ell(c, 0, -23 - bob, 2, 1.3, '#f08aa8'); ell(c, 0, -14 - bob, 6, 6, light); }
+      else line(c, [6, -10, 14, -24 - bob, 10, -32 - bob], dark, 4.5);
+    } else {                                      // from the side, facing right
+      line(c, [-14, -14 - bob, -22, -26 - bob + sw * 2, -18, -34 - bob], dark, 4.8);
+      for (const [lx, k] of [[-9, 1], [-5, -1], [7, -1], [11, 1]]) line(c, [lx, -9 - bob, lx + k * sw * 4, -1], k > 0 ? fur : dark, 4.2);
+      ell(c, 0, -14 - bob, 16, 8.5, fur, INK, 1.4);
+      for (const sx of [-8, -2, 4]) line(c, [sx, -21 - bob, sx + 2, -15 - bob], dark, 2);
+      circle(c, 15, -22 - bob, 8.5, fur, INK, 1.4);
+      poly(c, [10, -27 - bob, 11, -35 - bob, 15, -29 - bob], fur, INK, 1.2); poly(c, [17, -29 - bob, 21, -35 - bob, 21, -26 - bob], fur, INK, 1.2);
+      circle(c, 18.5, -23 - bob, 1.4, '#2a2a2a'); ell(c, 22.8, -20 - bob, 1.6, 1.1, '#f08aa8'); ell(c, 14, -17 - bob, 5, 3.5, light);
+    }
+    c.restore();
+  }
 
   function pony(c, x, y, hair, dark, behind) {
     c.beginPath(); c.moveTo(x - 4.5, y); c.quadraticCurveTo(x - 10, y + 15, x - 3.5, y + 29); c.quadraticCurveTo(x + 2, y + 33, x + 4, y + 27); c.quadraticCurveTo(x + 9, y + 14, x + 4.5, y); c.closePath();
