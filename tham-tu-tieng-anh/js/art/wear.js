@@ -66,7 +66,7 @@ TT.art = TT.art || {};
   function pic(file) {
     if (typeof Image === 'undefined') return null;
     let p = pics[file];
-    if (!p) { p = pics[file] = { img: new Image(), ok: false }; p.img.onload = () => { p.ok = true; }; p.img.src = file; }
+    if (!p) { p = pics[file] = { img: new Image(), ok: false, bad: false }; p.img.onload = () => { p.ok = true; }; p.img.onerror = () => { p.bad = true; }; p.img.src = file; }
     return p.ok ? p.img : null;
   }
   const who = look => (TT.pics && TT.pics.idOf(look)) || (look && look.sex === 'f' ? 'girl' : 'boy');
@@ -75,10 +75,10 @@ TT.art = TT.art || {};
     return m ? { w: m.w, h: m.h, cell: m.cells[row * 3 + col] } : { w: 116, h: 216, cell: [5, 58, 152] };
   };
   // A T-shirt colour over the shirt of the picture: the shirt alone (in grey), times the colour.
-  let tintCanvas = null;
+  const tintCanvases = {};                                  // one per size: the map and the shop draw different sizes
   function tinted(mask, color, sx, sy, sw, sh) {
-    if (!tintCanvas) tintCanvas = document.createElement('canvas');
-    const t = tintCanvas;
+    const key = Math.ceil(sw) + 'x' + Math.ceil(sh);
+    const t = tintCanvases[key] || (tintCanvases[key] = document.createElement('canvas'));
     if (t.width !== Math.ceil(sw) || t.height !== Math.ceil(sh)) { t.width = Math.ceil(sw); t.height = Math.ceil(sh); }
     const g = t.getContext('2d');
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, t.width, t.height);
@@ -169,7 +169,7 @@ TT.art = TT.art || {};
     for (const slot in W.now) { const a = art(W.now[slot].id); if (a) pic(a.file); }
     if (W.now.shirt && p) pic('hinh-anh/nhan-vat/' + (p.avatar === 'girl' ? 'girl' : 'boy') + '-ao.png');
   }
-  const W = TT.wear = { plan, pedals, knee, draw, set, now: {}, picture: file => pic(file) };
+  const W = TT.wear = { plan, pedals, knee, draw, set, now: {}, picture: file => pic(file), missing: file => !!(pics[file] && pics[file].bad) };
   const A = TT.art;
   if (A.char) {
     const before = A.char;

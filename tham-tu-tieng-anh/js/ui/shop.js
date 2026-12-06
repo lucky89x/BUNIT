@@ -19,10 +19,13 @@ TT.ui = TT.ui || {};
       c.lineTo(82, 40); c.lineTo(82, 84); c.lineTo(38, 84); c.lineTo(38, 40); c.lineTo(32, 46); c.lineTo(20, 34); c.closePath(); c.fill(); c.stroke();
       return cv;
     }
-    const a = TT.wearArt[id], row = it.slot === 'back' ? 3 : it.slot === 'ride' ? 1 : 1;
+    const a = TT.wearArt && TT.wearArt[id];
+    if (!a) return cv;
+    const row = it.slot === 'back' ? 3 : it.slot === 'ride' ? 1 : 1;
+    let tries = 0;
     const paint = () => {
       const img = TT.wear.picture(a.file);
-      if (!img) return setTimeout(paint, 80);
+      if (!img) { if (!TT.wear.missing(a.file) && ++tries < 60 && cv.isConnected !== false) setTimeout(paint, 80); return; }
       const c = cv.getContext('2d');
       // the part of the picture that is not empty, fitted into the small picture
       const box = it.slot === 'ride' ? [20, 40, 260, 170] : it.slot === 'hat' ? [60, 0, 180, 140] : it.slot === 'face' ? [70, 40, 160, 80]
