@@ -79,6 +79,7 @@ Thầy cô muốn thêm một cách viết đúng khác: mở `cases/case1/story
 - Nội dung vụ án nằm trong hai tệp văn bản, sửa được bằng Notepad:
   - `cases/case1/data.js`: phòng, nhân vật, manh mối, tài liệu, từ vựng, bài học, từ điển.
   - `cases/case1/story.js`: lời thoại, thử thách, mục tiêu từng chương.
+- Muốn thay hình nhân vật, đồ vật bằng ảnh tự vẽ (ví dụ vẽ bằng ChatGPT): xem `hinh-anh/HUONG-DAN-VE.md`.
 - Sau khi sửa nội dung, nếu máy có cài Node.js thì chạy `npm test` trong thư mục game để kiểm tra (ví dụ: từ tiếng Anh nào chưa có nghĩa, thử thách nào thiếu lời giải thích). Chạy `node tools/wordlist.js` để tạo lại danh sách từ vựng.
 
 ## 8. Gặp sự cố

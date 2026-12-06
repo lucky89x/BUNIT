@@ -157,6 +157,26 @@ function autoplayer() {
   await page.click('[data-ch="zz_listen"] [data-next]');
   await page.evaluate(() => { TT.audio.canSpeak = window.__canSpeak; });
   step('listening questions show their sentence when the sound is off, or when asked');
+
+  // A picture sheet listed for Ms. Mai replaces her drawn figure and her close-up portrait.
+  await page.evaluate(() => TT.game.test.warp('class6a', 3, 7));      // far away: she faces the front
+  await page.evaluate(() => {
+    const sheet = document.createElement('canvas'); sheet.width = 180; sheet.height = 500;   // 3 x 5 cells of 60 x 100
+    const g = sheet.getContext('2d');
+    for (let r = 0; r < 5; r++) for (let col = 0; col < 3; col++) { g.fillStyle = r === 0 && col === 0 ? '#ff00ff' : '#00ff00'; g.fillRect(col * 60 + 10, r * 100 + 5, 40, 95); }
+    const face = document.createElement('canvas'); face.width = 500; face.height = 100;
+    face.getContext('2d').fillRect(0, 0, 500, 100);
+    TT.pics.list({ people: { mai: { file: sheet.toDataURL(), rows: 5, height: 104 } }, portraits: { mai: face.toDataURL() } });
+  });
+  await page.waitForFunction(() => TT.pics.has('people', 'mai') && TT.pics.has('portraits', 'mai'));
+  await page.waitForTimeout(100);
+  const px = await page.evaluate(m => Array.from(document.getElementById('world').getContext('2d').getImageData(Math.round(m.x * 64), Math.round(m.y * 64 - 50), 1, 1).data), mai);
+  assert.deepStrictEqual(px.slice(0, 3), [255, 0, 255], 'Ms. Mai is drawn from the front-standing cell of her sheet');
+  const face = await page.evaluate(() => TT.art.portrait(TT.cases.case1.people.mai.look, 'surprised'));
+  assert.match(face, /<image href="data:image\/png/);
+  assert.match(face, /viewBox="300 0 100 100"/, 'the fourth face (surprised) is shown');
+  await page.evaluate(() => { TT.pics.forget('people', 'mai'); TT.pics.forget('portraits', 'mai'); });
+  step('a picture sheet listed for a person replaces the drawn figure and the portrait');
   await page.evaluate(() => { const s = TT.cases.case1.start; TT.game.test.warp(s.room, s.x, s.y); });
   await page.keyboard.down('ArrowLeft');
   await page.waitForFunction(() => TT.game.test.pos().x <= 3.6);
