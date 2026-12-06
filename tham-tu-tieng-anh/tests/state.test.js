@@ -219,3 +219,15 @@ test('repair keeps how many wrong answers were given on the challenge in progres
   S.cur.wrong = 99;
   assert.strictEqual(st.repair(JSON.parse(JSON.stringify(S)), C).cur.wrong, 3);
 });
+
+test('notes with a time in them are gathered for putting the timeline in order', () => {
+  const C = require('./load')('cases/case1/data.js', 'cases/case1/story.js').cases.case1;
+  const S = st.newCase(C);
+  S.stmts.push('long_430', 'lan_art');
+  S.clues.push('receipt', 'glue');
+  const notes = st.timedNotes(S, C);
+  assert.deepStrictEqual(notes.map(n => n.id), ['long_430', 'receipt'], 'only notes that say when');
+  assert.strictEqual(notes[0].who, 'Mr. Long');
+  assert.match(notes[1].en, /4:55/);
+  assert.ok(notes[1].vi);
+});

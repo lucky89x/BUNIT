@@ -75,12 +75,81 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { x: (dx / len) * step, y: (dy / len) * step };
   }
 
+  // ---- walking to a clicked place ----------------------------------------------------------------
+  // The floor as a grid of small steps; a way between two of them that keeps clear of furniture.
+  const GRID = 0.25;
+  const clear = (rects, a, b) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.08));
+    for (let k = 0; k <= n; k++) if (blocked(rects, a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)) return false;
+    return true;
+  };
+  // to: the clicked point. thing ({x, y, w, h}): stop as soon as it is within reach. Returns the points to
+  // walk through (empty when already there), or null when there is no way.
+  function findPath(rects, from, to, thing) {
+    const W = Math.round((COLS - 1) / GRID), H = Math.round((ROWS - 1) / GRID);
+    const px = i => 1 + i * GRID, py = j => 1 + j * GRID;
+    const free = new Uint8Array(W * H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) free[j * W + i] = blocked(rects, px(i), py(j)) ? 0 : 1;
+    const near = (p, ok) => {       // the free cell nearest to p that satisfies ok
+      let best = -1, bd = Infinity;
+      for (let k = 0; k < W * H; k++) {
+        if (!free[k] || !ok(k)) continue;
+        const d = Math.hypot(px(k % W) - p.x, py((k / W) | 0) - p.y);
+        if (d < bd) { bd = d; best = k; }
+      }
+      return { k: best, d: bd };
+    };
+    const reach = thing ? (x, y) => nearest([{ id: 1, x: thing.x, y: thing.y, w: thing.w, h: thing.h }], x, y) === 1 : null;
+    if (reach && reach(from.x, from.y)) return [];
+    const start = near(from, k => clear(rects, from, { x: px(k % W), y: py((k / W) | 0) }));
+    if (start.k < 0 || start.d > 0.6) return null;
+    let goal;
+    if (reach) goal = k => Math.hypot(Math.max(thing.x - thing.w / 2 - px(k % W), 0, px(k % W) - thing.x - thing.w / 2), Math.max(thing.y - thing.h / 2 - py((k / W) | 0), 0, py((k / W) | 0) - thing.y - thing.h / 2)) < REACH * 0.7;
+    else { const g = near(to, () => true); if (g.k < 0 || g.d > 1.2) return null; goal = k => k === g.k; }
+    // Dijkstra over the grid, eight ways, never cutting a corner of furniture.
+    const dist = new Float64Array(W * H).fill(Infinity), prev = new Int32Array(W * H).fill(-1), heap = [];
+    const push = (k, d) => { heap.push([d, k]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    dist[start.k] = 0; push(start.k, 0);
+    let end = -1;
+    while (heap.length) {
+      const [d, k] = pop();
+      if (d > dist[k]) continue;
+      if (goal(k)) { end = k; break; }
+      const i = k % W, j = (k / W) | 0;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const ni = i + di, nj = j + dj;
+        if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+        const n = nj * W + ni;
+        if (!free[n] || (di && dj && (!free[j * W + ni] || !free[nj * W + i]))) continue;
+        const nd = d + (di && dj ? Math.SQRT2 : 1);
+        if (nd < dist[n]) { dist[n] = nd; prev[n] = k; push(n, nd); }
+      }
+    }
+    if (end < 0) return null;
+    const cells = [];
+    for (let k = end; k >= 0; k = prev[k]) cells.unshift({ x: px(k % W), y: py((k / W) | 0) });
+    if (!reach && !blocked(rects, to.x, to.y) && clear(rects, cells[cells.length - 1], to)) cells.push({ x: to.x, y: to.y });
+    // Straighten the way: go directly to the farthest point that can be seen.
+    const out = [];
+    let at = from, i = 0;
+    while (i < cells.length) {
+      let j = cells.length - 1;
+      while (j > i && !clear(rects, at, cells[j])) j--;
+      out.push(cells[j]); at = cells[j]; i = j + 1;
+    }
+    return out;
+  }
+
   // ---- the live world (browser only) --------------------------------------------------------------
   function create(canvas, C, hooks) {
     const ctx = canvas.getContext('2d');
     const art = TT.art;
     let roomId = null, room = null, things = [], rects = [], list = [], bg = null;
     const me = { x: 0, y: 0, dir: 'down', moving: false, look: null, walk: 0, feet: 0 };
+    // A walk to a clicked place: {pts, id (a thing to use on arrival), door, push (seconds left pushing into it), stuck}.
+    let route = null, arrived = null;
 
     function refresh() {
       things = Object.keys(C.things).filter(id => C.things[id].room === roomId && hooks.visible(C.things[id]))
@@ -104,6 +173,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     function enter(id, x, y, dir) {
       roomId = id; room = C.rooms[id];
       me.x = x; me.y = y; if (dir) me.dir = dir;
+      route = null; arrived = null;
       for (const d of room.doors) d.name = d.label || C.rooms[d.to].name;
       refresh(); paintBackground();
     }
@@ -122,17 +192,52 @@ var TT = globalThis.TT = globalThis.TT || {};
     }
 
     // input: {dx, dy} each -1, 0 or 1. Returns a door when the player walks through one.
+    // The door whose opening is at a clicked point on the wall (in tiles), with the place just inside it.
+    function doorNear(x, y) {
+      for (const d of room.doors) {
+        if (Math.abs(x - (d.x + 0.5)) > 0.9 || Math.abs(y - (d.y + 0.5)) > 0.9) continue;
+        const ux = d.x === 0 ? -1 : d.x === COLS - 1 ? 1 : 0, uy = d.y === 0 ? -1 : d.y === ROWS - 1 ? 1 : 0;
+        return { d, ux, uy, x: ux ? (ux < 0 ? 1.4 : COLS - 1.4) : d.x + 0.5, y: uy ? (uy < 0 ? 1.4 : ROWS - 1.4) : d.y + 0.5 };
+      }
+      return null;
+    }
+    // Walks to a clicked point; id: the thing clicked, used on arrival. False when there is no way there.
+    function walkTo(x, y, id) {
+      const door = id ? null : doorNear(x, y);
+      const t = id ? list.find(o => o.id === id) : null;
+      const pts = findPath(rects, me, door || { x, y }, t);
+      if (!pts) { route = null; return false; }
+      route = { pts, id: id || null, door, push: 0.5, stuck: 0, goal: door || (t ? { x: t.x, y: t.y + t.h / 2 } : { x, y }) };
+      return true;
+    }
+    // The way the detective goes by itself this moment, or null when it is not walking anywhere.
+    function steer(dt) {
+      while (route.pts.length && Math.hypot(route.pts[0].x - me.x, route.pts[0].y - me.y) < 0.05) route.pts.shift();
+      const p = route.pts[0];
+      if (p) return { dx: p.x - me.x, dy: p.y - me.y, len: Math.hypot(p.x - me.x, p.y - me.y) };
+      if (route.door && (route.push -= dt) > 0) return { dx: route.door.ux, dy: route.door.uy, len: 1 };
+      if (route.id) arrived = route.id;
+      route = null;
+      return null;
+    }
+
+    // input: {dx, dy} each -1, 0 or 1; hold: the detective must stand still (a conversation is open).
+    // Returns a door when the player walks through one.
     function update(dt, input) {
-      let { dx, dy } = input;
+      let { dx, dy } = input, len = Infinity;
+      if (input.hold || dx || dy) route = null;            // the keys take over from a click
+      else if (route) { const s = steer(dt); if (s) { dx = s.dx; dy = s.dy; len = s.len; } }
       me.moving = !!(dx || dy);
       if (!me.moving) return null;
-      face(dirOf(dx, dy), dt);
+      face(dirOf(Math.abs(dx) < 0.2 * Math.abs(dy) ? 0 : dx, Math.abs(dy) < 0.2 * Math.abs(dx) ? 0 : dy), dt);
       const door = doorAt(room, me.x, me.y, dx, dy);
       if (door) return door;
-      const v = moveVec(dx, dy, SPEED * Math.min(dt, 0.05));
+      const v = moveVec(dx, dy, Math.min(SPEED * Math.min(dt, 0.05), len));
+      const was = { x: me.x, y: me.y };
       const nx = me.x + v.x, ny = me.y + v.y;
       if (!blocked(rects, nx, me.y)) me.x = nx;
       if (!blocked(rects, me.x, ny)) me.y = ny;
+      if (route && Math.hypot(me.x - was.x, me.y - was.y) < 1e-4 && (route.stuck += dt) > 0.4) route = null;
       const before = me.walk;
       me.walk += dt * 9;
       me.feet += footfalls(before, me.walk);
@@ -168,6 +273,11 @@ var TT = globalThis.TT = globalThis.TT || {};
       items.sort((a, b) => a.y - b.y);
       for (const it of items) it.draw();
       art.doors(ctx, room, TILE, time);
+      if (route && !route.id) {      // where the detective is walking to
+        const g = route.goal, r = 9 + 3 * Math.sin(time / 120);
+        ctx.save(); ctx.strokeStyle = 'rgba(255, 214, 92, .9)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(g.x * TILE, g.y * TILE, r * 1.6, r * 0.8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
       if (near) {
         const t = things.find(x => x.id === near);
         const top = t.npc ? t.y * TILE - 128 : t.flat ? (t.y + t.h / 2) * TILE + 58 : t.spot ? t.y * TILE - 50 : (t.y - t.h / 2) * TILE - riseOf(t) - 52;
@@ -184,6 +294,9 @@ var TT = globalThis.TT = globalThis.TT || {};
       pos: () => ({ room: roomId, x: me.x, y: me.y, dir: me.dir }),
       // Feet that landed since the last call, for the sound of footsteps.
       takeSteps() { const n = me.feet; me.feet = 0; return n; },
+      walkTo, walking: () => !!route,
+      // The thing the detective has just walked up to after a click, once.
+      takeArrival() { const id = arrived; arrived = null; return id; },
       setLook(look) { me.look = look; },
       face(dir) { me.dir = dir; },
     };
@@ -192,5 +305,5 @@ var TT = globalThis.TT = globalThis.TT || {};
   // How many feet land between two moments of a stride: one each half turn, when the picture changes feet.
   const footfalls = (from, to) => Math.max(0, Math.floor(to / Math.PI) - Math.floor(from / Math.PI));
 
-  TT.world = { TILE, COLS, ROWS, REACH, footfalls, targets, solids, blocked, nearest, doorAt, thingAt, dirOf, moveVec, create };
+  TT.world = { TILE, COLS, ROWS, REACH, footfalls, findPath, targets, solids, blocked, nearest, doorAt, thingAt, dirOf, moveVec, create };
 })();

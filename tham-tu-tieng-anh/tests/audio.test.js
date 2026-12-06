@@ -42,3 +42,34 @@ test('music never starts in a place without sound (no AudioContext): nothing bre
   assert.doesNotThrow(() => TT.audio.step());
   TT.audio.stopMusic();
 });
+
+test('voices are told apart as a man or a woman by their names', () => {
+  const sex = TT.audio.sexOf;
+  assert.strictEqual(sex({ name: 'Microsoft David - English (United States)' }), 'm');
+  assert.strictEqual(sex({ name: 'Microsoft Zira - English (United States)' }), 'f');
+  assert.strictEqual(sex({ name: 'Google UK English Female' }), 'f');
+  assert.strictEqual(sex({ name: 'Google UK English Male' }), 'm');
+  assert.strictEqual(sex({ name: 'Microsoft Hazel - English (Great Britain)' }), 'f');
+  assert.strictEqual(sex({ name: 'Microsoft George - English (United Kingdom)' }), 'm');
+  assert.strictEqual(sex({ name: 'Samantha' }), 'f');
+  assert.strictEqual(sex({ name: 'Daniel' }), 'm');
+  assert.strictEqual(sex({ name: 'Google US English' }), null, 'unknown');
+});
+
+test('a man and a woman get different voices; with one voice only, the pitch tells them apart', () => {
+  const both = TT.audio.castVoices([
+    { lang: 'en-US', name: 'Microsoft Zira - English (United States)' },
+    { lang: 'en-US', name: 'Microsoft David - English (United States)' },
+    { lang: 'vi-VN', name: 'Microsoft An' },
+  ]);
+  assert.strictEqual(both.m.name, 'Microsoft David - English (United States)');
+  assert.strictEqual(both.f.name, 'Microsoft Zira - English (United States)');
+  const one = TT.audio.castVoices([{ lang: 'en-GB', name: 'Google UK English Female' }]);
+  assert.strictEqual(one.f.name, 'Google UK English Female');
+  assert.strictEqual(one.m, null, 'no man’s voice on this computer');
+  const man = TT.audio.voiceSettings(one, { sex: 'm' }), woman = TT.audio.voiceSettings(one, { sex: 'f' });
+  assert.ok(man.pitch < woman.pitch, 'the man speaks lower');
+  const kid = TT.audio.voiceSettings(both, { sex: 'm', kid: true }), adult = TT.audio.voiceSettings(both, { sex: 'm' });
+  assert.strictEqual(kid.voice.name, adult.voice.name);
+  assert.ok(kid.pitch > adult.pitch, 'a student sounds younger');
+});

@@ -92,3 +92,16 @@ test('diagnose: a misspelt word with an apostrophe stays one word and is shown a
   assert.match(d.hint, /thứ 6/);
   assert.match(d.hint, /“o'clocx”/);
 });
+
+test('the words that differ between answer choices are found, so they can be underlined', () => {
+  const d = g.diffWords(['Who has the key?', 'Who have the key?', 'Who is have the key?']);
+  assert.deepStrictEqual(d.map(s => [...s].sort()), [['has'], ['have'], ['have', 'is']]);
+  const be = g.diffWords(['The trophy was in the cabinet.', 'The trophy were in the cabinet.', 'The trophy is in the cabinet.']);
+  assert.deepStrictEqual(be.map(s => [...s]), [['was'], ['were'], ['is']]);
+});
+
+test('choices with nothing in common, or only reordered, get no underlining', () => {
+  assert.ok(g.diffWords(['was', 'were', 'is']).every(s => s.size === 0), 'one word each: nothing to compare');
+  assert.ok(g.diffWords(['Who has the key?', 'Who the key has?']).every(s => s.size === 0));
+  assert.ok(g.diffWords(['I like cats very much.', 'She went home early today.']).every(s => s.size === 0));
+});

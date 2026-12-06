@@ -24,23 +24,23 @@ TT.cases = TT.cases || {};
   // look: colours and features used to draw both the walking figure and the close-up portrait.
   C.people = {
     mai: { name: 'Ms. Mai', role: 'Cô giáo tiếng Anh, cố vấn Câu lạc bộ Thám tử', about: 'Cô Mai giao vụ án cho bạn và luôn sẵn sàng giảng lại bài.',
-      look: { skin: '#f2c9a0', hair: '#2b1d16', style: 'long', shirt: '#8e5bb5', pants: '#3d3554', adult: true } },
+      look: { sex: 'f', skin: '#f2c9a0', hair: '#2b1d16', style: 'long', shirt: '#8e5bb5', pants: '#3d3554', adult: true } },
     long: { name: 'Mr. Long', role: 'Bác bảo vệ', about: 'Bác Long giữ tất cả chìa khoá của trường. Bác là người phát hiện chiếc cúp biến mất.',
-      look: { skin: '#d9a877', hair: '#8b8d93', style: 'cap', hat: '#2f4a7a', shirt: '#4a6fa5', pants: '#2c3550', adult: true, moustache: true } },
+      look: { sex: 'm', skin: '#d9a877', hair: '#8b8d93', style: 'cap', hat: '#2f4a7a', shirt: '#4a6fa5', pants: '#2c3550', adult: true, moustache: true } },
     hoa: { name: 'Ms. Hoa', role: 'Cô thủ thư', about: 'Cô Hoa quản lý thư viện và biết rõ thói quen đọc sách của học sinh.',
-      look: { skin: '#f0c59b', hair: '#3a2a22', style: 'bun', shirt: '#4f9a6b', pants: '#5a4634', adult: true, glasses: true } },
+      look: { sex: 'f', skin: '#f0c59b', hair: '#3a2a22', style: 'bun', shirt: '#4f9a6b', pants: '#5a4634', adult: true, glasses: true } },
     minh: { name: 'Minh', role: 'Lớp 6A, đội trưởng đội bóng', suspect: true, about: 'Cao, khoẻ, tự tin. Năm ngoái đội 6A thua trận chung kết.',
-      look: { skin: '#e3b184', hair: '#1f1a17', style: 'spiky', shirt: '#d64545', pants: '#22252c', tall: true } },
+      look: { sex: 'm', skin: '#e3b184', hair: '#1f1a17', style: 'spiky', shirt: '#d64545', pants: '#22252c', tall: true } },
     phong: { name: 'Phong', role: 'Lớp 6B, tiền đạo', suspect: true, about: 'Vui tính, hay khoe. Đội 6B của Phong đang giữ chức vô địch.',
-      look: { skin: '#e8b98c', hair: '#3b2a1c', style: 'short', shirt: '#f0b429', pants: '#1f3a5f', tall: true, headband: '#ffffff' } },
+      look: { sex: 'm', skin: '#e8b98c', hair: '#3b2a1c', style: 'short', shirt: '#f0b429', pants: '#1f3a5f', tall: true, headband: '#ffffff' } },
     lan: { name: 'Lan', role: 'Lớp 6A, câu lạc bộ mỹ thuật', suspect: true, about: 'Nhỏ nhắn, khéo tay. Đang vẽ băng rôn cho Ngày hội thể thao.',
-      look: { skin: '#f4cfa8', hair: '#241a15', style: 'pony', shirt: '#f08aa8', pants: '#4b5a8a', apron: '#f6f1e3', backpack: '#3f7fd6' } },
+      look: { sex: 'f', skin: '#f4cfa8', hair: '#241a15', style: 'pony', shirt: '#f08aa8', pants: '#4b5a8a', apron: '#f6f1e3', backpack: '#3f7fd6' } },
     nam: { name: 'Nam', role: 'Lớp 6A, học sinh mới', suspect: true, about: 'Nhỏ người, ít nói, thích rô-bốt và chụp ảnh.',
-      look: { skin: '#eec39a', hair: '#15110f', style: 'short', shirt: '#f4f4f0', pants: '#2f3b52', glasses: true, backpack: '#3f7fd6' } },
+      look: { sex: 'm', skin: '#eec39a', hair: '#15110f', style: 'short', shirt: '#f4f4f0', pants: '#2f3b52', glasses: true, backpack: '#3f7fd6' } },
   };
   C.playerLooks = {
-    boy: { skin: '#eebf94', hair: '#2a1c14', style: 'short', shirt: '#e8833a', pants: '#3a4660', hat: '#7a5a3a', detective: true },
-    girl: { skin: '#f3cba4', hair: '#3a2418', style: 'bob', shirt: '#2f9e8f', pants: '#4a3f63', hat: '#7a5a3a', detective: true },
+    boy: { sex: 'm', skin: '#eebf94', hair: '#2a1c14', style: 'short', shirt: '#e8833a', pants: '#3a4660', hat: '#7a5a3a', detective: true },
+    girl: { sex: 'f', skin: '#f3cba4', hair: '#3a2418', style: 'bob', shirt: '#2f9e8f', pants: '#4a3f63', hat: '#7a5a3a', detective: true },
   };
 
   // Rooms are 20 x 9 tiles with a wall all round. Positions are in tiles; (1,1) is the top-left corner of the floor.

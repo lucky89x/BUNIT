@@ -241,8 +241,17 @@ var TT = globalThis.TT = globalThis.TT || {};
     return S;
   }
 
+  // The notes that say when something happened: what is needed to put the timeline in order.
+  const TIMED = /\d:\d\d|o'clock/i;
+  function timedNotes(S, C) {
+    const out = [];
+    for (const id of S.stmts) { const s = C.statements[id]; if (s && TIMED.test(s.en)) out.push({ id, who: C.people[s.who].name, en: s.en, vi: s.vi }); }
+    for (const id of S.clues) { const c = C.clues[id]; if (c && TIMED.test(c.desc)) out.push({ id, who: c.en, en: c.desc, vi: c.descVi }); }
+    return out;
+  }
+
   TT.state = {
-    newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
+    timedNotes, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk,
   };
 })();

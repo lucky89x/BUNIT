@@ -107,5 +107,19 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { kind: 'far', hint: 'Câu này chưa đúng với ý cần viết. Gợi ý: câu bắt đầu bằng “' + first + ' …”.' };
   }
 
-  TT.grader = { normalize, expand, matches, sameOrder, diagnose, hasVietnameseMarks };
+  // For each answer choice, the words it does not share with all the others (to underline them), so the
+  // player sees at once where the choices differ: was / were / is. Nothing is marked when the choices
+  // share nothing, differ only in order, or are mostly different.
+  function diffWords(texts) {
+    const none = texts.map(() => new Set());
+    const words = texts.map(t => String(t).toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:'[a-z]+)*/g) || []);
+    if (words.length < 2 || words.some(w => w.length < 2)) return none;
+    const common = new Set(words[0].filter(w => words.every(list => list.includes(w))));
+    if (!common.size) return none;
+    const out = words.map(list => new Set(list.filter(w => !common.has(w))));
+    if (out.every(d => !d.size) || words.some((list, i) => out[i].size > list.length * 0.6)) return none;
+    return out;
+  }
+
+  TT.grader = { normalize, expand, matches, sameOrder, diagnose, hasVietnameseMarks, diffWords };
 })();

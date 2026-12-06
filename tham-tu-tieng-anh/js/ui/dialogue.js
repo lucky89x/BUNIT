@@ -10,7 +10,7 @@ TT.ui = TT.ui || {};
   function panel(left, body, onNext) {
     return new Promise(resolve => {
       ui.clear();
-      const done = () => { off(); resolve(); };
+      const done = () => { off(); TT.audio.hush(); resolve(); };
       const next = el('button', { class: 'btn primary', 'data-next': '1', onclick: done }, 'Tiếp ▸');
       ui.layer().className = 'talk';
       ui.layer().appendChild(el('div', { class: 'dialogue' }, left, el('div', { class: 'dlg-main' }, body, el('div', { class: 'dlg-foot' }, onNext || null, el('span', { class: 'dlg-nb' }, ui.notebook.button()), next))));
@@ -23,10 +23,13 @@ TT.ui = TT.ui || {};
     const [, who, en, vi] = step, ctx = ui.ctx;
     const mine = who === 'me';
     const person = mine ? { name: ctx.name, role: 'Thám tử', look: ctx.look } : ctx.C.people[who];
+    const voice = ui.voiceOf(person.look);
     const viLine = el('div', { class: 'dlg-vi hidden' }, vi);
     const tools = el('div', { class: 'dlg-tools' },
-      ui.speakBtn(en, 'Nghe'),
+      ui.speakBtn(en, 'Nghe lại', voice),
       el('button', { class: 'btn small ghost', 'data-translate': '1', onclick: () => viLine.classList.toggle('hidden') }, 'Dịch'));
+    // Each line is read aloud as it appears, in the speaker's own voice: listening practice all the way.
+    setTimeout(() => ui.autoSpeak(en, voice), 150);
     return panel(
       el('div', { class: 'portrait' + (mine ? ' me' : ''), html: TT.art.portrait(person.look, faceFor(mine, en)) }),
       [el('div', { class: 'dlg-name' }, person.name, el('span', { class: 'dlg-role' }, person.role)),

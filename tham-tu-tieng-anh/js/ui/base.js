@@ -35,10 +35,15 @@ TT.ui = TT.ui || {};
     setTimeout(() => t.remove(), 2800);
   };
 
-  ui.speakBtn = function (text, label) {
+  // who: the voice to use ({sex, kid}, see ui.voiceOf); without it the usual reading voice.
+  ui.speakBtn = function (text, label, who) {
     if (!TT.audio.canSpeak()) return null;
-    return el('button', { class: 'btn small ghost speak', title: 'Nghe đọc', onclick: e => { e.stopPropagation(); TT.audio.speak(text); } }, '🔊' + (label ? ' ' + label : ''));
+    return el('button', { class: 'btn small ghost speak', title: 'Nghe đọc', onclick: e => { e.stopPropagation(); TT.audio.speak(text, who); } }, '🔊' + (label ? ' ' + label : ''));
   };
+  // The voice of a person drawn with this look: a man or a woman, a student or a grown-up.
+  ui.voiceOf = look => (look ? { sex: look.sex, kid: !look.adult } : null);
+  // Read aloud by itself (a line just said, a sentence just put right), unless the player turned that off.
+  ui.autoSpeak = (text, who) => { if (TT.store.setting('autoSpeak') !== false) TT.audio.speak(text, who); };
 
   // ---- clickable English ------------------------------------------------------------------------
   let pop = null;
@@ -63,11 +68,14 @@ TT.ui = TT.ui || {};
   }
 
   // English text in which every known word can be clicked for its meaning.
-  ui.english = function (text, cls) {
+  // mark: lower-case words to underline (where answer choices differ, see TT.grader.diffWords).
+  ui.english = function (text, cls, mark) {
     const out = el('span', { class: 'en ' + (cls || '') });
+    const marked = t => !!mark && mark.size > 0 && (t.toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:'[a-z]+)*/g) || []).some(w => mark.has(w));
     for (const tok of TT.state.tokens(ui.ctx.C, text)) {
       // Inside an answer button a click chooses the answer; the meaning still shows when the mouse rests on the word.
-      if (tok.hit) out.appendChild(el('span', { class: 'w' + (tok.hit.core ? ' core' : ''), title: tok.hit.vi, onclick: e => { if (e.target.closest('button')) return; e.stopPropagation(); showWord(e.target, tok.hit); } }, tok.t));
+      if (tok.hit) out.appendChild(el('span', { class: 'w' + (tok.hit.core ? ' core' : '') + (marked(tok.t) ? ' diff' : ''), title: tok.hit.vi, onclick: e => { if (e.target.closest('button')) return; e.stopPropagation(); showWord(e.target, tok.hit); } }, tok.t));
+      else if (marked(tok.t)) for (const part of tok.t.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/)) { if (part) out.appendChild(marked(part) ? el('u', { class: 'diff' }, part) : document.createTextNode(part)); }
       else out.appendChild(document.createTextNode(tok.t));
     }
     return out;

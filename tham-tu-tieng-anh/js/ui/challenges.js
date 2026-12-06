@@ -69,21 +69,24 @@ TT.ui = TT.ui || {};
     host.innerHTML = '';
     if (q.listen) {
       // No voice, or the sound is off: the sentence is shown. Otherwise it can still be asked for (speakers off, headphones missing).
-      const can = TT.audio.canHear();
+      const can = TT.audio.canHear(), who = q.speaker ? ui.voiceOf(ui.ctx.C.people[q.speaker].look) : null;
       const text = el('div', { class: 'listen-text' + (can ? ' hidden' : '') }, ui.english(q.listen));
       host.appendChild(el('div', { class: 'listen' },
-        can ? el('button', { class: 'btn big', onclick: () => TT.audio.speak(q.listen) }, '🔊 Nghe lại') : null,
+        can ? el('button', { class: 'btn big', onclick: () => TT.audio.speak(q.listen, who) }, '🔊 Nghe lại') : null,
         text,
         can ? el('button', { class: 'btn small ghost', 'data-show-text': '1', onclick: e => { text.classList.remove('hidden'); e.currentTarget.remove(); } }, 'Không nghe được? Hiện chữ')
           : el('div', { class: 'muted' }, TT.audio.canSpeak() ? 'Game đang tắt tiếng nên bạn hãy đọc câu trên.' : 'Máy này không có giọng đọc tiếng Anh nên bạn hãy đọc câu trên.')));
-      if (can) setTimeout(() => TT.audio.speak(q.listen), 350);
+      if (can) setTimeout(() => TT.audio.speak(q.listen, who), 350);
     }
     if (q.art) host.appendChild(el('div', { class: 'ch-art', html: TT.art.clue(q.art) }));
     host.appendChild(el('div', { class: 'ch-q' }, textOf(q.q)));
     const list = el('div', { class: 'opts' });
     const right = q.opts.find(o => o.ok);
+    // English choices that differ in a word or two (was / were / is): those words are underlined.
+    const diff = q.opts.every(o => isEnglish(o.t)) ? G.diffWords(q.opts.map(o => o.t)) : q.opts.map(() => null);
+    const marks = new Map(q.opts.map((o, i) => [o, diff[i]]));
     TT.util.shuffle(q.opts).forEach((o, i) => {
-      const b = el('button', { class: 'btn opt', 'data-ok': o.ok ? '1' : null, 'data-n': i + 1 }, el('span', { class: 'key' }, i + 1), textOf(o.t));
+      const b = el('button', { class: 'btn opt', 'data-ok': o.ok ? '1' : null, 'data-n': i + 1 }, el('span', { class: 'key' }, i + 1), isEnglish(o.t) ? ui.english(o.t, '', marks.get(o)) : o.t);
       b.addEventListener('click', () => {
         if (api.over || b.disabled) return;
         if (o.ok) { b.classList.add('right'); lock(); done(); }
@@ -171,11 +174,19 @@ TT.ui = TT.ui || {};
 
     order(ch, api) {
       api.body.appendChild(el('div', { class: 'ch-q' }, ch.vi));
-      orderIn(ch.answer, api, api.body, () => api.ok(el('span', {}, ui.english(ch.answer), ui.speakBtn(ch.answer))), ch.also);
+      orderIn(ch.answer, api, api.body, () => { api.ok(el('span', {}, ui.english(ch.answer), ui.speakBtn(ch.answer))); ui.autoSpeak(ch.answer); }, ch.also);
     },
 
     timeline(ch, api) {
       api.body.appendChild(el('div', { class: 'ch-q' }, 'Đặt mỗi sự kiện vào đúng giờ của nó. Bấm một sự kiện để đặt vào ô trống đầu tiên; bấm lại để lấy ra.'));
+      // What the notebook says about times, right here: the player needs it to put things in order.
+      const notes = TT.state.timedNotes(ui.ctx.S, ui.ctx.C);
+      if (notes.length) {
+        const box = el('div', { class: 'tl-notes' }, el('div', { class: 'tl-notes-head' }, '📓 Ghi chép trong sổ tay có giờ giấc'),
+          notes.map(n => el('div', { class: 'tl-note' }, el('b', {}, n.who + ': '), ui.english(n.en), el('div', { class: 'muted' }, n.vi))));
+        const toggle = el('button', { class: 'btn small', 'data-notes': '1', onclick: () => { box.classList.toggle('hidden'); toggle.textContent = box.classList.contains('hidden') ? '📓 Xem ghi chép' : '📓 Ẩn ghi chép'; } }, '📓 Ẩn ghi chép');
+        api.body.appendChild(el('div', { class: 'tl-notes-wrap' }, toggle, box));
+      }
       arrange(ch.items.map(i => ({ t: i.en, slot: i.t })), api, api.body, {
         slots: true, long: true, answer: 'xem thứ tự ở trên',
         hint: keep => (keep ? 'Mấy ô đầu đã đúng, mình giữ lại. Xếp tiếp các ô còn lại.' : 'Việc xảy ra sớm nhất (lúc ' + ch.items[0].t + ') là: “' + ch.items[0].en + '”'),
@@ -187,7 +198,7 @@ TT.ui = TT.ui || {};
       const blank = el('span', { class: 'blank' }, '      ');
       api.body.appendChild(el('div', { class: 'ch-q fill-line' }, ui.english(before), blank, ui.english(after)));
       const full = () => ch.text.replace('___', ch.answer[0]).replace(/\s*\(.*\)$/, '');
-      const win = () => { blank.textContent = ch.answer[0]; blank.classList.add('right'); api.ok(el('span', {}, ui.speakBtn(full()), ' ', ch.why)); };
+      const win = () => { blank.textContent = ch.answer[0]; blank.classList.add('right'); api.ok(el('span', {}, ui.speakBtn(full()), ' ', ch.why)); ui.autoSpeak(full()); };
       if (ch.opts) {
         const list = el('div', { class: 'opts row' });
         TT.util.shuffle(ch.opts).forEach(o => {
@@ -263,7 +274,7 @@ TT.ui = TT.ui || {};
         const text = input.value.trim();
         if (api.over || !text) return;
         if (G.hasVietnameseMarks(text)) return api.note('warn', 'Câu bạn gõ đang có dấu tiếng Việt. Hãy tắt bộ gõ tiếng Việt (Unikey) rồi gõ lại. Lần này không tính là sai.');
-        if (G.matches(text, ch.accepted)) { input.disabled = true; return api.ok(model()); }
+        if (G.matches(text, ch.accepted)) { input.disabled = true; ui.autoSpeak(ch.model); return api.ok(model()); }
         if (api.bad(G.diagnose(text, ch.accepted).hint, model())) input.disabled = true;
       }
       check.addEventListener('click', go);

@@ -16,7 +16,8 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 | Việc | Phím |
 |---|---|
 | Đi lại | Phím mũi tên hoặc W A S D. Giữ **hai phím cùng lúc** (ví dụ ↑ và →) để đi chéo — nhân vật đi và quay mặt được đủ 8 hướng |
-| Nói chuyện với người / xem đồ vật (khi hiện nhãn có chữ **E**) | E hoặc phím cách, hoặc **bấm chuột** vào người / đồ vật đó khi đã đứng cạnh |
+| Đi bằng chuột | **Bấm chuột** vào chỗ muốn đến (cả cửa ra vào): nhân vật tự đi tới, tự vòng qua bàn ghế |
+| Nói chuyện với người / xem đồ vật (khi hiện nhãn có chữ **E**) | E hoặc phím cách, hoặc **bấm chuột** vào người / đồ vật đó: ở xa thì nhân vật tự đi lại gần rồi nói chuyện |
 | Sang câu tiếp theo | Enter, phím cách, hoặc bấm nút “Tiếp” |
 | Mở sổ tay thám tử | N. Khi đang nói chuyện hoặc đang làm thử thách, bấm nút **📓 Sổ tay** ngay trong khung đó để xem lại manh mối, lời khai |
 | Xin gợi ý (bị trừ sao) | H |
@@ -46,7 +47,9 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 Game có nhạc nền nhẹ, tiếng bước chân và tiếng hiệu ứng (trả lời đúng/sai, tìm thấy manh mối, mở cửa…). Tất cả đều được tạo ngay trong game, không cần tệp nhạc hay mạng. Nhạc bắt đầu sau lần bấm chuột hoặc bấm phím đầu tiên (trình duyệt không cho phát nhạc trước đó), tự nhỏ lại khi nhân vật đọc câu tiếng Anh và tự dừng khi chuyển sang cửa sổ khác. Muốn tắt nhạc nền mà vẫn giữ giọng đọc: vào **Cài đặt**, bỏ chọn “Nhạc nền nhẹ khi chơi”. Nút “Âm thanh” ở góc dưới tắt toàn bộ tiếng.
 
 
-Game dùng giọng đọc có sẵn của máy tính. Windows 10/11 và máy Mac thường có sẵn giọng tiếng Anh. Nếu máy không có, các nút 🔊 tự ẩn đi và phần “nghe và chọn” sẽ hiện chữ để đọc — game vẫn chơi được đầy đủ. Khi game đang **tắt tiếng** thì phần nghe cũng tự hiện chữ; còn nếu loa hỏng hoặc phòng máy không có tai nghe, học sinh bấm “Không nghe được? Hiện chữ”.
+Mỗi câu thoại **tự được đọc to** khi hiện ra (để luyện nghe), bằng giọng nam cho nhân vật nam và giọng nữ cho nhân vật nữ; học sinh đọc giọng trẻ hơn người lớn. Câu xếp đúng, câu điền đúng và câu tự viết đúng cũng được đọc lại. Muốn tắt việc tự đọc: vào **Cài đặt**, bỏ chọn “Tự đọc to lời thoại…”; vẫn bấm “🔊 Nghe lại” để nghe khi cần.
+
+Game dùng giọng đọc có sẵn của máy tính. Windows thường có giọng nữ (Zira, Hazel) và giọng nam (David, George). Nếu máy chỉ có một giọng, game đổi độ trầm bổng để phân biệt nam và nữ. Windows 10/11 và máy Mac thường có sẵn giọng tiếng Anh. Nếu máy không có, các nút 🔊 tự ẩn đi và phần “nghe và chọn” sẽ hiện chữ để đọc — game vẫn chơi được đầy đủ. Khi game đang **tắt tiếng** thì phần nghe cũng tự hiện chữ; còn nếu loa hỏng hoặc phòng máy không có tai nghe, học sinh bấm “Không nghe được? Hiện chữ”.
 
 ## 5. Gõ tiếng Anh và Unikey
 

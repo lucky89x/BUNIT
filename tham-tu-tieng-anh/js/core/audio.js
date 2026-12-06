@@ -16,27 +16,56 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
   const hidden = () => typeof document !== 'undefined' && document.hidden;
 
+  // ---- voices: a man's voice for the men and boys, a woman's for the women and girls --------------
+  // A computer's voices carry only a name, so the name tells which is which.
+  const WOMEN = 'female woman zira hazel susan samantha karen moira tessa serena libby sonia jenny aria victoria fiona kate catherine allison ava joanna salli kimberly ivy emma amy linda heather natasha clara michelle sara nancy jane elizabeth emily olivia maisie eva heera neerja veena nicky zoe ana lisa'.split(' ');
+  const MEN = 'male man david george mark daniel james ryan guy alex fred thomas oliver arthur rishi tom aaron gordon lee ravi william liam brian christopher eric roger steffan andrew brandon davis jacob tony jason ralph bruce reed matthew joey justin kevin'.split(' ');
+  function sexOf(v) {
+    const words = String(v.name || '').toLowerCase().split(/[^a-z]+/);
+    if (words.some(w => WOMEN.includes(w))) return 'f';
+    if (words.some(w => MEN.includes(w))) return 'm';
+    return null;
+  }
+  // British English first, then American, then any English.
+  function castVoices(all) {
+    const en = all.filter(v => /^en[-_]/i.test(v.lang));
+    const rank = v => (/en[-_]GB/i.test(v.lang) ? 0 : /en[-_]US/i.test(v.lang) ? 1 : 2);
+    const sorted = en.slice().sort((a, b) => rank(a) - rank(b));
+    return { any: sorted[0] || null, f: sorted.find(v => sexOf(v) === 'f') || null, m: sorted.find(v => sexOf(v) === 'm') || null };
+  }
+  // who: {sex: 'm' | 'f', kid: true for students}. Without a voice of the right kind the pitch does the work.
+  function voiceSettings(cast, who) {
+    who = who || {};
+    let voice = cast.any, pitch = 1;
+    if (who.sex && cast[who.sex]) voice = cast[who.sex];
+    else if (who.sex) pitch = who.sex === 'm' ? 0.65 : 1.3;
+    if (who.kid) pitch += 0.2;
+    return { voice, pitch: Math.min(2, pitch), rate: who.kid ? 0.92 : 0.88 };
+  }
+  let cast = { any: null, f: null, m: null };
   function pickVoice() {
     if (typeof speechSynthesis === 'undefined') return;
-    const voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
-    voice = voices.find(v => /en[-_]GB/i.test(v.lang)) || voices.find(v => /en[-_]US/i.test(v.lang)) || voices[0] || null;
+    cast = castVoices(speechSynthesis.getVoices());
+    voice = cast.any;
   }
   if (typeof speechSynthesis !== 'undefined') {
     pickVoice();
     if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', pickVoice);
   }
 
-  function speak(text) {
+  function speak(text, who) {
     if (muted || !voice) return false;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(String(text).replace(/…/g, ', '));
-      u.voice = voice; u.lang = voice.lang; u.rate = 0.88;
+      const set = voiceSettings(cast, who);
+      u.voice = set.voice; u.lang = set.voice.lang; u.rate = set.rate; u.pitch = set.pitch;
       duck(true); u.onend = u.onerror = () => duck(false);   // the tune steps back while someone speaks
       speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
   }
+  function hush() { try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) { /* nothing to stop */ } }
 
   // name -> list of [frequency Hz, start s, length s]
   const SOUNDS = {
@@ -156,6 +185,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     bus = null;
   }
   if (typeof document !== 'undefined' && document.addEventListener) {
+    // Some browsers (phones, tablets) wake the sound only from a tap or a key: every one of them is a chance.
+    const wake = () => { if (actx && actx.state !== 'running' && !hidden()) actx.resume(); };
+    for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, wake, true);
     // No sound while the game is hidden behind another window or tab.
     document.addEventListener('visibilitychange', () => {
       if (!actx) return;
@@ -164,7 +196,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
 
   TT.audio = {
-    speak, sfx, step, tune: tuneInfo, startMusic, stopMusic, wantsMusic,
+    speak, hush, sexOf, castVoices, voiceSettings, sfx, step, tune: tuneInfo, startMusic, stopMusic, wantsMusic,
     setMusic(on) { musicOn = !!on; if (wantsMusic()) startMusic(); else stopMusic(); },
     music: () => musicOn,
     playing: () => !!timer,

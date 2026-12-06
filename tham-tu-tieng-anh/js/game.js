@@ -297,8 +297,10 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (mode !== 'play' || !world) return;
     S.time += dt; clock();
     const still = busy || ui.keyBusy();
-    const door = world.update(dt, still ? { dx: 0, dy: 0 } : { dx: (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy: (keys.down ? 1 : 0) - (keys.up ? 1 : 0) });
+    const door = world.update(dt, still ? { dx: 0, dy: 0, hold: true } : { dx: (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy: (keys.down ? 1 : 0) - (keys.up ? 1 : 0) });
     if (world.takeSteps()) TT.audio.step();
+    const arrived = world.takeArrival();
+    if (arrived && !still) interact(arrived);
     if (door) {
       world.enter(door.to, door.tx + 0.5, door.ty + 0.5);
       TT.audio.sfx('door');
@@ -350,14 +352,15 @@ var TT = globalThis.TT = globalThis.TT || {};
       if (MOVE[k]) keys[MOVE[k]] = false;
     });
 
-    // The mouse: clicking a person or an object does the same as walking up to it and pressing E.
+    // The mouse: clicking the floor or a door walks the detective there; clicking a person or an object
+    // walks up to it and then does the same as pressing E.
     $('world').addEventListener('click', e => {
       if (busy || mode !== 'play' || !world || ui.keyBusy()) return;
       const r = e.currentTarget.getBoundingClientRect();
-      const id = world.at((e.clientX - r.left) / r.width * TT.world.COLS, (e.clientY - r.top) / r.height * TT.world.ROWS);
-      if (!id) return;
-      if (world.inReach(id)) interact(id);
-      else ui.toast('Hãy đi lại gần “' + C.things[id].label + '” rồi bấm.', '');
+      const x = (e.clientX - r.left) / r.width * TT.world.COLS, y = (e.clientY - r.top) / r.height * TT.world.ROWS;
+      const id = world.at(x, y);
+      if (id && world.inReach(id)) return interact(id);
+      if (!world.walkTo(x, y, id) && id) ui.toast('Chưa tìm được đường tới “' + C.things[id].label + '”. Thử đi bằng phím mũi tên nhé.', '');
     });
 
     $('btn-notebook').addEventListener('click', e => { e.currentTarget.blur(); notebook(); });
@@ -376,6 +379,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       state: () => S, busy: () => busy, near: () => (world ? world.near() : null), pos: () => (world ? world.pos() : null),
       use: id => interact(id),
       warp(room, x, y) { world.enter(room, x, y); hud(); },
+      walking: () => (world ? world.walking() : false),
     },
   };
 

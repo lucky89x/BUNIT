@@ -138,17 +138,53 @@ function autoplayer() {
   const canvas = await page.locator('#world').boundingBox();
   const mai = await page.evaluate(() => TT.cases.case1.things.mai);
   const clickMai = () => page.mouse.click(canvas.x + mai.x * 64, canvas.y + mai.y * 64 - 50);
+  // Every line read aloud is recorded, with the voice asked for (this browser may have no voice of its own).
+  await page.evaluate(() => { window.__said = []; const speak = TT.audio.speak; TT.audio.speak = (text, who) => { window.__said.push({ text, who: who || null }); return speak(text, who); }; });
   await page.evaluate(() => TT.game.test.warp('class6a', 3, 6));
-  await clickMai();
-  await page.waitForSelector('.toast:has-text("lại gần")');
-  assert.strictEqual(await page.locator('#overlay .dialogue').count(), 0);
-  await page.evaluate(m => TT.game.test.warp('class6a', m.x, m.y + 0.9), mai);
-  await clickMai();
-  await page.waitForSelector('#overlay .dialogue');
+  await clickMai();                                         // far away: the detective walks up to her first
+  await page.waitForSelector('#overlay .dialogue', { timeout: 8000 });
   assert.match(await page.textContent('#overlay .dlg-name'), /Ms\. Mai/);
+  const near = await pos();
+  assert.ok(Math.hypot(near.x - mai.x, near.y - mai.y) < 1.6, 'the detective walked up to Ms. Mai');
   assert.strictEqual(await page.locator('#overlay .dialogue [data-notebook]').count(), 1, 'the notebook button is in the close-up');
+  await page.waitForFunction(() => window.__said.length > 0);
+  const line = await page.textContent('#overlay .dlg-text'), heard = await page.evaluate(() => window.__said[window.__said.length - 1]);
+  assert.strictEqual(heard.text, line, 'the line is read aloud by itself');
+  assert.deepStrictEqual(heard.who, { sex: 'f', kid: false }, 'in a woman’s voice');
   assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
-  step('a mouse click on a person starts the conversation when the detective stands next to them');
+  step('a mouse click on a person far away walks the detective there and starts the conversation, read aloud in her voice');
+
+  // a click on the floor walks there, round the furniture
+  await page.evaluate(() => TT.game.test.warp('class6a', 3, 7));
+  await page.mouse.click(canvas.x + 16 * 64, canvas.y + 7 * 64);
+  await page.waitForFunction(() => { const p = TT.game.test.pos(); return Math.hypot(p.x - 16, p.y - 7) < 0.3 && !TT.game.test.walking(); }, null, { timeout: 8000 });
+  await snap(page, 'click-walk');
+  step('a click on the floor walks the detective to that spot');
+
+  // choices that differ in one word have that word underlined; a sentence put in order is read aloud
+  await page.evaluate(() => { TT.ui.challenge.run({ id: 'zz_be', type: 'mcq', q: 'Chọn câu đúng.', opts: [{ t: 'The trophy was in the cabinet.', ok: true }, { t: 'The trophy were in the cabinet.', why: '.' }, { t: 'The trophy are in the cabinet.', why: '.' }] }); });
+  const under = await page.$$eval('[data-ch="zz_be"] .opt .diff', els => els.map(e => e.textContent).sort());
+  assert.deepStrictEqual(under, ['are', 'was', 'were']);
+  await snap(page, 'underline');
+  await page.click('[data-ch="zz_be"] .opt[data-ok]');
+  await page.click('[data-ch="zz_be"] [data-next]');
+  await page.evaluate(() => { TT.ui.challenge.run({ id: 'zz_order', type: 'order', vi: 'Xếp câu.', answer: 'Nam hid the trophy.' }); });
+  for (let i = 0; i < 4; i++) await page.click('[data-ch="zz_order"] .arr-pool [data-ord="' + i + '"]');
+  await page.click('[data-ch="zz_order"] [data-check]');
+  await page.waitForSelector('[data-ch="zz_order"] .ch-fb.good');
+  assert.strictEqual(await page.evaluate(() => window.__said[window.__said.length - 1].text), 'Nam hid the trophy.', 'read aloud once it is right');
+  await page.click('[data-ch="zz_order"] [data-next]');
+  // the timeline shows what the notebook says about times
+  await page.evaluate(() => { const S = TT.game.test.state(); S.stmts.push('long_430'); TT.ui.challenge.run({ id: 'zz_time', type: 'timeline', items: [{ t: '4:00', en: 'Lan borrowed the cabinet key.' }, { t: '4:30', en: 'Mr. Long saw the trophy.' }] }); });
+  assert.match(await page.textContent('[data-ch="zz_time"] .tl-notes'), /Mr\. Long: I saw the trophy in the cabinet at 4:30/);
+  await snap(page, 'timeline-notes');
+  await page.click('[data-ch="zz_time"] [data-notes]');
+  assert.strictEqual(await page.locator('[data-ch="zz_time"] .tl-notes.hidden').count(), 1, 'the notes can be put away');
+  for (let i = 0; i < 2; i++) await page.click('[data-ch="zz_time"] .arr-pool [data-ord="' + i + '"]');
+  await page.click('[data-ch="zz_time"] [data-check]');
+  await page.click('[data-ch="zz_time"] [data-next]');
+  await page.evaluate(() => { const S = TT.game.test.state(); S.stmts.splice(S.stmts.indexOf('long_430'), 1); });
+  step('differences between choices are underlined; a sentence put right is read aloud; the timeline shows the notes with times');
 
   // a listening question with the sound switched off shows the sentence instead of a dead button
   const listenQ = () => page.evaluate(() => { TT.ui.challenge.run({ id: 'zz_listen', type: 'mcq', listen: 'The trophy is missing.', q: 'Bạn nghe thấy câu nào?', opts: [{ t: 'The trophy is missing.', ok: true }, { t: 'The trophy is here.', why: 'Không phải câu này.' }] }); });

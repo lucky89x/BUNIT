@@ -136,11 +136,15 @@ TT.ui = TT.ui || {};
       const music = el('input', { type: 'checkbox', id: 'music' });
       music.checked = store.setting('music') !== false;
       music.addEventListener('change', () => { store.setSetting('music', music.checked); TT.audio.setMusic(music.checked); });
+      const talk = el('input', { type: 'checkbox', id: 'auto-speak' });
+      talk.checked = store.setting('autoSpeak') !== false;
+      talk.addEventListener('change', () => store.setSetting('autoSpeak', talk.checked));
       const close = () => { off(); ui.clear(); resolve(); };
       ui.layer().className = 'dim';
       ui.layer().appendChild(el('div', { class: 'card settings' }, el('h2', {}, '⚙ Cài đặt'),
         el('label', { class: 'row' }, mute, ' Tắt âm thanh và giọng đọc'),
         el('label', { class: 'row' }, music, ' Nhạc nền nhẹ khi chơi'),
+        el('label', { class: 'row' }, talk, ' Tự đọc to lời thoại và câu trả lời đúng (luyện nghe)'),
         el('p', { class: 'muted' }, TT.audio.canSpeak() ? 'Máy này có giọng đọc tiếng Anh.' : 'Máy này chưa có giọng đọc tiếng Anh nên các nút 🔊 được ẩn đi. Game vẫn chơi được đầy đủ.'),
         el('p', { class: 'muted' }, 'Game chạy hoàn toàn trên máy này: không cần mạng, không gửi dữ liệu đi đâu. Mọi câu trả lời đều do game tự chấm.'),
         el('div', { class: 'card-foot' }, el('button', { class: 'btn primary', id: 'settings-close', onclick: close }, 'Xong'))));

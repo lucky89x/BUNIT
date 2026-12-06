@@ -105,3 +105,26 @@ test('footfalls: a foot lands each time the stride passes half a turn, the same 
   assert.strictEqual(W.footfalls(6.2, 6.4), 1);              // passes 2π
   assert.strictEqual(W.footfalls(0.1, 0.1), 0, 'standing still');
 });
+
+test('a click on the floor finds a way round the furniture', () => {
+  const rects = [{ x0: 5, y0: 1, x1: 6, y1: 6 }];   // a wall of furniture with a gap below it
+  const path = W.findPath(rects, { x: 3, y: 3 }, { x: 8, y: 3 });
+  assert.ok(path && path.length >= 2, 'a way exists');
+  const end = path[path.length - 1];
+  assert.ok(Math.hypot(end.x - 8, end.y - 3) < 0.3, 'it ends where the player clicked');
+  let at = { x: 3, y: 3 };
+  for (const p of path) {           // every straight piece of the way is free
+    for (let k = 0; k <= 20; k++) assert.strictEqual(W.blocked(rects, at.x + (p.x - at.x) * k / 20, at.y + (p.y - at.y) * k / 20), false);
+    at = p;
+  }
+});
+
+test('a click on furniture walks the player up to it; a click on nothing reachable does nothing', () => {
+  const rects = [{ x0: 9, y0: 4, x1: 11, y1: 5 }];
+  const thing = { x: 10, y: 4.5, w: 2, h: 1 };
+  const path = W.findPath(rects, { x: 3, y: 3 }, { x: 10, y: 4.5 }, thing);
+  const end = path[path.length - 1];
+  assert.strictEqual(W.nearest([Object.assign({ id: 'desk' }, thing)], end.x, end.y), 'desk', 'close enough to use it');
+  const boxed = [{ x0: 1, y0: 1, x1: 19, y1: 2.5 }, { x0: 1, y0: 3.5, x1: 19, y1: 8 }];   // a closed corridor
+  assert.strictEqual(W.findPath(boxed.concat([{ x0: 9, y0: 2.5, x1: 10, y1: 3.5 }]), { x: 3, y: 3 }, { x: 15, y: 3 }), null);
+});
