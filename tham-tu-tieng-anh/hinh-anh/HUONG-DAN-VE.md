@@ -139,5 +139,20 @@ Nếu muốn tự đưa ảnh vào mà không dùng công cụ: đặt ảnh và
 ## 9. Ảnh đang dùng trong vụ án 1
 
 - **Đủ 9 nhân vật** (bảng 15 tư thế) và **9 chân dung**. Thám tử nam chưa có ảnh chân dung riêng nên game lấy đầu và vai từ tư thế đứng thẳng (chỉ 1 nét mặt). Muốn có đủ 5 nét mặt thì vẽ thêm theo mục 4.
-- **24 đồ vật** có ảnh. Còn tự vẽ: cây, bụi cây, cột cờ, cột bóng rổ, khung thành, giá bóng, bảng đen, bảng tin, thảm, băng rôn, vũng nước, quả bóng. Muốn đẹp đồng bộ thì vẽ thêm theo mục 5: tree, bush, flag, hoop, goal, rack là những thứ dễ thấy nhất.
+- **24 đồ vật** cắt từ ảnh ChatGPT và **6 đồ vật dựng bằng Blender**: cây, bụi cây, cột cờ, cột bóng rổ, khung thành, giá bóng.
+- Còn do game tự vẽ: bảng đen, bảng tin, bảng chìa khoá, tờ thông báo, ảnh các đội, thảm, băng rôn, đệm tập, vũng nước, quả bóng, lối đi. Phần lớn là đồ nằm phẳng trên sàn hoặc dán trên tường.
 - `do-vat/rope.png` (cột dây chắn) đã cắt sẵn nhưng chưa dùng: dây chắn trong phòng truyền thống nằm phẳng trên sàn, người chơi đi qua được.
+
+## 10. Đồ vật dựng bằng Blender
+
+Quy ước: **nhân vật** vẽ bằng ChatGPT (theo mục 3, 4, 6), **đồ vật** dựng bằng Blender.
+
+`tools/blender/do-vat.py` dựng từng đồ vật từ các khối đơn giản (hộp, trụ, cầu…), tô kiểu hoạt hình 3 sắc độ, viền nâu đậm, nhìn từ phía trước và từ trên xuống 40° giống góc nhìn của các phòng, rồi xuất ảnh vào `do-vat/`. Mỗi đồ vật là một hàm trong tệp đó; thêm đồ mới thì viết thêm một hàm, thêm vào `BUILD`, chạy lại và khai báo trong `danh-sach.js`.
+
+```
+pip install bpy pillow numpy
+python3 tools/blender/do-vat.py            (dựng lại tất cả)
+python3 tools/blender/do-vat.py tree flag  (chỉ dựng cây và cột cờ)
+```
+
+Không cần mở Blender: gói `bpy` chính là Blender chạy ngầm trong Python, không có cửa sổ.

@@ -55,5 +55,12 @@ TT.pics.list({
     chair: { file: 'hinh-anh/do-vat/chair.png', scale: 1.3 },
     bed: { file: 'hinh-anh/do-vat/bed.png', maxh: 2.6 },
     kettle: { file: 'hinh-anh/do-vat/kettle.png', scale: 1.4 },
+    // Dựng bằng Blender (tools/blender/do-vat.py)
+    tree: { file: 'hinh-anh/do-vat/tree.png', scale: 1.4 },
+    bush: { file: 'hinh-anh/do-vat/bush.png', scale: 1.3 },
+    flag: { file: 'hinh-anh/do-vat/flag.png', scale: 2.4, maxh: 2.6 },
+    hoop: { file: 'hinh-anh/do-vat/hoop.png', scale: 1.6, maxh: 3.2 },
+    goal: { file: 'hinh-anh/do-vat/goal.png' },
+    rack: { file: 'hinh-anh/do-vat/rack.png' },
   },
 });
