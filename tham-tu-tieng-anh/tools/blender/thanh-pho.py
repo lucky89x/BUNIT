@@ -816,12 +816,22 @@ for name, build in (('car_red', car('#e0624a')), ('car_blue', car('#3f7fd6')), (
 
 
 # ---- render ---------------------------------------------------------------------------------------
-def render(name):
+KHUON = os.path.join(ROOT, 'hinh-anh', 'khuon-mau', 'nha')
+DRAW = ['home', 'house1', 'house2', 'house3', 'house4', 'house5', 'house6', 'flats1', 'flats2', 'office',
+        'grocery', 'bakery', 'bookshop', 'cafe', 'pharmacy', 'flowers', 'toyshop', 'icecream',
+        'school', 'library', 'museum', 'terminal', 'station', 'townhall', 'restaurant', 'bank', 'post', 'cinema',
+        'police', 'culture', 'hospital', 'mall', 'stadium', 'temple', 'gazebo', 'fountain', 'carousel', 'tent']
+
+
+def render(name, big=False):
+    """big: a large picture on white, to show ChatGPT the angle and the shape (hinh-anh/khuon-mau/nha)."""
     build, w, d = BUILD[name]
     sc, dv.INK = dv.reset()
     for ls in sc.view_layers[0].freestyle_settings.linesets:      # a thinner outline than the props in the rooms: buildings are small
-        if ls.linestyle: ls.linestyle.thickness = 2.6
+        if ls.linestyle: ls.linestyle.thickness = 2.6 * (2.4 if big else 1)
     daylight(sc)
+    if big:
+        sc.cycles.samples = 12                              # large and denoised: fewer samples are enough
     build()
     pts = np.array([o.matrix_world @ v.co for o in sc.objects if o.type == 'MESH' for v in o.data.vertices])
     lo, hi = pts.min(0), pts.max(0)
@@ -832,7 +842,7 @@ def render(name):
     up = np.cross(right, f)
     rel = pts - c
     need = 2 * max(np.abs(rel @ right).max(), np.abs(rel @ up).max()) + 0.6
-    S = UNIT * SUPER
+    S = 1000 / need if big else UNIT * SUPER
     R = int(math.ceil(need * S / 2) * 2)
     sc.render.resolution_x = sc.render.resolution_y = R
     cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = R / S
@@ -843,6 +853,14 @@ def render(name):
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     im = Image.open(path).convert('RGBA')
+    if big:
+        os.makedirs(KHUON, exist_ok=True)
+        im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox())
+        sheet = Image.new('RGBA', (1024, max(1024, im.height + 80)), (255, 255, 255, 255))
+        sheet.alpha_composite(im, ((sheet.width - im.width) // 2, (sheet.height - im.height) // 2))
+        sheet.convert('RGB').save(os.path.join(KHUON, name + '.png'), optimize=True)
+        print('%-12s template %dx%d' % (name, im.width, im.height), flush=True)
+        return None
     l, t, r, b = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
     l -= l % SUPER; t -= t % SUPER
     im = im.crop((l, t, r, b))
@@ -858,16 +876,21 @@ def render(name):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--khuon']:                       # the large pictures to show ChatGPT
+        for n in sys.argv[2:] or DRAW:
+            render(n, big=True)
+        sys.exit()
     names = sys.argv[1:] or list(BUILD)
     listing = os.path.join(OUT, 'danh-sach.json')
     known = json.load(open(listing, encoding='utf-8')) if os.path.exists(listing) else {}
     for n in names:
         if n not in BUILD:
             sys.exit('unknown: ' + n + ' (known: ' + ', '.join(BUILD) + ')')
+        if n in known and known[n].get('drawn'):            # drawn by hand (tools/nhap-nha.py): kept
+            print('%-12s drawn, kept' % n)
+            continue
         known[n] = render(n)
     known = {k: known[k] for k in BUILD if k in known}
-    json.dump(known, open(listing, 'w', encoding='utf-8'), indent=0)
-    with open(os.path.join(OUT, 'danh-sach.js'), 'w', encoding='utf-8') as fh:
-        fh.write('// Made by tools/blender/thanh-pho.py: the pictures of the city and where each one stands on its plot.\n')
-        fh.write('// w, d: the plot in squares; ax, ay: the point of the picture at the back corner of the plot; pw, ph: its size;\n// h: how tall the thing is; f: where it stands on its plot (x0, y0, x1, y1).\n')
-        fh.write('var TT = globalThis.TT = globalThis.TT || {};\nTT.cityArt = ' + json.dumps(known, separators=(',', ':')).replace('},', '},\n  ').replace('{"home"', '{\n  "home"') + ';\n')
+    spec = importlib.util.spec_from_file_location('nhap', os.path.join(ROOT, 'tools', 'nhap-nha.py'))
+    nhap = importlib.util.module_from_spec(spec); spec.loader.exec_module(nhap)
+    nhap.write_listing(known)

@@ -32,8 +32,9 @@ TT.ui = TT.ui || {};
   function stamp(c, k, sx, sy, flip) {
     const p = pic(k), a = TT.cityArt[k];
     if (!p) return;
-    if (!flip) { c.drawImage(p, sx - a.ax, sy - a.ay); return; }
-    c.save(); c.translate(sx, sy); c.scale(-1, 1); c.drawImage(p, -a.ax, -a.ay); c.restore();
+    // a picture drawn by hand is kept twice as large: pw, ph are always its size on the map
+    if (!flip) { c.drawImage(p, sx - a.ax, sy - a.ay, a.pw, a.ph); return; }
+    c.save(); c.translate(sx, sy); c.scale(-1, 1); c.drawImage(p, -a.ax, -a.ay, a.pw, a.ph); c.restore();
   }
 
   // ---- the ground: forest, grass, the river, squares, the lake, pavements and streets. Drawn flat and tilted by the canvas. ----

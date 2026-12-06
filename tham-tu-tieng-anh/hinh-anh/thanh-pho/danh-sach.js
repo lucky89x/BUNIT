@@ -1,6 +1,6 @@
-// Made by tools/blender/thanh-pho.py: the pictures of the city and where each one stands on its plot.
-// w, d: the plot in squares; ax, ay: the point of the picture at the back corner of the plot; pw, ph: its size;
-// h: how tall the thing is; f: where it stands on its plot (x0, y0, x1, y1).
+// Made by tools/blender/thanh-pho.py and tools/nhap-nha.py: the pictures of the city and where each one stands on its plot.
+// w, d: the plot in squares; ax, ay: the point of the picture at the back corner of the plot; pw, ph: its size on the map;
+// h: how tall the thing is; f: where it stands on its plot (x0, y0, x1, y1); drawn: a picture drawn by hand.
 var TT = globalThis.TT = globalThis.TT || {};
 TT.cityArt = {
   "home":{"w":3,"d":3,"ax":88.7,"ay":77.9,"pw":167,"ph":169,"h":3.3,"f":[0.07,0.35,3.45,2.9]},
