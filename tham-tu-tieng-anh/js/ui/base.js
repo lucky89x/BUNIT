@@ -53,11 +53,12 @@ TT.ui = TT.ui || {};
   function showWord(span, hit) {
     closePop();
     const C = ui.ctx.C, S = ui.ctx.S, v = hit.core ? C.vocab[hit.key] : null;
-    if (v && !S.vocab[hit.key]) { S.vocab[hit.key] = { right: 0, wrong: 0 }; ui.ctx.changed(); }
+    const keep = v && !ui.ctx.reading;      // reading the newspaper at home is outside any case: nothing goes into a notebook
+    if (keep && !S.vocab[hit.key]) { S.vocab[hit.key] = { right: 0, wrong: 0 }; ui.ctx.changed(); }
     pop = el('div', { class: 'wordpop' },
       el('div', { class: 'wp-head' }, el('b', {}, v ? v.en : span.textContent.toLowerCase()), v ? el('span', { class: 'ipa' }, v.ipa) : null, ui.speakBtn(v ? v.en : span.textContent)),
       el('div', { class: 'wp-vi' }, hit.vi),
-      v ? el('div', { class: 'wp-note' }, '★ Từ của vụ án, đã lưu vào sổ tay') : null);
+      keep ? el('div', { class: 'wp-note' }, '★ Từ của vụ án, đã lưu vào sổ tay') : null);
     const stage = document.getElementById('stage');
     stage.appendChild(pop);
     const scale = stage.getBoundingClientRect().width / 1280;

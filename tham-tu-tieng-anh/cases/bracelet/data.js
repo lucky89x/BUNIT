@@ -140,10 +140,11 @@ TT.cases = TT.cases || {};
       'Dùng để nói ở một nơi có cái gì.',
       'There is + một vật (số ít): There is a vase on the table.',
       'There are + nhiều vật (số nhiều): There are two lamps in the bedroom.',
+      'Thứ không đếm được (bột, bụi, nước, cá để ăn…) cũng dùng There is: There is flour on the floor.',
       'Phủ định: There isn’t a TV. · There aren’t any chairs.',
       'Câu hỏi: Is there a key? — Yes, there is. / No, there isn’t.',
     ], [['There is a sofa in the living room.', 'Có một cái ghế sofa trong phòng khách.'], ['There are flowers in the vase.', 'Có hoa ở trong lọ.'], ['Is there a second key?', 'Có chiếc chìa khoá thứ hai không?'], ['There isn’t a bracelet on the table.', 'Không có chiếc vòng nào trên bàn.']],
-    Q('bq_there', 'Trong phòng có HAI cái đèn. Chọn câu đúng.', [['There are two lamps in the room.', 1], ['There is two lamps in the room.', 'Hai cái đèn là số nhiều nên dùng “There are”. “There is” chỉ đi với một vật.'], ['There two lamps in the room.', 'Câu thiếu động từ. Với nhiều vật, ta nói “There are…”.']])),
+    Q('bq_there', 'Trong phòng có HAI cái đèn. Chọn câu đúng.', [['There are two lamps in the room.', 1], ['There is two lamps in the room.', 'Hai cái đèn là số nhiều nên dùng “There are”. “There is” không đi với nhiều vật.'], ['There two lamps in the room.', 'Câu thiếu động từ. Với nhiều vật, ta nói “There are…”.']])),
     poss: L('Sở hữu cách: ’s', [
       'Thêm ’s sau tên người (hoặc con vật) để nói vật đó là của ai.',
       'Lan’s cat = con mèo của Lan · Grandma’s bedroom = phòng ngủ của bà',
@@ -171,7 +172,7 @@ TT.cases = TT.cases || {};
       ['Grandma Hanh’s bracelet is not in her bedroom. The door is locked!', 'Chiếc vòng của bà Hạnh không còn trong phòng ngủ. Cửa thì khoá!'],
       ['The detective finds small white footprints on the table.', 'Thám tử tìm thấy những dấu chân nhỏ màu trắng trên bàn.'],
       ['The bracelet is in the vase. Muop the cat is very sorry!', 'Chiếc vòng ở trong lọ hoa. Mèo Mướp rất hối lỗi!'],
-      ['But who makes the paper crane next to the window?', 'Nhưng ai đã gấp con hạc giấy cạnh cửa sổ?'],
+      ['But whose paper crane is next to the window?', 'Nhưng con hạc giấy cạnh cửa sổ là của ai?'],
     ],
     next: 'Số sau: Công ty Quách Phát muốn mua cả dãy phố cũ. Người dân phố Bạch Đằng nói gì?',
   };
@@ -213,7 +214,7 @@ lamps=cái đèn (số nhiều)
 flower=bông hoa
 bench=ghế dài
 snow=tuyết
-makes=làm ra, gấp (make)
+inside=ở bên trong
 save=cứu, giữ gìn
 `));
 })();

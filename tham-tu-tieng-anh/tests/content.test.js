@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'cases/tu-dien.js', 'cases/chung.js',
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/world/world.js', 'cases/tu-dien.js', 'cases/chung.js',
   'cases/trophy/data.js', 'cases/trophy/story.js', 'cases/pencil/data.js', 'cases/pencil/story.js', 'cases/bracelet/data.js', 'cases/bracelet/story.js');
 const st = TT.state, g = TT.grader;
 
@@ -76,6 +76,24 @@ function rules(C, spec) {
       assert.ok(t.x >= 0.5 && t.x <= 19.5 && t.y >= 0.3 && t.y <= 7.7, `${id}: position`);
       if (t.npc) assert.ok(C.people[t.npc], `${id}: npc`);
       assert.ok(t.label, `${id}: label`);
+    }
+  });
+
+  // The mouse: a child clicks a thing and the detective walks to it. (The keyboard is not asked for.)
+  test(C.id + ': ' + 'every thing can be pointed at and walked to with a click, from wherever its room is entered', () => {
+    const W = TT.world;
+    for (const roomId in C.rooms) {
+      const things = Object.keys(C.things).filter(id => C.things[id].room === roomId).map(id => Object.assign({ id }, C.things[id]));
+      const rects = W.solids(C.rooms[roomId], things), list = W.targets(things);
+      const from = [];
+      if (C.start.room === roomId) from.push({ x: C.start.x, y: C.start.y });
+      for (const r in C.rooms) for (const d of C.rooms[r].doors) if (d.to === roomId) from.push({ x: d.tx + 0.5, y: d.ty + 0.5 });
+      for (const t of list) {
+        for (const f of from) assert.ok(W.findPath(rects, f, { x: t.x, y: t.y }, t), `${t.id}: no way to it from (${f.x}, ${f.y}) in ${roomId}`);
+        let mine = 0, all = 0;
+        for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { all++; if (W.thingAt(list, t.x - t.w / 2 + t.w * (i + 0.5) / 9, t.y - t.h / 2 + t.h * (j + 0.5) / 9) === t.id) mine++; }
+        assert.ok(mine / all >= 0.75, `${t.id}: something in front of it takes the click (${Math.round(100 * mine / all)}% of it can be clicked)`);
+      }
     }
   });
 
@@ -269,4 +287,34 @@ test('writing tasks do not accept wrong English', () => {
   no('c2_w_nam', 'Are you like sports?');
   no('c4_w_minh', "Minh weren't in the gym.");
   no('c5_w', 'You should to tell the truth.');
+});
+
+// ---- the bracelet case: found by its review ----
+const B = TT.cases.bracelet, bById = id => st.challenges(B).find(c => c.id === id);
+const beatOf = id => { for (const t in B.things) for (const b of B.things[t].beats || []) if (b.id === id) return b; };
+test('bracelet: nobody speaks of the second key, or of Tuan, before Grandma tells about them', () => {
+  for (const id of ['tuan_talk', 'window_look']) assert.ok(beatOf(id).when.includes('beat:hanh_talk'), id);
+});
+test('bracelet: the paper crane is found after Thu Ha points at it, and she stands near that window', () => {
+  assert.ok(beatOf('sill_look').when.includes('clue:br_photo'));
+  assert.ok(Math.abs(B.things.b_thuha.x - B.things.b_sill.x) <= 2.5, 'Phong calls her “a stranger next to Grandma’s window”');
+});
+test('bracelet: writing tasks accept the short form ’s = is that the case itself teaches', () => {
+  const ok = (id, s) => assert.strictEqual(g.matches(s, bById(id).accepted), true, id + ': ' + s);
+  ok('b_w_open', 'The window’s open.');
+  ok('b_w_open', "the window's open");
+  ok('b_w_found', "The bracelet's in the vase.");
+  ok('b_w_found', 'Her bracelet is in the vase.');
+  ok('b_w_found', 'The bracelet is inside the vase.');
+  const no = (id, s) => assert.strictEqual(g.matches(s, bById(id).accepted), false, id + ': ' + s);
+  no('b_w_open', 'The window are open.');
+  no('b_w_found', 'The bracelet is on the vase.');
+});
+test('bracelet: “There is” with things that are not counted (flour, dust, fish) is explained, since the case says it', () => {
+  assert.match(B.lessons.there.body.join(' '), /There is flour/);
+});
+test('bracelet: the flour is on the floor from the start, so its picture and its words agree', () => {
+  const idle = JSON.stringify(B.things.b_flour.idle);
+  assert.doesNotMatch(idle, /dựng/, 'the bag is not standing');
+  assert.match(idle, /đổ/);
 });

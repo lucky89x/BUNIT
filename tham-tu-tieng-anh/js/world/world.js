@@ -103,43 +103,59 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (reach && reach(from.x, from.y)) return [];
     const start = near(from, k => clear(rects, from, { x: px(k % W), y: py((k / W) | 0) }));
     if (start.k < 0 || start.d > 0.6) return null;
-    let goal;
-    if (reach) goal = k => Math.hypot(Math.max(thing.x - thing.w / 2 - px(k % W), 0, px(k % W) - thing.x - thing.w / 2), Math.max(thing.y - thing.h / 2 - py((k / W) | 0), 0, py((k / W) | 0) - thing.y - thing.h / 2)) < REACH * 0.7;
-    else { const g = near(to, () => true); if (g.k < 0 || g.d > 1.2) return null; goal = k => k === g.k; }
-    // Dijkstra over the grid, eight ways, never cutting a corner of furniture.
-    const dist = new Float64Array(W * H).fill(Infinity), prev = new Int32Array(W * H).fill(-1), heap = [];
-    const push = (k, d) => { heap.push([d, k]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
-    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
-    dist[start.k] = 0; push(start.k, 0);
-    let end = -1;
-    while (heap.length) {
-      const [d, k] = pop();
-      if (d > dist[k]) continue;
-      if (goal(k)) { end = k; break; }
-      const i = k % W, j = (k / W) | 0;
-      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
-        if (!di && !dj) continue;
-        const ni = i + di, nj = j + dj;
-        if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
-        const n = nj * W + ni;
-        if (!free[n] || (di && dj && (!free[j * W + ni] || !free[nj * W + i]))) continue;
-        const nd = d + (di && dj ? Math.SQRT2 : 1);
-        if (nd < dist[n]) { dist[n] = nd; prev[n] = k; push(n, nd); }
+    // How far a cell is from the thing's edge. The walk ends well within reach; a thing high on the wall
+    // (a window, a notice) can only be reached from the row of floor under it, so there "just within" will do.
+    const away = k => Math.hypot(Math.max(thing.x - thing.w / 2 - px(k % W), 0, px(k % W) - thing.x - thing.w / 2), Math.max(thing.y - thing.h / 2 - py((k / W) | 0), 0, py((k / W) | 0) - thing.y - thing.h / 2));
+    if (reach) {
+      const way = search(k => away(k) < REACH * 0.7) || search(k => away(k) < REACH * 0.94);
+      return way && straight(way);
+    }
+    const g = near(to, () => true);
+    if (g.k < 0 || g.d > 1.2) return null;
+    const way = search(k => k === g.k);
+    if (!way) return null;
+    if (!blocked(rects, to.x, to.y) && clear(rects, way[way.length - 1], to)) way.push({ x: to.x, y: to.y });
+    return straight(way);
+
+    // Dijkstra over the grid, eight ways, never cutting a corner of furniture. The cells to the first one
+    // that satisfies goal, or null.
+    function search(goal) {
+      const dist = new Float64Array(W * H).fill(Infinity), prev = new Int32Array(W * H).fill(-1), heap = [];
+      const push = (k, d) => { heap.push([d, k]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+      const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+      dist[start.k] = 0; push(start.k, 0);
+      let end = -1;
+      while (heap.length) {
+        const [d, k] = pop();
+        if (d > dist[k]) continue;
+        if (goal(k)) { end = k; break; }
+        const i = k % W, j = (k / W) | 0;
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+          if (!di && !dj) continue;
+          const ni = i + di, nj = j + dj;
+          if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+          const n = nj * W + ni;
+          if (!free[n] || (di && dj && (!free[j * W + ni] || !free[nj * W + i]))) continue;
+          const nd = d + (di && dj ? Math.SQRT2 : 1);
+          if (nd < dist[n]) { dist[n] = nd; prev[n] = k; push(n, nd); }
+        }
       }
+      if (end < 0) return null;
+      const cells = [];
+      for (let k = end; k >= 0; k = prev[k]) cells.unshift({ x: px(k % W), y: py((k / W) | 0) });
+      return cells;
     }
-    if (end < 0) return null;
-    const cells = [];
-    for (let k = end; k >= 0; k = prev[k]) cells.unshift({ x: px(k % W), y: py((k / W) | 0) });
-    if (!reach && !blocked(rects, to.x, to.y) && clear(rects, cells[cells.length - 1], to)) cells.push({ x: to.x, y: to.y });
     // Straighten the way: go directly to the farthest point that can be seen.
-    const out = [];
-    let at = from, i = 0;
-    while (i < cells.length) {
-      let j = cells.length - 1;
-      while (j > i && !clear(rects, at, cells[j])) j--;
-      out.push(cells[j]); at = cells[j]; i = j + 1;
+    function straight(cells) {
+      const out = [];
+      let at = from, i = 0;
+      while (i < cells.length) {
+        let j = cells.length - 1;
+        while (j > i && !clear(rects, at, cells[j])) j--;
+        out.push(cells[j]); at = cells[j]; i = j + 1;
+      }
+      return out;
     }
-    return out;
   }
 
   // ---- the live world (browser only) --------------------------------------------------------------

@@ -31,7 +31,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       ['Bà không tìm thấy phòng ngủ của mình.', '“bedroom” (phòng ngủ) vẫn ở đó. Thứ không thấy đâu là “bracelet” (vòng tay).'],
       ['Chiếc vòng tay của bà đang ở trong phòng ngủ.', 'Bà nói “is NOT in my bedroom”: KHÔNG ở trong phòng ngủ.'],
     ], { words: ['bracelet', 'bedroom'] }),
-    say('phong', 'A case! I am a detective too. This time, I find the answer first!', 'Có vụ án! Tớ cũng là thám tử đấy. Lần này tớ sẽ tìm ra đáp án trước!'),
+    say('phong', 'A case! I am a detective too. This time, I want to find the answer first!', 'Có vụ án! Tớ cũng là thám tử đấy. Lần này tớ muốn tìm ra đáp án trước!'),
     say('lan', 'Please help my grandma, detective. Talk to her. Then look at her bedroom.', 'Thám tử ơi, giúp bà tớ với. Cậu hỏi chuyện bà đi. Sau đó xem phòng ngủ của bà.'),
     ['flag', 'intro'],
   ];
@@ -58,7 +58,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('me', 'Is there a second key?', 'Có chiếc chìa khoá thứ hai không ạ?'),
         say('hanh', 'Yes, there is. It is in the kitchen, in the cupboard.', 'Có cháu ạ. Nó ở trong bếp, trong cái tủ bếp.'),
         vocab('kitchen', 'cupboard'),
-        say('phong', 'Aha! Tuan is in the kitchen every morning. He knows about that key!', 'A ha! Sáng nào anh Tuấn cũng ở trong bếp. Anh ấy biết chỗ để chiếc chìa khoá đó!'),
+        say('phong', 'Aha! Tuan is in the kitchen every Sunday. He knows about that key!', 'A ha! Chủ nhật nào anh Tuấn cũng ở trong bếp. Anh ấy biết chỗ để chiếc chìa khoá đó!'),
         say('lan', 'Tuan is my cousin. He is fifteen. He helps in the bakery on Sundays.', 'Anh Tuấn là anh họ tớ. Anh ấy mười lăm tuổi. Chủ nhật nào anh cũng sang phụ tiệm bánh.'),
       ] },
     ],
@@ -97,14 +97,14 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // Grandma's bedroom
   T.b_table = {
-    room: 'bedroom', x: 12.6, y: 1.9, prop: 'vasetable', w: 1.6, h: 0.9, label: 'Cái bàn cạnh cửa sổ',
+    room: 'bedroom', x: 14.3, y: 1.9, prop: 'vasetable', w: 1.6, h: 0.9, label: 'Cái bàn cạnh cửa sổ',
     beats: [
       { id: 'table_look', when: ['ch=1'], steps: [
         nar('Phòng ngủ của bà rất gọn gàng. Cạnh cửa sổ có một cái bàn nhỏ. Trên bàn là một lọ hoa to.'),
         say('me', 'There is a table next to the window. There is a vase on the table.', 'Có một cái bàn cạnh cửa sổ. Có một lọ hoa trên bàn.'),
         vocab('vase'),
         ['lesson', 'there'],
-        fill('b_there_are', 'There ___ flowers in the vase.', ['are'], ['are', 'is', 'am'], '“flowers” là số nhiều (nhiều bông hoa) nên dùng “There are”. “There is” chỉ đi với một vật.', { words: ['vase'] }),
+        fill('b_there_are', 'There ___ flowers in the vase.', ['are'], ['are', 'is', 'am'], '“flowers” là số nhiều (nhiều bông hoa) nên dùng “There are”. “There is” đi với một vật, hoặc thứ không đếm được như bột, bụi.', { words: ['vase'] }),
         say('lan', 'Maybe the bracelet is under the table? Or behind the vase?', 'Hay là chiếc vòng ở dưới gầm bàn? Hay ở đằng sau lọ hoa?'),
         vocab('behind'),
         mcq('b_behind', 'Lan đoán chiếc vòng ở “behind the vase”. Nghĩa là ở đâu?', [
@@ -121,19 +121,19 @@ var TT = globalThis.TT = globalThis.TT || {};
         order('b_in_vase', 'Xếp thành câu: “Có cái gì đó ở trong lọ hoa.”', 'There is something in the vase.', { words: ['vase'] }),
         nar('Bạn nhẹ nhàng nhấc bó hoa lên. Dưới đáy lọ có một vật màu xanh ngọc lấp lánh trong nước.'),
         write('b_w_found', 'Bạn reo lên báo tin vui. Viết câu: “Chiếc vòng ở trong lọ hoa.”', 'The bracelet is in the vase.',
-          ['The bracelet is in the vase.', 'The bracelet is in the vase!', 'Grandma’s bracelet is in the vase.', 'It is in the vase.', 'The bracelet is in the flower vase.']),
+          ['The bracelet{ is|’s} {in|inside} the {|flower }vase.', '{Grandma’s|Her|Your} bracelet is {in|inside} the {|flower }vase.', 'It{ is|’s} {in|inside} the vase.']),
         ['clue', 'br_bracelet'],
       ] },
     ],
     idle: [nar('Cái bàn nhỏ cạnh cửa sổ. Trên bàn có một lọ hoa to.')],
   };
   T.b_window = {
-    room: 'bedroom', x: 12.6, y: 0.5, prop: 'barwindow', w: 2, h: 0.7, flat: true, label: 'Cửa sổ',
+    room: 'bedroom', x: 12.2, y: 0.6, prop: 'barwindow', w: 2, h: 0.8, flat: true, label: 'Cửa sổ',
     beats: [
-      { id: 'window_look', when: ['ch=1', 'beat:table_look'], steps: [
+      { id: 'window_look', when: ['ch=1', 'beat:hanh_talk', 'beat:table_look'], steps: [
         nar('Cửa sổ mở hé để đón gió. Bên ngoài là khu vườn nhỏ sau nhà. Cửa sổ có song sắt chắc chắn.'),
         write('b_w_open', 'Ghi vào sổ tay. Viết câu: “Cửa sổ đang mở.”', 'The window is open.',
-          ['The window is open.', 'The window is open now.', 'The bedroom window is open.', 'Grandma’s window is open.']),
+          ['The {|bedroom }window{ is|’s} open{| now}.', 'Grandma’s {|bedroom }window is open.', '{Her|The} window is open.']),
         say('me', 'But there are bars on the window.', 'Nhưng cửa sổ có song sắt.'),
         say('phong', 'A person can’t go between the bars. So it is the key. So it is Tuan!', 'Người thì không chui qua giữa các song sắt được. Vậy là dùng chìa khoá. Vậy là anh Tuấn!'),
         vocab('between'),
@@ -163,7 +163,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.b_tuan = {
     room: 'kitchen', x: 5.6, y: 3.1, npc: 'tuan', label: 'Anh Tuấn',
     beats: [
-      { id: 'tuan_talk', when: ['ch=1'], steps: [
+      { id: 'tuan_talk', when: ['ch=1', 'beat:hanh_talk'], steps: [
         say('tuan', 'Hi. I am Tuan. I am Lan’s cousin.', 'Chào em. Anh là Tuấn. Anh là anh họ của Lan.'),
         ['lesson', 'poss'],
         order('b_ask_tuan', 'Hỏi anh Tuấn: “Sáng Chủ nhật anh làm gì ạ?”', 'What do you do on Sunday mornings?'),
@@ -190,7 +190,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('me', 'The key is in the cupboard, behind the cups. There is a lot of dust on it.', 'Chìa khoá ở trong tủ bếp, sau mấy cái cốc. Trên đó có rất nhiều bụi.'),
         mcq('b_dust', 'Trên chiếc chìa khoá có rất nhiều bụi. Điều đó cho thám tử biết gì?', [
           ['Nobody uses this key.', 1],
-          ['Tuan uses this key every morning.', 'Nếu sáng nào cũng có người cầm thì chìa khoá không thể phủ đầy bụi được.'],
+          ['Tuan uses this key every Sunday.', 'Nếu tuần nào cũng có người cầm thì chìa khoá không thể phủ đầy bụi được.'],
           ['This key is new.', 'Chìa khoá mới thì sạch bóng. Bụi dày cho thấy nó nằm yên ở đây rất lâu rồi.'],
         ], { words: ['key'] }),
         ['clue', 'br_key'],
@@ -217,8 +217,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'kitchen', x: 11.9, y: 6.9, prop: 'flour', w: 1.4, h: 0.8, flat: true, label: 'Túi bột mì',
     beats: [
       { id: 'flour_look', when: ['ch>=2'], steps: [
-        nar('Cạnh chân bàn bếp có một túi bột mì bị đổ. Bột trắng vương đầy sàn.'),
-        say('tuan', 'Oh no! The flour is on the floor. Sorry, it is my mistake.', 'Ôi không! Bột mì đổ ra sàn rồi. Xin lỗi, là do anh bất cẩn.'),
+        nar('Cạnh chân bàn bếp có một túi bột mì bị đổ từ sáng. Bột trắng vương đầy sàn. Bạn cúi xuống nhìn thật kỹ.'),
+        say('tuan', 'Oh, the flour! It is on the floor. Sorry, it is my mistake.', 'Ôi, túi bột! Nó đổ ra sàn. Xin lỗi, là do anh bất cẩn từ sáng.'),
         say('me', 'Look! There are small footprints in the flour.', 'Nhìn này! Có những dấu chân nhỏ trong đám bột.'),
         vocab('footprint'),
         mcq('b_whose', 'Dấu chân bé xíu, tròn tròn, có bốn ngón. Đó là dấu chân của ai?', [
@@ -229,12 +229,12 @@ var TT = globalThis.TT = globalThis.TT || {};
         ['clue', 'br_flour'],
       ] },
     ],
-    idle: [nar('Một túi bột mì của tiệm bánh, dựng cạnh chân bàn.')],
+    idle: [nar('Một túi bột mì của tiệm bánh bị đổ cạnh chân bàn. Bột vương ra sàn. Chắc anh Tuấn chưa kịp dọn.')],
   };
 
   // Garden
   T.b_thuha = {
-    room: 'garden', x: 6.4, y: 3.2, npc: 'thuha', label: 'Người phụ nữ lạ', when: ['ch>=2'],
+    room: 'garden', x: 13.4, y: 2.8, npc: 'thuha', label: 'Người phụ nữ cầm máy ảnh', when: ['ch>=2'],
     beats: [
       { id: 'thuha_talk', when: ['ch>=2'], steps: [
         say('thuha', 'Hello! I am Thu Ha. I am a reporter.', 'Chào các em! Chị là Thu Hà. Chị là phóng viên.'),
@@ -256,7 +256,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.b_sill = {
     room: 'garden', x: 15.4, y: 0.6, prop: 'cranewindow', w: 2, h: 0.8, flat: true, label: 'Cửa sổ phòng bà',
     beats: [
-      { id: 'sill_look', when: ['ch>=2'], steps: [
+      { id: 'sill_look', when: ['ch>=2', 'clue:br_photo'], steps: [
         nar('Đây là cửa sổ phòng ngủ của bà, nhìn từ ngoài vườn. Trên bậu cửa có một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.'),
         say('me', 'A paper crane! There is a word on it: SAVE.', 'Một con hạc giấy! Trên đó có một chữ: SAVE.'),
         mcq('b_save', 'Chữ “SAVE” trên cánh hạc nghĩa là gì?', [
@@ -281,7 +281,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         { text: 'Hỏi chuyện bà của Lan, rồi làm quen với mèo Mướp', done: ['beat:hanh_talk', 'beat:cat_look'],
           hints: ['Bà của Lan đứng trước ghế sofa trong phòng khách. Con mèo Mướp nằm ngay gần đó.', 'Bấm chuột vào bà (bên trái Lan, trước ghế sofa). Sau đó bấm vào con mèo màu cam nằm trước ghế sofa.'] },
         { text: 'Xem phòng ngủ của bà: cái bàn, cửa sổ và tủ quần áo', done: ['clue:br_window', 'beat:wardrobe_look'],
-          hints: ['Phòng ngủ của bà là cửa ghi “Grandma’s bedroom” ở tường trên của phòng khách, phía bên trái.', 'Trong phòng ngủ: bấm vào cái bàn có lọ hoa trước, rồi bấm vào cửa sổ ngay phía trên nó, rồi bấm vào tủ quần áo ở bên phải.'] },
+          hints: ['Phòng ngủ của bà là cửa ghi “Grandma’s bedroom” ở tường trên của phòng khách, phía bên trái.', 'Trong phòng ngủ: bấm vào cái bàn có lọ hoa trước, rồi bấm vào cửa sổ có song sắt ở bên trái cái bàn, rồi bấm vào tủ quần áo ở bên phải.'] },
         { text: 'Hỏi anh Tuấn ở trong bếp, rồi xem cái bát của Mướp', done: ['beat:tuan_talk', 'beat:bowl_look'],
           hints: ['Nhà bếp là cửa ghi “Kitchen” ở tường bên phải của phòng khách.', 'Vào bếp rồi bấm vào anh Tuấn, người đứng cạnh bồn rửa bát ở bên trái. Cái bát của Mướp nằm dưới sàn, giữa tủ bếp và tủ lạnh.'] },
         { text: 'Xem chiếc chìa khoá thứ hai trong tủ bếp', done: ['clue:br_key'],
@@ -308,9 +308,9 @@ var TT = globalThis.TT = globalThis.TT || {};
       recap: 'Cửa phòng bà khoá, chìa khoá luôn trong túi bà. Chiếc chìa khoá thứ hai phủ đầy bụi: không ai dùng, vậy anh Tuấn vô can. Cửa sổ mở nhưng có song sắt, người không chui qua được. Ngoài vườn có một người phụ nữ lạ cầm máy ảnh.',
       goals: [
         { text: 'Hỏi người phụ nữ lạ ở ngoài vườn', done: ['clue:br_photo'],
-          hints: ['Ra vườn bằng cửa ghi “Garden” ở phía dưới phòng khách.', 'Ở ngoài vườn, bấm vào người phụ nữ cầm máy ảnh đứng bên trái.'] },
+          hints: ['Ra vườn bằng cửa ghi “Garden” ở phía dưới phòng khách.', 'Ở ngoài vườn, bấm vào người phụ nữ cầm máy ảnh đứng gần cửa sổ phòng bà, phía bên phải.'] },
         { text: 'Xem cửa sổ phòng bà từ ngoài vườn', done: ['clue:br_crane'],
-          hints: ['Cửa sổ phòng bà nằm trên bức tường phía trên của khu vườn, bên phải.', 'Ở ngoài vườn, đi lên góc trên bên phải rồi bấm vào cái cửa sổ có dấu chấm than.'] },
+          hints: ['Chị Thu Hà nói cạnh cửa sổ có một con chim giấy. Cửa sổ phòng bà nằm trên bức tường phía trên của khu vườn, bên phải.', 'Ở ngoài vườn, đi lên góc trên bên phải rồi bấm vào cái cửa sổ có dấu chấm than.'] },
         { text: 'Tìm xem dấu chân trắng từ đâu ra: xem túi bột trong bếp', done: ['clue:br_flour'],
           hints: ['Thứ gì trong nhà có màu trắng và dính vào chân được? Đây là nhà làm bánh mà. Hãy vào bếp.', 'Trong bếp, bấm vào túi bột mì bị đổ trên sàn, cạnh cái bàn ở phía dưới.'] },
         { text: 'Quay lại cái bàn trong phòng ngủ của bà', done: ['clue:br_bracelet'],
@@ -338,7 +338,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('muop', 'Meow!', 'Meo!'),
         say('phong', 'I am sorry, Tuan. I am sorry, Thu Ha.', 'Em xin lỗi anh Tuấn. Em xin lỗi chị Thu Hà.'),
         say('tuan', 'It’s OK, Phong.', 'Không sao đâu, Phong.'),
-        say('phong', 'You are lucky this time, detective. Next time, I win!', 'Lần này cậu gặp may thôi, thám tử. Lần sau tớ sẽ thắng!'),
+        say('phong', 'You are lucky this time, detective. Next time, I want to win!', 'Lần này cậu gặp may thôi, thám tử. Lần sau tớ muốn thắng!'),
         nar('Lan chạy ra tiệm bánh rồi quay lại, tay cầm một lá thư. Bố Lan vừa nhận được nó sáng nay.'),
         say('lan', 'Detective, look at this letter. It is from a big company.', 'Thám tử ơi, cậu xem lá thư này đi. Nó là của một công ty lớn.'),
         read('b_letter', 'br_letter', [

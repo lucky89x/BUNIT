@@ -57,7 +57,7 @@ TT.ui = TT.ui || {};
       if (!n) return resolve();
       const season = TT.season, before = ui.ctx;
       // The words of the article can be clicked: they are looked up in the dictionary of its case.
-      ui.ctx = { C, S: { vocab: {} }, name: profile.name, look: null, changed() {} };
+      ui.ctx = { C, S: { vocab: {} }, name: profile.name, look: null, reading: true, changed() {} };
       const done = () => { off(); ui.clear(); ui.ctx = before; resolve(); };
       const vi = el('div', { class: 'news-vi hidden' }, el('p', {}, el('b', {}, n.headlineVi)), n.lines.map(l => el('p', {}, l[1])));
       const all = n.lines.map(l => l[0]).join(' ');

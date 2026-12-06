@@ -597,8 +597,10 @@ function autoplayer() {
   await page.click('#end-home');                             // the street newspaper comes out before the city
   await page.waitForSelector('#news[data-news="bracelet"]');
   assert.match(await page.textContent('#news h2'), /Bracelet/);
-  await page.click('#news .news-text p .w');                // a word of the article can be looked up
+  await page.locator('#news .news-text p .w', { hasText: /^bracelet$/ }).first().click();   // a word of the article can be looked up
   await page.waitForSelector('.wordpop');
+  assert.match(await page.textContent('.wordpop'), /vòng/);
+  assert.doesNotMatch(await page.textContent('.wordpop'), /sổ tay/, 'reading the paper does not write in the notebook of a case');
   await page.click('#news-vi');
   assert.match(await page.textContent('#news .news-vi:not(.hidden)'), /hạc giấy/);
   await snap(page, 'newspaper');

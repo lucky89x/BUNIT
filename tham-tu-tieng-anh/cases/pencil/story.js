@@ -248,7 +248,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('lan', 'Detective, my family has a bakery in Bach Dang Street. Come to my house on Sunday!', 'Thám tử ơi, nhà tớ có một tiệm bánh trên phố Bạch Đằng. Chủ nhật cậu đến nhà tớ chơi nhé!'),
         nar('Ngoài cửa lớp, một bạn nam đeo băng đô trắng khoanh tay đứng nhìn từ nãy đến giờ.'),
         say('phong', 'I am Phong from class 6B. I am a detective too!', 'Tớ là Phong lớp 6B. Tớ cũng là thám tử đấy!'),
-        say('phong', 'Next time, I find the answer first!', 'Lần sau tớ sẽ tìm ra đáp án trước cậu!'),
+        say('phong', 'Next time, I want to find the answer first!', 'Lần sau tớ muốn tìm ra đáp án trước cậu!'),
         nar('Phong bỏ đi. Có vẻ từ nay bạn có một đối thủ. Còn Chủ nhật này, bạn có hẹn ở tiệm bánh nhà Lan.'),
         ['finish'],
       ],

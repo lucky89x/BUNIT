@@ -744,7 +744,6 @@ TT.art = TT.art || {};
     flour(c, x, y, w, h) {
       const bx = x + 8, by = y + h - 4;
       ell(c, x + w * 0.62, by - 6, w * 0.42, 13, 'rgba(255,255,255,.92)'); ell(c, x + w * 0.8, by - 14, 14, 7, 'rgba(255,255,255,.85)');
-      for (const [dx, dy] of [[0.52, -9], [0.64, -3], [0.76, -10], [0.88, -5]]) { const px = x + w * dx, py = by + dy; circle(c, px, py, 2.6, '#cfc6b2'); circle(c, px - 3, py - 3.4, 1.2, '#cfc6b2'); circle(c, px, py - 4.4, 1.2, '#cfc6b2'); circle(c, px + 3, py - 3.4, 1.2, '#cfc6b2'); }
       c.save(); c.translate(bx + 16, by - 16); c.rotate(-0.5);
       rr(c, -15, -24, 30, 44, 5, grad(c, -24, 20, ['#f6efdc', '#e2d6b8']), '#8a7a52', 1.5); rr(c, -15, -24, 30, 9, 4, '#d9c9a0', '#8a7a52', 1.2);
       rr(c, -10, -8, 20, 14, 2, '#d9534f'); text(c, 'FLOUR', 0, -1, 6.5, '#fff', 'center', true);
