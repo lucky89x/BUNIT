@@ -518,7 +518,8 @@ TT.ui = TT.ui || {};
   }
 
   function tip(m) {
-    if (m.target) return 'Đang đi tới ' + city.places[m.target].nameVi + '…';
+    const w = TT.wear.now, helmet = w.hat && w.hat.id === 'helmet';
+    if (m.target) return 'Đang đi tới ' + city.places[m.target].nameVi + '…' + (w.ride && !helmet ? ' ⛑ Đi xe nhớ đội mũ bảo hiểm nhé (có bán ở Cửa hàng)!' : '');
     const all = city.cases(), by = s => all.find(C => city.status(m.profile, C) === s);
     const going = by('going'), fresh = by('new');
     if (going) return '🔎 Bạn đang điều tra dở vụ “' + going.title + '” ở ' + city.places[going.place].nameVi + '. Bấm vào đó để điều tra tiếp.';
@@ -567,12 +568,14 @@ TT.ui = TT.ui || {};
         el('div', { class: 'home-stats' }, el('div', {}, el('b', {}, '⭐ ' + m.profile.earned), 'sao thành tích'), el('div', {}, el('b', {}, '👛 ' + m.profile.wallet), 'sao trong ví'), el('div', {}, el('b', {}, solved), 'vụ án đã phá'), el('div', {}, el('b', {}, words.size), 'từ đã gặp')),
         el('div', { class: 'home-doors' },
           el('button', { class: 'btn', id: 'home-board', onclick: async () => { close(); await ui.story.board(m.profile); mark(); panel('home'); } }, '📌 Bảng điều tra', badge(notes)),
-          el('button', { class: 'btn', id: 'home-news', onclick: async () => { close(); await ui.story.papers(m.profile); mark(); panel('home'); } }, '📰 ' + TT.season.paper, badge(news))),
+          el('button', { class: 'btn', id: 'home-news', onclick: async () => { close(); await ui.story.papers(m.profile); mark(); panel('home'); } }, '📰 ' + TT.season.paper, badge(news)),
+          el('button', { class: 'btn', id: 'home-wardrobe', onclick: async () => { close(); await ui.shop.open(m.profile, { mode: 'wardrobe', host: m.root }); mark(); panel('home'); } }, '👕 Tủ đồ')),
         el('p', { class: 'muted' }, 'Bảng điều tra ghi lại những chuyện còn bỏ ngỏ qua từng vụ án. Trước khi chép bản game mới vào máy, hãy bấm “Xuất tệp lưu” ở màn hình chính để giữ tiến độ cho chắc.'),
-        el('p', { class: 'muted' }, 'Sắp mở ở bản tới: bàn “Luyện từ” để kiếm thêm sao, kệ huy hiệu và tủ đồ.'));
+        el('p', { class: 'muted' }, 'Sắp mở ở bản tới: bàn “Luyện từ” để kiếm thêm sao và kệ huy hiệu.'));
     } else if (id === 'shop') {
-      body = el('div', { class: 'place-note' }, el('p', {}, 'Cửa hàng sắp khai trương! Ở đây bạn sẽ đổi sao trong ví lấy thú cưng, huy hiệu, khung chân dung, đồ trang trí phòng…'),
-        el('p', {}, 'Ví của bạn đang có ', el('b', {}, '👛 ' + m.profile.wallet + ' sao'), '. Hãy để dành nhé!'));
+      body = el('div', { class: 'place-note' }, el('p', {}, 'Cửa hàng đã mở! Đổi sao trong ví lấy mũ, kính, khăn, áo choàng, áo màu và cả ván trượt, xe scooter, xe đạp để đi khắp thành phố nhanh hơn. Mỗi món là một từ tiếng Anh.'),
+        el('p', {}, 'Ví của bạn đang có ', el('b', {}, '👛 ' + m.profile.wallet + ' sao'), '. Sao thành tích không bao giờ bị trừ.'),
+        el('div', { class: 'home-doors' }, el('button', { class: 'btn primary', id: 'shop-enter', onclick: async () => { close(); await ui.shop.open(m.profile, { mode: 'shop', host: m.root }); mark(); panel('shop'); } }, '🛍 Vào cửa hàng')));
     } else if (!list.length) {
       body = el('div', { class: 'place-note' }, el('p', {}, 'Ở đây chưa có vụ án nào. Thành phố còn nhiều bí ẩn: vụ án mới sẽ sớm xuất hiện ở ' + p.nameVi + '!'));
     } else body = el('div', { class: 'case-rows' }, list.map(C => caseRow(m, C)));

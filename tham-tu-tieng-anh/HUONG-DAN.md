@@ -27,6 +27,17 @@ Vào game là thấy **thành phố**, dựng theo **bản đồ thật của tr
 - Nơi có **dấu ! đỏ** là có vụ án mới. Nếu nơi đó nằm ngoài màn hình, ở mép màn hình có thẻ chỉ hướng, bấm vào thẻ cũng được.
 - Vụ ngắn đầu tiên mở sẵn. Vụ lớn mở sau khi phá xong một vụ ngắn. Các vụ của câu chuyện dài **mở lần lượt**: phá xong vụ trước thì vụ sau mới hiện dấu ! (ví dụ phá xong “Hộp bút màu đỏ” thì mở vụ ở Tiệm bánh nhà Lan).
 
+### Cửa hàng và tủ đồ (đổi sao lấy đồ)
+
+- Sao kiếm được khi phá án có hai loại: **⭐ sao thành tích** (để lên cấp, không bao giờ bị trừ) và **👛 sao trong ví** (để tiêu). Mua đồ chỉ trừ sao trong ví.
+- Đi tới **Cửa hàng đồ chơi** trên bản đồ, bấm **🛍 Vào cửa hàng**. Có 6 ngăn: **Mũ** (mũ bảo hiểm, nón lá, mũ len, vương miện), **Kính** (kính râm, kính tròn), **Quanh cổ** (khăn quàng đỏ, khăn len, nơ), **Sau lưng** (áo choàng thám tử, ba lô), **Áo** (6 màu áo phông), **Xe** (ván trượt, xe trượt scooter, xe đạp).
+- Mỗi món là **một từ tiếng Anh**: có phiên âm, nút 🔊 để nghe và nghĩa tiếng Việt.
+- Bấm **Thử** để thám tử mặc thử (không mất sao); hình thám tử bên trái xoay vòng cho xem đủ các phía. Bấm **Mua** rồi xác nhận: món đó được mặc luôn.
+- Ở nhà có **👕 Tủ đồ**: chỉ hiện đồ đã mua, bấm **Mặc** hoặc **Bỏ ra**.
+- Đồ đang mặc hiện ở mọi nơi: trên bản đồ và trong các phòng điều tra. **Xe chỉ dùng trên bản đồ**: ván trượt nhanh gấp 1,5 lần đi bộ, scooter 1,8 lần, xe đạp 2,4 lần. Trong phòng điều tra vẫn đi bộ.
+- Đi xe mà chưa đội mũ bảo hiểm, game nhắc nhẹ “nhớ đội mũ bảo hiểm”.
+- Đồ đã mua được giữ trong tệp lưu (Xuất/Nhập tệp lưu mang theo cả tủ đồ).
+
 ### Câu chuyện dài: Mùa 1 — Người Gấp Hạc Giấy
 
 Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ trước sẽ trở lại ở vụ sau (Lan, Phong – “thám tử” lớp 6B, chị phóng viên Thu Hà…), và có những bí ẩn kéo dài qua nhiều vụ: ai gấp những con hạc giấy, và Công ty Quách Phát định làm gì với phố Bạch Đằng?

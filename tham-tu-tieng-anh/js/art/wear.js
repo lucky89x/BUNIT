@@ -178,6 +178,8 @@ TT.art = TT.art || {};
       if (!worn || !Object.keys(worn).some(s => s !== 'ride')) return before.apply(this, arguments);
       return draw(c, look, x, y, dir, walk, time, worn, {}, before);
     };
+    // The shop's turning picture: wearing `worn` (maybe a thing tried on), riding if `ride`.
+    W.preview = (c, look, x, y, dir, walk, time, worn, ride) => draw(c, look, x, y, dir, walk, time, worn, { ride }, before);
     // On the city map: riding what was bought.
     W.city = (c, look, x, y, dir, walk, time) => {
       if (!Object.keys(W.now).length) return before(c, look, x, y, dir, walk, time);

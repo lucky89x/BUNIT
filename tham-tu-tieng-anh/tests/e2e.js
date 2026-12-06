@@ -699,6 +699,75 @@ function autoplayer() {
   await page.click('[data-close]');
   step('the long story: notes on the board at home, “The Bracelet in the Locked Room” solved (' + br.stars + ' stars), the newspaper comes out, the first crane says SAVE');
 
+  // ---- 6b. the shop: things to wear and to ride, bought with the stars of the wallet --------------
+  const pid = await page.evaluate(() => TT.store.profiles()[0].id);
+  const me = () => page.evaluate(id => TT.store.getProfile(id), pid);
+  const earned0 = (await me()).earned;
+  await page.evaluate(id => { TT.store.getProfile(id).wallet += 1000; }, pid);   // enough for a bicycle, the rank stays
+  // How far the detective goes in 0.4 s along the way, at the normal pace.
+  const pace = async place => {
+    await walk(page, place);
+    await page.waitForFunction(() => TT.ui.city.test.walking());
+    let a = await city('pos'), n = 0;
+    for (let i = 0; i < 4; i++) { await page.waitForTimeout(100); const b = await city('pos'); n += Math.hypot(b.x - a.x, b.y - a.y); a = b; }
+    return n;
+  };
+  await city('hurry', 1);
+  const onFoot = await pace('shop');
+  await city('hurry', 8);
+  await page.waitForSelector('[data-panel="shop"]');
+  await page.click('#shop-enter');
+  await page.waitForSelector('#shop');
+  assert.strictEqual(await page.locator('#shop [data-slot]').count(), 6, 'hats, glasses, scarves, backs, T-shirts, wheels');
+  assert.strictEqual(await page.locator('#shop-grid .shop-item').count(), 4, 'four hats');
+  assert.match(await page.textContent('#shop-grid [data-item="helmet"]'), /helmet.*mũ bảo hiểm/s);
+  const wallet0 = (await me()).wallet;
+  await page.click('[data-try="crown"]');
+  await page.waitForSelector('#shop-untry');
+  assert.strictEqual((await me()).wallet, wallet0, 'trying on costs nothing');
+  await page.click('#shop-untry');
+  await page.click('[data-buy="helmet"]');
+  await page.waitForSelector('#shop-ask');
+  await page.click('#shop-yes');
+  await page.waitForSelector('#shop-grid [data-item="helmet"].on');
+  assert.strictEqual((await me()).wallet, wallet0 - 120, 'the helmet cost 120 stars');
+  assert.strictEqual(await page.textContent('#shop-wallet'), '👛 ' + (wallet0 - 120) + ' sao');
+  for (const [tab, id] of [['shirt', 'red'], ['ride', 'bicycle']]) {
+    await page.click('#shop [data-slot="' + tab + '"]');
+    await page.click('[data-buy="' + id + '"]');
+    await page.click('#shop-yes');
+    await page.waitForSelector('#shop-grid [data-item="' + id + '"].on');
+  }
+  assert.deepStrictEqual((await me()).wear, { hat: 'helmet', shirt: 'red', ride: 'bicycle' });
+  assert.strictEqual((await me()).earned, earned0, 'buying never lowers the record');
+  await page.waitForTimeout(300);
+  await snap(page, 'shop');
+  await page.click('#shop [data-close]');
+  await page.waitForSelector('[data-panel="shop"]');
+  await page.click('[data-panel="shop"] [data-close]');
+  await city('hurry', 1);
+  const onBike = await pace('school');
+  assert.ok(onBike > onFoot * 1.8, 'on the bicycle the detective goes much faster (' + onFoot.toFixed(2) + ' → ' + onBike.toFixed(2) + ')');
+  await page.waitForTimeout(200);
+  await snap(page, 'city-bicycle');
+  await city('hurry', 8);
+  await page.waitForSelector('[data-panel="school"]');
+  await page.click('[data-panel="school"] [data-close]');
+  await walk(page, 'home');
+  await page.waitForSelector('[data-panel="home"]');
+  await page.click('#home-wardrobe');
+  await page.waitForSelector('#wardrobe');
+  assert.strictEqual(await page.locator('#wardrobe .shop-item').count(), 1, 'the wardrobe shows only what is owned');
+  await page.click('[data-off="helmet"]');
+  assert.deepStrictEqual((await me()).wear, { shirt: 'red', ride: 'bicycle' });
+  await page.click('[data-wear="helmet"]');
+  assert.deepStrictEqual((await me()).wear, { hat: 'helmet', shirt: 'red', ride: 'bicycle' });
+  await snap(page, 'wardrobe');
+  await page.click('#wardrobe [data-close]');
+  await page.waitForSelector('[data-panel="home"]');
+  await page.click('[data-panel="home"] [data-close]');
+  step('the shop: a helmet, a red T-shirt and a bicycle bought with stars (tried on first for free), the detective rides faster, the wardrobe at home puts things on and off');
+
   // ---- 7. export, wipe, import -------------------------------------------------------------------
   assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử tài ba');
   await snap(page, 'city-after');

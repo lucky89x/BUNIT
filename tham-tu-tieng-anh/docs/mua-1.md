@@ -130,6 +130,7 @@ Khi chưa có hình, game tự vẽ tạm.
   `C.after` (phá vụ nào xong thì vụ này mở), `C.crane` (con hạc và từ trên cánh), `C.notes` (ghi chú ghim lên bảng),
   `C.links` (sợi chỉ đỏ), `C.news` (bài báo ra sau vụ).
 - Mỗi vụ có **cảnh mở đầu** `C.opening` trong `story.js` (cách viết ở đầu tệp `js/core/opening.js`): phòng, giờ, người, đồ vật và các bước (đi, cầm, đặt, rơi, chớp đèn máy ảnh, rung, âm thanh, chữ). Thủ phạm luôn là vai `culprit`, hiện thành bóng đen; `shadow: 'big'` thì chỉ thấy một cái bóng dài trên sàn. Bài kiểm tra bắt buộc vụ nào cũng có cảnh này, không được lộ tên thủ phạm.
+- **Cửa hàng** (`js/core/shop.js`): thêm món mới = thêm một dòng vào `items` (ô, tên tiếng Anh, phiên âm, nghĩa, giá; xe có thêm `speed`), dựng ảnh bằng `tools/blender/phu-kien.py` (trừ màu áo). Bài kiểm tra bắt món nào cũng phải có ảnh.
 - Mỗi phòng có vẻ riêng: `floor` (sàn), `wallStyle` (tường) hoặc, ngoài trời, `around` (xung quanh: `school`, `house`). Bài kiểm tra không cho hai nơi khác nhau trông giống hệt nhau. Các kiểu có sẵn ở `A.styles` trong `js/art/sprites.js`.
 - Thêm vụ mới = thêm một thư mục vụ án + 3 dòng trong `index.html` + một dòng `SPECS` trong `tests/content.test.js`.
 - Mọi thứ được nhớ theo **id**. Không đổi id của vụ án, ghi chú, tuyến truyện đã phát hành thì tiến độ cũ của người chơi luôn dùng được.
