@@ -69,13 +69,18 @@ TT.ui = TT.ui || {};
 
   // English text in which every known word can be clicked for its meaning.
   // mark: lower-case words to underline (where answer choices differ, see TT.grader.diffWords).
-  ui.english = function (text, cls, mark) {
+  // help: in the help mode, a past verb carries the verb it comes from in small letters: saw (see).
+  ui.helping = () => TT.store.setting('helpVi') === true;
+  ui.english = function (text, cls, mark, help) {
     const out = el('span', { class: 'en ' + (cls || '') });
     const marked = t => !!mark && mark.size > 0 && (t.toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:'[a-z]+)*/g) || []).some(w => mark.has(w));
     for (const tok of TT.state.tokens(ui.ctx.C, text)) {
       // Inside an answer button a click chooses the answer; the meaning still shows when the mouse rests on the word.
-      if (tok.hit) out.appendChild(el('span', { class: 'w' + (tok.hit.core ? ' core' : '') + (marked(tok.t) ? ' diff' : ''), title: tok.hit.vi, onclick: e => { if (e.target.closest('button')) return; e.stopPropagation(); showWord(e.target, tok.hit); } }, tok.t));
-      else if (marked(tok.t)) for (const part of tok.t.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/)) { if (part) out.appendChild(marked(part) ? el('u', { class: 'diff' }, part) : document.createTextNode(part)); }
+      if (tok.hit) {
+        out.appendChild(el('span', { class: 'w' + (tok.hit.core ? ' core' : '') + (marked(tok.t) ? ' diff' : ''), title: tok.hit.vi, onclick: e => { if (e.target.closest('button')) return; e.stopPropagation(); showWord(e.target, tok.hit); } }, tok.t));
+        const base = help && TT.state.pastBase(ui.ctx.C, tok.t);
+        if (base) out.appendChild(el('span', { class: 'past-base', title: 'Quá khứ của “' + base + '”' }, '(' + base + ')'));
+      } else if (marked(tok.t)) for (const part of tok.t.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/)) { if (part) out.appendChild(marked(part) ? el('u', { class: 'diff' }, part) : document.createTextNode(part)); }
       else out.appendChild(document.createTextNode(tok.t));
     }
     return out;

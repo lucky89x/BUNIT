@@ -161,6 +161,15 @@ function autoplayer() {
   await snap(page, 'click-walk');
   step('a click on the floor walks the detective to that spot');
 
+  // help mode, for players who have not learnt the past yet: the Vietnamese is shown and past verbs carry their base verb
+  await page.evaluate(() => { TT.store.setSetting('helpVi', true); TT.ui.dialogue.say(['say', 'long', 'I saw the trophy and I borrowed the key.', 'Bác đã thấy chiếc cúp và bác đã mượn chìa khoá.']); });
+  assert.strictEqual(await page.locator('#overlay .dlg-vi:not(.hidden)').count(), 1, 'the Vietnamese shows by itself');
+  assert.deepStrictEqual(await page.$$eval('#overlay .past-base', els => els.map(e => e.textContent)), ['(see)', '(borrow)']);
+  await snap(page, 'help-mode');
+  await page.click('#overlay [data-next]');
+  await page.evaluate(() => TT.store.setSetting('helpVi', false));
+  step('help mode shows the Vietnamese and the base verb beside each past verb');
+
   // choices that differ in one word have that word underlined; a sentence put in order is read aloud
   await page.evaluate(() => { TT.ui.challenge.run({ id: 'zz_be', type: 'mcq', q: 'Chọn câu đúng.', opts: [{ t: 'The trophy was in the cabinet.', ok: true }, { t: 'The trophy were in the cabinet.', why: '.' }, { t: 'The trophy are in the cabinet.', why: '.' }] }); });
   const under = await page.$$eval('[data-ch="zz_be"] .opt .diff', els => els.map(e => e.textContent).sort());

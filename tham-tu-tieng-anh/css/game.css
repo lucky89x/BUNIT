@@ -317,3 +317,7 @@ label.row input { width: 22px; height: 22px; }
 .tl-note { break-inside: avoid; font-size: 16px; margin: 3px 0 7px; }
 .tl-note .muted { font-size: 14px; }
 #world { cursor: pointer; }
+
+/* Help mode: the verb a past form comes from, small, after it: saw (see). */
+.past-base { font-size: .62em; color: #2f6fb0; font-family: system-ui, sans-serif; font-weight: 600; margin: 0 .25em 0 .12em; vertical-align: .35em; }
+.small-note { margin-top: -6px; font-size: 15px; }

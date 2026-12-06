@@ -24,7 +24,8 @@ TT.ui = TT.ui || {};
     const mine = who === 'me';
     const person = mine ? { name: ctx.name, role: 'Thám tử', look: ctx.look } : ctx.C.people[who];
     const voice = ui.voiceOf(person.look);
-    const viLine = el('div', { class: 'dlg-vi hidden' }, vi);
+    const help = ui.helping();
+    const viLine = el('div', { class: 'dlg-vi' + (help ? '' : ' hidden') }, vi);
     const tools = el('div', { class: 'dlg-tools' },
       ui.speakBtn(en, 'Nghe lại', voice),
       el('button', { class: 'btn small ghost', 'data-translate': '1', onclick: () => viLine.classList.toggle('hidden') }, 'Dịch'));
@@ -33,7 +34,7 @@ TT.ui = TT.ui || {};
     return panel(
       el('div', { class: 'portrait' + (mine ? ' me' : ''), html: TT.art.portrait(person.look, faceFor(mine, en)) }),
       [el('div', { class: 'dlg-name' }, person.name, el('span', { class: 'dlg-role' }, person.role)),
-        el('div', { class: 'dlg-text' }, ui.english(en)), viLine],
+        el('div', { class: 'dlg-text' }, ui.english(en, '', null, help)), viLine],
       tools);
   }
 
@@ -50,7 +51,7 @@ TT.ui = TT.ui || {};
       tag: 'MANH MỐI MỚI', cls: 'clue-card', title: null,
       body: el('div', { class: 'clue-new' }, el('div', { class: 'clue-art', html: TT.art.clue(id) }),
         el('div', {}, el('div', { class: 'clue-en' }, ui.english(c.en), ui.speakBtn(c.en)), el('div', { class: 'clue-vi' }, c.vi),
-          el('p', {}, ui.english(c.desc)), el('p', { class: 'muted' }, c.descVi))),
+          el('p', {}, ui.english(c.desc, '', null, ui.helping())), el('p', { class: 'muted' }, c.descVi))),
       button: 'Ghi vào sổ tay ▸',
     });
   }

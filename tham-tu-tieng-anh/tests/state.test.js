@@ -231,3 +231,16 @@ test('notes with a time in them are gathered for putting the timeline in order',
   assert.match(notes[1].en, /4:55/);
   assert.ok(notes[1].vi);
 });
+
+test('a past verb shows the verb it comes from, for players who have not learnt the past yet', () => {
+  const C = TT.cases.case1;
+  assert.strictEqual(st.pastBase(C, 'saw'), 'see');
+  assert.strictEqual(st.pastBase(C, 'Took'), 'take');
+  assert.strictEqual(st.pastBase(C, 'was'), 'is');
+  assert.strictEqual(st.pastBase(C, "didn't"), "don't");
+  assert.strictEqual(st.pastBase(C, 'borrowed'), 'borrow', 'a regular verb');
+  assert.strictEqual(st.pastBase(C, 'dropped'), 'drop', 'a doubled letter');
+  assert.strictEqual(st.pastBase(C, 'trophy'), null);
+  assert.strictEqual(st.pastBase(C, 'red'), null);
+  assert.strictEqual(st.pastBase(C, 'see'), null);
+});

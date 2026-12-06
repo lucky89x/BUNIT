@@ -30,6 +30,16 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 - Trả lời sai rồi tắt game cũng không “xoá” được lần sai: lần sau mở lại, câu đó vẫn tính số sao như lúc tắt.
 - **Sổ tay** lưu manh mối, lời khai của nghi phạm, từ mới, các mẫu câu đã học và phần tóm tắt vụ án.
 
+### Học sinh chưa học thì quá khứ (trước Unit 8 lớp 6)
+
+Vụ án 1 dùng nhiều thì quá khứ đơn (was / were, saw, took, didn't…), là phần Unit 8 sách Tiếng Anh 6 mới dạy. Game có dạy lại trong “Góc học tập”, nhưng nếu con mới học đến Unit 5–7, hãy bật **Chế độ hỗ trợ** trong **Cài đặt**:
+
+- Nghĩa tiếng Việt hiện sẵn dưới mỗi câu thoại, không cần bấm “Dịch”.
+- Cạnh mỗi động từ quá khứ có chữ nhỏ màu xanh ghi động từ gốc: *saw* (see), *took* (take), *borrowed* (borrow). Nhờ vậy con vừa hiểu câu, vừa làm quen dần với thì quá khứ.
+- Các câu hỏi thử thách không hiện chữ hỗ trợ này, để con vẫn phải tự chọn.
+
+Khi con đã học Unit 8, tắt chế độ này để luyện đọc thật.
+
 ## 3. Lưu tiến độ
 
 - Game **tự động lưu** sau mỗi câu thoại. Tắt trình duyệt lúc nào cũng được; lần sau mở lại, chọn hồ sơ rồi bấm “Điều tra tiếp” — game hiện **tóm tắt vụ án đến giờ** rồi đưa về đúng chỗ đang chơi dở.

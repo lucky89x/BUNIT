@@ -241,6 +241,21 @@ var TT = globalThis.TT = globalThis.TT || {};
     return S;
   }
 
+  // The verb a past form comes from (saw -> see), or null when the word is not a past verb.
+  // For players who have not learnt the past yet (Global Success 6, Unit 8).
+  const IRREGULAR = { was: 'is', were: 'are', "wasn't": "isn't", "weren't": "aren't", did: 'do', "didn't": "don't", saw: 'see', took: 'take', hid: 'hide', broke: 'break', went: 'go', bought: 'buy', found: 'find', lost: 'lose', came: 'come', said: 'say', had: 'have', drew: 'draw', told: 'tell', knew: 'know', made: 'make', got: 'get', ate: 'eat', thought: 'think', wore: 'wear', gave: 'give', left: 'leave', ran: 'run', sat: 'sit', stood: 'stand', wrote: 'write', heard: 'hear', forgot: 'forget' };
+  function pastBase(C, word) {
+    const w = String(word).toLowerCase().replace(/’/g, "'");
+    if (IRREGULAR[w]) return IRREGULAR[w];
+    if (!/ed$/.test(w)) return null;
+    const own = index(C)[w];
+    if (own && !own.core) { const m = /quá khứ của ([a-z]+)/.exec(own.vi); return m ? m[1] : null; }   // closed, scared: words of their own
+    const hit = own || lookup(C, w);
+    if (!hit) return null;
+    const base = hit.core ? C.vocab[hit.key].en : hit.key;
+    return base !== w ? base : null;
+  }
+
   // The notes that say when something happened: what is needed to put the timeline in order.
   const TIMED = /\d:\d\d|o'clock/i;
   function timedNotes(S, C) {
@@ -251,7 +266,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
 
   TT.state = {
-    timedNotes, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
+    timedNotes, pastBase, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk,
   };
 })();
