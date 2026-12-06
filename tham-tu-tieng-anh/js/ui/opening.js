@@ -67,7 +67,9 @@ TT.ui = TT.ui || {};
       const tl = O.timeline(op);
       const canvas = el('canvas', { width: W, height: H, class: 'op-film' });
       const ctx = canvas.getContext('2d');
-      const en = el('div', { class: 'op-en' }), vi = el('div', { class: 'op-vi' });
+      const en = el('div', { class: 'op-en' }), vi = el('div', { class: 'op-vi' + (ui.helping() ? '' : ' hidden') });
+      // Only English, like the talks: the Vietnamese shows when asked for, or always if the settings say so.
+      const translate = el('button', { class: 'btn small ghost', id: 'opening-translate', onclick: () => vi.classList.toggle('hidden') }, 'Dịch');
       const go = el('button', { class: 'btn primary big hidden', id: 'opening-go', onclick: () => finish() }, (opts && opts.go) || 'Bắt đầu điều tra ▸');
       const root = el('div', { class: 'opening' + (reveal ? ' truth' : ''), id: 'opening', 'data-case': C.id },
         el('div', { class: 'op-top' },
@@ -77,7 +79,7 @@ TT.ui = TT.ui || {};
         el('div', { class: 'op-stage' }, canvas,
           el('div', { class: 'op-when' }, el('b', {}, op.when[0]), el('span', {}, op.when[1])),
           reveal ? el('div', { class: 'op-note' }, 'Xem lại, lần này thấy rõ thủ phạm thật.') : null),
-        el('div', { class: 'op-cap' }, el('div', { class: 'op-words' }, en, vi), go));
+        el('div', { class: 'op-cap' }, el('div', { class: 'op-words' }, en, vi), translate, go));
       document.getElementById('stage').appendChild(root);
       const talk = TT.store && TT.store.setting('autoSpeak') !== false;
       let raf = 0, last = -1, said = null, ended = false, t = 0, before = null;

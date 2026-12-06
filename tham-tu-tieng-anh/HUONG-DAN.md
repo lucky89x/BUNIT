@@ -40,7 +40,7 @@ Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ 
 ### Cảnh mở đầu của mỗi vụ án
 
 - Mỗi vụ án mở đầu bằng **một đoạn phim ngắn (khoảng nửa phút)** quay lại lúc xảy ra chuyện. **Thủ phạm hiện thành một bóng đen** từ đầu đến chân, có dấu **?** trên đầu. Mọi bóng đen có cùng một dáng, nên nhìn dáng không đoán được là ai.
-- Phim do chính game vẽ (không phải tệp video), có chữ tiếng Anh kèm tiếng Việt và tự đọc to nếu bật giọng đọc. Có nút **Bỏ qua**.
+- Phim do chính game vẽ (không phải tệp video), có chữ tiếng Anh và tự đọc to nếu bật giọng đọc. Tiếng Việt ẩn, bấm **Dịch** mới hiện (giống phần nói chuyện); bật “hiện tiếng Việt” trong Cài đặt thì hiện luôn. Có nút **Bỏ qua**.
 - Phim chỉ tự chạy một lần, khi bắt đầu vụ. Muốn xem lại: bấm **Esc → 🎬 Xem lại cảnh mở đầu**.
 - Phá xong vụ án, ở màn hình kết thúc có nút **🎬 Xem sự thật**: phim chiếu lại, lần này hiện rõ thủ phạm thật.
 - Vụ có người bị thương chỉ quay lúc xảy ra chuyện, không có máu me; người bị thương luôn qua khỏi.

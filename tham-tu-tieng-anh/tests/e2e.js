@@ -213,6 +213,13 @@ function autoplayer() {
   await page.waitForTimeout(400);
   await snap(page, 'opening-pencil');
   assert.ok((await page.textContent('#opening .op-en')).length > 3, 'a caption in English');
+  // Only English is shown, like the talks: the Vietnamese comes when asked for.
+  assert.ok(await page.locator('#opening .op-vi').isHidden(), 'the Vietnamese line waits for "Dịch"');
+  await page.click('#opening-translate');
+  assert.ok(await page.locator('#opening .op-vi').isVisible(), '"Dịch" shows the Vietnamese');
+  assert.ok((await page.textContent('#opening .op-vi')).length > 3);
+  await page.click('#opening-translate');
+  assert.ok(await page.locator('#opening .op-vi').isHidden(), 'and hides it again');
   await page.waitForSelector('#opening-go', { state: 'visible', timeout: 30000 });
   await page.evaluate(() => TT.ui.opening.test.speed(1));
   await page.click('#opening-go');
@@ -276,8 +283,12 @@ function autoplayer() {
   assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'new');
   step('city: walks along the streets, remembers the place, the short case “The Red Pencil Case” is solved (' + short.stars + ' stars) and opens the big case; a replay does not pay twice');
 
+  await page.evaluate(() => TT.store.setSetting('helpVi', true));   // "always show Vietnamese" in the settings
   await page.click('[data-open="trophy"]');
   await page.waitForSelector('#opening');
+  await page.waitForFunction(() => document.querySelector('#opening .op-en').textContent.length > 3);
+  assert.ok(await page.locator('#opening .op-vi').isVisible(), 'with Vietnamese help on, the film shows it at once');
+  await page.evaluate(() => TT.store.setSetting('helpVi', false));
   await page.evaluate(() => TT.ui.opening.test.speed(3));
   await page.waitForFunction(() => { const n = TT.ui.opening.test.now(); return n && n.frame && n.frame.flash > 0; }, null, { timeout: 30000 });
   await snap(page, 'opening-trophy');
