@@ -138,7 +138,7 @@ Nếu muốn tự đưa ảnh vào mà không dùng công cụ: đặt ảnh và
 
 ## 9. Ảnh đang dùng trong vụ án 1
 
-- **Đủ 9 nhân vật** (bảng 15 tư thế) và **9 chân dung**. Thám tử nam chưa có ảnh chân dung riêng nên game lấy đầu và vai từ tư thế đứng thẳng (chỉ 1 nét mặt). Muốn có đủ 5 nét mặt thì vẽ thêm theo mục 4.
+- **Đủ 9 nhân vật** (bảng 15 tư thế) và **9 chân dung**, mỗi chân dung 5 nét mặt. Nét mặt đổi theo câu nói, cả với thám tử.
 - **24 đồ vật** cắt từ ảnh ChatGPT và **6 đồ vật dựng bằng Blender**: cây, bụi cây, cột cờ, cột bóng rổ, khung thành, giá bóng.
 - Còn do game tự vẽ: bảng đen, bảng tin, bảng chìa khoá, tờ thông báo, ảnh các đội, thảm, băng rôn, đệm tập, vũng nước, quả bóng, lối đi. Phần lớn là đồ nằm phẳng trên sàn hoặc dán trên tường.
 - `do-vat/rope.png` (cột dây chắn) đã cắt sẵn nhưng chưa dùng: dây chắn trong phòng truyền thống nằm phẳng trên sàn, người chơi đi qua được.

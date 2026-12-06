@@ -4,6 +4,8 @@ TT.ui = TT.ui || {};
 
 (function () {
   const ui = TT.ui, el = TT.util.el;
+  // The face that goes with a line. The detective asks the questions, so a "why?" never makes them look worried.
+  const faceFor = (mine, en) => { const m = TT.art.moodOf(en); return mine && m === 'worried' ? 'neutral' : m; };
 
   function panel(left, body, onNext) {
     return new Promise(resolve => {
@@ -26,7 +28,7 @@ TT.ui = TT.ui || {};
       ui.speakBtn(en, 'Nghe'),
       el('button', { class: 'btn small ghost', 'data-translate': '1', onclick: () => viLine.classList.toggle('hidden') }, 'Dịch'));
     return panel(
-      el('div', { class: 'portrait' + (mine ? ' me' : ''), html: TT.art.portrait(person.look, mine ? 'neutral' : TT.art.moodOf(en)) }),
+      el('div', { class: 'portrait' + (mine ? ' me' : ''), html: TT.art.portrait(person.look, faceFor(mine, en)) }),
       [el('div', { class: 'dlg-name' }, person.name, el('span', { class: 'dlg-role' }, person.role)),
         el('div', { class: 'dlg-text' }, ui.english(en)), viLine],
       tools);

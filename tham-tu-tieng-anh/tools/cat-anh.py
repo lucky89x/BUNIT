@@ -30,7 +30,9 @@ PEOPLE = {  # id: picture with 3 columns x 5 rows
     'phong': 'phong-sheet.png', 'lan': 'lan-sheet.png', 'nam': 'nam-sheet.png',
 }
 # Portraits: a picture with one row of 5 faces, or a sheet of groups cut by (columns, rows, which group).
+# 'panels': five faces in boxes drawn with dark borders.
 PORTRAITS = {
+    'boy': ('chan-dung-tham-tu-nam.png', 'panels'),
     'phong': ('chan-dung-phong-lon.png', None), 'nam': ('chan-dung-nam-lon.png', None),
     'lan': ('chan-dung-lan-lon.png', None),
     'girl': ('chan-dung-8-nguoi.png', (2, 4, 0)), 'mai': ('chan-dung-8-nguoi.png', (2, 4, 1)),
@@ -191,9 +193,31 @@ def faces_in(rgb, box, bg, size=256):
     return strip
 
 
+def panels(rgb, size=256, inset=4):
+    """Five faces in boxes with dark borders: cut inside each box, pad it to a square with its own background."""
+    H, W = rgb.shape[:2]
+    dark = rgb.mean(-1) < 90
+    cols = runs(dark[int(H * 0.2):int(H * 0.8)].mean(0) > 0.6)
+    rows = runs(dark[:, int(W * 0.02):int(W * 0.98)].mean(1) > 0.6)
+    top, bottom = rows[0][1] + inset, rows[-1][0] - inset       # the outer frame; lines between are hair
+    if len(cols) != 6:
+        raise SystemExit('expected 5 boxes, found %d borders' % len(cols))
+    strip = np.zeros((size, size * 5, 3))
+    for i in range(5):
+        box = rgb[top:bottom, cols[i][1] + inset:cols[i + 1][0] - inset]
+        h, w = box.shape[:2]
+        side = max(h, w)
+        cell = np.zeros((side, side, 3)) + np.median(box[:12, :12].reshape(-1, 3), 0)
+        cell[side - h:, (side - w) // 2:(side - w) // 2 + w] = box
+        strip[:, i * size:(i + 1) * size] = shrink(cell, size / side)[:size, :size]
+    return strip
+
+
 def portrait(src, group, bg=None):
     rgb = np.array(Image.open(src).convert('RGB')).astype(float)
     H, W = rgb.shape[:2]
+    if group == 'panels':
+        return panels(rgb)
     if bg is None:
         bg = np.median(rgb[:8].reshape(-1, 3), 0)
     if group is None:
@@ -262,8 +286,9 @@ def main(src_dir):
     for pid, (f, group) in PORTRAITS.items():
         save(portrait(pth(f), group), 'chan-dung', pid + '.png')
         print('portrait', pid)
-    save(boy_portrait(pth(PEOPLE['boy'])), 'chan-dung', 'boy.png')
-    print('portrait boy (from his sheet)')
+    if 'boy' not in PORTRAITS:                 # no portrait drawn: take his head from the sheet
+        save(boy_portrait(pth(PEOPLE['boy'])), 'chan-dung', 'boy.png')
+        print('portrait boy (from his sheet)')
     for f, layout in PROPS:
         for name, piece in props(pth(f), layout).items():
             save(piece, 'do-vat', name + '.png')
