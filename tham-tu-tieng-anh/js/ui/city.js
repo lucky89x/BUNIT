@@ -518,8 +518,7 @@ TT.ui = TT.ui || {};
   }
 
   function tip(m) {
-    const w = TT.wear.now, helmet = w.hat && w.hat.id === 'helmet';
-    if (m.target) return 'Đang đi tới ' + city.places[m.target].nameVi + '…' + (w.ride && !helmet ? ' ⛑ Đi xe nhớ đội mũ bảo hiểm nhé (có bán ở Cửa hàng)!' : '');
+    if (m.target) return 'Đang đi tới ' + city.places[m.target].nameVi + '…';
     const all = city.cases(), by = s => all.find(C => city.status(m.profile, C) === s);
     const going = by('going'), fresh = by('new');
     if (going) return '🔎 Bạn đang điều tra dở vụ “' + going.title + '” ở ' + city.places[going.place].nameVi + '. Bấm vào đó để điều tra tiếp.';

@@ -165,7 +165,7 @@ python3 tools/blender/do-vat.py tree flag  (chỉ dựng cây và cột cờ)
 
 Không cần mở Blender: gói `bpy` chính là Blender chạy ngầm trong Python, không có cửa sổ.
 
-### Đồ trong cửa hàng (mũ, kính, khăn, áo choàng, xe)
+### Đồ trong cửa hàng (kính, khăn, huy chương, áo choàng, đôi cánh, xe)
 
 `tools/blender/phu-kien.py` dựng các món của cửa hàng và chiếu từ **5 phía giống ảnh thám tử** (trước, chéo trước, ngang, chéo sau, sau), xuất vào `phu-kien/`. Game đặt chúng lên **chính ảnh thám tử anh vẽ**, nên không cần vẽ thêm ảnh thám tử mặc đồ.
 
@@ -174,7 +174,7 @@ Không cần mở Blender: gói `bpy` chính là Blender chạy ngầm trong Pyt
 ```
 python3 tools/tach-ao.py
 python3 tools/blender/phu-kien.py            (dựng lại tất cả đồ của cửa hàng)
-python3 tools/blender/phu-kien.py helmet     (chỉ dựng lại mũ bảo hiểm)
+python3 tools/blender/phu-kien.py medal      (chỉ dựng lại huy chương)
 ```
 
 ## 11. Hình cho vụ “Chiếc vòng trong phòng khoá kín” (nhà Lan)

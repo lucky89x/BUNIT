@@ -9,7 +9,7 @@ TT.ui = TT.ui || {};
   const DIRS = ['down-right', 'right', 'up-right', 'up', 'up-left', 'left', 'down-left', 'down'];
   let live = null;
 
-  // A small picture of a thing: its picture from the front-right, or a T-shirt in its colour.
+  // A small picture of a thing: one side of its picture (the back for things on the back), or a T-shirt.
   function thumb(id) {
     const it = shop.items[id], cv = el('canvas', { width: 120, height: 96, class: 'shop-pic' });
     if (it.slot === 'shirt') {
@@ -21,17 +21,13 @@ TT.ui = TT.ui || {};
     }
     const a = TT.wearArt && TT.wearArt[id];
     if (!a) return cv;
-    const row = it.slot === 'back' ? 3 : it.slot === 'ride' ? 1 : 1;
     let tries = 0;
     const paint = () => {
       const img = TT.wear.picture(a.file);
       if (!img) { if (!TT.wear.missing(a.file) && ++tries < 60 && cv.isConnected !== false) setTimeout(paint, 80); return; }
-      const c = cv.getContext('2d');
-      // the part of the picture that is not empty, fitted into the small picture
-      const box = it.slot === 'ride' ? [20, 40, 260, 170] : it.slot === 'hat' ? [60, 0, 180, 140] : it.slot === 'face' ? [70, 40, 160, 80]
-        : it.slot === 'neck' ? [80, 100, 140, 110] : [30, 70, 240, 230];
-      const k = Math.min(120 / box[2], 96 / box[3]);
-      c.drawImage(img, box[0], row * a.h + box[1], box[2], box[3], (120 - box[2] * k) / 2, (96 - box[3] * k) / 2, box[2] * k, box[3] * k);
+      // the part of one side of the picture that is not empty (measured by tools/blender/phu-kien.py)
+      const [row, x, y, w, h] = a.thumb, k = Math.min(110 / w, 86 / h, 1.6);
+      cv.getContext('2d').drawImage(img, x, row * a.h + y, w, h, (120 - w * k) / 2, (96 - h * k) / 2, w * k, h * k);
     };
     paint();
     return cv;
@@ -41,7 +37,7 @@ TT.ui = TT.ui || {};
     const mode = (opts && opts.mode) || 'shop';
     return new Promise(resolve => {
       const host = (opts && opts.host) || document.getElementById('screen');
-      let slot = mode === 'wardrobe' ? (shop.SLOTS.find(s => profile.items.some(id => (shop.items[id] || {}).slot === s.id)) || shop.SLOTS[0]).id : 'hat';
+      let slot = mode === 'wardrobe' ? (shop.SLOTS.find(s => profile.items.some(id => (shop.items[id] || {}).slot === s.id)) || shop.SLOTS[0]).id : shop.SLOTS[0].id;
       let trying = null;                                // a thing tried on, not bought
       const preview = el('canvas', { width: 260, height: 300, id: 'shop-preview' });
       const tryLine = el('div', { class: 'shop-trying' });
@@ -87,8 +83,6 @@ TT.ui = TT.ui || {};
         tryLine.innerHTML = '';
         if (t) tryLine.append(el('span', {}, 'Đang thử: ', el('b', {}, t.en)), el('button', { class: 'btn small ghost', id: 'shop-untry', onclick: () => { trying = null; render(); } }, 'Bỏ thử'));
         else tryLine.append(el('span', { class: 'muted' }, mode === 'shop' ? 'Bấm “Thử” ở một món để xem thám tử mặc nó.' : 'Thám tử đang mặc những món có dấu ✔.'));
-        const w = shop.worn(p);
-        if (w.ride && !(w.hat && w.hat.id === 'helmet')) tryLine.append(el('div', { class: 'shop-safe' }, '⛑ Đi xe thì nhớ đội mũ bảo hiểm nhé!'));
       }
       function card(p, id) {
         const it = shop.items[id], owned = shop.owns(p, id), on = (p.wear || {})[it.slot] === id, can = shop.canBuy(p, id);

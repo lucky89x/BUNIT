@@ -8,7 +8,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 TT.art = TT.art || {};
 
 (function () {
-  const ORDER = ['back', 'neck', 'face', 'hat'];             // things over the detective: back to front
+  const ORDER = ['back', 'neck', 'face'];                    // things over the detective: back to front
   const STAND = { skateboard: 13, scooter: 12 };             // how high the deck lifts the rider (cell pixels)
   const LEG = 25;                                            // thigh and shin, cell pixels
   const PANTS = { boy: '#3c4157', girl: '#655668' };

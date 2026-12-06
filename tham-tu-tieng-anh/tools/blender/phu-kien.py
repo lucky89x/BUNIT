@@ -1,4 +1,4 @@
-"""Build the shop's things in Blender: hats, glasses, scarves, a cape, a backpack, and things to ride.
+"""Build the shop's things in Blender: glasses, scarves, a medal, a cape, wings, a backpack, and things to ride.
 
     python3 -I tools/blender/phu-kien.py [names...]        (needs: pip install bpy pillow numpy)
 
@@ -66,17 +66,6 @@ def body():
     hole(t)
 
 
-def cut_below(o, z):
-    """Cuts off everything of o lower than z."""
-    bpy.ops.mesh.primitive_cube_add(size=4, location=(0, 0, z - 2))
-    c = bpy.context.active_object
-    m = o.modifiers.new('cut', 'BOOLEAN'); m.object = c; m.operation = 'DIFFERENCE'
-    bpy.context.view_layer.objects.active = o
-    bpy.ops.object.modifier_apply(modifier='cut')
-    bpy.data.objects.remove(c)
-    return o
-
-
 def sheet(name, verts, faces, colour, thick=0.03):
     """A thin bent sheet (cloth): a mesh with some thickness."""
     o = dv.mesh(name, verts, faces, colour)
@@ -93,46 +82,6 @@ def strip(name, rows, colour, thick=0.03):
 
 
 # ---- things to wear (heads; the top of the head at 0; the front is -Y) ---------------------------
-def helmet():
-    o = dv.ball(0.535, (0, 0, -0.49), '#e64a3c', squash=(1, 1.07, 1.0))
-    cut_below(o, -0.47)
-    dv.ring(0.53, 0.035, (0, 0, -0.47), '#f3f0ea')
-    dv.ring(0.36, 0.022, (0, 0, -0.2), '#f3f0ea')
-    dv.box((0.6, 0.26, 0.045), (0, -0.6, -0.43), '#2b2b33', bevel=0.02)
-
-
-def conical():
-    o = dv.cyl(0.8, 0.6, (0, 0, -0.38), '#e8cf8a', r2=0.0, verts=48)
-    for z, r in ((-0.30, 0.69), (-0.18, 0.53), (-0.06, 0.37)):
-        dv.ring(r, 0.008, (0, 0, z), '#b89a52')
-    dv.ring(0.79, 0.022, (0, 0, -0.38), '#c9a95e')
-    for s in (-1, 1):
-        dv.seg((s * 0.42, -0.05, -0.40), (s * 0.28, -0.20, -1.0), 0.016, '#d8413a')
-    dv.ball(0.05, (0, -0.24, -1.02), '#d8413a')
-
-
-def beanie():
-    o = dv.ball(0.54, (0, 0, -0.46), '#3b7dd8', squash=(1, 1.04, 1.08))
-    cut_below(o, -0.42)
-    dv.ring(0.53, 0.075, (0, 0, -0.42), '#f3f0ea')
-    dv.ball(0.13, (0, 0, 0.16), '#f3f0ea')
-
-
-def crown():
-    gold, R, Z = '#f2c230', 0.4, -0.14
-    # the band: an open ring of gold, a strip round the cap
-    n = 48
-    ring_at = lambda z: [(R * math.sin(k / n * math.tau), -R * math.cos(k / n * math.tau), z) for k in range(n + 1)]
-    strip('band', [ring_at(Z + 0.08), ring_at(Z - 0.08)], gold, 0.03)
-    for i in range(6):
-        a = i / 6 * math.tau
-        dv.cyl(0.15, 0.17, (R * math.sin(a), -R * math.cos(a), Z + 0.08), gold, r2=0.0, verts=4)
-        dv.ball(0.035, (R * math.sin(a), -R * math.cos(a), Z + 0.26), gold)
-    for i, col in enumerate(('#d8413a', '#3b7dd8', '#4caf50')):
-        a = (i - 1) * 0.75
-        dv.ball(0.045, ((R + 0.01) * math.sin(a), -(R + 0.01) * math.cos(a), Z), col, squash=(1, 0.6, 1))
-
-
 def _glasses(lens, frame, r=0.105):
     y, z = -0.36, -0.66
     for s in (-1, 1):
@@ -175,6 +124,39 @@ def bowtie():
     for s in (-1, 1):
         o = dv.cyl(0.085, 0.16, (s * 0.085, -0.25, -1.12), red, r2=0.02, rot=(0, -s * math.pi / 2, 0), verts=4)
     dv.ball(0.04, (0, -0.27, -1.12), red)
+
+
+def medal():
+    gold, blue = '#f2c230', '#3b7dd8'
+    dv.ring(0.205, 0.022, (0, 0, -1.12), blue)             # the ribbon round the neck
+    for s in (-1, 1):                                        # ... and down to the medal, in a V
+        strip('ribbon%d' % s, [[(s * 0.17, -0.13, -1.13), (s * 0.11, -0.17, -1.12)],
+                               [(s * 0.055, -0.28, -1.40), (s * 0.0, -0.28, -1.40)]], blue, 0.02)
+    dv.cyl(0.1, 0.03, (0, -0.29, -1.49), gold, rot=(math.pi / 2, 0, 0), verts=32)
+    dv.cyl(0.065, 0.012, (0, -0.31, -1.49), '#ffe27a', rot=(math.pi / 2, 0, 0), verts=32, ink=False)
+    dv.box((0.07, 0.02, 0.05), (0, -0.29, -1.40), gold, bevel=0.01)
+
+
+def _wing(s, y0, colour, span, top, bottom, thick):
+    """One wing on the side s (-1 left, 1 right): from the back outwards, its top edge and its feathered
+    lower edge as functions of t (0 at the back, 1 at the tip)."""
+    n = 24
+    rows = []
+    for i in range(n + 1):
+        t = i / n
+        x = s * (0.1 + span * t)
+        y = y0 + 0.22 * t
+        rows.append([(x, y, top(t)), (x, y, bottom(t) - 0.07 * abs(math.sin(t * math.pi * 4.5)) * (1 - t * 0.6))])
+    # strip() wants rows across the sheet: turn the list round
+    strip('wing%d' % s, [[r[0] for r in rows], [r[1] for r in rows]], colour, thick)
+
+
+def wings():
+    for s in (-1, 1):
+        _wing(s, 0.24, '#fbfbff', 0.8, lambda t: -1.12 + 0.62 * math.sin(t * math.pi / 2),
+              lambda t: -1.50 + 0.86 * t ** 1.3, 0.04)
+        _wing(s, 0.27, '#cfe3f7', 0.62, lambda t: -1.10 + 0.52 * math.sin(t * math.pi / 2),
+              lambda t: -1.28 + 0.56 * t ** 1.2, 0.03)
 
 
 def cape():
@@ -277,20 +259,19 @@ def bicycle():
     tag(dv.box((0.2, 0.36, 0.025), (0, 0.5, 0.66), '#c9d0d8', bevel=0.01), BACK)
 
 
-WEAR = {'helmet': helmet, 'conical': conical, 'beanie': beanie, 'crown': crown, 'sunglasses': sunglasses,
-        'glasses': glasses, 'redscarf': redscarf, 'scarf': scarf, 'bowtie': bowtie, 'cape': cape, 'backpack': backpack}
+WEAR = {'sunglasses': sunglasses, 'glasses': glasses, 'redscarf': redscarf, 'scarf': scarf, 'bowtie': bowtie,
+        'medal': medal, 'cape': cape, 'wings': wings, 'backpack': backpack}
 RIDE = {'skateboard': skateboard, 'scooter': scooter, 'bicycle': bicycle}
 # For each side (front, front-right, right, back-right, back): drawn over the detective ('over'), under
 # ('under') or not at all (None).
 LAYERS = {
-    'hat': ['over'] * 5,
     'face': ['over', 'over', 'over', None, None],
     'neck': ['over'] * 5,
     'bowtie': ['over', 'over', 'over', None, None],
     'back': ['under', 'under', 'under', 'over', 'over'],
 }
-KIND = {'helmet': 'hat', 'conical': 'hat', 'beanie': 'hat', 'crown': 'hat', 'sunglasses': 'face', 'glasses': 'face',
-        'redscarf': 'neck', 'scarf': 'neck', 'bowtie': 'bowtie', 'cape': 'back', 'backpack': 'back'}
+KIND = {'sunglasses': 'face', 'glasses': 'face', 'redscarf': 'neck', 'scarf': 'neck', 'bowtie': 'bowtie',
+        'medal': 'bowtie', 'cape': 'back', 'wings': 'back', 'backpack': 'back'}
 
 
 # ---- render -------------------------------------------------------------------------------------
@@ -387,14 +368,27 @@ def render(name):
     return meta
 
 
+def thumb(name, m):
+    """The small picture in the shop: which side, and the part of it that is not empty, with a margin."""
+    row = 3 if name in WEAR and KIND[name] == 'back' else 1
+    im = Image.open(os.path.join(ROOT, m['file'])).convert('RGBA')
+    x0, y0, x1, y1 = im.crop((0, row * m['h'], m['w'], (row + 1) * m['h'])).getbbox()
+    pad = 6
+    x0, y0, x1, y1 = max(0, x0 - pad), max(0, y0 - pad), min(m['w'], x1 + pad), min(m['h'], y1 + pad)
+    return [row, x0, y0, x1 - x0, y1 - y0]
+
+
 def main():
     names = sys.argv[1:] or list(WEAR) + list(RIDE)
     listed = os.path.join(OUT, 'danh-sach.json')
     data = json.load(open(listed)) if os.path.exists(listed) else {}
+    data = {k: v for k, v in data.items() if k in WEAR or k in RIDE}     # things no longer made are left out
     for n in names:
         if n not in WEAR and n not in RIDE:
             sys.exit('unknown thing: ' + n)
         data[n] = render(n)
+    for n in data:
+        data[n]['thumb'] = thumb(n, data[n])
     with open(listed, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=1, sort_keys=True)
     with open(os.path.join(OUT, 'danh-sach.js'), 'w', encoding='utf-8') as f:

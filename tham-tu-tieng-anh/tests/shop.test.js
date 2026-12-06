@@ -12,10 +12,13 @@ const rich = n => { store.init(memory()); const p = store.createProfile('Bình',
 
 test('every thing in the shop has a place to wear it, an English name with its sound, a meaning and a price', () => {
   const slots = shop.SLOTS.map(s => s.id);
-  assert.deepStrictEqual(slots, ['hat', 'face', 'neck', 'back', 'shirt', 'ride']);
+  assert.deepStrictEqual(slots, ['face', 'neck', 'back', 'shirt', 'ride']);
   for (const s of shop.SLOTS) assert.ok(s.vi && s.en, s.id);
   const ids = Object.keys(shop.items);
-  assert.ok(ids.length >= 18);
+  assert.ok(ids.length >= 16);
+  assert.ok(shop.items.medal && shop.items.medal.slot === 'neck', 'a medal to wear round the neck');
+  assert.ok(shop.items.wings && shop.items.wings.slot === 'back', 'wings on the back');
+  for (const gone of ['helmet', 'conical', 'beanie', 'crown']) assert.strictEqual(shop.items[gone], undefined, 'no more hats: ' + gone);
   for (const id of ids) {
     const it = shop.items[id];
     assert.ok(slots.includes(it.slot), id);
@@ -34,12 +37,13 @@ test('every thing in the shop has a place to wear it, an English name with its s
 
 test('buying takes the price from the wallet, keeps the thing, and puts it on', () => {
   const p = rich(500);
-  assert.strictEqual(store.buy(p.id, 'helmet', shop.items.helmet.price), true);
+  assert.strictEqual(store.buy(p.id, 'sunglasses', shop.items.sunglasses.price), true);
   const q = store.getProfile(p.id);
-  assert.strictEqual(q.wallet, 500 - shop.items.helmet.price);
+  assert.strictEqual(q.wallet, 500 - shop.items.sunglasses.price);
   assert.strictEqual(q.earned, 500, 'spending never lowers the record');
-  assert.deepStrictEqual(q.items, ['helmet']);
-  assert.strictEqual(shop.owns(q, 'helmet'), true);
+  assert.deepStrictEqual(q.items, ['sunglasses']);
+  assert.strictEqual(shop.owns(q, 'sunglasses'), true);
+  assert.deepStrictEqual(q.wear, { face: 'sunglasses' });
 });
 
 test('a thing cannot be bought twice, nor without enough stars', () => {
@@ -56,14 +60,14 @@ test('a thing cannot be bought twice, nor without enough stars', () => {
 
 test('only things bought can be worn, one in each place; taking off leaves the place empty', () => {
   const p = rich(1000);
-  assert.strictEqual(store.wear(p.id, 'hat', 'crown'), false, 'not bought');
-  store.buy(p.id, 'crown', shop.items.crown.price);
-  store.buy(p.id, 'helmet', shop.items.helmet.price);
-  assert.strictEqual(store.wear(p.id, 'hat', 'crown'), true);
-  assert.deepStrictEqual(store.getProfile(p.id).wear, { hat: 'crown' });
-  assert.strictEqual(store.wear(p.id, 'hat', 'helmet'), true);
-  assert.deepStrictEqual(store.getProfile(p.id).wear, { hat: 'helmet' });
-  assert.strictEqual(store.wear(p.id, 'hat', null), true);
+  assert.strictEqual(store.wear(p.id, 'neck', 'medal'), false, 'not bought');
+  store.buy(p.id, 'medal', shop.items.medal.price);
+  store.buy(p.id, 'scarf', shop.items.scarf.price);
+  assert.strictEqual(store.wear(p.id, 'neck', 'medal'), true);
+  assert.deepStrictEqual(store.getProfile(p.id).wear, { neck: 'medal' });
+  assert.strictEqual(store.wear(p.id, 'neck', 'scarf'), true);
+  assert.deepStrictEqual(store.getProfile(p.id).wear, { neck: 'scarf' });
+  assert.strictEqual(store.wear(p.id, 'neck', null), true);
   assert.deepStrictEqual(store.getProfile(p.id).wear, {});
   assert.strictEqual(shop.speed(store.getProfile(p.id)), 1, 'on foot');
   store.buy(p.id, 'scooter', shop.items.scooter.price);
@@ -86,13 +90,13 @@ test('old saves get an empty wardrobe; a damaged one is cleaned; export and impo
   mem.setItem('tt_save_v1', JSON.stringify({ v: 1, profiles: [{ id: 'a', name: 'An', avatar: 'boy', cases: {}, earned: 9, wallet: 9 }] }));
   store.init(mem);
   assert.deepStrictEqual(store.getProfile('a').wear, {});
-  mem.setItem('tt_save_v1', JSON.stringify({ v: 1, profiles: [{ id: 'b', name: 'B', avatar: 'boy', cases: {}, earned: 9, wallet: 9, items: ['crown', 5], wear: { hat: 'crown', face: 'glasses', neck: 7, x: [] } }] }));
+  mem.setItem('tt_save_v1', JSON.stringify({ v: 1, profiles: [{ id: 'b', name: 'B', avatar: 'boy', cases: {}, earned: 9, wallet: 9, items: ['wings', 5], wear: { back: 'wings', face: 'glasses', neck: 7, x: [] } }] }));
   store.init(mem);
-  assert.deepStrictEqual(store.getProfile('b').wear, { hat: 'crown' }, 'only things owned, by name');
+  assert.deepStrictEqual(store.getProfile('b').wear, { back: 'wings' }, 'only things owned, by name');
   const text = store.exportProfile('b');
   const back = store.parseImport(text);
-  assert.deepStrictEqual(back.items, ['crown']);
-  assert.deepStrictEqual(back.wear, { hat: 'crown' });
+  assert.deepStrictEqual(back.items, ['wings']);
+  assert.deepStrictEqual(back.wear, { back: 'wings' });
 });
 
 test('every thing to wear or ride has its picture from Blender, seen from the five sides', () => {
@@ -105,6 +109,10 @@ test('every thing to wear or ride has its picture from Blender, seen from the fi
     assert.ok(art, 'a picture for ' + id);
     assert.ok(fs.existsSync(path.join(__dirname, '..', art.file)), art.file);
     assert.strictEqual(art.px, 96);
+    // the small picture in the shop: the part of one side that is not empty, inside that side
+    const [row, x, y, w, h] = art.thumb || [];
+    assert.ok([1, 3].includes(row), id + ' thumb side');
+    assert.ok(x >= 0 && y >= 0 && w > 10 && h > 10 && x + w <= art.w && y + h <= art.h, id + ' thumb ' + art.thumb);
     if (it.slot === 'ride') {
       assert.strictEqual(art.seat.length, 5, id);
       assert.strictEqual(art.over.length, 5, id);

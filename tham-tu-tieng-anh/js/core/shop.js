@@ -6,7 +6,6 @@ var TT = globalThis.TT = globalThis.TT || {};
 
 (function () {
   const SLOTS = [
-    { id: 'hat', vi: 'Mũ', en: 'Hats', icon: '🧢' },
     { id: 'face', vi: 'Kính', en: 'Glasses', icon: '👓' },
     { id: 'neck', vi: 'Quanh cổ', en: 'Scarves', icon: '🧣' },
     { id: 'back', vi: 'Sau lưng', en: 'On your back', icon: '🎒' },
@@ -15,17 +14,15 @@ var TT = globalThis.TT = globalThis.TT || {};
   ];
   const tee = (en, ipa, vi, color) => ({ slot: 'shirt', en: en + ' T-shirt', ipa: '/' + ipa + ' ˈtiː ʃɜːt/', vi: 'áo phông ' + vi, price: 40, color });
   const items = {
-    helmet: { slot: 'hat', en: 'helmet', ipa: '/ˈhelmɪt/', vi: 'mũ bảo hiểm', price: 120, note: 'Đi xe đạp, xe scooter hay ván trượt đều nên đội.' },
-    conical: { slot: 'hat', en: 'conical hat', ipa: '/ˈkɒnɪkl hæt/', vi: 'nón lá', price: 100 },
-    beanie: { slot: 'hat', en: 'woolly hat', ipa: '/ˈwʊli hæt/', vi: 'mũ len', price: 80 },
-    crown: { slot: 'hat', en: 'crown', ipa: '/kraʊn/', vi: 'vương miện', price: 150 },
     sunglasses: { slot: 'face', en: 'sunglasses', ipa: '/ˈsʌnɡlɑːsɪz/', vi: 'kính râm', price: 90 },
     glasses: { slot: 'face', en: 'glasses', ipa: '/ˈɡlɑːsɪz/', vi: 'kính tròn', price: 70 },
     redscarf: { slot: 'neck', en: 'red scarf', ipa: '/red skɑːf/', vi: 'khăn quàng đỏ', price: 60 },
     scarf: { slot: 'neck', en: 'scarf', ipa: '/skɑːf/', vi: 'khăn len', price: 70 },
     bowtie: { slot: 'neck', en: 'bow tie', ipa: '/ˌbəʊ ˈtaɪ/', vi: 'nơ đeo cổ', price: 60 },
+    medal: { slot: 'neck', en: 'medal', ipa: '/ˈmedl/', vi: 'huy chương vàng', price: 80 },
     cape: { slot: 'back', en: 'cape', ipa: '/keɪp/', vi: 'áo choàng thám tử', price: 150 },
     backpack: { slot: 'back', en: 'backpack', ipa: '/ˈbækpæk/', vi: 'ba lô', price: 100 },
+    wings: { slot: 'back', en: 'wings', ipa: '/wɪŋz/', vi: 'đôi cánh', price: 180 },
     red: tee('red', 'red', 'đỏ', '#d8413a'),
     yellow: tee('yellow', 'ˈjeləʊ', 'vàng', '#f2c230'),
     green: tee('green', 'ɡriːn', 'xanh lá', '#4caf50'),

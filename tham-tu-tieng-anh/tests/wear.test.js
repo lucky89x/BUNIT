@@ -11,23 +11,29 @@ test('nothing worn: only the detective', () => {
 });
 
 test('seen from the front a cape hangs behind; from the back it covers the detective', () => {
-  const worn = dress('cape', 'helmet', 'red');
-  assert.deepStrictEqual(kinds(W.plan('down', 0, worn, {})), ['item:cape', 'body', 'tint', 'item:helmet']);
-  assert.deepStrictEqual(kinds(W.plan('up', 0, worn, {})), ['body', 'tint', 'item:cape', 'item:helmet']);
+  const worn = dress('cape', 'medal', 'red');
+  assert.deepStrictEqual(kinds(W.plan('down', 0, worn, {})), ['item:cape', 'body', 'tint', 'item:medal']);
+  assert.deepStrictEqual(kinds(W.plan('up', 0, worn, {})), ['body', 'tint', 'item:cape']);
   const tint = W.plan('down', 0, worn, {}).find(s => s.k === 'tint');
   assert.strictEqual(tint.color, shop.items.red.color);
 });
 
-test('things over the detective go back to front: on the back, round the neck, on the face, on the head', () => {
-  const worn = dress('crown', 'sunglasses', 'scarf', 'backpack');
-  assert.deepStrictEqual(kinds(W.plan('up-left', 0, worn, {})), ['body', 'item:backpack', 'item:scarf', 'item:crown']);
-  assert.deepStrictEqual(kinds(W.plan('down-right', 0, worn, {})), ['item:backpack', 'body', 'item:scarf', 'item:sunglasses', 'item:crown']);
+test('things over the detective go back to front: on the back, round the neck, on the face', () => {
+  const worn = dress('sunglasses', 'scarf', 'backpack');
+  assert.deepStrictEqual(kinds(W.plan('up-left', 0, worn, {})), ['body', 'item:backpack', 'item:scarf']);
+  assert.deepStrictEqual(kinds(W.plan('down-right', 0, worn, {})), ['item:backpack', 'body', 'item:scarf', 'item:sunglasses']);
+});
+
+test('wings stand out behind the detective seen from the front, and over the back seen from behind', () => {
+  const worn = dress('wings', 'medal');
+  assert.deepStrictEqual(kinds(W.plan('down', 0, worn, {})), ['item:wings', 'body', 'item:medal']);
+  assert.deepStrictEqual(kinds(W.plan('up-right', 0, worn, {})), ['body', 'item:wings']);
 });
 
 test('each thing uses the side of its picture that matches the detective, mirrored for the left', () => {
-  const s = W.plan('left', 0, dress('helmet'), {}).find(x => x.id === 'helmet');
+  const s = W.plan('left', 0, dress('scarf'), {}).find(x => x.id === 'scarf');
   assert.deepStrictEqual([s.row, s.flip], [2, true]);
-  const b = W.plan('left', 0, dress('helmet'), {}).find(x => x.k === 'body');
+  const b = W.plan('left', 0, dress('scarf'), {}).find(x => x.k === 'body');
   assert.deepStrictEqual([b.row, b.flip], [2, true]);
 });
 
@@ -42,12 +48,12 @@ test('in the rooms nobody rides; in the city the detective stands on the skatebo
 });
 
 test('on a bicycle the detective sits: legs pedalling, the body from the hips up, the front of the bicycle over it', () => {
-  const worn = dress('bicycle', 'helmet');
+  const worn = dress('bicycle', 'scarf');
   const front = W.plan('down', 2, worn, { ride: true });
-  assert.deepStrictEqual(kinds(front), ['ride:bicycle:under', 'legs:bicycle', 'body', 'item:helmet', 'ride:bicycle:over']);
+  assert.deepStrictEqual(kinds(front), ['ride:bicycle:under', 'legs:bicycle', 'body', 'item:scarf', 'ride:bicycle:over']);
   assert.strictEqual(front.find(x => x.k === 'body').sit, true);
   const side = W.plan('right', 2, worn, { ride: true });
-  assert.deepStrictEqual(kinds(side), ['ride:bicycle:under', 'legs:bicycle', 'body', 'item:helmet'], 'from the side nothing of the bicycle is nearer');
+  assert.deepStrictEqual(kinds(side), ['ride:bicycle:under', 'legs:bicycle', 'body', 'item:scarf'], 'from the side nothing of the bicycle is nearer');
 });
 
 test('the pedals go round: the two feet are always on opposite sides of the crank', () => {

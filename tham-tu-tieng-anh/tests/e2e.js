@@ -718,28 +718,33 @@ function autoplayer() {
   await page.waitForSelector('[data-panel="shop"]');
   await page.click('#shop-enter');
   await page.waitForSelector('#shop');
-  assert.strictEqual(await page.locator('#shop [data-slot]').count(), 6, 'hats, glasses, scarves, backs, T-shirts, wheels');
-  assert.strictEqual(await page.locator('#shop-grid .shop-item').count(), 4, 'four hats');
-  assert.match(await page.textContent('#shop-grid [data-item="helmet"]'), /helmet.*mũ bảo hiểm/s);
+  assert.strictEqual(await page.locator('#shop [data-slot]').count(), 5, 'glasses, round the neck, backs, T-shirts, wheels: no hats');
+  assert.strictEqual(await page.locator('#shop-grid .shop-item').count(), 2, 'two pairs of glasses');
+  assert.match(await page.textContent('#shop-grid [data-item="sunglasses"]'), /sunglasses.*kính râm/s);
   const wallet0 = (await me()).wallet;
-  await page.click('[data-try="crown"]');
+  await page.click('#shop [data-slot="back"]');
+  await page.click('[data-try="wings"]');
   await page.waitForSelector('#shop-untry');
   assert.strictEqual((await me()).wallet, wallet0, 'trying on costs nothing');
   await page.click('#shop-untry');
-  await page.click('[data-buy="helmet"]');
+  await page.click('#shop [data-slot="neck"]');
+  assert.match(await page.textContent('#shop-grid [data-item="medal"]'), /medal.*huy chương/s);
+  await page.click('#shop [data-slot="face"]');
+  await page.click('[data-buy="sunglasses"]');
   await page.waitForSelector('#shop-ask');
   await page.click('#shop-yes');
-  await page.waitForSelector('#shop-grid [data-item="helmet"].on');
-  assert.strictEqual((await me()).wallet, wallet0 - 120, 'the helmet cost 120 stars');
-  assert.strictEqual(await page.textContent('#shop-wallet'), '👛 ' + (wallet0 - 120) + ' sao');
+  await page.waitForSelector('#shop-grid [data-item="sunglasses"].on');
+  assert.strictEqual((await me()).wallet, wallet0 - 90, 'the sunglasses cost 90 stars');
+  assert.strictEqual(await page.textContent('#shop-wallet'), '👛 ' + (wallet0 - 90) + ' sao');
   for (const [tab, id] of [['shirt', 'red'], ['ride', 'bicycle']]) {
     await page.click('#shop [data-slot="' + tab + '"]');
     await page.click('[data-buy="' + id + '"]');
     await page.click('#shop-yes');
     await page.waitForSelector('#shop-grid [data-item="' + id + '"].on');
   }
-  assert.deepStrictEqual((await me()).wear, { hat: 'helmet', shirt: 'red', ride: 'bicycle' });
+  assert.deepStrictEqual((await me()).wear, { face: 'sunglasses', shirt: 'red', ride: 'bicycle' });
   assert.strictEqual((await me()).earned, earned0, 'buying never lowers the record');
+  assert.doesNotMatch(await page.textContent('#shop'), /mũ bảo hiểm/, 'no hats, so nothing about helmets');
   await page.waitForTimeout(300);
   await snap(page, 'shop');
   await page.click('#shop [data-close]');
@@ -758,15 +763,15 @@ function autoplayer() {
   await page.click('#home-wardrobe');
   await page.waitForSelector('#wardrobe');
   assert.strictEqual(await page.locator('#wardrobe .shop-item').count(), 1, 'the wardrobe shows only what is owned');
-  await page.click('[data-off="helmet"]');
+  await page.click('[data-off="sunglasses"]');
   assert.deepStrictEqual((await me()).wear, { shirt: 'red', ride: 'bicycle' });
-  await page.click('[data-wear="helmet"]');
-  assert.deepStrictEqual((await me()).wear, { hat: 'helmet', shirt: 'red', ride: 'bicycle' });
+  await page.click('[data-wear="sunglasses"]');
+  assert.deepStrictEqual((await me()).wear, { face: 'sunglasses', shirt: 'red', ride: 'bicycle' });
   await snap(page, 'wardrobe');
   await page.click('#wardrobe [data-close]');
   await page.waitForSelector('[data-panel="home"]');
   await page.click('[data-panel="home"] [data-close]');
-  step('the shop: a helmet, a red T-shirt and a bicycle bought with stars (tried on first for free), the detective rides faster, the wardrobe at home puts things on and off');
+  step('the shop: sunglasses, a red T-shirt and a bicycle bought with stars (tried on first for free), the detective rides faster, the wardrobe at home puts things on and off');
 
   // ---- 7. export, wipe, import -------------------------------------------------------------------
   assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử tài ba');
