@@ -104,6 +104,8 @@ Sàn, tường và cửa ra vào vẫn do game tự vẽ.
 
 ## 6. Mô tả từng nhân vật (dán vào chỗ [DÁN MÔ TẢ NHÂN VẬT])
 
+**Câu lệnh đầy đủ, dán thẳng cho từng nhân vật mới (bà Hạnh, anh Tuấn, chị Thu Hà, mèo Mướp): xem `CAU-LENH-NHAN-VAT.md`.**
+
 | Tên trong game | Nhân vật | Mô tả tiếng Anh |
 |---|---|---|
 | boy | Thám tử nam | a 12-year-old Vietnamese boy detective, short dark-brown hair, brown detective cap with a short peak, orange T-shirt, brown leather strap across the chest, holds a magnifying glass, dark blue trousers, dark trainers |
