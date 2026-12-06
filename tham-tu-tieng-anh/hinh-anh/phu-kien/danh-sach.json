@@ -1,0 +1,554 @@
+{
+ "backpack": {
+  "file": "hinh-anh/phu-kien/backpack.png",
+  "h": 300,
+  "layers": [
+   "under",
+   "under",
+   "under",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "beanie": {
+  "file": "hinh-anh/phu-kien/beanie.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "bicycle": {
+  "crank": [
+   {
+    "ahead": [
+     0.0,
+     3.0
+    ],
+    "c": [
+     150.0,
+     148.2
+    ],
+    "side": [
+     11.5,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     8.0,
+     2.3
+    ],
+    "c": [
+     153.7,
+     147.9
+    ],
+    "side": [
+     8.8,
+     -1.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     12.5,
+     0.0
+    ],
+    "c": [
+     155.8,
+     146.8
+    ],
+    "side": [
+     0.0,
+     -2.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     8.0,
+     -2.3
+    ],
+    "c": [
+     153.7,
+     145.8
+    ],
+    "side": [
+     -8.8,
+     -1.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     0.0,
+     -3.0
+    ],
+    "c": [
+     150.0,
+     145.5
+    ],
+    "side": [
+     -11.5,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   }
+  ],
+  "file": "hinh-anh/phu-kien/bicycle.png",
+  "h": 220,
+  "over": [
+   true,
+   true,
+   false,
+   true,
+   true
+  ],
+  "ox": 150,
+  "oy": 172,
+  "px": 96,
+  "seat": [
+   [
+    150.0,
+    111.5
+   ],
+   [
+    142.6,
+    112.1
+   ],
+   [
+    138.5,
+    114.2
+   ],
+   [
+    142.6,
+    116.4
+   ],
+   [
+    150.0,
+    117.0
+   ]
+  ],
+  "w": 300
+ },
+ "bowtie": {
+  "file": "hinh-anh/phu-kien/bowtie.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   null,
+   null
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "cape": {
+  "file": "hinh-anh/phu-kien/cape.png",
+  "h": 300,
+  "layers": [
+   "under",
+   "under",
+   "under",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "conical": {
+  "file": "hinh-anh/phu-kien/conical.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "crown": {
+  "file": "hinh-anh/phu-kien/crown.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "glasses": {
+  "file": "hinh-anh/phu-kien/glasses.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   null,
+   null
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "helmet": {
+  "file": "hinh-anh/phu-kien/helmet.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "redscarf": {
+  "file": "hinh-anh/phu-kien/redscarf.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "scarf": {
+  "file": "hinh-anh/phu-kien/scarf.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   "over",
+   "over"
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ },
+ "scooter": {
+  "crank": [
+   {
+    "ahead": [
+     0.0,
+     3.0
+    ],
+    "c": [
+     150.0,
+     148.2
+    ],
+    "side": [
+     11.5,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     8.0,
+     2.3
+    ],
+    "c": [
+     153.7,
+     147.9
+    ],
+    "side": [
+     8.8,
+     -1.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     12.5,
+     0.0
+    ],
+    "c": [
+     155.8,
+     146.8
+    ],
+    "side": [
+     0.0,
+     -2.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     8.0,
+     -2.3
+    ],
+    "c": [
+     153.7,
+     145.8
+    ],
+    "side": [
+     -8.8,
+     -1.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     0.0,
+     -3.0
+    ],
+    "c": [
+     150.0,
+     145.5
+    ],
+    "side": [
+     -11.5,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   }
+  ],
+  "file": "hinh-anh/phu-kien/scooter.png",
+  "h": 220,
+  "over": [
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  "ox": 150,
+  "oy": 172,
+  "px": 96,
+  "seat": [
+   [
+    150.0,
+    111.5
+   ],
+   [
+    142.6,
+    112.1
+   ],
+   [
+    138.5,
+    114.2
+   ],
+   [
+    142.6,
+    116.4
+   ],
+   [
+    150.0,
+    117.0
+   ]
+  ],
+  "w": 300
+ },
+ "skateboard": {
+  "crank": [
+   {
+    "ahead": [
+     0.0,
+     3.0
+    ],
+    "c": [
+     150.0,
+     148.2
+    ],
+    "side": [
+     11.5,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     8.0,
+     2.3
+    ],
+    "c": [
+     153.7,
+     147.9
+    ],
+    "side": [
+     8.8,
+     -1.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     12.5,
+     0.0
+    ],
+    "c": [
+     155.8,
+     146.8
+    ],
+    "side": [
+     0.0,
+     -2.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     8.0,
+     -2.3
+    ],
+    "c": [
+     153.7,
+     145.8
+    ],
+    "side": [
+     -8.8,
+     -1.8
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   },
+   {
+    "ahead": [
+     0.0,
+     -3.0
+    ],
+    "c": [
+     150.0,
+     145.5
+    ],
+    "side": [
+     -11.5,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -12.1
+    ]
+   }
+  ],
+  "file": "hinh-anh/phu-kien/skateboard.png",
+  "h": 220,
+  "over": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "ox": 150,
+  "oy": 172,
+  "px": 96,
+  "seat": [
+   [
+    150.0,
+    111.5
+   ],
+   [
+    142.6,
+    112.1
+   ],
+   [
+    138.5,
+    114.2
+   ],
+   [
+    142.6,
+    116.4
+   ],
+   [
+    150.0,
+    117.0
+   ]
+  ],
+  "w": 300
+ },
+ "sunglasses": {
+  "file": "hinh-anh/phu-kien/sunglasses.png",
+  "h": 300,
+  "layers": [
+   "over",
+   "over",
+   "over",
+   null,
+   null
+  ],
+  "ox": 150,
+  "oy": 60,
+  "px": 96,
+  "w": 300
+ }
+}

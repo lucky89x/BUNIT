@@ -94,3 +94,28 @@ test('old saves get an empty wardrobe; a damaged one is cleaned; export and impo
   assert.deepStrictEqual(back.items, ['crown']);
   assert.deepStrictEqual(back.wear, { hat: 'crown' });
 });
+
+test('every thing to wear or ride has its picture from Blender, seen from the five sides', () => {
+  const fs = require('fs'), path = require('path');
+  require('../hinh-anh/phu-kien/danh-sach.js'); require('../hinh-anh/phu-kien/moc.js');
+  for (const id in shop.items) {
+    const it = shop.items[id];
+    if (it.slot === 'shirt') continue;
+    const art = TT.wearArt[id];
+    assert.ok(art, 'a picture for ' + id);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', art.file)), art.file);
+    assert.strictEqual(art.px, 96);
+    if (it.slot === 'ride') {
+      assert.strictEqual(art.seat.length, 5, id);
+      assert.strictEqual(art.over.length, 5, id);
+    } else {
+      assert.strictEqual(art.layers.length, 5, id);
+      assert.ok(art.layers.every(l => l === 'over' || l === 'under' || l === null), id);
+    }
+  }
+  // the marks of the detective pictures: 15 cells each, and the shirt to tint
+  for (const who of ['boy', 'girl']) {
+    assert.strictEqual(TT.wearMarks[who].cells.length, 15);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'hinh-anh/nhan-vat/' + who + '-ao.png')));
+  }
+});
