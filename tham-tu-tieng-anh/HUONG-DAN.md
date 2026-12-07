@@ -30,12 +30,13 @@ Vào game là thấy **thành phố**, dựng theo **bản đồ thật của tr
 ### Cửa hàng và tủ đồ (đổi sao lấy đồ)
 
 - Sao kiếm được khi phá án có hai loại: **⭐ sao thành tích** (để lên cấp, không bao giờ bị trừ) và **👛 sao trong ví** (để tiêu). Mua đồ chỉ trừ sao trong ví.
-- Đi tới **Cửa hàng đồ chơi** trên bản đồ, bấm **🛍 Vào cửa hàng**. Có 5 ngăn: **Kính** (kính râm, kính tròn), **Quanh cổ** (khăn quàng đỏ, khăn len, nơ, huy chương vàng), **Sau lưng** (áo choàng thám tử), **Áo** (6 màu áo phông), **Xe** (ván trượt, xe trượt scooter, xe đạp).
+- Đi tới **Cửa hàng đồ chơi** trên bản đồ, bấm **🛍 Vào cửa hàng**. Có 3 ngăn: **Bộ đồ** (đồ mùa đông, đồng phục học sinh, nhà khoa học, siêu thám tử, đồ mùa hè, thiên thần), **Áo** (6 màu áo phông), **Xe** (ván trượt, xe trượt scooter, xe đạp).
 - Mỗi món là **một từ tiếng Anh**: có phiên âm, nút 🔊 để nghe và nghĩa tiếng Việt.
 - Bấm **Thử** để thám tử mặc thử (không mất sao); hình thám tử bên trái xoay vòng cho xem đủ các phía. Bấm **Mua** rồi xác nhận: món đó được mặc luôn.
+- Mỗi lúc mặc **một bộ đồ**, cộng một màu áo phông. Màu áo đổi được trên mọi bộ.
+- Bộ đồ và xe là ảnh vẽ bằng ChatGPT. Món nào **chưa có ảnh** của bạn trai hoặc bạn gái thì ghi **“Sắp có”**, chưa mua được. Cách vẽ thêm: `hinh-anh/PROMPT-CUA-HANG.md`.
 - Ở nhà có **👕 Tủ đồ**: chỉ hiện đồ đã mua, bấm **Mặc** hoặc **Bỏ ra**.
-- Đồ đang mặc hiện ở mọi nơi: trên bản đồ và trong các phòng điều tra. **Xe chỉ dùng trên bản đồ**: ván trượt nhanh gấp 1,5 lần đi bộ, scooter 1,8 lần, xe đạp 2,4 lần. Trong phòng điều tra vẫn đi bộ.
-- Hiện chưa có mũ, nón, ba lô, đôi cánh (bản vẽ máy chưa đẹp nên đã bỏ). Khi có ảnh vẽ bằng ChatGPT thì sẽ thêm lại.
+- Đồ đang mặc hiện ở mọi nơi: trên bản đồ và trong các phòng điều tra. **Xe chỉ dùng trên bản đồ** (thám tử đội mũ bảo hiểm khi đi xe): ván trượt nhanh gấp 1,5 lần đi bộ, scooter 1,8 lần, xe đạp 2,4 lần. Trong phòng điều tra vẫn đi bộ.
 - Đồ đã mua được giữ trong tệp lưu (Xuất/Nhập tệp lưu mang theo cả tủ đồ).
 
 ### Câu chuyện dài: Mùa 1 — Người Gấp Hạc Giấy

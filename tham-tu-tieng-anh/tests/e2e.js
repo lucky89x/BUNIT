@@ -699,7 +699,10 @@ function autoplayer() {
   await page.click('[data-close]');
   step('the long story: notes on the board at home, “The Bracelet in the Locked Room” solved (' + br.stars + ' stars), the newspaper comes out, the first crane says SAVE');
 
-  // ---- 6b. the shop: things to wear and to ride, bought with the stars of the wallet --------------
+  // ---- 6b. the shop: outfits, T-shirts and things to ride, bought with the stars of the wallet ------
+  // Two pictures made by tools/bo-do.py from a made-up "ChatGPT" picture (tests/hinh-thu): the girl in
+  // winter clothes and riding a bicycle. The others have no picture yet: "Sắp có".
+  await page.addScriptTag({ path: path.join(__dirname, 'hinh-thu', 'danh-sach.js') });
   const pid = await page.evaluate(() => TT.store.profiles()[0].id);
   const me = () => page.evaluate(id => TT.store.getProfile(id), pid);
   const earned0 = (await me()).earned;
@@ -718,33 +721,31 @@ function autoplayer() {
   await page.waitForSelector('[data-panel="shop"]');
   await page.click('#shop-enter');
   await page.waitForSelector('#shop');
-  assert.strictEqual(await page.locator('#shop [data-slot]').count(), 5, 'glasses, round the neck, backs, T-shirts, wheels: no hats');
-  assert.strictEqual(await page.locator('#shop-grid .shop-item').count(), 2, 'two pairs of glasses');
-  assert.match(await page.textContent('#shop-grid [data-item="sunglasses"]'), /sunglasses.*kính râm/s);
+  assert.strictEqual(await page.locator('#shop [data-slot]').count(), 3, 'outfits, T-shirts, wheels');
+  assert.strictEqual(await page.locator('#shop-grid .shop-item').count(), 6, 'six outfits');
+  assert.match(await page.textContent('#shop-grid [data-item="winter"]'), /winter clothes.*đồ mùa đông/s);
+  assert.match(await page.textContent('#shop-grid [data-item="school"]'), /Sắp có/, 'no picture yet');
+  assert.strictEqual(await page.locator('[data-buy="school"]').isDisabled(), true);
   const wallet0 = (await me()).wallet;
-  await page.click('#shop [data-slot="back"]');
-  await page.click('[data-try="cape"]');
+  await page.click('[data-try="winter"]');
   await page.waitForSelector('#shop-untry');
   assert.strictEqual((await me()).wallet, wallet0, 'trying on costs nothing');
+  assert.match(await page.evaluate(() => TT.wear.choose('girl', TT.ui.shop.test.worn(), {}).entry.file), /girl-winter/, 'the picture turning is the girl in winter clothes');
   await page.click('#shop-untry');
-  await page.click('#shop [data-slot="neck"]');
-  assert.match(await page.textContent('#shop-grid [data-item="medal"]'), /medal.*huy chương/s);
-  await page.click('#shop [data-slot="face"]');
-  await page.click('[data-buy="sunglasses"]');
+  await page.click('[data-buy="winter"]');
   await page.waitForSelector('#shop-ask');
   await page.click('#shop-yes');
-  await page.waitForSelector('#shop-grid [data-item="sunglasses"].on');
-  assert.strictEqual((await me()).wallet, wallet0 - 90, 'the sunglasses cost 90 stars');
-  assert.strictEqual(await page.textContent('#shop-wallet'), '👛 ' + (wallet0 - 90) + ' sao');
+  await page.waitForSelector('#shop-grid [data-item="winter"].on');
+  assert.strictEqual((await me()).wallet, wallet0 - 120, 'the winter clothes cost 120 stars');
+  assert.strictEqual(await page.textContent('#shop-wallet'), '👛 ' + (wallet0 - 120) + ' sao');
   for (const [tab, id] of [['shirt', 'red'], ['ride', 'bicycle']]) {
     await page.click('#shop [data-slot="' + tab + '"]');
     await page.click('[data-buy="' + id + '"]');
     await page.click('#shop-yes');
     await page.waitForSelector('#shop-grid [data-item="' + id + '"].on');
   }
-  assert.deepStrictEqual((await me()).wear, { face: 'sunglasses', shirt: 'red', ride: 'bicycle' });
+  assert.deepStrictEqual((await me()).wear, { outfit: 'winter', shirt: 'red', ride: 'bicycle' });
   assert.strictEqual((await me()).earned, earned0, 'buying never lowers the record');
-  assert.doesNotMatch(await page.textContent('#shop'), /mũ bảo hiểm/, 'no hats, so nothing about helmets');
   await page.waitForTimeout(300);
   await snap(page, 'shop');
   await page.click('#shop [data-close]');
@@ -752,6 +753,7 @@ function autoplayer() {
   await page.click('[data-panel="shop"] [data-close]');
   await city('hurry', 1);
   const onBike = await pace('school');
+  assert.match(await page.evaluate(() => TT.wear.choose('girl', TT.wear.now, { ride: true }).entry.file), /girl-bicycle/, 'riding, drawn from the riding picture');
   assert.ok(onBike > onFoot * 1.8, 'on the bicycle the detective goes much faster (' + onFoot.toFixed(2) + ' → ' + onBike.toFixed(2) + ')');
   await page.waitForTimeout(200);
   await snap(page, 'city-bicycle');
@@ -763,15 +765,15 @@ function autoplayer() {
   await page.click('#home-wardrobe');
   await page.waitForSelector('#wardrobe');
   assert.strictEqual(await page.locator('#wardrobe .shop-item').count(), 1, 'the wardrobe shows only what is owned');
-  await page.click('[data-off="sunglasses"]');
+  await page.click('[data-off="winter"]');
   assert.deepStrictEqual((await me()).wear, { shirt: 'red', ride: 'bicycle' });
-  await page.click('[data-wear="sunglasses"]');
-  assert.deepStrictEqual((await me()).wear, { face: 'sunglasses', shirt: 'red', ride: 'bicycle' });
+  await page.click('[data-wear="winter"]');
+  assert.deepStrictEqual((await me()).wear, { outfit: 'winter', shirt: 'red', ride: 'bicycle' });
   await snap(page, 'wardrobe');
   await page.click('#wardrobe [data-close]');
   await page.waitForSelector('[data-panel="home"]');
   await page.click('[data-panel="home"] [data-close]');
-  step('the shop: sunglasses, a red T-shirt and a bicycle bought with stars (tried on first for free), the detective rides faster, the wardrobe at home puts things on and off');
+  step('the shop: winter clothes, a red T-shirt and a bicycle bought with stars (tried on first for free), the detective rides faster, the wardrobe at home puts things on and off');
 
   // ---- 7. export, wipe, import -------------------------------------------------------------------
   assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử tài ba');

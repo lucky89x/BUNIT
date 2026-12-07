@@ -1,6 +1,7 @@
-// The shop and the wardrobe: things to wear and to ride (js/core/shop.js), bought with the stars of the
-// wallet. On the left the detective turns round, wearing what is chosen; a thing can be tried on before it
-// is bought. Each thing is an English word with its sound. The wardrobe shows only what is owned.
+// The shop and the wardrobe: outfits, T-shirt colours and things to ride (js/core/shop.js), bought with the
+// stars of the wallet. On the left the detective turns round, wearing what is chosen; a thing can be tried on
+// before it is bought. Each thing is an English word with its sound. An outfit or a ride without its picture
+// of this detective yet says "Sắp có" (coming soon). The wardrobe shows only what is owned.
 var TT = globalThis.TT = globalThis.TT || {};
 TT.ui = TT.ui || {};
 
@@ -9,25 +10,30 @@ TT.ui = TT.ui || {};
   const DIRS = ['down-right', 'right', 'up-right', 'up', 'up-left', 'left', 'down-left', 'down'];
   let live = null;
 
-  // A small picture of a thing: one side of its picture (the back for things on the back), or a T-shirt.
-  function thumb(id) {
+  // A small picture of a thing: the detective wearing it (or riding it) from the front-right, or a T-shirt.
+  function thumb(id, who) {
     const it = shop.items[id], cv = el('canvas', { width: 120, height: 96, class: 'shop-pic' });
+    const c = cv.getContext('2d');
     if (it.slot === 'shirt') {
-      const c = cv.getContext('2d');
       c.fillStyle = it.color; c.strokeStyle = '#3a2a20'; c.lineWidth = 3; c.lineJoin = 'round';
       c.beginPath(); c.moveTo(38, 18); c.lineTo(50, 14); c.quadraticCurveTo(60, 24, 70, 14); c.lineTo(82, 18); c.lineTo(100, 34); c.lineTo(88, 46);
       c.lineTo(82, 40); c.lineTo(82, 84); c.lineTo(38, 84); c.lineTo(38, 40); c.lineTo(32, 46); c.lineTo(20, 34); c.closePath(); c.fill(); c.stroke();
       return cv;
     }
-    const a = TT.wearArt && TT.wearArt[id];
-    if (!a) return cv;
+    const a = shop.sheet(who, id);
+    if (!a) {
+      c.globalAlpha = 0.35; c.font = '48px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(shop.SLOTS.find(s => s.id === it.slot).icon, 60, 48);
+      return cv;
+    }
     let tries = 0;
     const paint = () => {
       const img = TT.wear.picture(a.file);
       if (!img) { if (!TT.wear.missing(a.file) && ++tries < 60 && cv.isConnected !== false) setTimeout(paint, 80); return; }
-      // the part of one side of the picture that is not empty (measured by tools/blender/phu-kien.py)
-      const [row, x, y, w, h] = a.thumb, k = Math.min(110 / w, 86 / h, 1.6);
-      cv.getContext('2d').drawImage(img, x, row * a.h + y, w, h, (120 - w * k) / 2, (96 - h * k) / 2, w * k, h * k);
+      // the figure in the front-right cell: above the point between the feet
+      const box = it.slot === 'ride' ? [a.ox - 140, a.oy - 250, 280, 262] : [a.ox - 95, a.oy - 232, 190, 244];
+      const k = Math.min(120 / box[2], 96 / box[3]);
+      c.drawImage(img, box[0], a.h + box[1], box[2], box[3], (120 - box[2] * k) / 2, (96 - box[3] * k) / 2, box[2] * k, box[3] * k);
     };
     paint();
     return cv;
@@ -61,6 +67,7 @@ TT.ui = TT.ui || {};
       const off = ui.onKey(e => { if (e.key === 'Escape') close(); });
 
       const fresh = () => store.getProfile(profile.id) || profile;
+      const who = shop.whoOf(profile);
       function wornNow() {
         const w = shop.worn(fresh());
         if (trying) w[shop.items[trying].slot] = Object.assign({ id: trying }, shop.items[trying]);
@@ -87,19 +94,21 @@ TT.ui = TT.ui || {};
       function card(p, id) {
         const it = shop.items[id], owned = shop.owns(p, id), on = (p.wear || {})[it.slot] === id, can = shop.canBuy(p, id);
         const btns = [];
-        if (!owned) {
+        if (!owned && can.soon) btns.push(el('button', { class: 'btn small', 'data-buy': id, disabled: true }, 'Sắp có · ' + it.price + ' ⭐'));
+        else if (!owned) {
           btns.push(el('button', { class: 'btn small' + (trying === id ? ' on' : ''), 'data-try': id, onclick: () => { trying = trying === id ? null : id; render(); } }, trying === id ? 'Đang thử' : 'Thử'));
           btns.push(el('button', { class: 'btn small primary', 'data-buy': id, disabled: !can.ok, onclick: () => buy(id) },
             can.ok ? 'Mua · ' + it.price + ' ⭐' : 'Còn thiếu ' + can.short + ' ⭐'));
         } else if (on) btns.push(el('button', { class: 'btn small', 'data-off': id, onclick: () => { store.wear(p.id, it.slot, null); TT.wear.set(fresh()); render(); } }, 'Bỏ ra'));
         else btns.push(el('button', { class: 'btn small primary', 'data-wear': id, onclick: () => { store.wear(p.id, it.slot, id); trying = null; TT.wear.set(fresh()); TT.audio.sfx('click'); render(); } }, 'Mặc'));
         return el('div', { class: 'shop-item' + (owned ? ' owned' : '') + (on ? ' on' : ''), 'data-item': id },
-          thumb(id),
+          thumb(id, who),
           el('div', { class: 'shop-name' }, el('b', {}, it.en), ui.speakBtn(it.en)),
           el('div', { class: 'shop-ipa ipa' }, it.ipa),
           el('div', { class: 'shop-vi' }, it.vi),
+          it.parts ? el('div', { class: 'shop-note' }, 'Gồm: ' + it.parts) : null,
           it.speed ? el('div', { class: 'shop-note' }, 'Đi nhanh gấp ' + String(it.speed).replace('.', ',') + ' lần đi bộ') : null,
-          el('div', { class: 'shop-state' }, on ? '✔ Đang dùng' : owned ? 'Đã có' : ''),
+          el('div', { class: 'shop-state' }, on ? '✔ Đang dùng' : owned ? 'Đã có' : can.soon ? 'Sắp có: chưa có ảnh' : ''),
           el('div', { class: 'shop-btns' }, btns));
       }
       async function buy(id) {
@@ -130,9 +139,9 @@ TT.ui = TT.ui || {};
         raf = requestAnimationFrame(frame);
       }
       raf = requestAnimationFrame(frame);
-      for (const id in shop.items) if (TT.wearArt[id]) TT.wear.picture(TT.wearArt[id].file);
+      for (const id in shop.items) { const a = shop.sheet(who, id); if (a) TT.wear.picture(a.file); }
       TT.wear.picture('hinh-anh/nhan-vat/' + (profile.avatar === 'girl' ? 'girl' : 'boy') + '-ao.png');
-      live = { root, render };
+      live = { root, render, worn: wornNow };
       render();
     });
   }
@@ -148,5 +157,5 @@ TT.ui = TT.ui || {};
     });
   }
 
-  ui.shop = { open, isOpen: () => !!live };
+  ui.shop = { open, isOpen: () => !!live, test: { worn: () => (live ? live.worn() : null) } };
 })();

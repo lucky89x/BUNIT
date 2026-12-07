@@ -10,7 +10,15 @@ biển "sắp khai trương". Có chỗ tiêu sao làm bé muốn chơi tiếp, 
 - Phương tiện chạy trên **bản đồ thành phố**, đi nhanh hơn; trong phòng điều tra vẫn đi bộ.
 - Phim mở đầu: tiếng Việt ẩn, bấm "Dịch" (đã làm).
 
-## Cách làm (quyết của Claude, ghi để anh xem lại)
+## Đổi ngày 07/12: bán theo bộ, ảnh ChatGPT
+Đồ Blender vẽ rời rồi chồng lên người trông không khớp, anh chê xấu, nên bỏ hết. Vẽ rời từng món thì
+mặc kết hợp tự do sinh ra hàng trăm tổ hợp ảnh, nên cửa hàng bán **theo bộ**: 6 bộ đồ (mùa đông, học sinh,
+nhà khoa học, siêu thám tử, mùa hè, thiên thần) và 3 xe, mỗi món là một bảng ảnh thám tử vẽ bằng ChatGPT
+(18 ảnh, prompt ở `hinh-anh/PROMPT-CUA-HANG.md`). `tools/bo-do.py` căn ảnh ChatGPT về khuôn của game
+(xoá nền, tìm 15 hình, căn chân, chỉnh cỡ theo chiều cao hình, tách áo). Màu áo phông vẫn tô trên mọi bộ.
+Món chưa có ảnh ghi "Sắp có". Đi xe có mũ bảo hiểm vẽ sẵn trong ảnh. Phần dưới đây là thiết kế cũ.
+
+## Cách làm cũ (quyết của Claude, ghi để anh xem lại)
 - **Không dùng hình máy vẽ tạm cho "cả bộ đồ".** Thử thấy ảnh ChatGPT tách được vùng áo rất sạch, nên "bộ đồ"
   = đổi **màu áo** ngay trên ảnh của anh + phụ kiện. Đẹp hơn hình máy vẽ, không phải chờ vẽ.
 - Ô đồ (mỗi ô mặc một món): **Kính** (kính râm, kính tròn), **Cổ** (khăn quàng đỏ, khăn len, nơ, huy

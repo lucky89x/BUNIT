@@ -165,19 +165,19 @@ python3 tools/blender/do-vat.py tree flag  (chỉ dựng cây và cột cờ)
 
 Không cần mở Blender: gói `bpy` chính là Blender chạy ngầm trong Python, không có cửa sổ.
 
-### Đồ trong cửa hàng (kính, khăn, huy chương, áo choàng, xe)
+### Đồ trong cửa hàng (bộ đồ và xe, vẽ bằng ChatGPT)
 
-**Muốn vẽ đẹp hơn bằng ChatGPT:** xem đủ prompt cho từng món trong `hinh-anh/PROMPT-CUA-HANG.md`. Ảnh ChatGPT gửi về sẽ thay ảnh Blender.
+Cửa hàng bán **theo bộ**: mỗi bộ đồ (và mỗi xe) là **một bảng ảnh thám tử mặc sẵn bộ đó** (3 cột × 5 hàng như `boy.png`), nên đồ luôn khớp với người. Có 6 bộ và 3 xe, mỗi món 2 ảnh (bạn trai, bạn gái): **18 ảnh**. Prompt dán sẵn cho từng món: **`hinh-anh/PROMPT-CUA-HANG.md`**.
 
-`tools/blender/phu-kien.py` dựng các món của cửa hàng và chiếu từ **5 phía giống ảnh thám tử** (trước, chéo trước, ngang, chéo sau, sau), xuất vào `phu-kien/`. Game đặt chúng lên **chính ảnh thám tử anh vẽ**, nên không cần vẽ thêm ảnh thám tử mặc đồ.
-
-`tools/tach-ao.py` đo vị trí đầu trong từng ô ảnh thám tử và tách riêng vùng áo (để đổi màu áo). **Nếu vẽ lại ảnh `boy.png` hoặc `girl.png`, hãy chạy lại lệnh này**, nếu không đồ sẽ bị lệch:
+Ảnh ChatGPT đặt tên `<bạn>-<tên>.png` (ví dụ `girl-winter.png`), bỏ vào `nhan-vat/bo/goc/`, rồi chạy:
 
 ```
-python3 tools/tach-ao.py
-python3 tools/blender/phu-kien.py            (dựng lại tất cả đồ của cửa hàng)
-python3 tools/blender/phu-kien.py medal      (chỉ dựng lại huy chương)
+python3 tools/bo-do.py
 ```
+
+Lệnh này tự xoá nền trắng, tìm 15 hình, căn chân và chỉnh cỡ cho bằng ảnh gốc, tách vùng áo (để đổi màu áo phông), rồi ghi vào `nhan-vat/bo/`. Ảnh nào trong game trông to hoặc nhỏ quá thì ghi vào `nhan-vat/bo/goc/chinh.json`, ví dụ `{"girl-bicycle": {"scale": 1.1}}`, rồi chạy lại.
+
+Màu áo phông của ảnh gốc do `tools/tach-ao.py` tách. **Nếu vẽ lại `boy.png` hoặc `girl.png`, hãy chạy lại `python3 tools/tach-ao.py`.**
 
 ## 11. Hình cho vụ “Chiếc vòng trong phòng khoá kín” (nhà Lan)
 
