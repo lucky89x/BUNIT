@@ -167,6 +167,8 @@ Không cần mở Blender: gói `bpy` chính là Blender chạy ngầm trong Pyt
 
 ### Đồ trong cửa hàng (kính, khăn, huy chương, áo choàng, xe)
 
+**Muốn vẽ đẹp hơn bằng ChatGPT:** xem đủ prompt cho từng món trong `hinh-anh/PROMPT-CUA-HANG.md`. Ảnh ChatGPT gửi về sẽ thay ảnh Blender.
+
 `tools/blender/phu-kien.py` dựng các món của cửa hàng và chiếu từ **5 phía giống ảnh thám tử** (trước, chéo trước, ngang, chéo sau, sau), xuất vào `phu-kien/`. Game đặt chúng lên **chính ảnh thám tử anh vẽ**, nên không cần vẽ thêm ảnh thám tử mặc đồ.
 
 `tools/tach-ao.py` đo vị trí đầu trong từng ô ảnh thám tử và tách riêng vùng áo (để đổi màu áo). **Nếu vẽ lại ảnh `boy.png` hoặc `girl.png`, hãy chạy lại lệnh này**, nếu không đồ sẽ bị lệch:
