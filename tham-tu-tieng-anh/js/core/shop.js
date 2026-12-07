@@ -21,8 +21,6 @@ var TT = globalThis.TT = globalThis.TT || {};
     bowtie: { slot: 'neck', en: 'bow tie', ipa: '/ˌbəʊ ˈtaɪ/', vi: 'nơ đeo cổ', price: 60 },
     medal: { slot: 'neck', en: 'medal', ipa: '/ˈmedl/', vi: 'huy chương vàng', price: 80 },
     cape: { slot: 'back', en: 'cape', ipa: '/keɪp/', vi: 'áo choàng thám tử', price: 150 },
-    backpack: { slot: 'back', en: 'backpack', ipa: '/ˈbækpæk/', vi: 'ba lô', price: 100 },
-    wings: { slot: 'back', en: 'wings', ipa: '/wɪŋz/', vi: 'đôi cánh', price: 180 },
     red: tee('red', 'red', 'đỏ', '#d8413a'),
     yellow: tee('yellow', 'ˈjeləʊ', 'vàng', '#f2c230'),
     green: tee('green', 'ɡriːn', 'xanh lá', '#4caf50'),

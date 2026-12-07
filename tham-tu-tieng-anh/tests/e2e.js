@@ -723,7 +723,7 @@ function autoplayer() {
   assert.match(await page.textContent('#shop-grid [data-item="sunglasses"]'), /sunglasses.*kính râm/s);
   const wallet0 = (await me()).wallet;
   await page.click('#shop [data-slot="back"]');
-  await page.click('[data-try="wings"]');
+  await page.click('[data-try="cape"]');
   await page.waitForSelector('#shop-untry');
   assert.strictEqual((await me()).wallet, wallet0, 'trying on costs nothing');
   await page.click('#shop-untry');

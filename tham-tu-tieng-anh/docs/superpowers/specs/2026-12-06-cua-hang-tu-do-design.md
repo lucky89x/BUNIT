@@ -14,12 +14,12 @@ biển "sắp khai trương". Có chỗ tiêu sao làm bé muốn chơi tiếp, 
 - **Không dùng hình máy vẽ tạm cho "cả bộ đồ".** Thử thấy ảnh ChatGPT tách được vùng áo rất sạch, nên "bộ đồ"
   = đổi **màu áo** ngay trên ảnh của anh + phụ kiện. Đẹp hơn hình máy vẽ, không phải chờ vẽ.
 - Ô đồ (mỗi ô mặc một món): **Kính** (kính râm, kính tròn), **Cổ** (khăn quàng đỏ, khăn len, nơ, huy
-  chương), **Lưng** (áo choàng thám tử, ba lô, đôi cánh), **Áo** (6 màu),
+  chương), **Lưng** (áo choàng thám tử), **Áo** (6 màu),
   **Xe** (ván trượt, xe trượt scooter, xe đạp).
 - Giá: phụ kiện 60–150 sao, màu áo 40, ván trượt 200, scooter 300, xe đạp 450 (cả mùa ~1.280 sao tối đa).
 - Mỗi món có tên tiếng Anh, phiên âm, nút 🔊, nghĩa tiếng Việt. Có **mặc thử** trước khi mua.
 - Mũ, nón (mũ bảo hiểm, nón lá, mũ len, vương miện) đã làm thử bằng Blender nhưng trông xấu nên bỏ, cùng
-  lời nhắc đội mũ bảo hiểm. Có thể thêm lại sau từ ảnh ChatGPT (bảng ảnh thám tử đội mũ).
+  lời nhắc đội mũ bảo hiểm; ba lô và đôi cánh cũng bỏ vì lý do đó. Sẽ thêm lại từ ảnh ChatGPT (món đồ vẽ riêng, 5 phía).
 - Lưu trong hồ sơ: `items` (đã có) và `wear` mới; xuất/nhập tệp lưu giữ cả hai.
 - Ảnh đồ: `tools/blender/phu-kien.py` dựng, chiếu 5 hướng như ảnh thám tử (trước, chéo trước, ngang, chéo
   sau, sau; hướng trái lật gương). Mốc đầu từng ô ảnh và mặt nạ áo do `tools/tach-ao.py` đo từ ảnh thám tử.

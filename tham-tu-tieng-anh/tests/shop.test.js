@@ -15,10 +15,9 @@ test('every thing in the shop has a place to wear it, an English name with its s
   assert.deepStrictEqual(slots, ['face', 'neck', 'back', 'shirt', 'ride']);
   for (const s of shop.SLOTS) assert.ok(s.vi && s.en, s.id);
   const ids = Object.keys(shop.items);
-  assert.ok(ids.length >= 16);
+  assert.ok(ids.length >= 14);
   assert.ok(shop.items.medal && shop.items.medal.slot === 'neck', 'a medal to wear round the neck');
-  assert.ok(shop.items.wings && shop.items.wings.slot === 'back', 'wings on the back');
-  for (const gone of ['helmet', 'conical', 'beanie', 'crown']) assert.strictEqual(shop.items[gone], undefined, 'no more hats: ' + gone);
+  for (const gone of ['helmet', 'conical', 'beanie', 'crown', 'wings', 'backpack']) assert.strictEqual(shop.items[gone], undefined, 'taken out of the shop: ' + gone);
   for (const id of ids) {
     const it = shop.items[id];
     assert.ok(slots.includes(it.slot), id);
@@ -90,13 +89,13 @@ test('old saves get an empty wardrobe; a damaged one is cleaned; export and impo
   mem.setItem('tt_save_v1', JSON.stringify({ v: 1, profiles: [{ id: 'a', name: 'An', avatar: 'boy', cases: {}, earned: 9, wallet: 9 }] }));
   store.init(mem);
   assert.deepStrictEqual(store.getProfile('a').wear, {});
-  mem.setItem('tt_save_v1', JSON.stringify({ v: 1, profiles: [{ id: 'b', name: 'B', avatar: 'boy', cases: {}, earned: 9, wallet: 9, items: ['wings', 5], wear: { back: 'wings', face: 'glasses', neck: 7, x: [] } }] }));
+  mem.setItem('tt_save_v1', JSON.stringify({ v: 1, profiles: [{ id: 'b', name: 'B', avatar: 'boy', cases: {}, earned: 9, wallet: 9, items: ['cape', 5], wear: { back: 'cape', face: 'glasses', neck: 7, x: [] } }] }));
   store.init(mem);
-  assert.deepStrictEqual(store.getProfile('b').wear, { back: 'wings' }, 'only things owned, by name');
+  assert.deepStrictEqual(store.getProfile('b').wear, { back: 'cape' }, 'only things owned, by name');
   const text = store.exportProfile('b');
   const back = store.parseImport(text);
-  assert.deepStrictEqual(back.items, ['wings']);
-  assert.deepStrictEqual(back.wear, { back: 'wings' });
+  assert.deepStrictEqual(back.items, ['cape']);
+  assert.deepStrictEqual(back.wear, { back: 'cape' });
 });
 
 test('every thing to wear or ride has its picture from Blender, seen from the five sides', () => {

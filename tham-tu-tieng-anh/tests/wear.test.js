@@ -19,15 +19,9 @@ test('seen from the front a cape hangs behind; from the back it covers the detec
 });
 
 test('things over the detective go back to front: on the back, round the neck, on the face', () => {
-  const worn = dress('sunglasses', 'scarf', 'backpack');
-  assert.deepStrictEqual(kinds(W.plan('up-left', 0, worn, {})), ['body', 'item:backpack', 'item:scarf']);
-  assert.deepStrictEqual(kinds(W.plan('down-right', 0, worn, {})), ['item:backpack', 'body', 'item:scarf', 'item:sunglasses']);
-});
-
-test('wings stand out behind the detective seen from the front, and over the back seen from behind', () => {
-  const worn = dress('wings', 'medal');
-  assert.deepStrictEqual(kinds(W.plan('down', 0, worn, {})), ['item:wings', 'body', 'item:medal']);
-  assert.deepStrictEqual(kinds(W.plan('up-right', 0, worn, {})), ['body', 'item:wings']);
+  const worn = dress('sunglasses', 'scarf', 'cape');
+  assert.deepStrictEqual(kinds(W.plan('up-left', 0, worn, {})), ['body', 'item:cape', 'item:scarf']);
+  assert.deepStrictEqual(kinds(W.plan('down-right', 0, worn, {})), ['item:cape', 'body', 'item:scarf', 'item:sunglasses']);
 });
 
 test('each thing uses the side of its picture that matches the detective, mirrored for the left', () => {

@@ -1,4 +1,4 @@
-"""Build the shop's things in Blender: glasses, scarves, a medal, a cape, wings, a backpack, and things to ride.
+"""Build the shop's things in Blender: glasses, scarves, a medal, a cape, and things to ride.
 
     python3 -I tools/blender/phu-kien.py [names...]        (needs: pip install bpy pillow numpy)
 
@@ -137,28 +137,6 @@ def medal():
     dv.box((0.07, 0.02, 0.05), (0, -0.29, -1.40), gold, bevel=0.01)
 
 
-def _wing(s, y0, colour, span, top, bottom, thick):
-    """One wing on the side s (-1 left, 1 right): from the back outwards, its top edge and its feathered
-    lower edge as functions of t (0 at the back, 1 at the tip)."""
-    n = 24
-    rows = []
-    for i in range(n + 1):
-        t = i / n
-        x = s * (0.1 + span * t)
-        y = y0 + 0.22 * t
-        rows.append([(x, y, top(t)), (x, y, bottom(t) - 0.07 * abs(math.sin(t * math.pi * 4.5)) * (1 - t * 0.6))])
-    # strip() wants rows across the sheet: turn the list round
-    strip('wing%d' % s, [[r[0] for r in rows], [r[1] for r in rows]], colour, thick)
-
-
-def wings():
-    for s in (-1, 1):
-        _wing(s, 0.24, '#fbfbff', 0.8, lambda t: -1.12 + 0.62 * math.sin(t * math.pi / 2),
-              lambda t: -1.50 + 0.86 * t ** 1.3, 0.04)
-        _wing(s, 0.27, '#cfe3f7', 0.62, lambda t: -1.10 + 0.52 * math.sin(t * math.pi / 2),
-              lambda t: -1.28 + 0.56 * t ** 1.2, 0.03)
-
-
 def cape():
     col, lining = '#6b3a8e', '#d8413a'
     rows = []
@@ -171,15 +149,6 @@ def cape():
     strip('cape', rows, col, 0.035)
     dv.ring(0.22, 0.05, (0, 0.0, -1.06), col)
     dv.ball(0.05, (0, -0.22, -1.08), '#f2c230')
-
-
-def backpack():
-    col = '#d8413a'
-    dv.box((0.44, 0.22, 0.5), (0, 0.30, -1.38), col, bevel=0.07)
-    dv.box((0.34, 0.08, 0.2), (0, 0.43, -1.48), '#b8352f', bevel=0.04)
-    dv.box((0.36, 0.1, 0.1), (0, 0.29, -1.13), '#f2c230', bevel=0.04)
-    for s in (-1, 1):
-        dv.seg((s * 0.17, 0.2, -1.14), (s * 0.2, -0.17, -1.14), 0.025, '#2b2b33')
 
 
 # ---- things to ride (heads; the feet at 0; going towards -Y) ----------------------------------
@@ -260,7 +229,7 @@ def bicycle():
 
 
 WEAR = {'sunglasses': sunglasses, 'glasses': glasses, 'redscarf': redscarf, 'scarf': scarf, 'bowtie': bowtie,
-        'medal': medal, 'cape': cape, 'wings': wings, 'backpack': backpack}
+        'medal': medal, 'cape': cape}
 RIDE = {'skateboard': skateboard, 'scooter': scooter, 'bicycle': bicycle}
 # For each side (front, front-right, right, back-right, back): drawn over the detective ('over'), under
 # ('under') or not at all (None).
@@ -271,7 +240,7 @@ LAYERS = {
     'back': ['under', 'under', 'under', 'over', 'over'],
 }
 KIND = {'sunglasses': 'face', 'glasses': 'face', 'redscarf': 'neck', 'scarf': 'neck', 'bowtie': 'bowtie',
-        'medal': 'bowtie', 'cape': 'back', 'wings': 'back', 'backpack': 'back'}
+        'medal': 'bowtie', 'cape': 'back'}
 
 
 # ---- render -------------------------------------------------------------------------------------

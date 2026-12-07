@@ -1,26 +1,4 @@
 {
- "backpack": {
-  "file": "hinh-anh/phu-kien/backpack.png",
-  "h": 300,
-  "layers": [
-   "under",
-   "under",
-   "under",
-   "over",
-   "over"
-  ],
-  "ox": 150,
-  "oy": 60,
-  "px": 96,
-  "thumb": [
-   3,
-   107,
-   149,
-   79,
-   81
-  ],
-  "w": 300
- },
  "bicycle": {
   "crank": [
    {
@@ -580,28 +558,6 @@
    102,
    101,
    50
-  ],
-  "w": 300
- },
- "wings": {
-  "file": "hinh-anh/phu-kien/wings.png",
-  "h": 300,
-  "layers": [
-   "under",
-   "under",
-   "under",
-   "over",
-   "over"
-  ],
-  "ox": 150,
-  "oy": 60,
-  "px": 96,
-  "thumb": [
-   3,
-   45,
-   97,
-   172,
-   121
   ],
   "w": 300
  }
