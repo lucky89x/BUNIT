@@ -300,3 +300,65 @@ test('cases open in the order of the units of the book: Unit 8 waits until Unit 
   assert.deepStrictEqual(city.before(both, TT.cases.trophy), []);
   assert.deepStrictEqual(city.before({ cases: {}, earned: 0 }, TT.cases.pencil), [], 'the first case never waits');
 });
+
+// ---- found by the review of the free walking ----
+const wayLen = (from, w) => w.reduce((s, p, i) => s + Math.hypot(p.x - (i ? w[i - 1].x : from.x), p.y - (i ? w[i - 1].y : from.y)), 0);
+
+test('from anywhere on the path up to a door the detective can walk on with the mouse, and back to it', () => {
+  for (const id in city.places) {
+    const p = city.places[id], path = map.paths.find(q => q.some(([x, y]) => Math.hypot(x - p.door.x, y - p.door.y) < 0.01));
+    const [[ax, ay], [bx, by]] = path;
+    for (let t = 0; t <= 1.0001; t += 0.1) {
+      const pt = { x: ax + (bx - ax) * t, y: ay + (by - ay) * t };
+      if (!city.walkable(pt.x, pt.y)) continue;
+      const other = id === 'school' ? 'home' : 'school';
+      const out = city.walk(pt, other);
+      assert.ok(out && out.length, 'from the path of ' + id + ' at ' + t.toFixed(1));
+      assert.ok(wayLen(pt, out) < wayLen(city.places[id].stand, city.walk(id, other)) + 8, 'no detour from the path of ' + id);
+      const back = city.walk(other, pt);
+      assert.ok(back && back.length, 'to the path of ' + id + ' at ' + t.toFixed(1));
+      assert.ok(Math.hypot(back[back.length - 1].x - pt.x, back[back.length - 1].y - pt.y) < 0.01, 'ends on that spot');
+    }
+  }
+});
+
+test('two spots on the same piece of street: the walk goes straight from one to the other, and the map is left as it was', () => {
+  const links = () => city.nodes.reduce((s, n) => s + n.to.length, 0);
+  let tried = 0;
+  for (const s of map.streets) {
+    if (tried >= 30) break;
+    for (let i = 1; i < s.nd.length && tried < 30; i++) {
+      const a = map.nodes[s.nd[i - 1]], b = map.nodes[s.nd[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 20) continue;
+      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, side = city.SIDE[s.k];
+      const P = { x: a[0] + ux * L * 0.3 - uy * side, y: a[1] + uy * L * 0.3 + ux * side };
+      const Q = { x: a[0] + ux * L * 0.6 - uy * side, y: a[1] + uy * L * 0.6 + ux * side };
+      if (!city.walkable(P.x, P.y) || !city.walkable(Q.x, Q.y)) continue;
+      const n0 = links(), direct = Math.hypot(Q.x - P.x, Q.y - P.y), w = city.walk(P, Q);
+      tried++;
+      assert.ok(w && wayLen(P, w) < direct + 2 * side + 1, 'straight along the street (' + (w && wayLen(P, w).toFixed(1)) + ' for ' + direct.toFixed(1) + ')');
+      assert.strictEqual(links(), n0, 'no link added or lost');
+    }
+  }
+  assert.ok(tried >= 10);
+});
+
+test('every point of a walk is on a street, a pavement or a door path', () => {
+  const ids = Object.keys(city.places);
+  for (const a of ids) for (const b of ids) {
+    if (a === b) continue;
+    for (const p of city.walk(a, b)) assert.ok(city.walkable(p.x, p.y), a + ' -> ' + b + ': ' + JSON.stringify(p) + ' is off the pavement');
+  }
+});
+
+test('a detective a little off the pavement is never stuck: some key brings them back', () => {
+  for (const s of map.streets.slice(0, 200)) {
+    const a = map.nodes[s.nd[0]], b = map.nodes[s.nd[1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (L < 6) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, off = map.edge[s.k] + 0.3;
+    const P = { x: (a[0] + b[0]) / 2 - uy * off, y: (a[1] + b[1]) / 2 + ux * off };
+    if (city.walkable(P.x, P.y)) continue;
+    const moved = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const n = city.slide(P.x, P.y, dx * 0.1, dy * 0.1); return n.x !== P.x || n.y !== P.y; });
+    assert.ok(moved, 'stuck at ' + JSON.stringify(P));
+  }
+});

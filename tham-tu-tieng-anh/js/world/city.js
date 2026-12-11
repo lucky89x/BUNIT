@@ -125,6 +125,11 @@ var TT = globalThis.TT = globalThis.TT || {};
   // points a little off it; or not at all. -> {x, y}
   function slide(x, y, dx, dy) {
     if (walkable(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+    // a little off the pavement (it can happen at a sharp corner): any step that comes nearer the street is allowed
+    if (!walkable(x, y)) {
+      const off = (px, py) => { const n = nearStreet(px, py); return n ? n.d - EDGE[n.k] : Infinity; };
+      return off(x + dx, y + dy) < off(x, y) ? { x: x + dx, y: y + dy } : { x, y };
+    }
     const n = nearStreet(x, y);
     if (n) {
       const p = pts[n.a], q = pts[n.b], L = Math.hypot(q.x - p.x, q.y - p.y) || 1, ux = (q.x - p.x) / L, uy = (q.y - p.y) / L, f = dx * ux + dy * uy;
@@ -159,8 +164,16 @@ var TT = globalThis.TT = globalThis.TT || {};
     const temp = [];
     // a point of the map becomes a corner for this one walk: its piece of street is split there, and put back after
     const corner = p => {
-      const n = nearStreet(p.x, p.y);
+      let n = nearStreet(p.x, p.y);
       if (!n || n.d > EDGE[n.k] + 2) return null;
+      // the same piece of street was split already for this walk (both ends on one piece): split the right half
+      for (const tm of temp) {
+        const same = tm.n.a === n.a && tm.n.b === n.b, back = tm.n.a === n.b && tm.n.b === n.a;
+        if (!same && !back) continue;
+        const tt = same ? tm.n.t : 1 - tm.n.t;
+        if (Math.abs(n.t - tt) < 1e-6) return { node: tm.id, n };
+        n = n.t < tt ? { ...n, b: tm.id, t: n.t / tt } : { ...n, a: tm.id, t: (n.t - tt) / (1 - tt) };
+      }
       if (n.t < 1e-6) return { node: n.a, n }; if (n.t > 1 - 1e-6) return { node: n.b, n };
       const id = pts.length;
       pts.push({ x: n.x, y: n.y, to: [] }); unlink(n.a, n.b); link(n.a, id, n.k); link(id, n.b, n.k);
@@ -169,9 +182,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     };
     const undo = () => { for (const { id, n } of temp.reverse()) { unlink(n.a, id); unlink(id, n.b); link(n.a, n.b, n.k); pts.length = id; } };
     try {
-      const A = typeof from === 'object' && from ? corner(from) : null, B = typeof to === 'object' && to ? corner(to) : null;
-      const first = typeof from === 'string' ? places[from] && places[from].node : typeof from === 'number' ? from : A && A.node;
-      const last = typeof to === 'string' ? places[to] && places[to].node : B && B.node;
+      let A = typeof from === 'object' && from ? corner(from) : null, B = typeof to === 'object' && to ? corner(to) : null;
+      // a point up the path to a door, too far from the street: the walk goes by the pavement in front of that place
+      const upPath = (p, c) => (p && typeof p === 'object' && !c && onPath(p.x, p.y) ? doorAt(p.x, p.y) : null);
+      const fromDoor = upPath(from, A), toDoor = upPath(to, B);
+      const first = typeof from === 'string' ? places[from] && places[from].node : typeof from === 'number' ? from : fromDoor ? places[fromDoor].node : A && A.node;
+      const last = typeof to === 'string' ? places[to] && places[to].node : toDoor ? places[toDoor].node : B && B.node;
       if (first === undefined || first === null || last === undefined || last === null || !pts[first]) return null;
       const way = first === last ? [] : shortest(first, last);
       if (!way) return null;
@@ -189,6 +205,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       const isTemp = n => temp.some(t => t.id === n);
       const add = (x, y, node) => { const prev = out[out.length - 1]; if (!prev || Math.hypot(prev.x - x, prev.y - y) > 0.02) out.push(node === undefined || isTemp(node) ? { x: r(x), y: r(y) } : { x: r(x), y: r(y), node }); };
       if (typeof from === 'string') add(places[from].stand.x, places[from].stand.y);
+      else if (fromDoor) { add(from.x, from.y); add(places[fromDoor].stand.x, places[fromDoor].stand.y); }
       else if (A && walkable(from.x, from.y)) add(from.x, from.y);
       if (lines.length) add(lines[0].ax, lines[0].ay);
       for (let i = 1; i < lines.length; i++) {
@@ -197,12 +214,13 @@ var TT = globalThis.TT = globalThis.TT || {};
         if (Math.abs(den) < 0.2) { add((P.bx + Q.ax) / 2, (P.by + Q.ay) / 2, nodes[i]); continue; }
         const t = ((Q.ax - P.ax) * Q.uy - (Q.ay - P.ay) * Q.ux) / den;
         const x = P.ax + P.ux * t, y = P.ay + P.uy * t;
-        if (Math.hypot(x - P.bx, y - P.by) > 3) { add(P.bx, P.by); add(Q.ax, Q.ay, nodes[i]); } else add(x, y, nodes[i]);
+        if (Math.hypot(x - P.bx, y - P.by) > 3 || !walkable(x, y)) { add(P.bx, P.by); add(Q.ax, Q.ay, nodes[i]); } else add(x, y, nodes[i]);
       }
       if (lines.length) { const Z = lines[lines.length - 1]; add(Z.bx, Z.by); }
       // the end: in front of the place, or the point itself (on the pavement beside it when it is in the road)
       let end;
       if (typeof to === 'string') end = places[to].stand;
+      else if (toDoor) { add(places[toDoor].stand.x, places[toDoor].stand.y); end = { x: r(to.x), y: r(to.y) }; }
       else if (walkable(to.x, to.y)) end = { x: r(to.x), y: r(to.y) };
       else { const n = B.n, L = Math.hypot(to.x - n.x, to.y - n.y) || 1, sd = SIDE[n.k]; end = { x: r(n.x + (to.x - n.x) / L * sd), y: r(n.y + (to.y - n.y) / L * sd) }; }
       const prev = out[out.length - 1];

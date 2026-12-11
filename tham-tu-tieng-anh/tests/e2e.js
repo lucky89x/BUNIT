@@ -152,6 +152,14 @@ function autoplayer() {
   await page.waitForSelector('[data-panel="home"]');
   await page.keyboard.press('Escape');
   assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'home');
+  // right up the path to the house: the mouse still works there (the house, a place of the list)
+  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(2000); await page.keyboard.up('ArrowUp');
+  assert.strictEqual(await city('door'), 'home');
+  assert.ok(await page.evaluate(() => TT.city.walk(TT.ui.city.test.pos(), 'school')), 'a way from the top of the path');
+  const homeAt = await city('screenOf', 'home');
+  await page.mouse.click(homeAt.x, homeAt.y);
+  await page.waitForSelector('[data-panel="home"]');
+  await page.keyboard.press('Escape');
   // the map can be dragged to look around; the button brings it back to the detective
   const seen = await city('screenOf', 'home');
   await page.mouse.move(640, 420); await page.mouse.down(); await page.mouse.move(520, 380, { steps: 6 }); await page.mouse.up();
@@ -197,6 +205,14 @@ function autoplayer() {
   const p1 = await city('pos');
   assert.ok(Math.hypot(p1.x - p0.x, p1.y - p0.y) > 1, 'a click on a place walks the detective along the streets');
   assert.strictEqual(await page.textContent('#city-tip'), 'Đang đi tới ' + (await page.evaluate(id => TT.city.places[id].nameVi, far)) + '…');
+  // a card over the map (Settings) stops the detective until it is closed
+  await page.click('#city-settings');
+  await page.waitForSelector('#settings-close');
+  const s0 = await city('pos');
+  await page.waitForTimeout(400);
+  assert.deepStrictEqual(await city('pos'), s0, 'the detective waits while Settings is open');
+  await page.click('#settings-close');
+  await page.waitForFunction(p => { const q = TT.ui.city.test.pos(); return q.x !== p.x || q.y !== p.y; }, s0);
   await page.click('#city-list');                            // changing one's mind half-way: the detective waits while the list is open
   await city('hurry', 8);
   await page.click('[data-go="market"]');
@@ -248,8 +264,19 @@ function autoplayer() {
   await page.click('[data-close]');
   assert.ok(await city('screenOf', 'lakepark'), 'the map follows the detective');
   await snap(page, 'city-lake');
+  // from far away, a click on the name board of a place walks there
+  const zNow = await page.evaluate(() => [0.07, 0.12, 0.18, 0.25, 0.35, 0.5, 0.7, 1, 1.4, 2].indexOf(TT.ui.city.test.zoom()));
+  await city('setZoom', 0);
+  await page.waitForTimeout(100);
+  const board = (await city('chips')).find(b => b.id !== 'lakepark' && b.y0 > 90 && b.y1 < 620 && b.x0 > 250 && b.x1 < 1090);
+  assert.ok(board, 'the places have name boards on the whole-town view');
+  await page.mouse.click((board.x0 + board.x1) / 2, (board.y0 + board.y1) / 2);
+  assert.strictEqual(await page.textContent('#city-tip'), 'Đang đi tới ' + (await page.evaluate(id => TT.city.places[id].nameVi, board.id)) + '…', 'a click on the board');
+  await page.waitForSelector('[data-panel="' + board.id + '"]', { timeout: 20000 });
+  await page.click('[data-panel="' + board.id + '"] [data-close]');
   await walk(page, 'school');
   await page.waitForSelector('[data-panel="school"]', { timeout: 20000 });
+  await city('setZoom', zNow);
   assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'new');
   assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'locked', 'the big case waits until a short one is solved');
   assert.strictEqual(await page.locator('[data-open="trophy"]').count(), 0);

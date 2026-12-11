@@ -301,7 +301,7 @@ TT.ui = TT.ui || {};
     const m = live;
     if (!m || !city.places[id] || m.panel) return;
     m.follow = true;
-    if (!m.queue.length && m.at === id) return arrive();
+    if (!m.queue.length && (m.at === id || (!m.at && m.door === id))) { m.target = id; return arrive(); }   // already at its door
     const from = m.queue.length || !m.at ? { x: m.me.x, y: m.me.y } : m.at;
     const way = city.walk(from, id);
     if (!way || !way.length) return;
@@ -336,7 +336,7 @@ TT.ui = TT.ui || {};
   function stopped(m) {
     m.dest = null;
     m.door = city.doorAt(m.me.x, m.me.y);
-    store.setPos(m.profile.id, { x: Math.round(m.me.x * 100) / 100, y: Math.round(m.me.y * 100) / 100 });
+    store.setPos(m.profile.id, { x: m.me.x, y: m.me.y });            // exactly: a rounded spot can fall just off the pavement
     mark();
   }
 
@@ -368,7 +368,7 @@ TT.ui = TT.ui || {};
   const KEY = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
   const cityKeys = () => live && live.canvas.isConnected && !live.panel && !ui.keyBusy();
   document.addEventListener('keydown', e => {
-    if (!cityKeys() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.ttHandled || !cityKeys() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = KEY[e.code];
     if (k) { held[k] = true; e.preventDefault(); return; }
     if ((e.key === 'Enter' || e.key === ' ' || e.code === 'KeyE') && !e.repeat && !live.queue.length && (live.door || live.at)) { e.preventDefault(); if (!live.at) live.target = live.door; arrive(); }
@@ -404,7 +404,7 @@ TT.ui = TT.ui || {};
     rr(c, x - w / 2, y - h, w, h, 8, here ? '#a8641a' : '#6b4423', here ? '#ffd24d' : '#3d2513', 2);
     text(c, name, x, y - h + 12.5, 14.5, '#fff6e0');
     if (state) text(c, state, x, y - 10, 12, col);
-    return h;
+    return { w, h };
   }
 
   function draw(m, t) {
@@ -429,7 +429,11 @@ TT.ui = TT.ui || {};
       if (!seen(x0 - 40, y0, x0 + a.pw + 90, y0 + a.ph + 30)) continue;      // a little wider: its shadow may show
       shown0.push(s);
       list.push({ key: s.key, draw: () => stamp(c, k, s.at.x, s.at.y, s.it.flip) });
-      if (s.it.of) m.hits.push({ id: s.it.of, key: s.key, x0: X(x0) + 5, y0: Y(y0) + 5, x1: X(x0 + a.pw) - 5, y1: Y(y0 + a.ph) - 2 });
+      if (s.it.of) {                                       // a little inside the picture; from far away never less than 12 px
+        const ins = Math.min(5, a.pw * z * 0.08), cx = X(x0 + a.pw / 2), cy = Y(y0 + a.ph / 2);
+        const hw = Math.max(6, a.pw * z / 2 - ins), hh = Math.max(6, a.ph * z / 2 - ins);
+        m.hits.push({ id: s.it.of, key: s.key, x0: cx - hw, y0: cy - hh, x1: cx + hw, y1: cy + hh });
+      }
     }
     G = G || shapes();
     ground(c, ox, oy, z, t, shown0, view);
@@ -503,7 +507,8 @@ TT.ui = TT.ui || {};
         if (free || rank(id) < 4) names.push(box);
       }
       if (!tag && (free || rank(id) < 4) && x > -90 && x < VW + 90 && y > 0 && y < VH + 40) {
-        const h = label(c, x, y, p.nameVi, state, col, here);
+        const { w: lw, h } = label(c, x, y, p.nameVi, state, col, here);
+        m.chips.push({ id, x0: x - lw / 2 - 4, y0: y - h - 4 - (st === 'new' || st === 'going' ? 40 : 0), x1: x + lw / 2 + 4, y1: y + 4 });   // a click on the board is a click on the place
         if (st === 'new' || st === 'going') {
           const by = y - h - 20 - (st === 'new' ? Math.abs(Math.sin(t / 280)) * 9 : 0);
           circle(c, x, by, 16, '#fff', st === 'new' ? '#d9342b' : '#23804f', 3.5);
@@ -579,9 +584,9 @@ TT.ui = TT.ui || {};
     requestAnimationFrame(frame);
     const dt = Math.min((t - (m.last || t)) / 1000, 0.1);
     m.last = t;
-    const moving = m.queue.length > 0 && !m.panel;      // the detective waits while the list of places is open
+    const moving = m.queue.length > 0 && !m.panel && !ui.keyBusy();   // the detective waits while a list or a card (Settings…) is open
     if (moving) step(m, dt);
-    if (!m.panel) keyWalk(m, dt);
+    if (!m.panel && !ui.keyBusy()) keyWalk(m, dt);
     if (m.note && performance.now() > m.note.until) { m.note = null; mark(); }
     if ((moving || m.byKeys) && Math.floor(m.me.walk / Math.PI) !== m.foot) { m.foot = Math.floor(m.me.walk / Math.PI); if (!TT.wear.now.ride) TT.audio.step(); }
     moveTraffic(m.cars, dt, m.me);
@@ -614,7 +619,11 @@ TT.ui = TT.ui || {};
     const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW, y: (e.clientY - r.top) / r.height * VH }; };
     const inside = (b, p) => p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
     const inMini = p => p.x >= MINI.x && p.x <= MINI.x + MINI.w && p.y >= MINI.y && p.y <= MINI.y + MINI.h;
-    const placeAt = p => { const chip = m.chips.find(b => inside(b, p)); if (chip) return chip.id; let best = null; for (const b of m.hits) if (inside(b, p) && (!best || b.key > best.key)) best = b; return best ? best.id : null; };
+    const placeAt = p => { const chip = m.chips.find(b => inside(b, p)); if (chip) return chip.id; let best = null;
+      // the picture in front; from very far, where the pictures are tiny and overlap, the one nearest the click
+      const near = b => -Math.hypot((b.x0 + b.x1) / 2 - p.x, (b.y0 + b.y1) / 2 - p.y), score = b => (zoom < FAR ? near(b) : b.key);
+      for (const b of m.hits) if (inside(b, p) && (!best || score(b) > score(best))) best = b;
+      return best ? best.id : null; };
     const look = p => { m.follow = false; m.cam.x = (p.x - MINI.ox) / MINI.k; m.cam.y = (p.y - MINI.oy) / MINI.k; clamp(m); };
     let down = null, dragged = false;
     cv.addEventListener('pointerdown', e => { down = at(e); dragged = false; down.mini = inMini(down); if (down.mini) look(down); cv.setPointerCapture(e.pointerId); });
@@ -809,6 +818,7 @@ TT.ui = TT.ui || {};
       screenOf(id) { const b = live && live.hits.filter(h => h.id === id).sort((p, q) => q.key - p.key)[0]; return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : null; },
       pictures: () => Object.keys(TT.cityArt).filter(k => pic(k)).length,
       pace: () => (live ? live.pace : 0), door: () => (live ? live.door : null),
+      chips: () => (live ? live.chips.map(b => ({ ...b })) : []), setZoom: i => setZoom(i),
       // where a point of the map is on the stage right now
       screenAt(x, y) { const v = live.view, q = iso(x, y); return { x: q.x * v.z + v.ox, y: q.y * v.z + v.oy }; },
     },
