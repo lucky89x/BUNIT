@@ -92,6 +92,18 @@ function autoplayer() {
   await page.goto(URL);
   await page.waitForSelector('#new-profile');
   assert.strictEqual(await page.locator('#no-storage').count(), 0);
+  assert.strictEqual(await page.isVisible('#can-giai-nen'), false, 'the game is unpacked: no note about unzipping');
+  {
+    // index.html opened on its own, straight from the zip, without its folders: a note says to unzip first
+    const alone = path.join(tmp, 'mo-thang');
+    fs.mkdirSync(alone, { recursive: true });
+    fs.copyFileSync(path.join(__dirname, '..', 'index.html'), path.join(alone, 'index.html'));
+    const p2 = await browser.newPage();
+    await p2.goto('file://' + path.join(alone, 'index.html'));
+    assert.strictEqual(await p2.isVisible('#can-giai-nen'), true);
+    assert.match(await p2.textContent('#can-giai-nen'), /giải nén/);
+    await p2.close();
+  }
   await snap(page, 'title');
   assert.strictEqual(await page.evaluate(() => TT.audio.playing()), false, 'no music before the first click');
   await page.click('#open-settings');
