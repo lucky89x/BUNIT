@@ -259,3 +259,13 @@ test('tokens never cuts a Vietnamese word in two (no "Ti ếng", "lầ n")', () 
   }
   assert.ok(toks.filter(t => t.hit || t.unknown).every(t => /^[A-Za-z.' ’]+$/.test(t.t)), 'a Vietnamese word was taken as English');
 });
+test('accuse: the right person and a piece of evidence that proves it; each wrong pick says why', () => {
+  const ch = { who: ['nam', 'minh'], culprit: 'minh', evid: ['a', 'b', 'c'], ev: ['b'], whyWho: { nam: 'Nam has a blue one.' }, whyEv: 'That does not show who.' };
+  assert.deepStrictEqual(st.accuse(ch, 'minh', 'b'), { ok: true, who: true, ev: true, why: '' });
+  const wrongPerson = st.accuse(ch, 'nam', 'b');
+  assert.strictEqual(wrongPerson.ok, false); assert.strictEqual(wrongPerson.who, false);
+  assert.strictEqual(wrongPerson.why, 'Nam has a blue one.');
+  const wrongProof = st.accuse(ch, 'minh', 'a');
+  assert.strictEqual(wrongProof.ok, false); assert.strictEqual(wrongProof.who, true); assert.strictEqual(wrongProof.ev, false);
+  assert.strictEqual(wrongProof.why, 'That does not show who.');
+});

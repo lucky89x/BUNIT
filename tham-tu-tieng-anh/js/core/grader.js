@@ -18,6 +18,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     let t = String(s == null ? '' : s).toLowerCase().replace(APOS, "'");
     t = t.replace(/\bo'clock\b/g, 'oclock').replace(/\b([ap])\.\s?m\.?/g, '$1m');
     for (const [re, to] of CONTRACTIONS) t = t.replace(re, to);
+    t = t.replace(/\bcan not\b/g, 'cannot');
     if (glue) t = t.replace(/([a-z])'(?=[a-z])/g, '$1');
     t = t.replace(/[^a-z0-9: ]+/g, ' ');
     t = t.replace(/\b[a-z]+\b/g, w => (w in NUMBERS ? String(NUMBERS[w]) : w));

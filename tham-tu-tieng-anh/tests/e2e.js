@@ -264,7 +264,7 @@ function autoplayer() {
   assert.strictEqual(await page.textContent('#city-earned'), '⭐ ' + short.stars);
   assert.strictEqual(await page.textContent('#city-wallet'), '👛 ' + short.stars);
   assert.strictEqual(await page.textContent('#city-rank'), 'Thám tử nhí', 'stars on the record raise the rank in the city');
-  assert.strictEqual(await placeState('school'), 'new', 'the big case is open now');
+  assert.strictEqual(await placeState('school'), 'done', 'the big case (Unit 8) still waits: the cases go in the order of the units');
   assert.strictEqual(await placeState('bakery'), 'new', 'and so is the next case of the long story, at Lan’s bakery');
   assert.match(await page.textContent('#city-tip'), /Bảng điều tra/, 'the first case left notes on the board at home');
   await city('hurry', 8);
@@ -292,6 +292,14 @@ function autoplayer() {
   await walk(page, 'school');
   await page.waitForSelector('[data-panel="school"]');
   assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'going');
+  assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'locked', 'Unit 8 waits for Unit 2');
+  assert.match(await page.textContent('[data-case="trophy"]'), /Unit 2\) trước/);
+  // here the test plays the Unit 8 case first: Unit 2 is marked solved for a while, then given back
+  await page.evaluate(() => { const p = TT.store.profiles()[0]; TT.store.solve(p.id, 'bracelet'); });
+  await page.click('[data-close]');
+  await walk(page, 'home');
+  await walk(page, 'school');
+  await page.waitForSelector('[data-panel="school"]');
   assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'new');
   step('city: walks along the streets, remembers the place, the short case “The Red Pencil Case” is solved (' + short.stars + ' stars) and opens the big case; a replay does not pay twice');
 
@@ -615,7 +623,8 @@ function autoplayer() {
   const purse = await page.evaluate(() => TT.store.profiles()[0]);
   assert.strictEqual(purse.earned, short.stars + end.stars, 'every star of both cases is on the record');
   assert.strictEqual(purse.wallet, short.stars + end.stars, 'and in the purse');
-  assert.deepStrictEqual(purse.solved, { pencil: true, trophy: true });
+  assert.deepStrictEqual(purse.solved, { pencil: true, bracelet: true, trophy: true });
+  await page.evaluate(() => { const p = TT.store.profiles()[0]; delete p.solved.bracelet; TT.store.solve(p.id, 'pencil'); });
   assert.strictEqual(end.clues.length, 13);
   assert.strictEqual(end.cur, null);
   step('case finished: ' + end.stars + ' stars, ' + total + ' challenges, rank “' + (await page.textContent('#rank-title')) + '”');

@@ -160,6 +160,10 @@ function rules(C, spec) {
         for (const s of c.stmts) assert.ok(C.statements[s], `${c.id}: ${s}`);
         for (const e of c.evid) assert.ok(C.clues[e] || C.statements[e], `${c.id}: ${e}`);
         for (const e of c.ev) assert.ok(c.evid.includes(e), `${c.id}: ${e}`);
+      } else if (c.type === 'accuse') {
+        assert.ok(c.q && c.who.includes(c.culprit) && c.who.every(id => C.people[id]), c.id + ': people');
+        assert.ok(c.evid.every(e => C.clues[e]) && c.ev.length && c.ev.every(e => c.evid.includes(e)) && c.whyEv && c.why, c.id + ': clues');
+        for (const id of c.who) if (id !== c.culprit) assert.ok(c.whyWho[id], `${c.id}: why not ${id}`);
       } else if (c.type === 'timeline') assert.ok(c.items.length >= 4 && c.items.every(i => i.t && i.en), c.id);
       else if (c.type === 'write') {
         assert.ok(c.vi && c.model && !('context' in c), c.id);
@@ -351,4 +355,19 @@ test('bracelet: the flour is on the floor from the start, so its picture and its
   const idle = JSON.stringify(B.things.b_flour.idle);
   assert.doesNotMatch(idle, /dựng/, 'the bag is not standing');
   assert.match(idle, /đổ/);
+});
+test('case 1 ends with the detective deciding who took the pencil case, from the clues in the notebook', () => {
+  const C = TT.cases.pencil;
+  const chs = st.challenges(C);
+  const ch = chs.find(c => c.type === 'accuse');
+  assert.ok(ch, 'there is a step where the detective decides');
+  assert.strictEqual(ch.culprit, C.culprit);
+  assert.ok(ch.who.length >= 3 && ch.who.every(id => C.people[id]), 'at least three people to choose from');
+  assert.ok(ch.who.filter(id => id !== ch.culprit).every(id => ch.whyWho[id]), 'each wrong person says why not');
+  assert.deepStrictEqual(ch.evid.slice().sort(), Object.keys(C.clues).sort(), 'every clue of the notebook is on the table');
+  assert.ok(ch.ev.length && ch.ev.every(e => ch.evid.includes(e)) && ch.whyEv);
+  const last = C.chapters[C.chapters.length - 1].end;
+  const at = last.findIndex(s => s[0] === 'ch' && s[1] === ch);
+  assert.ok(at >= 0 && at < last.findIndex(s => s[0] === 'finish'), 'it is in the final scene, before the case closes');
+  assert.ok(last.slice(0, at).some(s => s[0] === 'nar' && /sổ tay/.test(s[1])), 'the detective is told to look through the notebook first');
 });

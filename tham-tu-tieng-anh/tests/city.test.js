@@ -97,7 +97,7 @@ test('a short case is open from the start; the big case opens after a short one 
   assert.strictEqual(city.status(fresh, TT.cases.trophy), 'locked');
   const begun = { cases: { trophy: Object.assign(st.newCase(TT.cases.trophy), { stars: 30 }) }, earned: 30 };
   assert.strictEqual(city.status(begun, TT.cases.trophy), 'going', 'nobody is locked out of a case they are in');
-  const solved = { cases: { pencil: Object.assign(st.newCase(TT.cases.pencil), { finished: true }) }, earned: 140 };
+  const solved = { cases: { pencil: Object.assign(st.newCase(TT.cases.pencil), { finished: true }) }, solved: { bracelet: true }, earned: 140 };
   assert.strictEqual(city.status(solved, TT.cases.pencil), 'done');
   assert.strictEqual(city.status(solved, TT.cases.trophy), 'new');
 });
@@ -122,7 +122,7 @@ test('the detective’s rank in the city follows the stars on the record', () =>
 });
 
 test('playing a solved short case again does not lock the big case', () => {
-  const again = { cases: { pencil: st.newCase(TT.cases.pencil) }, solved: { pencil: true }, earned: 140 };
+  const again = { cases: { pencil: st.newCase(TT.cases.pencil) }, solved: { pencil: true, bracelet: true }, earned: 140 };
   assert.strictEqual(city.status(again, TT.cases.trophy), 'new');
   assert.notStrictEqual(city.status(again, TT.cases.pencil), 'locked');
 });
@@ -195,4 +195,15 @@ test('nothing grows on a sports field, a car park or a paved square', () => {
   for (const g of city.grounds.filter(g => g.kind !== 'yard'))
     for (const t of city.items.filter(i => TREE.test(i.k)))
       assert.ok(!(t.x + 0.5 > g.x + 0.2 && t.x + 0.5 < g.x + g.w - 0.2 && t.y + 0.5 > g.y + 0.2 && t.y + 0.5 < g.y + g.d - 0.2), t.k + ' stands on a ' + g.kind);
+});
+
+test('cases open in the order of the units of the book: Unit 8 waits until Unit 1 and Unit 2 are solved', () => {
+  const first = { cases: {}, solved: { pencil: true }, earned: 140 };
+  assert.strictEqual(city.status(first, TT.cases.bracelet), 'new', 'Unit 2 comes after Unit 1');
+  assert.strictEqual(city.status(first, TT.cases.trophy), 'locked', 'Unit 8 does not jump the queue');
+  assert.deepStrictEqual(city.before(first, TT.cases.trophy).map(C => C.id), ['bracelet']);
+  const both = { cases: {}, solved: { pencil: true, bracelet: true }, earned: 300 };
+  assert.strictEqual(city.status(both, TT.cases.trophy), 'new');
+  assert.deepStrictEqual(city.before(both, TT.cases.trophy), []);
+  assert.deepStrictEqual(city.before({ cases: {}, earned: 0 }, TT.cases.pencil), [], 'the first case never waits');
 });

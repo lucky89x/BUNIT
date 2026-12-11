@@ -6,7 +6,7 @@ TT.ui = TT.ui || {};
 
 (function () {
   const ui = TT.ui, el = TT.util.el, G = TT.grader;
-  const LABEL = { mcq: 'Chọn đáp án đúng', order: 'Xếp từ thành câu', fill: 'Điền từ còn thiếu', read: 'Đọc chứng cứ', contra: 'Tìm mâu thuẫn', timeline: 'Xếp dòng thời gian', write: 'Tự viết câu' };
+  const LABEL = { mcq: 'Chọn đáp án đúng', order: 'Xếp từ thành câu', fill: 'Điền từ còn thiếu', read: 'Đọc chứng cứ', contra: 'Tìm mâu thuẫn', timeline: 'Xếp dòng thời gian', write: 'Tự viết câu', accuse: 'Thám tử kết luận' };
   const REWARD = [10, 6, 3, 1];
   const MAX_WRONG = 3;
 
@@ -307,6 +307,52 @@ TT.ui = TT.ui || {};
         api.bad(why, el('span', {}, 'xem giải thích bên dưới.'));
         if (api.over) api.body.querySelectorAll('.pick').forEach(x => { x.classList.toggle('on', !!x.dataset.ok); x.classList.remove('wrong'); });
         if (api.over) api.note('reveal', ch.why);
+      });
+    },
+
+    // The detective decides: one person, and one clue from the notebook that proves it.
+    accuse(ch, api) {
+      const C = ui.ctx.C;
+      let who = null, ev = null;
+      const check = el('button', { class: 'btn primary', 'data-check': '1', disabled: true }, 'Kết luận');
+      const pick = (b, set) => b.addEventListener('click', () => {
+        if (api.over) return;
+        b.parentNode.querySelectorAll('.pick').forEach(x => x.classList.remove('on', 'wrong'));
+        b.classList.add('on'); set();
+        check.disabled = !(who && ev);
+      });
+      const people = el('div', { class: 'contra-col accuse-who' }, el('h4', {}, '1. Ai là người đó?'), ch.who.map(id => {
+        const p = C.people[id];
+        const b = el('button', { class: 'btn pick', 'data-who': id, 'data-ok': id === ch.culprit ? '1' : null },
+          el('span', { class: 'pick-face-s', html: TT.art.portrait(p.look, 'neutral') }), el('span', {}, el('b', {}, p.name), el('br'), el('span', { class: 'muted' }, p.role)));
+        pick(b, () => { who = id; });
+        return b;
+      }));
+      const clues = el('div', { class: 'contra-col accuse-ev' }, el('h4', {}, '2. Manh mối nào trong sổ tay chứng minh điều đó?'), ch.evid.map(id => {
+        const c = C.clues[id];
+        const b = el('button', { class: 'btn pick', 'data-ev': id, 'data-ok': id === ch.ev[0] ? '1' : null },
+          el('span', { class: 'pick-art', html: TT.art.clue(id) }), el('span', {}, el('b', {}, ui.english(c.en)), ' · ', c.vi, el('br'), ui.english(c.desc)));
+        pick(b, () => { ev = id; });
+        return b;
+      }));
+      api.setHelp(level => {
+        if (level === 1) { const b = people.querySelector('.pick[data-ok]'); if (b) b.click(); return 'Người cần chọn đã được chọn sẵn. Giờ hãy tìm manh mối chứng minh.'; }
+        const wrongs = [...clues.querySelectorAll('.pick:not([data-ok]):not(:disabled)')];
+        if (wrongs.length < 2) return null;
+        wrongs.slice(0, Math.ceil(wrongs.length / 2)).forEach(b => { b.disabled = true; b.classList.add('gone'); });
+        return 'Đã bỏ bớt mấy manh mối không chứng minh được.';
+      });
+      api.body.appendChild(el('div', { class: 'ch-q' }, ch.q));
+      api.body.appendChild(el('div', { class: 'accuse-tip muted' }, '📓 Chưa chắc? Bấm nút Sổ tay để đọc lại manh mối và lời các nhân vật, rồi quay lại kết luận.'));
+      api.body.appendChild(el('div', { class: 'contra' }, people, clues));
+      api.foot.appendChild(check);
+      check.addEventListener('click', () => {
+        if (api.over || !who || !ev) return;
+        const r = TT.state.accuse(ch, who, ev);
+        if (r.ok) return api.ok(ch.why);
+        (r.who ? clues : people).querySelector('.pick.on').classList.add('wrong');
+        api.bad(r.why, el('span', {}, 'xem giải thích bên dưới.'));
+        if (api.over) { api.body.querySelectorAll('.pick').forEach(x => { x.classList.toggle('on', !!x.dataset.ok); x.classList.remove('wrong'); }); api.note('reveal', ch.why); }
       });
     },
 

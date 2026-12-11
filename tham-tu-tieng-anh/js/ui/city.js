@@ -502,7 +502,7 @@ TT.ui = TT.ui || {};
   function placeState(profile, id) {
     if (id === 'home' || id === 'shop') return 'own';
     const states = city.casesAt(id).map(C => city.status(profile, C));
-    return ['going', 'new', 'locked', 'done'].find(s => states.includes(s)) || 'none';
+    return ['going', 'new', 'done', 'locked'].find(s => states.includes(s)) || 'none';
   }
 
   function mark() {
@@ -531,8 +531,8 @@ TT.ui = TT.ui || {};
   function caseRow(m, C) {
     const s = city.status(m.profile, C), S = TT.state.repair(m.profile.cases[C.id], C);
     const need = C.needs || 0;
-    const wait = TT.story.waits(m.profile, C);
-    const state = s === 'locked' ? (wait.length ? '🔒 Hãy phá vụ “' + wait[0].title + '” trước, rồi vụ này sẽ mở.' : '🔒 Hãy phá ' + need + ' vụ án ngắn trước, rồi vụ lớn này sẽ mở.')
+    const wait = city.before(m.profile, C).concat(TT.story.waits(m.profile, C));
+    const state = s === 'locked' ? (wait.length ? '🔒 Hãy phá vụ “' + wait[0].title + '” (Unit ' + wait[0].unit + ') trước, rồi vụ này (Unit ' + C.unit + ') sẽ mở. Các vụ án mở lần lượt theo bài học.' : '🔒 Hãy phá ' + need + ' vụ án ngắn trước, rồi vụ lớn này sẽ mở.')
       : s === 'done' ? '✔ Đã phá án · ⭐ ' + S.stars + ' · ' + TT.state.rank(S, C).title
       : s === 'going' ? '🔎 Đang điều tra: chương ' + S.chapter + '/' + C.chapters.length + ' · ⭐ ' + S.stars + ' · ' + TT.util.fmtTime(S.time)
       : '❗ Vụ án mới · chưa bắt đầu';

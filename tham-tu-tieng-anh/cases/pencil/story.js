@@ -256,12 +256,21 @@ var TT = globalThis.TT = globalThis.TT || {};
       ],
       end: [
         nar('Bạn mang cả hai hộp bút về lớp. Giờ ra chơi vừa hết, mọi người đã có mặt.'),
-        say('mai', 'Detective, please tell us. Where is the pencil case with the cat sticker?', 'Thám tử, em nói cho mọi người biết đi. Hộp bút có hình dán con mèo đang ở đâu?'),
-        mcq('p_who', 'Hộp bút của Lan đã nằm ở đâu?', [
-          ['Trong cặp của Minh.', 1],
-          ['Dưới gầm bàn của Minh.', 'Hộp bút dưới gầm bàn là của chính Minh: bên trong ghi tên MINH và không có hình dán.'],
-          ['Ở thư viện, chỗ Nam.', 'Hộp bút của Nam màu xanh (blue), không phải màu đỏ.'],
-        ]),
+        say('mai', 'Detective, please tell us. Who has Lan’s pencil case?', 'Thám tử, em nói cho mọi người biết đi. Ai đang giữ hộp bút của Lan?'),
+        nar('Trước khi kết luận, hãy mở sổ tay vụ án và xem lại các manh mối: hình dán con mèo, thời khoá biểu, hai chiếc hộp bút màu đỏ. Rồi chọn người đang giữ hộp bút của Lan và manh mối chứng minh điều đó.'),
+        ['ch', { id: 'p_accuse', type: 'accuse', q: 'Ai đang giữ hộp bút của Lan? Manh mối nào chứng minh?',
+          who: ['nam', 'minh', 'lan'], culprit: 'minh',
+          evid: ['pc_sticker', 'pc_timetable', 'pc_found', 'pc_minh'], ev: ['pc_found'],
+          whyWho: {
+            nam: 'Hộp bút của Nam màu xanh (blue), không phải màu đỏ. Giờ ra chơi Nam ở thư viện đọc sách.',
+            lan: 'Lan là chủ của hộp bút, chính bạn ấy đang đi tìm nó.',
+          },
+          whyEv: 'Manh mối này chưa cho biết hộp bút có hình mèo đang ở chỗ ai. Tìm manh mối nói hộp bút có hình mèo được tìm thấy ở đâu.',
+          whyE: {
+            pc_minh: 'Hộp bút dưới gầm bàn là của chính Minh: nó không có hình dán. Hộp bút của Lan là chiếc có hình mèo.',
+            pc_sticker: 'Hình dán con mèo cho biết hộp bút nào là của Lan, nhưng chưa cho biết nó đang ở chỗ ai.',
+          },
+          why: 'Đúng rồi! Hộp bút màu đỏ có hình dán con mèo nằm trong cặp của Minh (red pencil case, in Minh’s school bag). Đó là hộp bút của Lan.' }],
         vocab('mistake'),
         mcq('p_why', 'Vì sao hộp bút của Lan lại ở trong cặp của Minh?', [
           ['Minh has a red pencil case too. It is a mistake.', 1],

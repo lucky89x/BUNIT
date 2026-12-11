@@ -121,3 +121,7 @@ test('diagnose: a missing apostrophe does not count as a wrong try', () => {
   assert.strictEqual(d.soft, true);
   assert.match(d.hint, /isn’t|isn't/);
 });
+test('"can not", "cannot" and "can\'t" are the same', () => {
+  assert.ok(g.matches('I can not find it.', ["I can't find it."]));
+  assert.ok(g.matches('I cannot find it.', ['I can not find it.']));
+});

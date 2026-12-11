@@ -123,8 +123,14 @@ var TT = globalThis.TT = globalThis.TT || {};
   const cases = () => Object.values(TT.cases || {}).filter(C => C.place).sort((a, b) => a.order - b.order);
   const casesAt = id => cases().filter(C => C.place === id);
 
-  // 'locked' | 'new' | 'going' | 'done'. A big case opens once `needs` short cases are solved; a case of
-  // the long story opens once the cases in `after` are solved. A case already begun is never locked again.
+  const won = (profile, X) => !!((profile.solved && profile.solved[X.id]) || (profile.cases[X.id] && profile.cases[X.id].finished));
+  // The cases of earlier units not solved yet: the cases are taken in the order of the book, so a child
+  // learns Unit 1 before Unit 2 and never jumps to Unit 8.
+  const before = (profile, C) => cases().filter(X => X.order < C.order && !won(profile, X));
+
+  // 'locked' | 'new' | 'going' | 'done'. A case opens once every case before it (by unit) is solved; a big
+  // case also needs `needs` short cases, a case of the long story the cases in `after`. A case already begun
+  // is never locked again.
   function status(profile, C) {
     const S = profile.cases[C.id];
     const begun = S && typeof S === 'object' && S.caseId === C.id;
@@ -133,7 +139,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     const won = X => (profile.solved && profile.solved[X.id]) || (profile.cases[X.id] && profile.cases[X.id].finished);
     const solved = cases().filter(X => X.size === 'short' && won(X)).length;
     const waiting = (C.after || []).some(id => TT.cases[id] && !won(TT.cases[id]));
-    return solved >= (C.needs || 0) && !waiting ? 'new' : 'locked';
+    return solved >= (C.needs || 0) && !waiting && !before(profile, C).length ? 'new' : 'locked';
   }
 
   // The detective's rank in the city, from the stars on the record. next: stars still needed for the rank above.
@@ -145,5 +151,5 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { title: RANKS[i][1], level: i + 1, next: up ? up[0] - earned : null, nextTitle: up ? up[1] : null };
   }
 
-  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, rank };
+  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, before, rank };
 })();

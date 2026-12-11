@@ -62,6 +62,14 @@ var TT = globalThis.TT = globalThis.TT || {};
   // "Find the contradiction": ch.stmt is the false statement, or a list when more than one is false.
   const contraOk = (ch, stmt, ev) => [].concat(ch.stmt).includes(stmt) && ch.ev.includes(ev);
 
+  // "Who did it?": the detective names one person and one clue from the notebook that proves it.
+  // -> {ok, who, ev, why}: why explains the first wrong pick (the person first, then the clue).
+  function accuse(ch, who, ev) {
+    const rightWho = who === ch.culprit, rightEv = ch.ev.includes(ev);
+    const why = !rightWho ? (ch.whyWho && ch.whyWho[who]) || '' : !rightEv ? ((ch.whyE && ch.whyE[ev]) || ch.whyEv || '') : '';
+    return { ok: rightWho && rightEv, who: rightWho, ev: rightEv, why };
+  }
+
   // Stars for a challenge. A challenge id scores once, so replaying a conversation gives nothing.
   function score(S, ch, wrong, revealed) {
     if (S.chDone[ch.id]) return 0;
@@ -269,6 +277,6 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   TT.state = {
     timedNotes, pastBase, lensCost, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
-    challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk,
+    challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk, accuse,
   };
 })();
