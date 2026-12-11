@@ -174,6 +174,21 @@ test('a solved case stays solved when it is played again, and the detective’s 
   store.init(mem);
   assert.deepStrictEqual([store.profiles()[0].solved, store.profiles()[0].at], [{ pencil: true }, 'school']);
 });
+test('a detective who stopped in the middle of a street is found there again; a broken spot is dropped', () => {
+  const mem = memory();
+  store.init(mem);
+  const p = store.createProfile('Phố', 'boy');
+  assert.strictEqual(p.pos, null);
+  store.setPos(p.id, { x: 1150.5, y: 870.25 });
+  store.init(mem);
+  assert.deepStrictEqual(store.profiles()[0].pos, { x: 1150.5, y: 870.25 });
+  store.setPos(p.id, null);
+  store.init(mem);
+  assert.strictEqual(store.profiles()[0].pos, null, 'back at a place');
+  const raw = JSON.parse(mem.getItem('tt_save_v1')); raw.profiles[0].pos = { x: 'a', y: 2 };
+  store.init(memory({ tt_save_v1: JSON.stringify(raw) }));
+  assert.strictEqual(store.profiles()[0].pos, null);
+});
 test('an older save gets its best scores and solved cases from the cases it holds', () => {
   const old = { v: 1, profiles: [{ id: 'p1', name: 'Cũ', avatar: 'boy', cases: { case1: { v: 1, caseId: 'case1', stars: 120, finished: true }, x: 'junk' } }] };
   store.init(memory({ tt_save_v1: JSON.stringify(old) }));

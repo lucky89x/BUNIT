@@ -83,39 +83,133 @@ var TT = globalThis.TT = globalThis.TT || {};
     return way && way.map(n => ({ x: pts[n].x, y: pts[n].y, node: n }));
   }
 
+  // ---- walking freely --------------------------------------------------------------------------------
+  // The pieces of street in buckets of CELL squares: which street is near a point, quickly, in a big city.
+  const CELL = 8, buckets = new Map();
+  const bucket = (x, y) => buckets.get(Math.floor(x / CELL) + ',' + Math.floor(y / CELL));
+  pts.forEach((p, a) => {
+    for (const [b, , k] of p.to) {
+      if (b < a) continue;
+      const q = pts[b], m = EDGE.big + 1;
+      for (let x = Math.floor((Math.min(p.x, q.x) - m) / CELL); x <= Math.floor((Math.max(p.x, q.x) + m) / CELL); x++)
+        for (let y = Math.floor((Math.min(p.y, q.y) - m) / CELL); y <= Math.floor((Math.max(p.y, q.y) + m) / CELL); y++) {
+          const key = x + ',' + y;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push([a, b, k]);
+        }
+    }
+  });
+  // The nearest piece of street within reach of a point: {a, b, k, t, d, x, y} (x, y: the nearest point on it), or null.
+  function nearStreet(x, y) {
+    let best = null;
+    for (const [a, b, k] of bucket(x, y) || []) {
+      const p = pts[a], q = pts[b], dx = q.x - p.x, dy = q.y - p.y, L = dx * dx + dy * dy;
+      const t = L ? Math.max(0, Math.min(1, ((x - p.x) * dx + (y - p.y) * dy) / L)) : 0;
+      const px = p.x + t * dx, py = p.y + t * dy, d = Math.hypot(x - px, y - py);
+      if (!best || d - EDGE[k] < best.d - EDGE[best.k]) best = { a, b, k, t, d, x: px, y: py };
+    }
+    return best;
+  }
+  // The path from a door to its building, and the place where the detective stands, can be walked on too.
+  const onPath = (x, y) => map.paths.some(([[ax, ay], [bx, by]]) => {
+    if (Math.abs(x - ax) > 6 || Math.abs(y - ay) > 6) return false;
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy) < 0.5;
+  });
+  // Can the detective stand here? On a street, its pavements, or the path to a door; not in a house or a field.
+  function walkable(x, y) {
+    const n = nearStreet(x, y);
+    return !!(n && n.d <= EDGE[n.k] - 0.05) || onPath(x, y);
+  }
+  // A step of (dx, dy) with the keys from (x, y): straight on when it can; along the street when the step
+  // points a little off it; or not at all. -> {x, y}
+  function slide(x, y, dx, dy) {
+    if (walkable(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+    const n = nearStreet(x, y);
+    if (n) {
+      const p = pts[n.a], q = pts[n.b], L = Math.hypot(q.x - p.x, q.y - p.y) || 1, ux = (q.x - p.x) / L, uy = (q.y - p.y) / L, f = dx * ux + dy * uy;
+      if (Math.abs(f) > 1e-6 && walkable(x + ux * f, y + uy * f)) return { x: x + ux * f, y: y + uy * f };
+    }
+    if (walkable(x + dx, y)) return { x: x + dx, y };
+    if (walkable(x, y + dy)) return { x, y: y + dy };
+    return { x, y };
+  }
+  // The place whose door the detective stands at, or null: on the pavement in front of it, or anywhere on the
+  // little path up to its door.
+  const segD = (x, y, [[ax, ay], [bx, by]]) => {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+  };
+  function doorAt(x, y) {
+    let best = null, bd = 1.6;
+    for (const id in places) {
+      const p = places[id], s = p.stand;
+      let d = Math.hypot(s.x - x, s.y - y);
+      const path = map.paths.find(q => q.some(([px, py]) => Math.abs(px - p.door.x) < 0.01 && Math.abs(py - p.door.y) < 0.01));
+      if (path) d = Math.min(d, segD(x, y, path) + 0.4);
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
+  }
+
   // The same way as the detective walks it: on the pavement on the right-hand side of the street, from the
-  // place where the walk begins (a place or a corner) to the pavement in front of the place it goes to.
+  // place where the walk begins (a place, a corner, or any point on the streets) to the pavement in front of
+  // the place it goes to (or to a point on the streets).
   function walk(from, to) {
-    const way = route(from, to);
-    if (!way) return null;
-    const first = typeof from === 'string' ? places[from].node : typeof from === 'number' ? from : way[0].node;
-    const nodes = [first].concat(way.map(p => p.node)).filter((n, i, a) => i === 0 || n !== a[i - 1]);
-    const kindOf = (a, b) => (pts[a].to.find(l => l[0] === b) || [0, 0, 'mid'])[2];
-    // every piece of street, moved sideways onto its right-hand pavement
-    const lines = [];
-    for (let i = 1; i < nodes.length; i++) {
-      const p = pts[nodes[i - 1]], q = pts[nodes[i]], L = Math.hypot(q.x - p.x, q.y - p.y) || 1, s = SIDE[kindOf(nodes[i - 1], nodes[i])];
-      const nx = -(q.y - p.y) / L * s, ny = (q.x - p.x) / L * s;
-      lines.push({ ax: p.x + nx, ay: p.y + ny, bx: q.x + nx, by: q.y + ny, ux: (q.x - p.x) / L, uy: (q.y - p.y) / L });
-    }
-    const out = [];
-    const r = v => Math.round(v * 1000) / 1000;
-    const add = (x, y, node) => { const last = out[out.length - 1]; if (!last || Math.hypot(last.x - x, last.y - y) > 0.02) out.push(node === undefined ? { x: r(x), y: r(y) } : { x: r(x), y: r(y), node }); };
-    if (typeof from === 'string') add(places[from].stand.x, places[from].stand.y);
-    if (lines.length) add(lines[0].ax, lines[0].ay);
-    for (let i = 1; i < lines.length; i++) {
-      // where the two pavements meet at the corner
-      const A = lines[i - 1], B = lines[i], den = A.ux * B.uy - A.uy * B.ux;
-      if (Math.abs(den) < 0.2) { add((A.bx + B.ax) / 2, (A.by + B.ay) / 2, nodes[i]); continue; }
-      const t = ((B.ax - A.ax) * B.uy - (B.ay - A.ay) * B.ux) / den;
-      const x = A.ax + A.ux * t, y = A.ay + A.uy * t;
-      if (Math.hypot(x - A.bx, y - A.by) > 3) { add(A.bx, A.by); add(B.ax, B.ay, nodes[i]); } else add(x, y, nodes[i]);
-    }
-    if (lines.length) { const Z = lines[lines.length - 1]; add(Z.bx, Z.by); }
-    const end = places[to].stand, last = out[out.length - 1];
-    if (last && Math.hypot(last.x - end.x, last.y - end.y) <= 0.02) out.pop();
-    out.push({ x: end.x, y: end.y });
-    return out;
+    const temp = [];
+    // a point of the map becomes a corner for this one walk: its piece of street is split there, and put back after
+    const corner = p => {
+      const n = nearStreet(p.x, p.y);
+      if (!n || n.d > EDGE[n.k] + 2) return null;
+      if (n.t < 1e-6) return { node: n.a, n }; if (n.t > 1 - 1e-6) return { node: n.b, n };
+      const id = pts.length;
+      pts.push({ x: n.x, y: n.y, to: [] }); unlink(n.a, n.b); link(n.a, id, n.k); link(id, n.b, n.k);
+      temp.push({ id, n });
+      return { node: id, n };
+    };
+    const undo = () => { for (const { id, n } of temp.reverse()) { unlink(n.a, id); unlink(id, n.b); link(n.a, n.b, n.k); pts.length = id; } };
+    try {
+      const A = typeof from === 'object' && from ? corner(from) : null, B = typeof to === 'object' && to ? corner(to) : null;
+      const first = typeof from === 'string' ? places[from] && places[from].node : typeof from === 'number' ? from : A && A.node;
+      const last = typeof to === 'string' ? places[to] && places[to].node : B && B.node;
+      if (first === undefined || first === null || last === undefined || last === null || !pts[first]) return null;
+      const way = first === last ? [] : shortest(first, last);
+      if (!way) return null;
+      const nodes = [first].concat(way).filter((n, i, a) => i === 0 || n !== a[i - 1]);
+      const kindOf = (a, b) => (pts[a].to.find(l => l[0] === b) || [0, 0, 'mid'])[2];
+      // every piece of street, moved sideways onto its right-hand pavement
+      const lines = [];
+      for (let i = 1; i < nodes.length; i++) {
+        const p = pts[nodes[i - 1]], q = pts[nodes[i]], L = Math.hypot(q.x - p.x, q.y - p.y) || 1, sd = SIDE[kindOf(nodes[i - 1], nodes[i])];
+        const nx = -(q.y - p.y) / L * sd, ny = (q.x - p.x) / L * sd;
+        lines.push({ ax: p.x + nx, ay: p.y + ny, bx: q.x + nx, by: q.y + ny, ux: (q.x - p.x) / L, uy: (q.y - p.y) / L });
+      }
+      const out = [];
+      const r = v => Math.round(v * 1000) / 1000;
+      const isTemp = n => temp.some(t => t.id === n);
+      const add = (x, y, node) => { const prev = out[out.length - 1]; if (!prev || Math.hypot(prev.x - x, prev.y - y) > 0.02) out.push(node === undefined || isTemp(node) ? { x: r(x), y: r(y) } : { x: r(x), y: r(y), node }); };
+      if (typeof from === 'string') add(places[from].stand.x, places[from].stand.y);
+      else if (A && walkable(from.x, from.y)) add(from.x, from.y);
+      if (lines.length) add(lines[0].ax, lines[0].ay);
+      for (let i = 1; i < lines.length; i++) {
+        // where the two pavements meet at the corner
+        const P = lines[i - 1], Q = lines[i], den = P.ux * Q.uy - P.uy * Q.ux;
+        if (Math.abs(den) < 0.2) { add((P.bx + Q.ax) / 2, (P.by + Q.ay) / 2, nodes[i]); continue; }
+        const t = ((Q.ax - P.ax) * Q.uy - (Q.ay - P.ay) * Q.ux) / den;
+        const x = P.ax + P.ux * t, y = P.ay + P.uy * t;
+        if (Math.hypot(x - P.bx, y - P.by) > 3) { add(P.bx, P.by); add(Q.ax, Q.ay, nodes[i]); } else add(x, y, nodes[i]);
+      }
+      if (lines.length) { const Z = lines[lines.length - 1]; add(Z.bx, Z.by); }
+      // the end: in front of the place, or the point itself (on the pavement beside it when it is in the road)
+      let end;
+      if (typeof to === 'string') end = places[to].stand;
+      else if (walkable(to.x, to.y)) end = { x: r(to.x), y: r(to.y) };
+      else { const n = B.n, L = Math.hypot(to.x - n.x, to.y - n.y) || 1, sd = SIDE[n.k]; end = { x: r(n.x + (to.x - n.x) / L * sd), y: r(n.y + (to.y - n.y) / L * sd) }; }
+      const prev = out[out.length - 1];
+      if (prev && Math.hypot(prev.x - end.x, prev.y - end.y) <= 0.02) out.pop();
+      out.push({ x: end.x, y: end.y });
+      return out;
+    } finally { undo(); }
   }
 
   // ---- the cases -----------------------------------------------------------------------------------
@@ -151,5 +245,5 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { title: RANKS[i][1], level: i + 1, next: up ? up[0] - earned : null, nextTitle: up ? up[1] : null };
   }
 
-  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, before, rank };
+  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, before, rank, nearStreet, walkable, slide, doorAt };
 })();

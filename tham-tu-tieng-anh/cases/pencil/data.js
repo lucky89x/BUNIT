@@ -13,7 +13,7 @@ TT.cases = TT.cases || {};
     blurb: 'Tuần đầu ở trường mới, hộp bút của Lan bỗng không còn trong cặp. Nó đang ở đâu?',
     start: { room: 'class6a', x: 6.5, y: 3.4 },
     culprit: 'minh',
-    names: ['Mai', 'Lan', 'Minh', 'Nam', 'Sao', 'Ms', 'Mr', 'Monday', 'English', 'Maths', 'PE', 'Science', 'MINH', 'Phong', 'Bach', 'Dang'],
+    names: ['Mai', 'Lan', 'Minh', 'Nam', 'Xu', 'Dong', 'Ms', 'Mr', 'Monday', 'English', 'Maths', 'PE', 'Science', 'MINH', 'Phong', 'Bach', 'Dang'],
     ranks: [
       { min: 0, title: 'Thám tử tập sự' },
       { min: 110, title: 'Thám tử nhí' },

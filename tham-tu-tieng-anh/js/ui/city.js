@@ -1,6 +1,8 @@
-// The city map in 2.5D: the streets of central Hai Duong seen from above at an angle, with the houses and
-// places built from the pictures made in Blender (hinh-anh/thanh-pho). The map scrolls: it follows the
+// The city map in 2.5D: the streets of the whole city of Hai Duong seen from above at an angle, north up, with
+// the houses and places built from the pictures made in Blender (hinh-anh/thanh-pho). One square is 5 metres, so
+// streets, houses, cars and people have their real sizes next to each other. The map scrolls: it follows the
 // detective, and can be dragged with the mouse; the buttons − and + (or the mouse wheel) bring it nearer or farther.
+// The detective walks anywhere on the streets: with the arrow keys (or W A S D), or to any point clicked on the map.
 // Click a place and the detective walks there along the pavements; the place then shows its cases.
 // The streets come from OpenStreetMap (js/world/ban-do.js); what stands where and the rules are in
 // js/world/city.js; this file draws and moves.
@@ -12,8 +14,12 @@ TT.ui = TT.ui || {};
   const { rr, circle, ell, poly } = A.draw;
   const VW = 1280, VH = 720, TW = 32, TH = 16;               // the screen; half a square of ground on the screen
   const { W, H, ROAD, EDGE } = city;
-  const ZOOMS = [0.5, 0.6, 0.72, 0.86, 1, 1.2];              // how near the map is; it opens on the third
-  let zoom = ZOOMS[2];
+  // How near the map is. It opens on 0.7; from very far (0.07 to 0.18) only the streets and the places are drawn.
+  const ZOOMS = [0.07, 0.12, 0.18, 0.25, 0.35, 0.5, 0.7, 1, 1.4, 2];
+  const FAR = 0.2;
+  let zoom = ZOOMS[6];
+  const PERSON = 0.36;                                       // a person on the map: about a quarter of the height of a house
+  const CH = 32, SB = 16;                                    // the ground and the pictures are kept in pieces of the map
   const iso = (x, y) => ({ x: (x - y) * TW, y: (x + y) * TH });
   const ICON = { home: '🏠', school: '🏫', library: '📚', bookshop: '📖', museum: '🏛', station: '🚆', shop: '🧸', grocery: '🛒', park: '🎡', townhall: '🏢', square: '⛲', restaurant: '🍜', bakery: '🥐',
     bank: '🏦', post: '📮', market: '🧺', lakepark: '🌳', cinema: '🎬', police: '🚓', culture: '🎭', hospital: '🏥', mall: '🛍', stadium: '🏟', temple: '🛕' };
@@ -49,8 +55,10 @@ TT.ui = TT.ui || {};
     const a = s.pts[i - 1], b = s.pts[i], len = (s.cum[i] - s.cum[i - 1]) || 1, f = Math.max(0, Math.min(1, (pos - s.cum[i - 1]) / len));
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, ux: (b.x - a.x) / len, uy: (b.y - a.y) / len };
   }
-  // which way somebody faces on the map when they go along (ux, uy)
-  const facing = (ux, uy) => (Math.abs(ux) >= Math.abs(uy) ? (ux > 0 ? 'down-right' : 'up-left') : (uy > 0 ? 'down-left' : 'up-right'));
+  // which way somebody faces on the screen when they go along (ux, uy) on the map: one of eight
+  const DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+  const screenDir = (sx, sy) => DIRS[(Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8];
+  const facing = (ux, uy) => screenDir((ux - uy) * TW, (ux + uy) * TH);
 
   // ---- the ground: grass, parks, water, the railway, the streets with their pavements. Drawn flat and tilted by the canvas. ----
   const FOREST = '#3f8f52', GRASS = '#8fd07c', PARK = '#7cc76c', PAVEMENT = '#ddd6c4', CURB = '#bdb5a0', ASPHALT = '#5f6672', LANE = '#8b919b', WATER = '#4fa9de', BANK = '#d9cfa8';
@@ -60,30 +68,48 @@ TT.ui = TT.ui || {};
   function shapes() {
     const line = list => { const p = new Path2D(); for (const pts of list) pts.forEach((q, i) => (i ? p.lineTo(q.x, q.y) : p.moveTo(q.x, q.y))); return p; };
     const area = list => { const p = new Path2D(); for (const pts of list) { pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); } return p; };
-    const g = { water: area(map.water.map(w => w.p)), parks: area(map.parks.map(w => w.p)), rail: line(map.rail.map(r => r.map(([x, y]) => ({ x, y })))), streets: {}, paths: new Path2D(), zebra: new Path2D() };
-    for (const k in ROAD) g.streets[k] = line(streets.filter(s => s.k === k).map(s => s.pts));
-    for (const [[ax, ay], [bx, by]] of map.paths) { g.paths.moveTo(ax, ay); g.paths.lineTo(bx, by); }
+    const g = { water: area(map.water.map(w => w.p)), parks: area(map.parks.map(w => w.p)), rail: line(map.rail.map(r => r.map(([x, y]) => ({ x, y })))), region: area([map.region]),
+      all: {}, chunks: new Map() };
+    for (const k in ROAD) g.all[k] = line(streets.filter(s => s.k === k).map(s => s.pts));        // the whole town, for the small map
+    // the streets of every piece of the map: a piece of street goes into each piece it crosses
+    const chunk = (i, j) => { const key = i + ',' + j; let c = g.chunks.get(key); if (!c) { c = { s: { big: new Path2D(), mid: new Path2D(), lane: new Path2D() }, zebra: new Path2D(), paths: new Path2D() }; g.chunks.set(key, c); } return c; };
+    const each = (x0, y0, x1, y1, f) => { for (let i = Math.floor(x0 / CH); i <= Math.floor(x1 / CH); i++) for (let j = Math.floor(y0 / CH); j <= Math.floor(y1 / CH); j++) f(chunk(i, j)); };
+    for (const s of streets) for (let i = 1; i < s.pts.length; i++) {
+      const a = s.pts[i - 1], b = s.pts[i], e = EDGE[s.k];
+      each(Math.min(a.x, b.x) - e, Math.min(a.y, b.y) - e, Math.max(a.x, b.x) + e, Math.max(a.y, b.y) + e, c => { c.s[s.k].moveTo(a.x, a.y); c.s[s.k].lineTo(b.x, b.y); });
+    }
+    for (const [[ax, ay], [bx, by]] of map.paths) each(Math.min(ax, bx) - 1, Math.min(ay, by) - 1, Math.max(ax, bx) + 1, Math.max(ay, by) + 1, c => { c.paths.moveTo(ax, ay); c.paths.lineTo(bx, by); });
     // zebra crossings on every arm of a crossing of two real streets
     city.nodes.forEach(n => {
       const arms = n.to.filter(l => l[2] !== 'lane');
       if (arms.length < 3) return;
-      const wide = Math.max(...arms.map(l => EDGE[l[2]]));
+      const wide = Math.max(...arms.map(l => EDGE[l[2]])), z = chunk(Math.floor(n.x / CH), Math.floor(n.y / CH)).zebra;
       for (const [m, len, k] of arms) {
         if (len < wide + 1.4) continue;
         const ux = (city.nodes[m].x - n.x) / len, uy = (city.nodes[m].y - n.y) / len, vx = -uy, vy = ux, cx = n.x + ux * (wide + 0.45), cy = n.y + uy * (wide + 0.45);
         for (let s = -ROAD[k] + 0.12; s < ROAD[k] - 0.15; s += 0.38) {
           const px = cx + vx * s, py = cy + vy * s;
-          g.zebra.moveTo(px - ux * 0.3, py - uy * 0.3); g.zebra.lineTo(px + ux * 0.3, py + uy * 0.3); g.zebra.lineTo(px + ux * 0.3 + vx * 0.2, py + uy * 0.3 + vy * 0.2); g.zebra.lineTo(px - ux * 0.3 + vx * 0.2, py - uy * 0.3 + vy * 0.2); g.zebra.closePath();
+          z.moveTo(px - ux * 0.3, py - uy * 0.3); z.lineTo(px + ux * 0.3, py + uy * 0.3); z.lineTo(px + ux * 0.3 + vx * 0.2, py + uy * 0.3 + vy * 0.2); z.lineTo(px - ux * 0.3 + vx * 0.2, py - uy * 0.3 + vy * 0.2); z.closePath();
         }
       }
     });
     return g;
   }
+  // the pieces of the map that the screen shows
+  function chunksIn(view) {
+    const out = [];
+    for (let i = Math.floor((view.x0 - 2) / CH); i <= Math.floor((view.x1 + 2) / CH); i++)
+      for (let j = Math.floor((view.y0 - 2) / CH); j <= Math.floor((view.y1 + 2) / CH); j++) { const c = G.chunks.get(i + ',' + j); if (c) out.push(c); }
+    return out;
+  }
   function ground(c, ox, oy, z, t, seen, view) {
     G = G || shapes();
     c.setTransform(TW * z, TH * z, -TW * z, TH * z, ox, oy);
     c.lineJoin = 'round'; c.lineCap = 'round';
-    c.fillStyle = GRASS; c.fillRect(-11, -11, W + 22, H + 22);      // the edge is hidden under the trees of the forest
+    // the city on green ground; round it a band of fields with trees, then the forest
+    c.strokeStyle = '#7fbf6a'; c.lineWidth = 26; c.lineJoin = 'miter'; c.stroke(G.region); c.lineJoin = 'round';
+    c.fillStyle = GRASS; c.fill(G.region);
+    const parts = chunksIn(view);
     c.fillStyle = PARK; c.fill(G.parks);
     // the river and the lakes, their banks, and light on the water that drifts slowly
     c.strokeStyle = BANK; c.lineWidth = 0.7; c.stroke(G.water);
@@ -92,7 +118,7 @@ TT.ui = TT.ui || {};
     c.strokeStyle = '#6bbbe8'; c.lineWidth = 1.6; c.stroke(G.water);
     c.fillStyle = 'rgba(255,255,255,.22)';
     const drift = (t / 700) % 7;
-    for (let y = Math.floor(view.y0), n = 0; y < view.y1; y += 0.9, n++) for (let x = Math.floor(view.x0 / 7) * 7 + (n * 2.7) % 7 + drift - 7; x < view.x1; x += 7) c.fillRect(x, y, 1.6 + (n % 3) * 0.5, 0.1);
+    if (z >= 0.3) for (let y = Math.floor(view.y0), n = 0; y < view.y1; y += 0.9, n++) for (let x = Math.floor(view.x0 / 7) * 7 + (n * 2.7) % 7 + drift - 7; x < view.x1; x += 7) c.fillRect(x, y, 1.6 + (n % 3) * 0.5, 0.1);
     c.restore();
     // the railway: stones, sleepers and two rails
     c.strokeStyle = '#b8ab95'; c.lineWidth = 1.1; c.stroke(G.rail);
@@ -100,16 +126,18 @@ TT.ui = TT.ui || {};
     c.strokeStyle = '#8d939c'; c.lineWidth = 0.5; c.stroke(G.rail);
     c.strokeStyle = '#b8ab95'; c.lineWidth = 0.36; c.setLineDash([0.14, 0.32]); c.lineDashOffset = 0.23; c.stroke(G.rail); c.setLineDash([]); c.lineDashOffset = 0;
     // a path from the door of every place to its street
-    c.strokeStyle = '#e6dcc2'; c.lineWidth = 0.9; c.lineCap = 'butt'; c.stroke(G.paths); c.lineCap = 'round';
+    const near = z >= FAR;                                 // small things are left out from very far
+    if (near) { c.strokeStyle = '#e6dcc2'; c.lineWidth = 0.9; c.lineCap = 'butt'; for (const p of parts) c.stroke(p.paths); c.lineCap = 'round'; }
     // the streets: kerb, pavement, roadway, the line down the middle of the big ones
     const order = ['lane', 'mid', 'big'];
-    for (const k of order) { c.strokeStyle = CURB; c.lineWidth = EDGE[k] * 2 + 0.14; c.stroke(G.streets[k]); }
-    for (const k of order) { c.strokeStyle = PAVEMENT; c.lineWidth = EDGE[k] * 2; c.stroke(G.streets[k]); }
-    for (const k of order) { c.strokeStyle = k === 'lane' ? LANE : ASPHALT; c.lineWidth = ROAD[k] * 2; c.stroke(G.streets[k]); }
-    c.fillStyle = '#f1eee4'; c.fill(G.zebra);
-    c.strokeStyle = '#f2e6b0'; c.lineWidth = 0.09; c.setLineDash([0.7, 0.6]); c.lineCap = 'butt'; c.stroke(G.streets.big); c.setLineDash([]);
+    if (near) for (const k of order) { c.strokeStyle = CURB; c.lineWidth = EDGE[k] * 2 + 0.14; for (const p of parts) c.stroke(p.s[k]); }
+    for (const k of order) { c.strokeStyle = PAVEMENT; c.lineWidth = EDGE[k] * 2; for (const p of parts) c.stroke(p.s[k]); }
+    for (const k of order) { c.strokeStyle = k === 'lane' ? LANE : ASPHALT; c.lineWidth = ROAD[k] * 2; for (const p of parts) c.stroke(p.s[k]); }
+    if (near) { c.fillStyle = '#f1eee4'; for (const p of parts) c.fill(p.zebra); }
+    if (z >= 0.5) { c.strokeStyle = '#f2e6b0'; c.lineWidth = 0.09; c.setLineDash([0.7, 0.6]); c.lineCap = 'butt'; for (const p of parts) c.stroke(p.s.big); c.setLineDash([]); }
     // the grounds of the places: squares, a school yard, a field, a car park
     for (const g of city.grounds) {
+      if (g.x > view.x1 + 2 || g.x + g.w < view.x0 - 2 || g.y > view.y1 + 2 || g.y + g.d < view.y0 - 2) continue;
       c.fillStyle = { paved: '#ebe3cf', yard: '#efe2c4', tarmac: '#9aa1ab', field: '#67b85c' }[g.kind];
       round(c, g.x, g.y, g.w, g.d, 0.5); c.fill();
       if (g.kind === 'paved') {                             // big square tiles
@@ -147,23 +175,39 @@ TT.ui = TT.ui || {};
   // ---- what is in front of what -------------------------------------------------------------------------
   // Things are drawn from the back of the map to the front. A building counts from the middle of its plot;
   // somebody on the street beside a wide building is put before or behind it by where they really stand.
-  function depth(px, py, bigs) {
+  let SOLID = new Map();      // the buildings with a plot of 2 x 2 squares or more, in buckets of SB squares
+  function depth(px, py) {
     let k = px + py;
-    for (const b of bigs) {
-      if (Math.abs(b.cx - px) > 9 || Math.abs(b.cy - py) > 9) continue;
-      const it = b.it;
-      if ((px >= it.x + it.w - 0.05 && py > it.y - 1) || (py >= it.y + it.d - 0.05 && px > it.x - 1)) { if (k <= b.key) k = b.key + 0.01; }
-      else if (px <= it.x + 0.05 || py <= it.y + 0.05) { if (k >= b.key) k = b.key - 0.01; }
+    for (let i = Math.floor(px / SB) - 1; i <= Math.floor(px / SB) + 1; i++) for (let j = Math.floor(py / SB) - 1; j <= Math.floor(py / SB) + 1; j++) {
+      for (const b of SOLID.get(i + ',' + j) || []) {
+        if (Math.abs(b.cx - px) > 9 || Math.abs(b.cy - py) > 9) continue;
+        const it = b.it;
+        if ((px >= it.x + it.w - 0.05 && py > it.y - 1) || (py >= it.y + it.d - 0.05 && px > it.x - 1)) { if (k <= b.key) k = b.key + 0.01; }
+        else if (px <= it.x + 0.05 || py <= it.y + 0.05) { if (k >= b.key) k = b.key - 0.01; }
+      }
     }
     return k;
   }
+  // Everything that stands still, made ready once and kept in buckets of SB squares.
   function statics() {
     const all = city.items.map(it => ({ it })).concat(city.outside.map(it => ({ it, far: true })));
-    for (const s of all) { const it = s.it; s.cx = it.x + it.w / 2; s.cy = it.y + it.d / 2; s.key = it.x + it.y + (it.w + it.d) / 2; s.at = iso(it.x, it.y); }
-    const bigs = all.filter(s => !s.far && (s.it.w >= 2 || s.it.d >= 2));
-    const solid = bigs.filter(s => s.it.w >= 2 && s.it.d >= 2);
-    for (const s of all) if (!solid.includes(s) && !s.far) s.key = depth(s.cx, s.cy, solid.filter(b => b !== s));
-    return { all: all.sort((a, b) => a.key - b.key), bigs };
+    const into = (m, s) => { const key = Math.floor(s.cx / SB) + ',' + Math.floor(s.cy / SB); if (!m.has(key)) m.set(key, []); m.get(key).push(s); };
+    SOLID = new Map();
+    for (const s of all) {
+      const it = s.it; s.cx = it.x + it.w / 2; s.cy = it.y + it.d / 2; s.key = it.x + it.y + (it.w + it.d) / 2; s.at = iso(it.x, it.y);
+      s.solid = !s.far && it.w >= 2 && it.d >= 2;
+      if (s.solid) into(SOLID, s);
+    }
+    const buckets = new Map();
+    for (const s of all) { if (!s.solid && !s.far) s.key = depth(s.cx, s.cy); into(buckets, s); }
+    return { buckets };
+  }
+  // the still things in the part of the map that the screen shows (a little more: tall pictures reach up into it)
+  function staticsIn(fixed, view) {
+    const out = [];
+    for (let i = Math.floor((view.x0 - 4) / SB); i <= Math.floor((view.x1 + 8) / SB); i++)
+      for (let j = Math.floor((view.y0 - 4) / SB); j <= Math.floor((view.y1 + 8) / SB); j++) { const b = fixed.buckets.get(i + ',' + j); if (b) for (const s of b) out.push(s); }
+    return out;
   }
 
   // ---- traffic ---------------------------------------------------------------------------------------
@@ -174,10 +218,11 @@ TT.ui = TT.ui || {};
     const r = rng(7), list = [];
     for (const s of streets) {
       if (s.k === 'lane' || s.L < 6) continue;
-      const n = Math.min(s.k === 'big' ? 4 : 2, Math.max(1, Math.round(s.L / (s.k === 'big' ? 11 : 17))));
+      // not many: a vehicle every 300 m or so on a big street, every 700 m on a small one, each way
+      const n = Math.min(3, Math.floor(s.L / (s.k === 'big' ? 60 : 140) + r()));
       for (const dir of [1, -1]) for (let i = 0; i < n; i++) {
-        const u = r(), kind = u < 0.1 && s.k === 'big' ? 'bus' : u < 0.45 ? BIKES[Math.floor(r() * 2)] : CARS[Math.floor(r() * CARS.length)];
-        list.push({ s, dir, pos: (i + r() * 0.7) * s.L / n, kind, len: kind === 'bus' ? 2.7 : kind[0] === 'b' ? 0.8 : 1.6, speed: s.k === 'big' ? 4.6 : 3.4 });
+        const u = r(), kind = u < 0.1 && s.k === 'big' ? 'bus' : u < 0.5 ? BIKES[Math.floor(r() * 2)] : CARS[Math.floor(r() * CARS.length)];
+        list.push({ s, dir, pos: (i + r() * 0.7) * s.L / n, kind, len: kind === 'bus' ? 2.7 : kind[0] === 'b' ? 0.8 : 1.6, speed: (s.k === 'big' ? 2.6 : 1.9) * (kind[0] === 'b' ? 0.8 : 1) });
       }
     }
     for (const s of streets) s.cars = [];
@@ -214,11 +259,11 @@ TT.ui = TT.ui || {};
     const pick = a => a[Math.floor(r() * a.length)];
     for (const s of streets) {
       if (s.L < 4) continue;
-      const n = Math.floor(s.L / 14 + r());
+      const n = Math.floor(s.L / 90 + r() * 0.6);                // a few people here and there
       for (let k = 0; k < n; k++) {
         const look = r() < 0.22 ? pick(cast) : { skin: pick(['#f2c9a0', '#e3b184', '#eec39a', '#d9a877']), hair: pick(['#2a1c14', '#15110f', '#3a2418', '#8b8d93']), style: pick(['short', 'bob', 'long', 'pony', 'spiky', 'bun']),
           shirt: pick(['#e0624a', '#3f7fd6', '#f2c230', '#6cc070', '#8e5bb5', '#f08aa8', '#2f9e8f', '#f4f4f0']), pants: pick(['#3a4660', '#22252c', '#5a4634', '#4b5a8a']), adult: r() < 0.6 };
-        list.push({ look, s, pos: r() * s.L, side: r() < 0.5 ? 1 : -1, dir: r() < 0.5 ? 1 : -1, v: 1.1 + r() * 0.9, walk: r() * 6 });
+        list.push({ look, s, pos: r() * s.L, side: r() < 0.5 ? 1 : -1, dir: r() < 0.5 ? 1 : -1, v: 0.25 + r() * 0.15, walk: r() * 6 });
       }
     }
     return list;
@@ -229,60 +274,124 @@ TT.ui = TT.ui || {};
   }
   function moveWalkers(list, dt) {
     for (const w of list) {
-      w.pos += w.dir * w.v * dt; w.walk += dt * 7;
+      w.pos += w.dir * w.v * dt; w.walk += dt * 5;
       if (w.pos > w.s.L) { w.pos = w.s.L; w.dir = -1; } else if (w.pos < 0) { w.pos = 0; w.dir = 1; }
     }
   }
   const person = (c, look, sx, sy, dir, walk, time, k) => { c.save(); c.translate(sx, sy); c.scale(k, k); A.char(c, look, 0, 0, dir, walk, time); c.restore(); };
 
-  // The names of the streets, on small blue plates like the real ones: one plate for every street, half-way along it.
+  // The names of the streets, on small blue plates like the real ones: along every named street, one every 400 m or so.
   const signs = (() => {
-    const best = {};
-    for (const s of streets) if (s.n && s.k !== 'lane' && (!best[s.n] || best[s.n].L < s.L)) best[s.n] = s;
-    return Object.values(best).filter(s => s.L > 5).map(s => { const p = along(s, s.L / 2); return { n: s.n, x: p.x, y: p.y }; });
+    const out = [];
+    for (const s of streets) {
+      if (!s.n || s.L < 10) continue;
+      const n = Math.max(1, Math.round(s.L / 80));
+      for (let i = 0; i < n; i++) { const p = along(s, (i + 0.5) * s.L / n); out.push({ n: s.n.replace(/^(Đường|Phố) /, ''), k: s.k, x: p.x, y: p.y }); }
+    }
+    return out;
   })();
 
   // ---- the detective on the map ------------------------------------------------------------------------
   let live = null;      // the open map
   let hurry = 1;        // the test detective walks faster
 
-  // The walk goes along the pavements (city.walk). Half-way through a walk the detective carries on to the
-  // corner ahead and turns there.
+  // The walk goes along the pavements (city.walk), from where the detective stands: a place, or any point of
+  // a street. Half-way through a walk a new click starts the new walk from where the detective is.
   function goTo(id) {
     const m = live;
     if (!m || !city.places[id] || m.panel) return;
     m.follow = true;
     if (!m.queue.length && m.at === id) return arrive();
-    let way;
-    if (!m.queue.length) way = city.walk(m.at, id);
-    else {
-      const i = m.queue.findIndex(q => q.node !== undefined);
-      way = i >= 0 ? m.queue.slice(0, i + 1).concat(city.walk(m.queue[i].node, id) || []) : m.queue.concat(city.walk(m.target, id) || []);
-    }
+    const from = m.queue.length || !m.at ? { x: m.me.x, y: m.me.y } : m.at;
+    const way = city.walk(from, id);
     if (!way || !way.length) return;
     m.queue = way;
-    m.target = id; m.at = null;
+    m.target = id; m.dest = null; m.at = null;
     mark();
   }
+  // A click on a street (or near one): the detective walks to that point.
+  function goPoint(pt) {
+    const m = live;
+    if (!m || m.panel) return;
+    const from = m.queue.length || !m.at ? { x: m.me.x, y: m.me.y } : m.at;
+    const way = city.walk(from, pt);
+    if (!way || !way.length) { say(m, 'Chỗ đó không có đường đi. Hãy bấm vào một con phố hoặc vỉa hè.'); return; }
+    m.follow = true;
+    m.queue = way; m.target = null; m.dest = way[way.length - 1]; m.at = null;
+    mark();
+  }
+  // A short note in the tip line for a few seconds.
+  function say(m, msg) { m.note = { msg, until: performance.now() + 2600 }; mark(); }
 
   function arrive() {
     const m = live;
-    m.at = m.target || m.at; m.target = null;
+    m.at = m.target || m.at || m.door; m.target = null; m.dest = null;
+    if (!m.at) return;
     store.setAt(m.profile.id, m.at);
     TT.audio.sfx('door');
     mark();
     panel(m.at);
   }
+  // The walk (or the keys) stopped on a street: remembered there.
+  function stopped(m) {
+    m.dest = null;
+    m.door = city.doorAt(m.me.x, m.me.y);
+    store.setPos(m.profile.id, { x: Math.round(m.me.x * 100) / 100, y: Math.round(m.me.y * 100) / 100 });
+    mark();
+  }
 
+  // How fast the detective goes, in squares (5 m) a second: at a walk with the keys; a walk to somewhere far
+  // away goes quicker and slows down at the end, so that a long way across the city does not take long.
+  const WALK = 3;
   function step(m, dt) {
-    let left = 8 * hurry * dt * TT.shop.speed(m.profile);       // faster on what the detective rides
+    const base = WALK * hurry * TT.shop.speed(m.profile);          // faster on what the detective rides
+    let rest = 0;
+    for (let i = 0, x = m.me.x, y = m.me.y; i < m.queue.length && rest < 160; i++) { rest += Math.hypot(m.queue[i].x - x, m.queue[i].y - y); x = m.queue[i].x; y = m.queue[i].y; }
+    m.pace = base;
+    let left = base * (1 + Math.min(rest, 150) / 25) * dt;
     while (left > 0 && m.queue.length) {
       const q = m.queue[0], dx = q.x - m.me.x, dy = q.y - m.me.y, d = Math.hypot(dx, dy);
-      if (d <= left) { m.me.x = q.x; m.me.y = q.y; left -= d; m.queue.shift(); if (!m.queue.length) { m.me.dir = 'down'; arrive(); } continue; }
+      if (d <= left) {
+        m.me.x = q.x; m.me.y = q.y; left -= d; m.queue.shift();
+        if (!m.queue.length) { m.me.dir = 'down'; if (m.target) arrive(); else stopped(m); }
+        continue;
+      }
       m.me.x += dx / d * left; m.me.y += dy / d * left;
       m.me.dir = facing(dx, dy);
-      m.me.walk += left * 3.2; left = 0;
+      m.me.walk += Math.min(left, base * dt * 2) * 3.2; left = 0;
     }
+  }
+
+  // The keys: the arrow keys or W A S D walk the detective on the screen's up, down, left and right (two at
+  // once: on a slant). Enter, E or the space bar go into the place whose door the detective stands at.
+  const held = {};
+  const KEY = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+  const cityKeys = () => live && live.canvas.isConnected && !live.panel && !ui.keyBusy();
+  document.addEventListener('keydown', e => {
+    if (!cityKeys() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const k = KEY[e.code];
+    if (k) { held[k] = true; e.preventDefault(); return; }
+    if ((e.key === 'Enter' || e.key === ' ' || e.code === 'KeyE') && !e.repeat && !live.queue.length && (live.door || live.at)) { e.preventDefault(); if (!live.at) live.target = live.door; arrive(); }
+  });
+  document.addEventListener('keyup', e => { const k = KEY[e.code]; if (k) held[k] = false; });
+  window.addEventListener('blur', () => { for (const k in held) held[k] = false; });
+  function keyWalk(m, dt) {
+    const kx = (held.right ? 1 : 0) - (held.left ? 1 : 0), ky = (held.down ? 1 : 0) - (held.up ? 1 : 0);
+    if (!kx && !ky) { if (m.byKeys) { m.byKeys = false; stopped(m); } return; }
+    if (!cityKeys()) return;
+    // a direction on the screen as a direction on the map, one square long
+    let dx = (kx / TW + ky / TH) / 2, dy = (ky / TH - kx / TW) / 2;
+    const L = Math.hypot(dx, dy), v = WALK * hurry * TT.shop.speed(m.profile) * dt;
+    dx = dx / L * v; dy = dy / L * v;
+    if (m.queue.length || m.target || m.dest) { m.queue = []; m.target = null; m.dest = null; }
+    if (m.at) { m.at = null; mark(); }
+    const n = city.slide(m.me.x, m.me.y, dx, dy);
+    const moved = Math.hypot(n.x - m.me.x, n.y - m.me.y);
+    m.me.x = n.x; m.me.y = n.y; m.me.dir = screenDir(kx, ky);
+    if (moved > 0) m.me.walk += moved * 3.2 * 1.6;
+    m.byKeys = true; m.follow = true;
+    const door = city.doorAt(m.me.x, m.me.y);
+    if (door !== m.door) { m.door = door; mark(); }
   }
 
   // ---- one picture of the map ---------------------------------------------------------------------------
@@ -308,8 +417,13 @@ TT.ui = TT.ui || {};
     c.imageSmoothingQuality = 'low';                       // plain scaling: the map must stay smooth on a slow computer
     c.fillStyle = FOREST; c.fillRect(0, 0, VW, VH);
     const list = [], shown0 = [];
-    m.hits = [];
-    for (const s of m.fixed.all) {
+    m.hits = []; m.view = { ox, oy, z };
+    // the part of the flat map that is on the screen
+    const corners = [[v0x, v0y], [v1x, v0y], [v0x, v1y], [v1x, v1y]].map(([sx, sy]) => [(sx / TW + sy / TH) / 2, (sy / TH - sx / TW) / 2]);
+    const view = { x0: Math.min(...corners.map(p => p[0])), x1: Math.max(...corners.map(p => p[0])), y0: Math.min(...corners.map(p => p[1])), y1: Math.max(...corners.map(p => p[1])) };
+    const far = z < FAR;                                   // from very far: only the places, no houses, trees, cars or people
+    for (const s of staticsIn(m.fixed, view)) {
+      if (far && !s.it.of) continue;
       const k = s.it.k === 'wheel0' ? 'wheel' + (Math.floor(t / 170) % 4) : s.it.k, a = TT.cityArt[k];
       const x0 = s.it.flip ? s.at.x - (a.pw - a.ax) : s.at.x - a.ax, y0 = s.at.y - a.ay;
       if (!seen(x0 - 40, y0, x0 + a.pw + 90, y0 + a.ph + 30)) continue;      // a little wider: its shadow may show
@@ -317,9 +431,7 @@ TT.ui = TT.ui || {};
       list.push({ key: s.key, draw: () => stamp(c, k, s.at.x, s.at.y, s.it.flip) });
       if (s.it.of) m.hits.push({ id: s.it.of, key: s.key, x0: X(x0) + 5, y0: Y(y0) + 5, x1: X(x0 + a.pw) - 5, y1: Y(y0 + a.ph) - 2 });
     }
-    // the part of the flat map that is on the screen
-    const corners = [[v0x, v0y], [v1x, v0y], [v0x, v1y], [v1x, v1y]].map(([sx, sy]) => [(sx / TW + sy / TH) / 2, (sy / TH - sx / TW) / 2]);
-    const view = { x0: Math.min(...corners.map(p => p[0])), x1: Math.max(...corners.map(p => p[0])), y0: Math.min(...corners.map(p => p[1])), y1: Math.max(...corners.map(p => p[1])) };
+    G = G || shapes();
     ground(c, ox, oy, z, t, shown0, view);
     c.setTransform(z, 0, 0, z, ox, oy);
     // the plot of the place under the mouse, and of the place the detective is walking to, lights up
@@ -327,49 +439,70 @@ TT.ui = TT.ui || {};
       const p = city.places[id], q = [iso(p.x, p.y), iso(p.x + p.w, p.y), iso(p.x + p.w, p.y + p.d), iso(p.x, p.y + p.d)];
       poly(c, q.flatMap(v => [v.x, v.y]), 'rgba(255,255,255,.45)', '#fff', 3 / z);
     }
-    for (const v of m.cars) {
+    for (const v of far ? [] : m.cars) {
       const p = where(v), q = iso(p.x, p.y), al = shown(v);
       if (al <= 0 || !seen(q.x - 70, q.y - 80, q.x + 70, q.y + 40)) continue;
       const across = Math.abs(p.ux) >= Math.abs(p.uy), k = v.kind + ((across ? p.ux : p.uy) > 0 ? '_a' : '_b');
-      list.push({ key: depth(p.x, p.y, m.fixed.bigs), draw: () => { c.globalAlpha = al; stamp(c, k, q.x, q.y, !across); c.globalAlpha = 1; } });
+      list.push({ key: depth(p.x, p.y), draw: () => { c.globalAlpha = al; stamp(c, k, q.x, q.y, !across); c.globalAlpha = 1; } });
     }
-    for (const w of m.people) {
+    for (const w of far ? [] : m.people) {
       const p = walkerAt(w), q = iso(p.x, p.y);
       if (!seen(q.x - 30, q.y - 70, q.x + 30, q.y + 10)) continue;
-      list.push({ key: depth(p.x, p.y, m.fixed.bigs), draw: () => person(c, w.look, q.x, q.y, p.dir, w.walk, t, 0.5) });
+      list.push({ key: depth(p.x, p.y), draw: () => person(c, w.look, q.x, q.y, p.dir, w.walk, t, PERSON * 0.95) });
     }
-    const me = iso(m.me.x, m.me.y), big = Math.max(0.7, 0.52 / z);           // the detective stays easy to find when the map is far
-    list.push({ key: depth(m.me.x, m.me.y, m.fixed.bigs) + 0.005, draw: () => {
-      ell(c, me.x, me.y, 20 * big / 0.7, 10 * big / 0.7, 'rgba(255,210,77,.35)', '#ffd24d', 3 / z);
-      c.save(); c.translate(me.x, me.y); c.scale(big, big);
-      (TT.wear.city || A.char)(c, m.look, 0, 0, m.me.dir, m.queue.length ? m.me.walk : 0, t);
+    // the detective: as big as the other people of the town; a ring round the feet and an arrow over the head
+    // (the same size on the screen whatever the zoom) find them at once
+    const me = iso(m.me.x, m.me.y), moving = m.queue.length || m.byKeys;
+    list.push({ key: depth(m.me.x, m.me.y) + 0.005, draw: () => {
+      ell(c, me.x, me.y, 15 / z, 7.5 / z, 'rgba(255,210,77,.35)', '#ffd24d', 2.5 / z);
+      c.save(); c.translate(me.x, me.y); c.scale(PERSON, PERSON);
+      (TT.wear.city || A.char)(c, m.look, 0, 0, m.me.dir, moving ? m.me.walk : 0, t);
       c.restore();
     } });
     list.sort((a, b) => a.key - b.key).forEach(o => o.draw());
     if (m.queue.length) { const q = m.queue[m.queue.length - 1], s = iso(q.x, q.y), k = 1 + Math.sin(t / 160) * 0.12; ell(c, s.x, s.y, 18 * k, 9 * k, null, 'rgba(255,255,255,.95)', 3 / z); }
     c.setTransform(1, 0, 0, 1, 0, 0);
     // a small arrow over the detective, so the eye finds them at once
-    const mx = X(me.x), my = Y(me.y) - 112 * big * z + Math.sin(t / 250) * 3;
+    const mx = X(me.x), my = Y(me.y) - 46 * z - 18 + Math.sin(t / 250) * 3;
     poly(c, [mx - 9, my, mx + 9, my, mx, my + 13], '#ffd24d', '#7a4a00', 2);
 
-    // the names of the streets, when the map is near enough to read them
-    if (z >= 0.72) for (const s of signs) {
-      const q = iso(s.x, s.y), x = X(q.x), y = Y(q.y);
-      if (x < -80 || x > VW + 80 || y < 40 || y > VH + 20) continue;
+    // the names of the streets on blue plates (far away: only the big streets); never two plates on top of each other
+    {
+      const taken = [];
       c.font = '700 12px ' + FONT;
-      const w = c.measureText(s.n).width + 14;
-      rr(c, x - w / 2, y - 11, w, 20, 4, 'rgba(29,86,166,.92)', '#fff', 1.5);
-      text(c, s.n, x, y - 0.5, 12, '#fff', false);
+      for (const sg of signs) {
+        if (z < 0.5 && sg.k !== 'big') continue;
+        if (sg.x < view.x0 - 2 || sg.x > view.x1 + 2 || sg.y < view.y0 - 2 || sg.y > view.y1 + 2) continue;
+        const q = iso(sg.x, sg.y), x = X(q.x), y = Y(q.y);
+        if (x < -80 || x > VW + 80 || y < 60 || y > VH - 66 || (x < MINI.x + MINI.w + 60 && y > MINI.y - 16)) continue;   // not under the bars
+        const w = c.measureText(sg.n).width + 14, box = [x - w / 2 - 6, y - 14, x + w / 2 + 6, y + 12];
+        if (taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+        if (taken.some(b => b.n === sg.n && Math.hypot(b.x - x, b.y - y) < 360)) continue;   // the same name not too often
+        box.n = sg.n; box.x = x; box.y = y;
+        taken.push(box);
+        rr(c, x - w / 2, y - 11, w, 20, 4, 'rgba(29,86,166,.92)', '#fff', 1.5);
+        text(c, sg.n, x, y - 0.5, 12, '#fff', false);
+      }
     }
     // names over the places; a jumping mark where a new case waits
     m.chips = [];
-    for (const id in city.places) {
+    // the places that matter now first; a name that would cover another one already written is left out
+    const rank = id => (m.at === id ? 0 : m.target === id ? 1 : m.states[id] === 'new' ? 2 : m.states[id] === 'going' ? 3 : 4);
+    const names = [];
+    for (const id of Object.keys(city.places).sort((a, b) => rank(a) - rank(b))) {
       const p = city.places[id], a = TT.cityArt[p.kind], back = iso(p.x, p.y), mid = iso(p.x + p.w / 2, p.y + p.d / 2);
       const x = X(mid.x), y = Math.min(Y(back.y - a.ay) + 14, Y(mid.y) - 40), st = m.states[id], here = m.at === id;
       const state = here ? 'Em đang ở đây' : STATE[st], col = here ? '#ffe9b0' : st === 'new' ? '#ffc94d' : st === 'going' ? '#9fe0b8' : '#cfd6e6';
       const on = x > 70 && x < VW - 70 && y > 96 && y < VH - 70;
       const tag = !on && (st === 'new' || st === 'going' || m.target === id);
-      if (!tag && x > -90 && x < VW + 90 && y > 0 && y < VH + 40) {
+      let free = true;
+      if (!tag) {
+        c.font = '800 15px ' + FONT;
+        const w = c.measureText(p.nameVi).width + 24, box = [x - w / 2, y - (state ? 42 : 28), x + w / 2, y + 2];
+        free = !names.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+        if (free || rank(id) < 4) names.push(box);
+      }
+      if (!tag && (free || rank(id) < 4) && x > -90 && x < VW + 90 && y > 0 && y < VH + 40) {
         const h = label(c, x, y, p.nameVi, state, col, here);
         if (st === 'new' || st === 'going') {
           const by = y - h - 20 - (st === 'new' ? Math.abs(Math.sin(t / 280)) * 9 : 0);
@@ -398,8 +531,12 @@ TT.ui = TT.ui || {};
   }
   // The whole town in a corner: where the detective is, where the cases are, what the screen shows.
   const MINI = { x: 12, y: VH - 12 - 116, w: 216, h: 116 };
-  MINI.k = 200 / ((W + H) * TW);
-  MINI.ox = MINI.x + 8 + H * TW * MINI.k; MINI.oy = MINI.y + 8;
+  {                                                       // the whole town fills the little map
+    const pts = map.region.map(([x, y]) => iso(x, y)), xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    MINI.k = Math.min((MINI.w - 16) / (x1 - x0), (MINI.h - 16) / (y1 - y0));
+    MINI.ox = MINI.x + MINI.w / 2 - (x0 + x1) / 2 * MINI.k; MINI.oy = MINI.y + MINI.h / 2 - (y0 + y1) / 2 * MINI.k;
+  }
   function miniBack() {
     G = G || shapes();
     const pic = document.createElement('canvas');
@@ -408,12 +545,12 @@ TT.ui = TT.ui || {};
     rr(c, 0, 0, MINI.w, MINI.h, 10, '#2c6a40', '#f0a820', 2);
     c.save(); rr(c, 2, 2, MINI.w - 4, MINI.h - 4, 8, null); c.clip();
     c.setTransform(TW * k, TH * k, -TW * k, TH * k, MINI.ox - MINI.x, MINI.oy - MINI.y);
-    c.fillStyle = '#7cc76c'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#7cc76c'; c.fill(G.region);
     c.fillStyle = '#5aa850'; c.fill(G.parks);
     c.fillStyle = '#4fa9de'; c.fill(G.water);
     c.lineCap = 'round'; c.lineJoin = 'round';
-    c.strokeStyle = '#e8e2d2'; c.lineWidth = 1.2; c.stroke(G.streets.mid); c.lineWidth = 0.8; c.stroke(G.streets.lane);
-    c.strokeStyle = '#fff3c4'; c.lineWidth = 2.2; c.stroke(G.streets.big);
+    c.strokeStyle = '#e8e2d2'; c.lineWidth = 2.4; c.stroke(G.all.mid); c.lineWidth = 1.6; c.stroke(G.all.lane);
+    c.strokeStyle = '#fff3c4'; c.lineWidth = 5; c.stroke(G.all.big);
     c.strokeStyle = '#6b4a2e'; c.lineWidth = 1; c.stroke(G.rail);
     c.restore();
     return pic;
@@ -431,6 +568,10 @@ TT.ui = TT.ui || {};
     c.save(); c.beginPath(); c.rect(MINI.x + 2, MINI.y + 2, MINI.w - 4, MINI.h - 4); c.clip();
     c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(MINI.ox + m.cam.x * k - vw / 2, MINI.oy + m.cam.y * k - vh / 2, vw, vh);
     c.restore();
+    // north is up, as on every map
+    const nx = MINI.x + MINI.w - 18, ny = MINI.y + 20;
+    poly(c, [nx, ny - 11, nx - 6, ny + 4, nx + 6, ny + 4], '#fff', '#2b2118', 1.5);
+    text(c, 'B', nx, ny + 12, 11, '#fff');
   }
   function frame(t) {
     const m = live;
@@ -440,7 +581,9 @@ TT.ui = TT.ui || {};
     m.last = t;
     const moving = m.queue.length > 0 && !m.panel;      // the detective waits while the list of places is open
     if (moving) step(m, dt);
-    if (moving && Math.floor(m.me.walk / Math.PI) !== m.foot) { m.foot = Math.floor(m.me.walk / Math.PI); if (!TT.wear.now.ride) TT.audio.step(); }
+    if (!m.panel) keyWalk(m, dt);
+    if (m.note && performance.now() > m.note.until) { m.note = null; mark(); }
+    if ((moving || m.byKeys) && Math.floor(m.me.walk / Math.PI) !== m.foot) { m.foot = Math.floor(m.me.walk / Math.PI); if (!TT.wear.now.ride) TT.audio.step(); }
     moveTraffic(m.cars, dt, m.me);
     moveWalkers(m.people, dt);
     if (m.follow) { const g = iso(m.me.x, m.me.y), k = Math.min(1, dt * 5); m.cam.x += (g.x - m.cam.x) * k; m.cam.y += (g.y - 40 - m.cam.y) * k; }
@@ -457,7 +600,7 @@ TT.ui = TT.ui || {};
     const now = ZOOMS.indexOf(zoom), next = Math.max(0, Math.min(ZOOMS.length - 1, i));
     if (next === now) return;
     zoom = ZOOMS[next];
-    store.setSetting('cityZoom', next);
+    store.setSetting('cityZoom3', next);
     if (live) { clamp(live); live.root.querySelector('#city-zoom-out').disabled = next === 0; live.root.querySelector('#city-zoom-in').disabled = next === ZOOMS.length - 1; }
   }
   function fullScreen() {
@@ -489,7 +632,10 @@ TT.ui = TT.ui || {};
       down = null; cv.style.cursor = 'grab';
       if (!was || dragged || was.mini || m.panel) return;
       const id = placeAt(p);
-      if (id) goTo(id);
+      if (id) return goTo(id);
+      // anywhere else on the map: walk to that point (from the screen back to the flat map)
+      const v = m.view, wx = (p.x - v.ox) / v.z, wy = (p.y - v.oy) / v.z;
+      goPoint({ x: (wx / TW + wy / TH) / 2, y: (wy / TH - wx / TW) / 2 });
     };
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', () => { down = null; });
@@ -518,7 +664,10 @@ TT.ui = TT.ui || {};
   }
 
   function tip(m) {
+    if (m.note) return m.note.msg;
     if (m.target) return 'Đang đi tới ' + city.places[m.target].nameVi + '…';
+    if (m.dest) return 'Đang đi…';
+    if (!m.at && m.door) return '🚪 Bạn đang đứng trước ' + city.places[m.door].nameVi + '. Bấm Enter (hoặc bấm vào ngôi nhà) để vào.';
     const all = city.cases(), by = s => all.find(C => city.status(m.profile, C) === s);
     const going = by('going'), fresh = by('new');
     if (going) return '🔎 Bạn đang điều tra dở vụ “' + going.title + '” ở ' + city.places[going.place].nameVi + '. Bấm vào đó để điều tra tiếp.';
@@ -627,18 +776,23 @@ TT.ui = TT.ui || {};
         el('button', { class: 'btn small', id: 'city-settings', onclick: async e => { e.currentTarget.blur(); await go.settings(); } }, '⚙ Cài đặt'),
         el('button', { class: 'btn small', id: 'city-back', onclick: go.back }, '◂ Đổi hồ sơ')),
       el('div', { class: 'city-tip', id: 'city-tip' }),
+      el('div', { class: 'city-help' }, '⌨ Phím mũi tên hoặc W A S D: đi lại · 🖱 Bấm vào đường: đi tới đó · Bấm vào nhà hoặc Enter: vào trong'),
       el('div', { class: 'city-zoom' },
         el('button', { class: 'btn', id: 'city-zoom-out', title: 'Thu nhỏ: nhìn được nhiều phố hơn', onclick: e => { e.currentTarget.blur(); setZoom(ZOOMS.indexOf(zoom) - 1); } }, '−'),
         el('button', { class: 'btn', id: 'city-zoom-in', title: 'Phóng to: nhìn gần hơn', onclick: e => { e.currentTarget.blur(); setZoom(ZOOMS.indexOf(zoom) + 1); } }, '+'),
         el('button', { class: 'btn', id: 'city-full', title: 'Toàn màn hình', onclick: e => { e.currentTarget.blur(); fullScreen(); } }, '⛶')));
     s.appendChild(root);
     for (const k in TT.cityArt) pic(k);
-    const saved = store.setting('cityZoom');
+    const saved = store.setting('cityZoom3');
     if (Number.isInteger(saved) && ZOOMS[saved]) zoom = ZOOMS[saved];
-    const start = city.places[at].stand, cam = iso(start.x, start.y);
+    // a detective who stopped in the middle of a street starts there again
+    const free = profile.pos && city.walkable(profile.pos.x, profile.pos.y) ? profile.pos : null;
+    const start = free || city.places[at].stand, cam = iso(start.x, start.y);
     const first = !live;
-    live = { profile, go, canvas, root, look, at, target: null, queue: [], panel: null, hover: null, follow: true, states: {}, hits: [], chips: [],
-      me: { x: start.x, y: start.y, dir: 'down', walk: 0 }, cam: { x: cam.x, y: cam.y - 40 }, foot: 0, cars: traffic(), people: walkers(), fixed: statics(), mini: miniBack(), last: 0 };
+    G = G || shapes();
+    live = { profile, go, canvas, root, look, at: free ? null : at, target: null, dest: null, door: free ? city.doorAt(free.x, free.y) : null, queue: [], panel: null, hover: null, follow: true, states: {}, hits: [], chips: [],
+      me: { x: start.x, y: start.y, dir: 'down', walk: 0 }, cam: { x: cam.x, y: cam.y - 40 }, foot: 0, cars: traffic(), people: walkers(), fixed: statics(), mini: miniBack(), last: 0,
+      view: { ox: 0, oy: 0, z: zoom }, pace: 0, byKeys: false, note: null };
     pointer(live);
     mark();
     root.querySelector('#city-zoom-out').disabled = zoom === ZOOMS[0]; root.querySelector('#city-zoom-in').disabled = zoom === ZOOMS[ZOOMS.length - 1];
@@ -654,6 +808,9 @@ TT.ui = TT.ui || {};
       // where a place is on the stage right now (null when it is off the screen)
       screenOf(id) { const b = live && live.hits.filter(h => h.id === id).sort((p, q) => q.key - p.key)[0]; return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : null; },
       pictures: () => Object.keys(TT.cityArt).filter(k => pic(k)).length,
+      pace: () => (live ? live.pace : 0), door: () => (live ? live.door : null),
+      // where a point of the map is on the stage right now
+      screenAt(x, y) { const v = live.view, q = iso(x, y); return { x: q.x * v.z + v.ox, y: q.y * v.z + v.oy }; },
     },
   };
 })();

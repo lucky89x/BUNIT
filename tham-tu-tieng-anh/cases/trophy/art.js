@@ -65,7 +65,7 @@ TT.art.clues = TT.art.clues || {};
       <g transform="rotate(8 126 70)">${paper(108, 44, 44, 52)}<rect x="113" y="49" width="34" height="30" fill="#bfe0f0"/><rect x="124" y="60" width="12" height="12" rx="3" fill="#e6b422"/><rect x="118" y="72" width="24" height="5" fill="#8a623f"/>
       <text x="130" y="91" font-size="9" text-anchor="middle" fill="#333" font-weight="700" font-family="Arial">4:47</text></g>`),
     receipt: svg(`<path d="M44 8 H116 V104 L107 98 L98 104 L89 98 L80 104 L71 98 L62 104 L53 98 L44 104 Z" fill="#fffdf2" stroke="#8a8a80" stroke-width="2"/>
-      <text x="80" y="26" font-size="10" text-anchor="middle" fill="#333" font-weight="700" font-family="Arial">SAO MAI CANTEEN</text>
+      <text x="80" y="26" font-size="10" text-anchor="middle" fill="#333" font-weight="700" font-family="Arial">XU DONG CANTEEN</text>
       <path d="M52 34 H108" stroke="#aaa" stroke-dasharray="3 3"/><text x="80" y="52" font-size="15" text-anchor="middle" fill="#8a2a27" font-weight="700" font-family="Arial">4:55 p.m.</text>
       <text x="54" y="70" font-size="10" fill="#333" font-family="Arial">1 milk tea</text><text x="54" y="84" font-size="10" fill="#333" font-family="Arial">Name: Lan</text>`),
     trophy: svg(`<ellipse cx="80" cy="110" rx="46" ry="6" fill="rgba(0,0,0,.15)"/>

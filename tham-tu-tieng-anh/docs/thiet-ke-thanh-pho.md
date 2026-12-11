@@ -33,13 +33,13 @@ Không làm (ít nhất là chưa): chơi nhiều người, mua bán bằng ti�
 | 8 | The Missing Trophy (Chiếc cúp biến mất) — **vụ lớn** | Trường học | 8 | quá khứ đơn |
 | 9+ | (sau này) | Nhà ga, ga tàu… | 9–12 | |
 
-Các vụ diễn ra quanh trường THCS Sao Mai và thành phố, dùng lại các nhân vật đã vẽ (cô Mai, bác Long, cô Hoa, Minh, Phong, Lan, Nam) để không phải vẽ lại. Nhân vật mới: Claude gửi câu lệnh, bạn vẽ bằng ChatGPT; khi chưa có hình, game tự vẽ tạm.
+Các vụ diễn ra quanh trường THCS Xứ Đông và thành phố, dùng lại các nhân vật đã vẽ (cô Mai, bác Long, cô Hoa, Minh, Phong, Lan, Nam) để không phải vẽ lại. Nhân vật mới: Claude gửi câu lệnh, bạn vẽ bằng ChatGPT; khi chưa có hình, game tự vẽ tạm.
 
 ## 4. Bản đồ thành phố (bước 1)
 
 - Thay cho màn hình “Hồ sơ vụ án” là **bản đồ thành phố kiểu 2.5D** (nhìn chéo từ trên xuống), theo hình mẫu bạn gửi: nhìn từ xa thấy nhiều phố, cây cối rậm rạp, mỗi toà nhà có **biển tên bằng gỗ**, có nút **− / +** để thu phóng và nút toàn màn hình.
 - Thành phố dựng theo **bản đồ thật của trung tâm Hải Dương** (dữ liệu OpenStreetMap, có ghi nguồn trên bản đồ): khoảng 1,7 × 1,7 km quanh trung tâm, từ ga Hải Dương ở phía bắc đến bên kia sông Sặt ở phía nam, hồ Bạch Đằng ở phía đông. Một ô đất trong game ứng với khoảng 11 m ngoài đời; bản đồ được xoay nhẹ (13°) cho các phố chạy theo hướng của nhà. Phố giữ **tên thật**; ngõ nhỏ không tên thì bỏ bớt.
-- **24 nơi vào được**: Nhà của thám tử, Trường Sao Mai, Thư viện, Cửa hàng sách, Bảo tàng, Nhà ga, Cửa hàng đồ chơi, Tiệm tạp hoá, Khu vui chơi (đu quay, tàu lượn), Uỷ ban nhân dân, Quảng trường, Nhà hàng, Tiệm bánh, Ngân hàng, Bưu điện, Chợ, Công viên bờ hồ (nhà thuỷ tạ, đài phun nước giữa hồ), Rạp chiếu phim, Công an, Nhà văn hoá, Bệnh viện, Trung tâm thương mại, Sân vận động, Chùa. Mỗi nơi có tên tiếng Anh, phiên âm và nút nghe. Nơi chưa có vụ án thì báo “chưa có vụ án nào”.
+- **24 nơi vào được**: Nhà của thám tử, Trường THCS Xứ Đông, Thư viện, Cửa hàng sách, Bảo tàng, Nhà ga, Cửa hàng đồ chơi, Tiệm tạp hoá, Khu vui chơi (đu quay, tàu lượn), Uỷ ban nhân dân, Quảng trường, Nhà hàng, Tiệm bánh, Ngân hàng, Bưu điện, Chợ, Công viên bờ hồ (nhà thuỷ tạ, đài phun nước giữa hồ), Rạp chiếu phim, Công an, Nhà văn hoá, Bệnh viện, Trung tâm thương mại, Sân vận động, Chùa. Mỗi nơi có tên tiếng Anh, phiên âm và nút nghe. Nơi chưa có vụ án thì báo “chưa có vụ án nào”.
 - Nơi nào ngoài đời có thật (nhà ga, bảo tàng, thư viện, sân vận động, chợ, bưu điện, chùa…) thì đặt gần chỗ thật nhưng chỉ ghi **tên chung**; nhà thám tử đặt ở đường Bạch Đằng (gần ngã ba Nguyễn Du, cạnh nhà khách Bạch Đằng); trường học, cửa hàng là tưởng tượng. Không có sân bay nữa (Hải Dương không có).
 - Bấm vào một nơi: thám tử **tự đi theo vỉa hè** tới đó, rồi hiện bảng vụ án của nơi ấy (tên, Unit, cỡ, số sao đã đạt). Bản đồ tự cuộn theo thám tử; kéo chuột để xem chỗ khác; có bản đồ nhỏ ở góc và danh sách địa điểm.
 - Nơi có vụ mới thì **nháy dấu chấm than**; nếu ở ngoài màn hình thì có thẻ chỉ hướng ở mép.

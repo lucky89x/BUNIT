@@ -135,7 +135,7 @@ function autoplayer() {
   assert.ok(await city('screenOf', 'home'), 'the map opens on the detective’s home');
   assert.strictEqual(await city('screenOf', 'school'), null, 'the town is much bigger than the screen');
   assert.ok(await page.evaluate(() => /OpenStreetMap/.test(TT.cityMap.source)), 'the map of the streets says where it comes from');
-  assert.match(await page.textContent('#city-tip'), /Trường Sao Mai/, 'the map says where the new case is');
+  assert.match(await page.textContent('#city-tip'), /Trường THCS Xứ Đông/, 'the map says where the new case is');
   assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'home', 'a new detective starts at home');
   const cars = await page.evaluate(() => TT.ui.city.test.traffic());
   await page.waitForTimeout(400);
@@ -144,6 +144,14 @@ function autoplayer() {
   step('profile created; the city map opens with the detective at home, the school flashing a new case and traffic in the streets');
 
   // ---- 2b. the city: walking, a place with nothing yet, the first short case --------------------
+  // up the path with the arrow key, then Enter goes in
+  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(500); await page.keyboard.up('ArrowUp');
+  await page.waitForFunction(() => TT.ui.city.test.door() === 'home');
+  assert.match(await page.textContent('#city-tip'), /đứng trước Nhà của em.*Enter/, 'at a door the game says how to go in');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[data-panel="home"]');
+  await page.keyboard.press('Escape');
+  assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'home');
   // the map can be dragged to look around; the button brings it back to the detective
   const seen = await city('screenOf', 'home');
   await page.mouse.move(640, 420); await page.mouse.down(); await page.mouse.move(520, 380, { steps: 6 }); await page.mouse.up();
@@ -158,11 +166,12 @@ function autoplayer() {
   const placesNear = await onScreen();
   await page.click('#city-zoom-out');
   assert.ok(await city('zoom') < z0, '− shows more of the town');
-  await page.click('#city-zoom-out');
-  assert.strictEqual(await page.isDisabled('#city-zoom-out'), true, 'the farthest view');
+  let outs = 1;
+  while (!(await page.isDisabled('#city-zoom-out'))) { await page.click('#city-zoom-out'); outs++; }
+  assert.ok(outs >= 3, 'the whole town can be seen from far away');
   await page.waitForTimeout(100);
   assert.ok(await onScreen() > placesNear, 'from far away more places are on the screen');
-  for (let i = 0; i < 2; i++) await page.click('#city-zoom-in');
+  for (let i = 0; i < outs; i++) await page.click('#city-zoom-in');
   assert.strictEqual(await city('zoom'), z0);
   await page.mouse.move(640, 400); await page.mouse.wheel(0, -200);
   assert.ok(await city('zoom') > z0, 'the mouse wheel does the same');
@@ -172,7 +181,9 @@ function autoplayer() {
   await page.click('#city-me');
   await page.waitForFunction(x => { const p = TT.ui.city.test.screenOf('home'); return p && Math.abs(p.x - x) < 4; }, seen.x);
   // a click on a building walks the detective there along the pavements
-  // (the place on the screen, clear of the bars, that is the longest walk away)
+  // (the place on the screen, clear of the bars, that is the longest walk away; one step farther to see a few)
+  await page.click('#city-zoom-out');
+  await page.waitForTimeout(100);
   const far = await page.evaluate(() => {
     const T = TT.ui.city.test, len = w => w.reduce((s, p, i) => s + (i ? Math.hypot(p.x - w[i - 1].x, p.y - w[i - 1].y) : 0), 0);
     return Object.keys(TT.city.places).filter(id => { const p = T.screenOf(id); return id !== 'home' && p && p.x > 260 && p.x < 1080 && p.y > 110 && p.y < 560; })
@@ -201,6 +212,36 @@ function autoplayer() {
   await page.waitForSelector('#city-map');
   assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'market');
   assert.ok(await city('screenOf', 'market'), 'and the map opens there');
+  // the arrow keys walk the detective anywhere along the streets, not only to the places
+  const k0 = await city('pos');
+  await page.keyboard.down('ArrowDown'); await page.waitForTimeout(700); await page.keyboard.up('ArrowDown');
+  await page.keyboard.down('ArrowRight'); await page.waitForTimeout(500); await page.keyboard.up('ArrowRight');
+  await page.waitForTimeout(100);
+  const k1 = await city('pos');
+  assert.ok(Math.hypot(k1.x - k0.x, k1.y - k0.y) > 1, 'the arrow keys walk the detective (' + JSON.stringify([k0, k1]) + ')');
+  assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), null, 'out in the street, not in a place');
+  assert.ok(await page.evaluate(p => TT.city.walkable(p.x, p.y), k1), 'always on a street or a pavement');
+  // a click on a street a little way off walks the detective there
+  const spot = await page.evaluate(() => {
+    const T = TT.ui.city.test, me = T.pos();
+    for (let r = 8; r < 40; r += 2) for (let a = 0; a < 16; a++) {
+      const x = me.x + r * Math.cos(a / 8 * Math.PI), y = me.y + r * Math.sin(a / 8 * Math.PI);
+      if (!TT.city.walkable(x, y) || TT.city.doorAt(x, y)) continue;
+      const q = T.screenAt(x, y);
+      if (q.x > 300 && q.x < 1000 && q.y > 150 && q.y < 540 && !Object.keys(TT.city.places).some(id => { const p = T.screenOf(id); return p && Math.hypot(p.x - q.x, p.y - q.y) < 90; })) return { x, y, sx: q.x, sy: q.y };
+    }
+    return null;
+  });
+  assert.ok(spot, 'a street near the detective');
+  await page.mouse.click(spot.sx, spot.sy);
+  await page.waitForFunction(() => !TT.ui.city.test.walking(), null, { timeout: 15000 });
+  const k2 = await city('pos');
+  assert.ok(Math.hypot(k2.x - spot.x, k2.y - spot.y) < 1.5, 'a click on a street walks the detective to that spot (' + JSON.stringify([spot, k2]) + ')');
+  await page.reload();                                       // and the map opens where the detective stopped
+  await page.click('[data-play]');
+  await page.waitForSelector('#city-map');
+  const k3 = await city('pos');
+  assert.ok(Math.hypot(k3.x - k2.x, k3.y - k2.y) < 0.1, 'the detective is still where they stopped in the street');
   await city('hurry', 8);
   await walk(page, 'lakepark');                              // right across the town
   await page.waitForSelector('[data-panel="lakepark"]', { timeout: 20000 });
@@ -728,13 +769,12 @@ function autoplayer() {
   const me = () => page.evaluate(id => TT.store.getProfile(id), pid);
   const earned0 = (await me()).earned;
   await page.evaluate(id => { TT.store.getProfile(id).wallet += 1000; }, pid);   // enough for a bicycle, the rank stays
-  // How far the detective goes in 0.4 s along the way, at the normal pace.
+  // How fast the detective goes along the way, at the normal pace (squares a second).
   const pace = async place => {
     await walk(page, place);
     await page.waitForFunction(() => TT.ui.city.test.walking());
-    let a = await city('pos'), n = 0;
-    for (let i = 0; i < 4; i++) { await page.waitForTimeout(100); const b = await city('pos'); n += Math.hypot(b.x - a.x, b.y - a.y); a = b; }
-    return n;
+    await page.waitForTimeout(150);
+    return city('pace');
   };
   await city('hurry', 1);
   const onFoot = await pace('shop');

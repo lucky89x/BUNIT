@@ -120,7 +120,7 @@ Use the other attached picture as the reference for the angle, the shape and the
 
 | Tên file | Toà nhà | Mặt trái : phải | Mô tả |
 |---|---|---|---|
-| `school.png` | Trường Sao Mai | 1,5 : 1 | `A Vietnamese lower-secondary school: a long two-storey building, ochre-yellow walls, red tiled roof, open corridors with white railings along both floors, a taller middle block with a round clock and the main door with steps, a flagpole with a red flag with a yellow star at the right. Sign: SCHOOL.` |
+| `school.png` | Trường THCS Xứ Đông | 1,5 : 1 | `A Vietnamese lower-secondary school: a long two-storey building, ochre-yellow walls, red tiled roof, open corridors with white railings along both floors, a taller middle block with a round clock and the main door with steps, a flagpole with a red flag with a yellow star at the right. Sign: SCHOOL.` |
 | `library.png` | Thư viện | 1,3 : 1 | `A two-storey town library, cream walls, a flat roof with a brown edge, tall windows, a big open-book emblem above the door, a small bench by the door. Sign: LIBRARY.` |
 | `museum.png` | Bảo tàng | 1,2 : 1 | `A classical museum, light stone walls, six white columns at the front, a triangular pediment, wide steps up to a big wooden door. Sign: MUSEUM.` |
 | `terminal.png` | Sân bay | 2,2 : 1 | `A small modern airport terminal, a long glass front with white frames, a gently curved blue roof, a slim white control tower at the right end. Sign: AIRPORT. No plane.` |

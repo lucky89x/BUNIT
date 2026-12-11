@@ -49,7 +49,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   };
 
   C.intro = [
-    nar('Sáng thứ Hai, tuần đầu tiên ở trường THCS Sao Mai. Bạn vừa vào Câu lạc bộ Thám tử. Sắp đến giờ ra chơi thì cô Mai gọi bạn.'),
+    nar('Sáng thứ Hai, tuần đầu tiên ở trường THCS Xứ Đông. Bạn vừa vào Câu lạc bộ Thám tử. Sắp đến giờ ra chơi thì cô Mai gọi bạn.'),
     nar('Mẹo: bấm vào bất kỳ từ tiếng Anh nào để xem nghĩa. Bấm “Dịch” để xem nghĩa cả câu, bấm 🔊 để nghe lại.'),
     say('mai', 'Hello, detective! This is Lan. She is your classmate.', 'Chào em, thám tử! Đây là Lan. Bạn ấy là bạn cùng lớp của em.'),
     vocab('classmate'),

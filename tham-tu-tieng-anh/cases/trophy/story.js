@@ -53,7 +53,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   };
 
   C.intro = [
-    nar('Chiều thứ Năm ở trường THCS Sao Mai. Ngày mai là Ngày hội thể thao. Bạn là thành viên Câu lạc bộ Thám tử, và cô Mai vừa gọi bạn lên lớp 6A.'),
+    nar('Chiều thứ Năm ở trường THCS Xứ Đông. Ngày mai là Ngày hội thể thao. Bạn là thành viên Câu lạc bộ Thám tử, và cô Mai vừa gọi bạn lên lớp 6A.'),
     nar('Mẹo: bấm vào bất kỳ từ tiếng Anh nào để xem nghĩa. Bấm “Dịch” để xem nghĩa cả câu, bấm 🔊 để nghe đọc.'),
     say('mai', 'Good afternoon, detective! We have a big problem.', 'Chào em, thám tử! Chúng ta có một rắc rối lớn.'),
     say('mai', 'The gold trophy is missing!', 'Chiếc cúp vàng đã biến mất!'),

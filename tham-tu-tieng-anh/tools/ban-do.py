@@ -37,40 +37,68 @@ CACHE = os.path.join(HERE, 'osm')
 OUT = os.path.join(ROOT, 'js', 'world', 'ban-do.js')
 ART = json.load(open(os.path.join(ROOT, 'hinh-anh', 'thanh-pho', 'danh-sach.json'), encoding='utf-8'))
 
-LAT0, LON0 = 20.938, 106.331          # the middle of the downloaded map
-TURN = 13                             # degrees the map is turned: most streets then run along the squares
-SQ = 11                               # metres in one square
-E0, E1, N0, N1 = -800, 900, -600, 1080   # the town, in turned metres: west, east, south, north
+LAT0, LON0 = 20.9385, 106.3245        # the middle of the city
+CORE = (20.938, 106.331)              # the old town centre: a name found in many places is taken nearest here
+TURN = 45                             # degrees the map is turned: north is then straight up on the screen
+SQ = 5                                # metres in one square: a house lot (3 squares) is 15 m, a big street 17 m wide
+# The city: south, west, north, east edges (the downloaded map, a little inside its edge)
+S_, W_, N_, E_ = 20.909, 106.289, 20.968, 106.360
+
+
+def turned(lat, lon):
+    e = (lon - LON0) * 111320 * math.cos(math.radians(LAT0))
+    n = (lat - LAT0) * 110540
+    a = math.radians(TURN)
+    return e * math.cos(a) - n * math.sin(a), e * math.sin(a) + n * math.cos(a)
+
+
+_c = [turned(la, lo) for la, lo in ((S_, W_), (S_, E_), (N_, E_), (N_, W_))]
+E0, E1 = min(c[0] for c in _c), max(c[0] for c in _c)
+N0, N1 = min(c[1] for c in _c), max(c[1] for c in _c)
 W, H = round((E1 - E0) / SQ), round((N1 - N0) / SQ)
-OVER = 4                              # streets run on this many squares into the forest round the town
+OVER = 4                              # streets run on this many squares into the fields round the city
 KIND = {'trunk': 'big', 'primary': 'big', 'secondary': 'big', 'trunk_link': 'big', 'primary_link': 'big', 'secondary_link': 'big',
         'tertiary': 'mid', 'tertiary_link': 'mid', 'residential': 'mid', 'unclassified': 'mid', 'living_street': 'mid'}
 ROAD = {'big': 1.0, 'mid': 0.7, 'lane': 0.42}   # half the roadway
 EDGE = {'big': 1.7, 'mid': 1.25, 'lane': 0.72}  # half the street with its pavements (a lane: none)
-STEP = 0.25                           # the grid that says what is free
+STEP = 0.5                            # the grid that says what is free
 random.seed(7)
 PICTURE = sys.argv[sys.argv.index('--picture') + 1] if '--picture' in sys.argv else None
 
 
 # ---- the data ---------------------------------------------------------------------------------------
+# The whole city: ROWS x COLS small pieces from the south-west corner (the map server gives small pieces only).
+LAT_S, LON_W, DLAT, DLON, ROWS, COLS = 20.906, 106.286, 0.0065, 0.007, 10, 11
+
+
 def download():
     os.makedirs(CACHE, exist_ok=True)
-    for i in range(4):
-        for j in range(4):
-            path = os.path.join(CACHE, 'tile-%d%d.osm' % (i, j))
+    for i in range(ROWS):
+        for j in range(COLS):
+            path = os.path.join(CACHE, 'tile-%02d-%02d.osm' % (i, j))
             if os.path.exists(path):
                 continue
-            la, lo = 20.925 + i * 0.0065, 106.318 + j * 0.007
-            url = 'https://api.openstreetmap.org/api/0.6/map?bbox=%.4f,%.4f,%.4f,%.4f' % (lo, la, lo + 0.007, la + 0.0065)
+            la, lo = LAT_S + i * DLAT, LON_W + j * DLON
+            url = 'https://api.openstreetmap.org/api/0.6/map?bbox=%.4f,%.4f,%.4f,%.4f' % (lo, la, lo + DLON, la + DLAT)
             req = urllib.request.Request(url, headers={'User-Agent': 'city-game-builder/1.0'})
-            open(path, 'wb').write(urllib.request.urlopen(req, timeout=180).read())
-            print('downloaded', path, flush=True)
+            for attempt in range(4):
+                try:
+                    data = urllib.request.urlopen(req, timeout=180).read()
+                    break
+                except Exception as e:
+                    print('retry', path, e, flush=True)
+                    time.sleep(5 * (attempt + 1))
+            else:
+                sys.exit('could not download ' + path)
+            open(path + '.part', 'wb').write(data)
+            os.replace(path + '.part', path)
+            print('downloaded', path, len(data), flush=True)
             time.sleep(1)
 
 
 def load():
     nodes, ways = {}, {}
-    for f in sorted(glob.glob(os.path.join(CACHE, 'tile-*.osm'))):
+    for f in sorted(glob.glob(os.path.join(CACHE, 'tile-??-??.osm'))):
         r = ET.parse(f).getroot()
         for n in r.iter('node'):
             nodes[n.get('id')] = (float(n.get('lat')), float(n.get('lon')), {x.get('k'): x.get('v') for x in n.iter('tag')})
@@ -80,18 +108,18 @@ def load():
 
 
 def to_game(lat, lon):
-    e = (lon - LON0) * 111320 * math.cos(math.radians(LAT0))
-    n = (lat - LAT0) * 110540
-    a = math.radians(TURN)
-    e, n = e * math.cos(a) - n * math.sin(a), e * math.sin(a) + n * math.cos(a)
+    e, n = turned(lat, lon)
     return ((e - E0) / SQ, (N1 - n) / SQ)
+
+
+REGION = Polygon([to_game(la, lo) for la, lo in ((S_, W_), (S_, E_), (N_, E_), (N_, W_))])
 
 
 # ---- what is free ----------------------------------------------------------------------------------
 class Grid:
     def __init__(self, blocked):
-        xs = np.arange(-OVER - 8, W + OVER + 8, STEP) + STEP / 2
-        ys = np.arange(-OVER - 8, H + OVER + 8, STEP) + STEP / 2
+        xs = np.arange(-OVER - 2, W + OVER + 2, STEP) + STEP / 2
+        ys = np.arange(-OVER - 2, H + OVER + 2, STEP) + STEP / 2
         self.x0, self.y0 = xs[0] - STEP / 2, ys[0] - STEP / 2
         X, Y = np.meshgrid(xs, ys)
         self.used = shapely.contains_xy(blocked, X, Y)
@@ -123,36 +151,36 @@ def P(id, name, vi, ipa, near, gw, gd, items, ground=()):
 
 
 PLACES = [
-    P('school', 'School', 'Trường Sao Mai', '/skuːl/', 'Trường Trung học cơ sở Võ Thị Sáu', 8.6, 8.6,
+    P('school', 'School', 'Trường THCS Xứ Đông', '/skuːl/', 'Trường Trung học cơ sở Võ Thị Sáu', 8.6, 8.6,
       [('school', 0.8, 3.4), ('goal', 1.4, 0.55, True), ('goal', 6.2, 0.55, True)], [('yard', 0, 3.0, 8.6, 5.6), ('field', 1.3, 0.3, 6, 2.5)]),
-    P('home', 'Home', 'Nhà của em', '/həʊm/', (317, 14), 3.4, 3.4, [('home', 0.2, 0.2)]),
+    P('home', 'Home', 'Nhà của em', '/həʊm/', (20.937478, 106.334001), 3.4, 3.4, [('home', 0.2, 0.2)]),
     P('library', 'Library', 'Thư viện', '/ˈlaɪbrəri/', 'Thư viện tỉnh Hải Dương', 5.4, 4.4, [('library', 0.2, 0.2)]),
-    P('bookshop', 'Bookshop', 'Cửa hàng sách', '/ˈbʊkʃɒp/', (325, 160), 3.4, 3.4, [('bookshop', 0.2, 0.2)]),
+    P('bookshop', 'Bookshop', 'Cửa hàng sách', '/ˈbʊkʃɒp/', (20.938749, 106.334392), 3.4, 3.4, [('bookshop', 0.2, 0.2)]),
     P('museum', 'Museum', 'Bảo tàng', '/mjuˈziːəm/', 'Bảo tàng tỉnh Hải Dương', 7.4, 6.6,
       [('museum', 0.7, 0.4), ('statue', 0.1, 5.4), ('statue', 6.3, 5.4)], [('paved', 0.2, 0.6, 7.0, 6.0)]),
     P('station', 'Station', 'Nhà ga', '/ˈsteɪʃn/', 'Ga Hải Dương', 8.4, 4.4, [('station', 0.2, 0.2)]),
-    P('shop', 'Toy shop', 'Cửa hàng đồ chơi', '/tɔɪ ʃɒp/', (-500, 460), 3.4, 3.4, [('toyshop', 0.2, 0.2)]),
-    P('grocery', 'Grocery', 'Tiệm tạp hoá', '/ˈɡrəʊsəri/', (-650, 610), 3.4, 3.4, [('grocery', 0.2, 0.2)]),
+    P('shop', 'Toy shop', 'Cửa hàng đồ chơi', '/tɔɪ ʃɒp/', (20.943072, 106.327309), 3.4, 3.4, [('toyshop', 0.2, 0.2)]),
+    P('grocery', 'Grocery', 'Tiệm tạp hoá', '/ˈɡrəʊsəri/', (20.9447, 106.326228), 3.4, 3.4, [('grocery', 0.2, 0.2)]),
     P('park', 'Fun park', 'Khu vui chơi', '/fʌn pɑːk/', 'Công viên Xứ Đông', 8.6, 8.6,
       [('parkgate', 2.8, 7.4), ('wheel0', 0.4, 3.7), ('tent', 5.4, 3.9), ('carousel', 5.2, 0.4), ('coaster', 0.5, 0.3), ('bench', 6.2, 7.2), ('lamp', 1.6, 7.4), ('lamp', 5.9, 7.4)],
       [('paved', 0, 0, 8.6, 8.6)]),
     P('townhall', 'Town hall', 'Uỷ ban nhân dân', '/ˈtaʊn hɔːl/', 'Tỉnh Uỷ Hải Dương', 7.4, 4.4, [('townhall', 0.2, 0.2)]),
-    P('square', 'Square', 'Quảng trường', '/skweə(r)/', (-110, -470), 8.6, 5.6,
+    P('square', 'Square', 'Quảng trường', '/skweə(r)/', (20.934081, 106.328952), 8.6, 5.6,
       [('fountain', 2.8, 1.2), ('statue', 0.9, 1.4), ('statue', 6.7, 1.4), ('lamp', 0.2, 4.5), ('lamp', 7.4, 4.5), ('bench', 1.2, 4.2), ('bench', 6.4, 4.2), ('bed1', 0.4, 0.4), ('bed2', 6.2, 0.4)],
       [('paved', 0, 0, 8.6, 5.6)]),
-    P('restaurant', 'Restaurant', 'Nhà hàng', '/ˈrestrɒnt/', (460, 115), 4.4, 4.4, [('restaurant', 0.2, 0.2)]),
-    P('bakery', 'Bakery', 'Tiệm bánh nhà Lan', '/ˈbeɪkəri/', (250, 55), 3.4, 3.4, [('bakery', 0.2, 0.2)]),
+    P('restaurant', 'Restaurant', 'Nhà hàng', '/ˈrestrɒnt/', (20.938078, 106.33556), 4.4, 4.4, [('restaurant', 0.2, 0.2)]),
+    P('bakery', 'Bakery', 'Tiệm bánh nhà Lan', '/ˈbeɪkəri/', (20.937976, 106.333462), 3.4, 3.4, [('bakery', 0.2, 0.2)]),
     P('bank', 'Bank', 'Ngân hàng', '/bæŋk/', 'Agribank', 4.4, 4.4, [('bank', 0.2, 0.2)]),
     P('post', 'Post office', 'Bưu điện', '/ˈpəʊst ɒfɪs/', 'Bưu điện tỉnh Hải Dương', 4.4, 3.4, [('post', 0.2, 0.2)]),
     P('market', 'Market', 'Chợ', '/ˈmɑːkɪt/', 'Chợ Phú Yên', 8.6, 8.6,
       [('marketgate', 2.8, 7.4)] + [('stall%d' % n, dx, dy) for dx, dy, n in [(0.5, 4.6, 1), (3.3, 4.6, 2), (6.1, 4.6, 3), (0.5, 1.6, 2), (3.3, 1.6, 3), (6.1, 1.6, 1)]],
       [('paved', 0, 0, 8.6, 8.6)]),
     P('lakepark', 'Park', 'Công viên bờ hồ', '/pɑːk/', 'Công viên Bạch Đằng', 3.0, 3.0, [('gazebo', 0.5, 0.5)]),
-    P('cinema', 'Cinema', 'Rạp chiếu phim', '/ˈsɪnəmə/', (100, 400), 5.4, 4.4, [('cinema', 0.2, 0.2)]),
-    P('police', 'Police station', 'Công an', '/pəˈliːs ˈsteɪʃn/', (565, 235), 4.4, 4.4, [('police', 0.2, 0.2)]),
+    P('cinema', 'Cinema', 'Rạp chiếu phim', '/ˈsɪnəmə/', (20.941322, 106.332803), 5.4, 4.4, [('cinema', 0.2, 0.2)]),
+    P('police', 'Police station', 'Công an', '/pəˈliːs ˈsteɪʃn/', (20.938922, 106.336803), 4.4, 4.4, [('police', 0.2, 0.2)]),
     P('culture', 'Culture house', 'Nhà văn hoá', '/ˈkʌltʃə haʊs/', 'Trung tâm Văn hóa Xứ Đông', 4.4, 4.4, [('culture', 0.2, 0.2)]),
-    P('hospital', 'Hospital', 'Bệnh viện', '/ˈhɒspɪtl/', (-440, 190), 5.4, 4.4, [('hospital', 0.2, 0.2)]),
-    P('mall', 'Shopping mall', 'Trung tâm thương mại', '/ˈʃɒpɪŋ mɔːl/', (-500, -50), 8.0, 7.6,
+    P('hospital', 'Hospital', 'Bệnh viện', '/ˈhɒspɪtl/', (20.94057, 106.327288), 5.4, 4.4, [('hospital', 0.2, 0.2)]),
+    P('mall', 'Shopping mall', 'Trung tâm thương mại', '/ˈʃɒpɪŋ mɔːl/', (20.938577, 106.326206), 8.0, 7.6,
       [('mall', 0.5, 2.4)], [('tarmac', 0.2, 0.2, 7.6, 2.4)]),
     P('stadium', 'Stadium', 'Sân vận động', '/ˈsteɪdiəm/', 'Sân vận động Thành phố Hải Dương', 8.4, 8.4, [('stadium', 0.2, 0.2)]),
     P('temple', 'Pagoda', 'Chùa', '/pəˈɡəʊdə/', 'Chùa Đông Thuần', 6.4, 6.4, [('temple', 0.2, 0.2)]),
@@ -198,10 +226,12 @@ def picture(path, grid, lines, water, parks, rail, items=(), places=()):
 
 def main():
     download()
+    if '--download' in sys.argv:
+        return
     nodes, ways = load()
     pos = {k: to_game(v[0], v[1]) for k, v in nodes.items()}
-    town = box(-OVER, -OVER, W + OVER, H + OVER)
-    inner = box(0, 0, W, H)
+    town = REGION.buffer(OVER, join_style='mitre')
+    inner = REGION
 
     # streets: the ways that cars use; a node used by two streets is a crossing
     raw = []
@@ -303,7 +333,7 @@ def main():
             return None
         g = Polygon(p)
         g = g if g.is_valid else g.buffer(0)
-        return g.intersection(box(-OVER - 6, -OVER - 6, W + OVER + 6, H + OVER + 6))
+        return g.intersection(REGION.buffer(OVER + 6, join_style='mitre'))
 
     water, parks, rail = [], [], []
     for wid, (nd, t) in ways.items():
@@ -325,24 +355,29 @@ def main():
     wet = unary_union([g for _, _, g in water]) if water else Polygon()
 
     # what cannot be built on
-    roads = unary_union([l.buffer(EDGE[k] + 0.3, cap_style='flat') for k in lines for l in lines[k]] +
-                        [l.buffer(EDGE[k] + 0.3) for k in lines for l in lines[k]])
+    # (the free-ground grid looks at the middle of every half square, so the margin is a little more than that)
+    roads = unary_union([l.buffer(EDGE[k] + 0.65, cap_style='flat') for k in lines for l in lines[k]] +
+                        [l.buffer(EDGE[k] + 0.65) for k in lines for l in lines[k]])
     blocked = unary_union([roads, wet.buffer(0.3), unary_union([r.buffer(0.7) for r in rail]) if rail else Polygon(),
-                           box(-30, -30, W + 30, H + 30).difference(inner.buffer(-0.3))])
+                           box(-30, -30, W + 30, H + 30).difference(inner.buffer(-0.3, join_style='mitre'))])
     grid = Grid(blocked)
     train = unary_union(rail)
     centre = unary_union([l for k in lines for l in lines[k]])
 
     # where the real places are
-    found = {}
+    found, core = {}, Point(to_game(*CORE))
+
+    def mark(name, g):
+        if name not in found or g.distance(core) < found[name].distance(core):
+            found[name] = g
     for wid, (nd, t) in ways.items():
         if t.get('name'):
             p = [pos[n] for n in nd if n in pos]
             if p:
-                found.setdefault(t['name'], Polygon(p).centroid if len(p) > 3 else Point(p[0]))
+                mark(t['name'], Polygon(p).centroid if len(p) > 3 else Point(p[0]))
     for nid, (la, lo, t) in nodes.items():
         if t.get('name'):
-            found.setdefault(t['name'], Point(pos[nid]))
+            mark(t['name'], Point(pos[nid]))
 
     items, grounds, places, paths = [], [], {}, []
 
@@ -365,8 +400,8 @@ def main():
     doors = []
     for pl in sorted(PLACES, key=lambda q: -q['gw'] * q['gd']):    # the big lots first
         near = pl['near']
-        if isinstance(near, tuple):
-            ax, ay = (near[0] - E0) / SQ, (N1 - near[1]) / SQ
+        if isinstance(near, tuple):                         # a point of the real map: latitude, longitude
+            ax, ay = to_game(*near)
         else:
             g = found.get(near)
             if g is None:
@@ -433,42 +468,45 @@ def main():
         flip = kind in PLAIN and (random.random() < 0.85 if beside else random.random() < 0.2 and not facing)
         return kind, flip
 
-    # houses: every free 3x3 lot, the ones nearest a street first, so that they stand in rows along
-    # the streets; further from the streets fewer of them (gardens, trees)
+    # houses: rows of 3x3 lots along both sides of every street, facing it; along the small alleys fewer
+    # of them (gardens, trees). Walked along the streets, so a big city stays quick to build.
     nets = {k: unary_union(lines[k]) for k in lines if lines[k]}
-    xs, ys = np.meshgrid(np.arange(0.5, W - 3.5, 0.5), np.arange(0.5, H - 3.5, 0.5))
-    xs, ys = xs.ravel(), ys.ravel()
-    boxes = shapely.box(xs, ys, xs + 3, ys + 3)
-    near = {k: shapely.distance(boxes, nets[k]) - EDGE[k] for k in nets}
-    gap = np.min(np.stack(list(near.values())), axis=0)
-    if parks:                                               # the parks stay green
-        gap[shapely.intersects(boxes, unary_union([g for _, g in parks]))] = 99
-    which = np.array(list(near))[np.argmin(np.stack(list(near.values())), axis=0)]
-    order = np.argsort(gap + np.random.default_rng(3).random(gap.size) * 0.3)
-    for i in order:
-        g, k = gap[i], which[i]
-        if g > 9 or (g > 1.2 and random.random() < min(0.9, 0.25 + g * 0.1)):
-            continue
-        x, y = float(xs[i]), float(ys[i])
-        if not grid.free(x, y, 3, 3):
-            continue
-        c = Point(x + 1.5, y + 1.5)
-        s_ = shapely.ops.nearest_points(nets[k], c)[0]
-        nx, ny = c.x - s_.x, c.y - s_.y
-        n = math.hypot(nx, ny) or 1
-        nx, ny = nx / n, ny / n
-        kind, flip = pick(k if g < 1.2 else 'lane', ny < -0.45 and g < 1.2, nx < -0.55)
-        a = ART[kind]
-        if a['w'] != 3 or a['d'] != 3:
-            continue
-        put(kind, x, y, flip)
-        grid.take(x, y, 3, 3, pad=0.15)
+    park_area = unary_union([g for _, g in parks]) if parks else Polygon()
+    fill = {'big': 0.95, 'mid': 0.85, 'lane': 0.5}
+    for k in ('big', 'mid', 'lane'):
+        for line in lines[k]:
+            t = 1.6
+            while t < line.length - 1.6:
+                p, q = line.interpolate(t - 0.3), line.interpolate(t + 0.3)
+                ux, uy = (q.x - p.x) / 0.6, (q.y - p.y) / 0.6
+                c = line.interpolate(t)
+                for side in (1, -1):
+                    if random.random() > fill[k]:
+                        continue
+                    nx, ny = -uy * side, ux * side
+                    base = EDGE[k] + 0.7 + 1.5 * (abs(nx) + abs(ny))       # the lot just clears the pavement
+                    rows = 2 if k != 'lane' and random.random() < 0.6 else 1  # on the real streets often a second row behind
+                    for row in range(rows):
+                        for extra in (0, 0.5, 1.0):
+                            off = base + extra + row * 3.4
+                            x, y = snap(c.x + nx * off - 1.5), snap(c.y + ny * off - 1.5)
+                            if grid.free(x, y, 3, 3) and not park_area.intersects(box(x, y, x + 3, y + 3)):
+                                break
+                        else:
+                            break
+                        kind, flip = pick(k if row == 0 else 'lane', row == 0 and ny < -0.45, nx < -0.55)
+                        a_ = ART[kind]
+                        if a_['w'] != 3 or a_['d'] != 3:
+                            kind, flip = random.choice(HOUSES), False
+                        put(kind, x, y, flip)
+                        grid.take(x, y, 3, 3, pad=0.15)
+                t += 3.45 / max(abs(ux), abs(uy), 0.5)             # square lots along a slanting street stand further apart
 
     # lamps along the big streets, trees along the pavements, in the parks and on free ground
     small = []
 
     def plant(x, y, k):
-        if grid.free(x - 0.5, y - 0.5, 1, 1):
+        if grid.free(x - 0.5, y - 0.5, 1, 1) and inner.contains(Point(x, y)):
             small.append({'k': k, 'x': round(x - 0.5, 2), 'y': round(y - 0.5, 2), 'w': 1, 'd': 1})
             grid.take(x - 0.5, y - 0.5, 1, 1, pad=0.12)
             return True
@@ -480,29 +518,32 @@ def main():
             p, q = line.interpolate(t), line.interpolate(t + 0.2)
             ux, uy = (q.x - p.x) / 0.2, (q.y - p.y) / 0.2
             for side in (1, -1):
-                plant(p.x - uy * side * (EDGE['big'] + 0.55), p.y + ux * side * (EDGE['big'] + 0.55), 'lamp' if int(t) % 6 == 1 else 'tree1')
-            t += 2.6
+                plant(p.x - uy * side * (EDGE['big'] + 0.55), p.y + ux * side * (EDGE['big'] + 0.55), 'lamp' if int(t) % 12 < 5 else 'tree1')
+            t += 5.2
     kinds = ['tree1', 'tree2', 'tree3', 'tree1', 'tree2', 'blossom', 'tree3', 'bush']
     for name, g in parks:
         minx, miny, maxx, maxy = g.bounds
-        for _ in range(int(g.area * 0.6)):
+        for _ in range(int(g.area * 0.35)):
             x, y = random.uniform(minx, maxx), random.uniform(miny, maxy)
             if g.contains(Point(x, y)):
                 plant(x, y, random.choice(kinds[:6] + ['blossom', 'blossom']))
-    for _ in range(int(W * H * 0.3)):
-        x, y = random.uniform(0.6, W - 0.6), random.uniform(0.6, H - 0.6)
+    # free ground near the streets gets a tree here and there (far from any street it stays open field)
+    minx, miny, maxx, maxy = inner.bounds
+    for _ in range(int(inner.area * 0.008)):
+        x, y = random.uniform(minx, maxx), random.uniform(miny, maxy)
         plant(x, y, random.choice(kinds))
     items.extend(small)
 
-    # outside the town: forest, cut by the streets that run on into it
+    # round the city: a band of trees and fields, cut by the streets that run on into it
     outside = []
     out_roads = unary_union([l.buffer(EDGE[k] + 0.9) for k in lines for l in lines[k]] + [r.buffer(1.2) for r in rail] + [wet.buffer(0.4)])
-    for x in np.arange(-11, W + 11, 1.9):
-        for y in np.arange(-11, H + 11, 1.9):
-            px, py = x + random.random() * 1.2, y + random.random() * 1.2
-            if -0.8 < px < W + 0.8 and -0.8 < py < H + 0.8:
-                continue
-            if out_roads.contains(Point(px, py)):
+    band = REGION.buffer(12, join_style='mitre').difference(REGION.buffer(0.8, join_style='mitre'))
+    bx0, by0, bx1, by1 = band.bounds
+    for x in np.arange(bx0, bx1, 2.2):
+        for y in np.arange(by0, by1, 2.2):
+            px, py = x + random.random() * 1.4, y + random.random() * 1.4
+            pt = Point(px, py)
+            if not band.contains(pt) or out_roads.contains(pt):
                 continue
             u = random.random()
             outside.append({'k': 'pine' if u < 0.4 else 'tree3' if u < 0.65 else 'tree1' if u < 0.82 else 'tree2' if u < 0.96 else 'blossom',
@@ -519,6 +560,7 @@ def main():
         picture(PICTURE, grid, lines, water, parks, rail, items, places.values())
     data = {
         'source': '© OpenStreetMap contributors (ODbL)', 'sq': SQ, 'turn': TURN, 'W': W, 'H': H,
+        'region': [[round(a, 2), round(b, 2)] for a, b in list(REGION.exterior.coords)[:-1]],
         'road': ROAD, 'edge': EDGE, 'nodes': points, 'streets': streets,
         'water': [{'n': n, 'k': k, 'p': r} for n, k, g in water for r in rings(g)],
         'parks': [{'n': n, 'p': r} for n, g in parks for r in rings(g)],
@@ -526,7 +568,7 @@ def main():
         'places': places, 'items': items, 'grounds': grounds, 'paths': paths, 'outside': outside,
     }
     with open(OUT, 'w', encoding='utf-8') as fh:
-        fh.write('// Made by tools/ban-do.py from the map of central Hai Duong. Map data © OpenStreetMap contributors (ODbL).\n')
+        fh.write('// Made by tools/ban-do.py from the map of the city of Hai Duong. Map data © OpenStreetMap contributors (ODbL).\n')
         fh.write('// Squares of the game; x runs down-right on the screen, y down-left. Do not edit by hand: run the tool again.\n')
         fh.write('var TT = globalThis.TT = globalThis.TT || {};\nTT.cityMap = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('town %dx%d squares, %d streets, %d crossings, %d water, %d parks, %d places, %d pictures (%d trees), %d outside, %.0f KB'

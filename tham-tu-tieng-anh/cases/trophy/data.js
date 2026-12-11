@@ -13,7 +13,7 @@ TT.cases = TT.cases || {};
     blurb: 'Chiếc cúp vàng của trường biến mất ngay trước Ngày hội thể thao. Ai đã lấy nó?',
     start: { room: 'class6a', x: 6.5, y: 3.5 },
     culprit: 'nam',
-    names: ['Mai', 'Long', 'Hoa', 'Minh', 'Phong', 'Lan', 'Nam', 'Sao', 'Anh', 'Mr', 'Ms', 'VND'],
+    names: ['Mai', 'Long', 'Hoa', 'Minh', 'Phong', 'Lan', 'Nam', 'Xu', 'Dong', 'Anh', 'Mr', 'Ms', 'VND'],
     ranks: [
       { min: 0, title: 'Thám tử tập sự' },
       { min: 400, title: 'Thám tử' },
@@ -181,9 +181,9 @@ TT.cases = TT.cases || {};
       vi: ['MÁY ẢNH LỚP 6A', 'Tuần này ai đã mượn máy ảnh?', 'Thứ Hai, 9:00 sáng — Mai Anh', 'Thứ Tư, 3:00 chiều — Minh', 'Thứ Năm, 4:40 chiều — Nam', 'Ảnh chụp hôm nay trong máy:', '4:42 chiều — cổng trường', '4:44 chiều — chiếc cúp trong tủ', '4:47 chiều — chiếc cúp trên bàn'],
     },
     receipt: {
-      title: 'SAO MAI CANTEEN', kind: 'receipt',
+      title: 'XU DONG CANTEEN', kind: 'receipt',
       lines: ['Thursday — 4:55 p.m.', '1 milk tea ........ 15,000 VND', 'Name: Lan', 'Thank you!'],
-      vi: ['CĂNG TIN SAO MAI', 'Thứ Năm — 4:55 chiều', '1 trà sữa ........ 15.000 đồng', 'Tên: Lan', 'Cảm ơn!'],
+      vi: ['CĂNG TIN XỨ ĐÔNG', 'Thứ Năm — 4:55 chiều', '1 trà sữa ........ 15.000 đồng', 'Tên: Lan', 'Cảm ơn!'],
     },
   };
 

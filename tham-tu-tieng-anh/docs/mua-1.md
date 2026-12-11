@@ -21,7 +21,7 @@ Kết mùa: ông Quách không hề muốn ai bị thương (Khang tự ý làm 
 |---|---|---|---|
 | **Hạc giấy** (tuyến chính) | Vụ 2: con hạc đầu tiên trên bậu cửa sổ | Mỗi vụ thêm một chữ; nghi phạm "người gấp hạc" đổi dần: Tuấn → chị Thu Hà → Nam → Vy | Vụ 8: Vy nhận là mình |
 | **Lan và tiệm bánh** | Vụ 1 (thêm cảnh cuối): Lan mời thám tử về tiệm bánh trên phố Bạch Đằng | Vụ 2 có thư hỏi mua nhà; Vụ 6 cả nhà định bán vì vắng khách | Tiệm bánh được giữ lại |
-| **Phong — đối thủ thành bạn** | Vụ 2: Phong đoán sai thủ phạm, cười thám tử | Vụ 3 bắt buộc làm chung; Vụ 5 Phong tìm ra một manh mối quan trọng | Vụ 7: lập "Đội thám tử Sao Mai" |
+| **Phong — đối thủ thành bạn** | Vụ 2: Phong đoán sai thủ phạm, cười thám tử | Vụ 3 bắt buộc làm chung; Vụ 5 Phong tìm ra một manh mối quan trọng | Vụ 7: lập "Đội thám tử Xứ Đông" |
 | **Bác Long — quá khứ bí mật** | Vụ 4: bác nhận ra cách mở khoá của kẻ gian | Vụ 5: người bảo vệ bị thương là bạn cũ của bác, bác kể mình từng là công an | Vụ 8: bác giúp thám tử trình bằng chứng |
 | **Chị Thu Hà — phóng viên** | Vụ 2: viết bài đầu tiên cho *Báo Phố Bạch Đằng* | Chị biết nhiều quá nên bị nghi là người gấp hạc | Vụ 8: chị đăng bài nói sự thật |
 | **Công ty Quách Phát và Khang** | Vụ 4: Khang đánh rơi danh thiếp | Vụ 6 có người khai ra "anh Khang"; Vụ 7 Khang bị bắt nhưng không nói ai thuê | Vụ 8: lộ ra toàn bộ kế hoạch |
@@ -73,14 +73,14 @@ Chỉ thêm cảnh cuối: cô Mai lập **Câu lạc bộ Thám tử**; Lan m�
 - **Chuyện:** trước buổi chiếu bộ phim tài liệu về phố cổ Hải Dương, anh kỹ thuật viên **Quân** bị điện giật khi sửa máy chiếu, ngất, bỏng nhẹ tay. Dây điện bị bóc vỏ cố ý: bộ phim nói xấu kế hoạch xây trung tâm thương mại.
 - **Mẹo:** chứng cứ ngoại phạm bằng TV. Khang nói tối đó ở nhà xem trực tiếp trận bóng, kể rõ ai ghi bàn. Nhưng tối đó trận bóng bị hoãn vì mưa, đài phát chương trình khác: lời khai là bịa.
 - **Con phải làm:** đọc lịch phát sóng, đặt câu hỏi *What / When / Who…*, nối ý bằng *and / but / so / because*.
-- **Tuyến truyện:** Khang bị bắt nhưng không chịu nói ai thuê. Con hạc cuối **"BACH DANG STREET"**: ghép đủ câu. Thám tử và Phong lập **Đội thám tử Sao Mai**.
+- **Tuyến truyện:** Khang bị bắt nhưng không chịu nói ai thuê. Con hạc cuối **"BACH DANG STREET"**: ghép đủ câu. Thám tử và Phong lập **Đội thám tử Xứ Đông**.
 - **Luyện:** chương trình TV, câu hỏi Wh-, *and / but / so / because*.
 
 ### Vụ 8 — Phiên họp ở Uỷ ban (vụ lớn, cuối mùa) · Ôn Unit 1–7 · Uỷ ban nhân dân, phố Bạch Đằng, trung tâm thương mại
 - **Chuyện:** Uỷ ban họp bàn việc cho xây trung tâm thương mại trên phố Bạch Đằng. Thám tử có một buổi chiều để chứng minh các vụ 4, 6, 7 có chung người đứng sau, và tìm ra người gấp hạc.
 - **Con phải làm:** dùng **Bảng điều tra** ở nhà, nối manh mối của các vụ trước (danh thiếp, lời khai của Lực, lịch phát sóng…). Loại dần bốn người bị nghi là người gấp hạc (Tuấn, chị Thu Hà, Nam, Vy) bằng chứng cứ: nét chữ, loại giấy, ai ở đâu lúc con hạc xuất hiện.
 - **Kết:** Vy nhận là mình gấp hạc. Ông Quách xin lỗi, bỏ kế hoạch, giúp sửa các cửa hàng cũ. Bà nội Lan mở lại tiệm bánh, mời cả phố ăn bánh.
-- **Gợi mở mùa 2:** một lá thư từ thành phố nước ngoài mời Đội thám tử Sao Mai đi thi rô-bốt (mùa 2 theo Unit 8–12: thể thao, thành phố thế giới, nhà tương lai, môi trường, rô-bốt). Nam, cậu bạn mê rô-bốt, sẽ là nhân vật chính.
+- **Gợi mở mùa 2:** một lá thư từ thành phố nước ngoài mời Đội thám tử Xứ Đông đi thi rô-bốt (mùa 2 theo Unit 8–12: thể thao, thành phố thế giới, nhà tương lai, môi trường, rô-bốt). Nam, cậu bạn mê rô-bốt, sẽ là nhân vật chính.
 
 ### Vụ đặc biệt — Chiếc cúp biến mất (đã có) · Unit 8
 Giữ nguyên, chơi lúc nào cũng được sau Vụ 1. Chỉ thêm một chi tiết nhỏ: trong ảnh Nam chụp lúc 4:47 có bóng một bạn gái đang gấp hạc ở góc phòng. Chơi xong vụ cúp sẽ có thêm một manh mối cho Vụ 8.
