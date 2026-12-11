@@ -24,9 +24,9 @@ Chuyện đã xảy ra kể bằng lời dẫn tiếng Việt hoặc bằng hi�
 | focus | `Địa điểm trong phố · chỉ đường: go along, turn left/right, on your left/right, opposite, between, next to · so sánh hơn: quieter, bigger, older, more crowded than` |
 | blurb | `Trưa thứ Bảy ở nhà hàng Bếp nhà Tư. Bác đầu bếp ngã ở cầu thang kho tối om, cuốn sổ công thức gia truyền biến mất. Tai nạn, hay có người cố ý?` |
 | ranks | 0 `Thám tử tập sự` · 170 `Thám tử nhí` · 240 `Thám tử tài ba` · 290 `Thám tử lừng danh` (31 thử thách trong truyện + 3 câu hỏi nhanh của bài học = 34 → tối đa 340) |
-| names (tên riêng, không cần nghĩa) | `Tu, Bao, Oanh, Khang, Ba, Lien, Son, Vy, Lan, Phong, Long, Quach, Phat, Bach, Dang, Nguyen, Du, Tran, Hung, Dao, Mr, Mrs, OLD, SAVE, THE` |
+| names (tên riêng, không cần nghĩa) | `Tu, Hanh, Bao, Oanh, Khang, Ba, Lien, Son, Vy, Lan, Phong, Long, Quach, Phat, Bach, Dang, Nguyen, Du, Tran, Hung, Dao, Mr, Mrs, OLD, SAVE, THE` |
 
-Tên nhà hàng: **Tu’s Kitchen** (Bếp nhà Tư), một nhà hàng **60 năm tuổi** trên phố Bạch Đằng, ngay cạnh tiệm bánh nhà Lan. Món nổi tiếng: **bún cá** (tiếng Anh gọi chung là *noodle soup*).
+Tên nhà hàng: **Tu’s Kitchen** (Bếp nhà Tư), một nhà hàng **60 năm tuổi** ở góc phố Bạch Đằng và phố Trần Hưng Đạo, đi bộ từ tiệm bánh nhà Lan một lát là tới (không sát cạnh tiệm bánh: dãy nhà cũ của phố Bạch Đằng là nhà thám tử, tiệm bánh bà Hạnh, hiệu sách nhỏ của ông Thanh, quán trà cô Kim; xem bản đồ `rc_map`). Món nổi tiếng: **bún cá** (tiếng Anh gọi chung là *noodle soup*).
 
 Spec trong `tests/content.test.js` giữ nguyên: `recipe: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] }`.
 Vụ này có: 4 phòng · 2 chương · 3 nghi phạm · **8 manh mối** · **20 từ** · **3 bài học** · **31 thử thách** (+ 3 câu hỏi nhanh trong bài học = 34).
@@ -144,7 +144,7 @@ Bản đồ mạng hẻm: hẻm sau chạy từ cửa sau nhà hàng tới lưng
 
 ## 5. Mở đầu (`C.intro`)
 
-1. nar: `Trưa thứ Bảy. Như mọi tuần, Lan mang bánh mì tới nhà hàng Bếp nhà Tư trên phố Bạch Đằng, ngay cạnh tiệm bánh nhà Lan. Bạn và Phong đi cùng. Vừa bước vào, cả ba đã biết có chuyện.`
+1. nar: `Trưa thứ Bảy. Như mọi tuần, Lan mang bánh mì tới nhà hàng Bếp nhà Tư ở góc phố Bạch Đằng và phố Trần Hưng Đạo, đi bộ từ tiệm bánh nhà Lan chỉ một lát là tới. Bạn và Phong đi cùng. Vừa bước vào, cả ba đã biết có chuyện.`
 2. say lan: `This is Tu’s Kitchen. It is my favourite restaurant!` / `Đây là Bếp nhà Tư. Đây là nhà hàng tớ thích nhất!`
 3. vocab `restaurant`
 4. nar: `Bác Tư đứng tựa vào bàn, một chân bó bột trắng toát, cái mũ đầu bếp vẫn đội lệch trên đầu.`
@@ -283,16 +283,17 @@ idle: nar `Một người đàn ông mặc vest xám đang ăn trưa với Vy �
 2. say lan: `Look, it is a map of our neighbourhood. Here is Tu’s Kitchen, with the red star.` / `Nhìn này, bản đồ khu phố mình đấy. Đây là Bếp nhà Tư, chỗ có ngôi sao đỏ.`
 3. say lan: `There is a post office in Nguyen Du Street, and a café on the corner.` / `Bưu điện ở phố Nguyễn Du, còn quán cà phê thì ở góc phố.`
 4. vocab `post_office`, `cafe`
-5. `['lesson', 'places']`
-6. **ch `rc_q_map1`** (mcq, `art: 'rc_map'`, `words: ['opposite']`) — `Look at the map. Where is Lan’s bakery?`
-   - ✔ `It is next to Tu’s Kitchen.`
-   - ✘ `It is opposite Tu’s Kitchen.` — why: `Đối diện Bếp nhà Tư, bên kia phố Bạch Đằng, là quán bún của cô Oanh. Tiệm bánh nhà Lan nằm sát bên cạnh: next to.`
-   - ✘ `It is between the bank and the pharmacy.` — why: `Giữa ngân hàng và hiệu thuốc là cửa hàng hoa, ở bên kia phố Nguyễn Du. Tiệm bánh nằm ngay cạnh Bếp nhà Tư.`
-7. say phong: `I know this neighbourhood very well. I can read maps in the dark!` / `Khu này tớ thuộc như lòng bàn tay. Tớ đọc bản đồ trong bóng tối cũng được!`
+5. say lan: `And here is our bakery, Hanh’s Bakery. The small yellow house is your house, detective!` / `Còn đây là tiệm bánh nhà tớ, tiệm bánh bà Hạnh. Ngôi nhà nhỏ màu vàng là nhà cậu đấy, thám tử!`
+6. `['lesson', 'places']`
+7. **ch `rc_q_map1`** (mcq, `art: 'rc_map'`, `words: ['opposite', 'post_office', 'cafe']`) — `Look at the map. Where is Lan’s bakery?`
+   - ✔ `It is next to my house.`
+   - ✘ `It is next to Tu’s Kitchen.` — why: `Giữa tiệm bánh và Bếp nhà Tư còn có hiệu sách nhỏ của ông Thanh, quán trà cô Kim và cả phố Trần Hưng Đạo. Tiệm bánh nhà Lan nằm sát bên cạnh ngôi nhà nhỏ màu vàng, nhà của bạn: next to my house.`
+   - ✘ `It is opposite Tu’s Kitchen.` — why: `Đối diện Bếp nhà Tư, bên kia phố Bạch Đằng, là quán bún của cô Oanh. Tiệm bánh nhà Lan ở cùng phía phố, sát bên cạnh nhà bạn: next to my house.`
+8. say phong: `I know this neighbourhood very well. I can read maps in the dark!` / `Khu này tớ thuộc như lòng bàn tay. Tớ đọc bản đồ trong bóng tối cũng được!`
 
 **Beat `map_follow`** `when: ['ch>=2', 'clue:rc_note']` — xem mục Chương 2 (6.5).
 
-idle: nar `Tấm bản đồ khu phố vẽ tay: phố Bạch Đằng, phố Nguyễn Du, phố Trần Hưng Đạo và các cửa hàng. Bếp nhà Tư có ngôi sao đỏ.`
+idle: nar `Tấm bản đồ khu phố vẽ tay: phố Bạch Đằng, phố Nguyễn Du, phố Trần Hưng Đạo và các cửa hàng. Bếp nhà Tư ở góc phố Trần Hưng Đạo, có ngôi sao đỏ. Xa xa bên trái là dãy nhà cũ: nhà bạn, tiệm bánh bà Hạnh, hiệu sách ông Thanh và quán trà cô Kim.`
 
 ### 6.2 Nhà bếp
 
@@ -405,7 +406,7 @@ idle: nar `Tấm thảm nhỏ ở đầu cầu thang. Nó vốn phải nằm c�
 idle: nar `Hộp gỗ trống. Cuốn sổ đỏ không còn ở đây.`
 
 #### `rc_paper` và `rc_crane` — xem 6.5 (chỉ xuất hiện sau `bulb_fix`).
-idle `rc_paper`: nar `Chỗ mảnh giấy rơi, sát mép tấm thảm.` · idle `rc_crane`: nar `Bậc thứ ba của cầu thang. Con hạc giấy nằm ở đây.`
+idle `rc_paper`: nar `Chỗ mảnh giấy rơi, sát mép tấm thảm.` · idle `rc_crane`: nar `Bậc thứ ba của cầu thang. Có một con hạc giấy trắng nằm ở đây.`
 
 ### 6.4 Hẻm sau
 
@@ -460,7 +461,7 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
 7. say me: `And the paper is next to the rug. The person with this paper moves the rug, and the paper falls out of a pocket.` / `Mà tờ giấy lại nằm sát mép tấm thảm. Người mang tờ giấy này đã kéo tấm thảm, và tờ giấy rơi ra khỏi túi.`
 8. `['clue', 'rc_note']`
 
-#### `rc_crane` — Con hạc (prop `recipe_crane`, label `Con hạc giấy`, `when: ['beat:bulb_fix']`)
+#### `rc_crane` — Con hạc (prop `recipe_crane`, label `Con hạc giấy`, `when: ['beat:bulb_fix', '!clue:rc_crane']`)
 **Beat `crane_look`** `when: ['ch>=2']`
 1. nar: `Trên bậc thứ ba có một con hạc gấp bằng giấy trắng. Trên cánh có một chữ in hoa viết bằng mực xanh.`
 2. say me: `A paper crane! There is a word on it: OLD.` / `Một con hạc giấy! Trên đó có một chữ: OLD.`
@@ -489,7 +490,7 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
     - ✘ `the café` — why: `Quán cà phê là một trong hai chỗ ở hai bên. Nơi cần tìm nằm GIỮA bưu điện và quán cà phê.`
 11. **ch `rc_w_dir`** (write, `words: ['turn_left']`) — vi: `Chép lại một dòng của mật mã bằng tiếng Anh: “Rẽ trái vào phố Nguyễn Du.”` — model `Turn left into Nguyen Du Street.` — accepted: `['Turn left {into|onto|on|in|to|at} Nguyen Du{| Street| St}.', '{|Then }turn left {into|onto} Nguyen Du{| Street}.']`
 12. say me: `It is the bookshop. “Go behind it. Look in the green box. 2 pm.”` / `Là hiệu sách. “Đi ra phía sau. Tìm trong cái thùng xanh. 2 giờ chiều.”`
-13. say lan: `It is almost two o’clock! But wait, I know this neighbourhood. Our back lane goes from the kitchen door to the back of the bookshop.` / `Gần hai giờ rồi! Nhưng khoan, tớ thuộc khu này. Con hẻm sau đi thẳng từ cửa bếp tới phía sau hiệu sách.`
+13. say lan: `It is almost two o’clock! But wait, I know this neighbourhood. The back lane goes from the kitchen door to the back of the bookshop.` / `Gần hai giờ rồi! Nhưng khoan, tớ thuộc khu này. Con hẻm sau đi thẳng từ cửa bếp tới phía sau hiệu sách.`
 14. **ch `rc_q_shorter`** (mcq, `art: 'rc_map'`, `words: ['bookshop']`) — `Nhìn bản đồ. Đường nào ngắn hơn để tới phía sau hiệu sách?`
     - ✔ `The way along the back lane is shorter.`
     - ✘ `The way along Bach Dang Street and Nguyen Du Street is shorter.` — why: `Đi theo hai con phố là phải vòng qua góc phố. Con hẻm sau đi thẳng từ cửa sau nhà hàng tới sau hiệu sách: ngắn hơn.`
@@ -581,14 +582,14 @@ Tranh manh mối (viewBox 160 × 120, như `cases/bracelet/art.js`), tên trong 
 - `rc_book`: thùng nhựa xanh lá mở nắp, mấy lá rau héo, cuốn sổ bìa đỏ sờn góc nằm giữa.
 - `rc_card`: tấm danh thiếp trắng, nét gọn: dòng 1 `QUACH PHAT COMPANY` (đậm, có biểu tượng toà nhà cao nhỏ), dòng 2 `Khang`, dòng 3 `Assistant`. Có thể thêm một dấu giày bẩn ở mép thiếp.
 - **`rc_map`** (bản đồ dùng trong `rc_q_map1`, `rc_q_door`, `rc_q_place`, `rc_q_shorter`; không phải manh mối, chỉ là tranh). Nên dùng viewBox lớn hơn (ví dụ 320 × 240) cho chữ đọc được. Hướng Bắc ở trên, có mũi tên “N”. Bố cục:
-  - Đường màu xám có vạch trắng đứt: **BACH DANG STREET** nằm ngang, y 150–176, chạy hết chiều ngang. **TRAN HUNG DAO ST.** dọc, x 40–64, từ trên xuống dưới (cắt ngang Bạch Đằng). **NGUYEN DU ST.** dọc, x 220–244, từ trên xuống, gặp Bạch Đằng (ngã ba).
-  - Khối nhà giữa (x 64–220, y 0–150), dọc phía bắc phố Bạch Đằng, từ trái sang: **LAN’S BAKERY** (x 70–120), **TU’S KITCHEN** (x 124–184, ngôi sao đỏ ★, cửa ở cạnh dưới, x≈154), **CAFÉ** ở góc (x 188–220, y 104–150).
-  - Dọc phía tây phố Nguyễn Du (x 176–220), từ dưới lên: **CAFÉ** (y 104–150, chính là cái ở góc), **BOOKSHOP** (y 56–100), **POST OFFICE** (y 8–52). → hiệu sách nằm **giữa** bưu điện và quán cà phê, **bên tay trái** người đi lên phía bắc.
-  - Hẻm sau: đường chấm màu be từ lưng Tu’s Kitchen (x 154, y 104) đi lên y 80 rồi sang phải tới lưng hiệu sách (x 176, y 78), chữ nhỏ “back lane”. Phần còn lại của khối: cây xanh, mái nhà.
-  - Phía đông phố Nguyễn Du (x 244–320), từ trên xuống: **BANK** (y 8–52), **FLOWER SHOP** (y 56–100, đối diện hiệu sách), **PHARMACY** (y 104–150).
-  - Phía nam phố Bạch Đằng: **OANH’S NOODLES** (x 124–184, y 178–230, ngay đối diện Tu’s Kitchen), **CLINIC** (x 190–244).
-  - Phía đông phố Trần Hưng Đạo, đoạn phía nam Bạch Đằng: **SUPERMARKET** (x 66–120, y 178–204), **TOY SHOP** (x 66–120, y 208–236).
-  - Kiểm tra lời giải: từ cửa Tu’s Kitchen quay mặt xuống phố → rẽ trái = sang đông → dọc Bạch Đằng → rẽ trái vào Nguyễn Du = lên bắc → bên trái, giữa POST OFFICE và CAFÉ = **BOOKSHOP**. Rẽ nhầm sang phải ở cửa → sang tây → rẽ trái vào Trần Hưng Đạo (xuống nam) → bên trái là SUPERMARKET rồi **TOY SHOP**. Nhầm “on your right” → **FLOWER SHOP** (giữa BANK và PHARMACY).
+  - Đường màu xám có vạch trắng đứt: **BACH DANG STREET** nằm ngang, y 150–176, chạy hết chiều ngang. **TRAN HUNG DAO ST.** dọc, x 150–172, từ trên xuống dưới (cắt ngang Bạch Đằng). **NGUYEN DU ST.** dọc, x 256–278, từ trên xuống, gặp Bạch Đằng (ngã ba).
+  - Dãy nhà cũ phía bắc phố Bạch Đằng, bên trái phố Trần Hưng Đạo (khớp với `00-chung.md`, vụ `pencil`, `headline`, `meeting`), từ trái sang: **ngôi nhà nhỏ màu vàng** của thám tử (mái đỏ, cửa xanh, không ghi chữ, x 6–34), **HANH’S BAKERY** (tiệm bánh nhà Lan, x 36–82, sát cạnh nhà thám tử), **THANH’S BOOKS** (hiệu sách nhỏ của ông Thanh, x 84–118), **KIM’S TEA** (x 120–148). Phía trên: cây xanh, la bàn “N”.
+  - Khối nhà giữa (x 172–256), dọc phía bắc phố Bạch Đằng: **TU’S KITCHEN** ở góc phố Trần Hưng Đạo (x 176–226, ngôi sao đỏ ★, cửa ở cạnh dưới, x≈201), **CAFÉ** ở góc phố Nguyễn Du (x 228–256, y 104–150). Bếp nhà Tư **không** sát cạnh tiệm bánh: giữa hai nơi có hiệu sách ông Thanh, quán trà cô Kim và phố Trần Hưng Đạo.
+  - Dọc phía tây phố Nguyễn Du (x 212–256), từ dưới lên: **CAFÉ** (y 104–150, chính là cái ở góc), **BOOKSHOP** (y 56–100), **POST OFFICE** (y 8–52). → hiệu sách nằm **giữa** bưu điện và quán cà phê, **bên tay trái** người đi lên phía bắc.
+  - Hẻm sau: đường chấm màu be từ lưng Tu’s Kitchen (x 196, y 100) đi lên y 80 rồi sang phải tới lưng hiệu sách (x 212, y 80), chữ nhỏ “back lane”, cùng một khối nhà.
+  - Phía đông phố Nguyễn Du (x 278–318), từ trên xuống: **BANK** (y 8–52, đối diện bưu điện), **FLOWER SHOP** (y 56–100, đối diện hiệu sách), **PHARMACY** (y 104–150).
+  - Phía nam phố Bạch Đằng: **SUPERMARKET** (x 70–146, bên trái phố Trần Hưng Đạo); bên phải phố Trần Hưng Đạo: **OANH’S NOODLES** (x 176–226, y 178–212, ngay đối diện Tu’s Kitchen), ngay dưới nó **TOY SHOP** (x 176–226, y 215–238, nhìn ra phố Trần Hưng Đạo), **CLINIC** (x 230–290).
+  - Kiểm tra lời giải: từ cửa Tu’s Kitchen quay mặt xuống phố → rẽ trái = sang đông → dọc Bạch Đằng → rẽ trái vào Nguyễn Du = lên bắc → bên trái, giữa POST OFFICE và CAFÉ = **BOOKSHOP** (chỉ một chỗ đúng). Rẽ nhầm sang phải ở cửa → sang tây, gặp ngay phố Trần Hưng Đạo → rẽ trái (xuống nam) → bên trái là OANH’S NOODLES rồi **TOY SHOP**. Nhầm “on your right” → **FLOWER SHOP** (giữa BANK và PHARMACY). `rc_q_door`: rẽ trái theo bên trái tấm bản đồ (sai) là sang tây, về phía phố Trần Hưng Đạo và xa hơn là tiệm bánh. `rc_q_map1`: tiệm bánh ở **sát cạnh nhà thám tử** (next to my house).
 
 Đồ đạc mới (`TT.art.addProps`, tên `recipe_…`): `recipe_stairs` (flat), `recipe_bulb` (flat, trên tường), `recipe_steprug` (flat), `recipe_padlock` (flat), `recipe_stove`, `recipe_crate`, `recipe_greenbox`, `recipe_bin`, `recipe_backdoor` (flat, biển BOOKSHOP), `recipe_streetsign`, `recipe_wallmap` (flat, khung gỗ có bản đồ thu nhỏ và ngôi sao đỏ), `recipe_sacks`, `recipe_bookbox`, `recipe_crane` (flat, nhỏ), `recipe_redbook` (đồ vật cho phim).
 Kiểu mới (`TT.art.addStyles`): sàn `recipe_redtile`, `recipe_steel`, `recipe_cellar`, `recipe_cobble`; tường `recipe_wood`, `recipe_brick`.
@@ -631,7 +632,7 @@ Mỗi từ có bước `vocab` (xem các beat) và được luyện trong ít nh
   - `next to = sát bên cạnh · opposite = đối diện, ở bên kia đường · between A and B = ở giữa A và B · behind = phía sau · on the corner = ở góc phố`
   - `Tên phố đi với “in”: in Bach Dang Street = ở phố Bạch Đằng.`
   - `Hỏi: Where is the post office? — It’s in Nguyen Du Street, next to the bookshop.`
-- examples: `['Lan’s bakery is next to Tu’s Kitchen.', 'Tiệm bánh nhà Lan ở cạnh Bếp nhà Tư.']`, `['Mrs. Oanh’s shop is opposite Tu’s Kitchen.', 'Quán cô Oanh ở đối diện Bếp nhà Tư.']`, `['The bank is opposite the post office.', 'Ngân hàng ở đối diện bưu điện.']`, `['The café is on the corner.', 'Quán cà phê ở góc phố.']`
+- examples: `['Lan’s bakery is next to my house.', 'Tiệm bánh nhà Lan ở ngay cạnh nhà tớ.']`, `['Mrs. Oanh’s shop is opposite Tu’s Kitchen.', 'Quán cô Oanh ở đối diện Bếp nhà Tư.']`, `['The bank is opposite the post office.', 'Ngân hàng ở đối diện bưu điện.']`, `['The café is on the corner.', 'Quán cà phê ở góc phố.']`
 - quick `rc_lq_places`: `Quán cô Oanh ở bên kia đường, ngay trước mặt nhà hàng. Chọn câu đúng.` — ✔ `Mrs. Oanh’s shop is opposite the restaurant.` · ✘ `Mrs. Oanh’s shop is next to the restaurant.` (why: `next to là sát bên cạnh, cùng một phía đường. Bên kia đường, ngay trước mặt, là opposite.`) · ✘ `Mrs. Oanh’s shop is between the restaurant.` (why: `between cần hai chỗ: between A and B. Ở đây chỉ có một nhà hàng, và quán ở bên kia đường: opposite.`)
 
 **`directions` — Chỉ đường** (hiện ở `map_follow`)
@@ -847,7 +848,7 @@ Danh sách tham khảo (bài kiểm tra “every English word … has a meaning�
 - Câu của bác Long trong đề bài là “I see it before, in my old job.” Câu này sai ngữ pháp và lẽ ra phải dùng thì quá khứ, nên đổi thành **“I know this trick. I know it from my old job.”** (tiếng Việt: “Bác từng thấy nó hồi còn làm việc cũ”). Không nói bác từng là công an.
 - Phong có hai thing (`rc_phong` ở phòng ăn với `!flag:khang_ran`, `rc_phong2` ở hẻm với `flag:khang_ran`).
 - `rc_khang` chỉ có ở chương 1 (`when: ['ch=1']`). Ở chương 2 Khang chỉ xuất hiện qua lời dẫn trong `greenbox_look`.
-- `rc_paper` và `rc_crane` có `when: ['beat:bulb_fix']`.
+- `rc_paper` và `rc_crane` có `when: ['beat:bulb_fix']`; `rc_crane` có thêm `'!clue:rc_crane'`: bạn cất con hạc vào sổ tay thì nó biến khỏi bậc cầu thang.
 - Nếu engine không cho đặt `idle` theo chương thì dùng câu idle chung, như đã ghi ở trên.
 - Không cần sửa engine.
 
@@ -865,9 +866,11 @@ Danh sách tham khảo (bài kiểm tra “every English word … has a meaning�
 
 - **Mâu thuẫn tên Khang:** Khang tự giới thiệu “I’m Khang” ngay từ chương 1, nên câu cũ ở hẻm sau “The vegetable man’s name is Khang!” (như thể giờ mới biết tên) là sai. Đổi thành `Khang! So the man in the black cap is Khang, the vegetable man!` / `Khang! Vậy kẻ đội mũ đen chính là Khang, anh giao rau!`: tấm thiếp nối kẻ tới lấy thùng xanh với anh giao rau giả.
 - **Lời anh Bảo tự mâu thuẫn:** anh nói 9 giờ anh dọn kho, rồi lại nói “I’m in the dining room all morning”. Đổi thành `No! From eleven, I’m in the dining room all the time! Ask Mr. Long.` (khớp với lời khai của bác Long, người tới lúc 11 giờ).
-- **Vị trí tiệm bánh:** lời dẫn nói nhà hàng “cách tiệm bánh nhà Lan một nhà”, nhưng bản đồ và bài học ghi `Lan’s bakery is next to Tu’s Kitchen`. Đổi lời dẫn thành “ngay cạnh tiệm bánh nhà Lan”.
+- **Vị trí tiệm bánh:** lời dẫn nói nhà hàng “cách tiệm bánh nhà Lan một nhà”, nhưng bản đồ và bài học ghi `Lan’s bakery is next to Tu’s Kitchen`. Đổi lời dẫn thành “ngay cạnh tiệm bánh nhà Lan”. (Về sau đã sửa lại theo cả mùa: xem mục “Vị trí tiệm bánh, lần hai” ở cuối.)
 - **`rc_q_shorter` có hai đáp án đúng:** “The way to Mrs. Oanh’s shop is shorter” cũng đúng theo nghĩa đen (quán cô Oanh ở ngay bên kia đường). Viết lại ba lựa chọn: `The way along the back lane is shorter.` ✔ / `The way along Bach Dang Street and Nguyen Du Street is shorter.` / `The way along Tran Hung Dao Street is shorter.`; thêm `along` vào `C.dict`.
 - **Tiếng Anh chưa tự nhiên:** `There is a paper next to the rug` → `a note`; `The note is from this restaurant` → `We find the note in this restaurant`; `With the recipe book, you don’t have questions` → `A person with the recipe book doesn’t have these questions`; `I find the card… I help a lot` → `Look, I have the card, detective! This time I am a big help.`; `I can call the police. They want to talk to this Khang` → `I’m calling the police now. They can find this Khang.`; đáp án `rc_q_noteback` → `A delivery note from GREEN FIELD VEGETABLES.`; tin báo dòng 2 → `One Saturday, his stairs are dark and his old recipe book is not in the storeroom.`
 - **Tiếng Việt:** lời khai `long_room` “Cậu Bảo và bà ngồi ở quầy ở trong phòng ăn suốt” (lủng củng) → “Cậu Bảo và bà ngồi ở quầy kia lúc nào cũng ở trong phòng ăn.”; lời giải thích sai `rc_r_oanh1` (“Bác Tư không bao giờ kể bí quyết cho ai”: truyện không nói vậy) → “Nếu bác Tư đã kể cho cô thì cô đâu còn phải hỏi…”.
 - **Câu tự viết nhận thêm cách viết đúng:** `rc_w_dir` nhận `Turn left on Nguyen Du Street`; `rc_w_crowded` nhận `At 12:00 …`.
 - **Gợi ý:** con hạc nằm ở phía trái bậc thứ ba (trên cầu thang), không phải “bên trái cầu thang”.
+- **Vị trí tiệm bánh, lần hai (soát cả mùa):** bản đồ cũ vẽ tiệm bánh sát cạnh Bếp nhà Tư và `rc_q_map1` hỏi đúng điều đó, trái với cả mùa (nhà thám tử sát cạnh tiệm bánh bà Hạnh, rồi hiệu sách ông Thanh, rồi quán trà cô Kim). Vẽ lại `rc_map` (và tấm bản đồ nhỏ trên tường `recipe_wallmap`): dãy nhà cũ bên trái phố Trần Hưng Đạo, Bếp nhà Tư ở góc phố bên kia. `rc_q_map1` đổi đáp án thành `It is next to my house.`, Lan giới thiệu tiệm bánh và ngôi nhà nhỏ màu vàng ngay trước câu hỏi; lời dẫn mở đầu, ví dụ bài học và câu `Our back lane` → `The back lane` sửa theo. Mật mã chỉ đường giữ nguyên, mỗi câu hỏi chỉ đường vẫn đúng một đáp án.
+- **Con hạc biến mất khi đã cất vào sổ tay:** `rc_crane` có thêm `'!clue:rc_crane'`.

@@ -390,7 +390,7 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 - Tên phố đi với “in”: in Bach Dang Street = ở phố Bạch Đằng.
 - Hỏi: Where is the post office? — It’s in Nguyen Du Street, next to the bookshop.
 
-> Lan’s bakery is next to Tu’s Kitchen. — *Tiệm bánh nhà Lan ở cạnh Bếp nhà Tư.*
+> Lan’s bakery is next to my house. — *Tiệm bánh nhà Lan ở ngay cạnh nhà tớ.*
 >
 > Mrs. Oanh’s shop is opposite Tu’s Kitchen. — *Quán cô Oanh ở đối diện Bếp nhà Tư.*
 >
@@ -926,14 +926,14 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 #### There is / there are, giới từ chỉ vị trí và ’s (Unit 2)
 
 - There is + một thứ (số ít) hoặc thứ không đếm được: There is a card on the board. There is some ink on my hand.
-- There are + nhiều thứ (số nhiều): There are seven cranes in the box.
+- There are + nhiều thứ (số nhiều): There are many photos on the board.
 - Phủ định: There isn’t a… / There aren’t any… · Câu hỏi: Is there…? / Are there…?
 - Giới từ: in (trong) · on (trên) · under (dưới) · next to (bên cạnh) · between (ở giữa) · behind (phía sau) · in front of (phía trước) · above (phía trên).
 - ’s chỉ sở hữu: Khang’s card (tấm thiếp của Khang) · Grandma Hanh’s bakery (tiệm bánh của bà Hạnh).
 
 > There is a photo of the restaurant on the board. — *Trên bảng có một tấm ảnh nhà hàng.*
 >
-> There are four photos under the crane box. — *Có bốn tấm ảnh ở dưới hộp hạc giấy.*
+> There are three red strings on the board. — *Có ba sợi chỉ đỏ trên tấm bảng.*
 >
 > Khang’s card is next to Luc’s words. — *Tấm thiếp của Khang ở cạnh lời khai của Lực.*
 

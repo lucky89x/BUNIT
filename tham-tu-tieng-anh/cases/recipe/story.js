@@ -218,7 +218,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('lan', 'Look, it is a map of our neighbourhood. Here is Tu’s Kitchen, with the red star.', 'Nhìn này, bản đồ khu phố mình đấy. Đây là Bếp nhà Tư, chỗ có ngôi sao đỏ.'),
         say('lan', 'There is a post office in Nguyen Du Street, and a café on the corner.', 'Bưu điện ở phố Nguyễn Du, còn quán cà phê thì ở góc phố.'),
         vocab('post_office', 'cafe'),
-        say('lan', 'And here is our bakery, Hanh’s Bakery. The small yellow house is your house, detective!', 'Còn đây là tiệm bánh nhà tớ, tiệm bánh Hạnh. Ngôi nhà nhỏ màu vàng là nhà cậu đấy, thám tử!'),
+        say('lan', 'And here is our bakery, Hanh’s Bakery. The small yellow house is your house, detective!', 'Còn đây là tiệm bánh nhà tớ, tiệm bánh bà Hạnh. Ngôi nhà nhỏ màu vàng là nhà cậu đấy, thám tử!'),
         ['lesson', 'places'],
         mcq('rc_q_map1', 'Look at the map. Where is Lan’s bakery?', [
           ['It is next to my house.', 1],
@@ -262,7 +262,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         ['flag', 'map_done'],
       ] },
     ],
-    idle: [nar('Tấm bản đồ khu phố vẽ tay: phố Bạch Đằng, phố Nguyễn Du, phố Trần Hưng Đạo và các cửa hàng. Bếp nhà Tư ở góc phố Trần Hưng Đạo, có ngôi sao đỏ. Xa xa bên trái là dãy nhà cũ: nhà bạn, tiệm bánh Hạnh, hiệu sách ông Thanh và quán trà cô Kim.')],
+    idle: [nar('Tấm bản đồ khu phố vẽ tay: phố Bạch Đằng, phố Nguyễn Du, phố Trần Hưng Đạo và các cửa hàng. Bếp nhà Tư ở góc phố Trần Hưng Đạo, có ngôi sao đỏ. Xa xa bên trái là dãy nhà cũ: nhà bạn, tiệm bánh bà Hạnh, hiệu sách ông Thanh và quán trà cô Kim.')],
   };
 
   // Kitchen

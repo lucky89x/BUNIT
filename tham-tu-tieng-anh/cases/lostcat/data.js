@@ -58,7 +58,7 @@ TT.cases = TT.cases || {};
         P('path', 10, 5.1, 17.6, 1.1, { flat: true }), P('path', 6.5, 2.4, 1.3, 2.4, { flat: true }), P('path', 3.6, 6.6, 1.2, 2.2, { flat: true }),
         P('lostcat_water', 15, 2, 8, 2, { flat: true }), P('lostcat_shore', 15, 2, 8, 2),
         P('lostcat_boat', 15.6, 2.15, 2.4, 0.5),
-        P('lostcat_basins', 3, 3, 2.4, 1), P('lostcat_balloons', 9.1, 1.7, 0.9, 0.6),
+        P('lostcat_basins', 3, 3, 2.4, 1), P('lostcat_balloons', 9.1, 2.05, 0.9, 0.6),
         P('lostcat_peach', 1.8, 1.7, 1.2, 0.9), P('lostcat_peach', 18.2, 6.6, 1.2, 0.9),
         P('bench', 13, 4.2, 2.2, 0.7), P('lostcat_kumquat', 7.8, 7.3, 0.8, 0.7), P('lostcat_flowers', 14.6, 7.3, 3, 0.7),
       ],

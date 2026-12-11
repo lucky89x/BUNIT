@@ -20,7 +20,8 @@ ul { margin: 0 0 10px; padding-left: 22px; }
 /* ---- top and bottom bars ---- */
 #hud { position: absolute; left: 0; top: 0; width: 1280px; height: 80px; display: flex; align-items: center; gap: 18px; padding: 0 18px; background: linear-gradient(#27345a, #1b2540); border-bottom: 3px solid var(--amber); color: #f4ecd8; }
 .hud-left { width: 300px; }
-#hud-case { font-size: 22px; font-weight: 700; color: var(--amber2); letter-spacing: .3px; }
+#hud-case { font-size: 22px; font-weight: 700; color: var(--amber2); letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hud-case.long { font-size: 18px; letter-spacing: 0; }
 #hud-chapter { font-size: 15px; opacity: .9; }
 .hud-mid { flex: 1; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px; height: 62px; overflow: hidden; }
 .hud-goal-tag { font-size: 13px; color: var(--amber2); text-transform: uppercase; letter-spacing: .6px; }

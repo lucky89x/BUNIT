@@ -67,10 +67,10 @@ TT.art.clues = TT.art.clues || {};
         D.circle(c, x + w * dx - 2.5, y + h + dy - 2.8, 1, '#fff'); D.circle(c, x + w * dx + 2.5, y + h + dy - 2.8, 1, '#fff');
       }
     },
-    // The white paper crane. Its floor box is just below the window (b_crane: 15.0, 1.3, 0.6 × 0.4); the
-    // bird itself is drawn up on the sill.
+    // The white paper crane on the sill. Its box (b_crane: 15.0, 1.0, 0.6 × 0.5) covers the bird and the
+    // sill under it, so a click on the bird picks the crane, not the window behind it.
     br_crane(c, x, y, w, h) {
-      const cx = x + w / 2, cy = y - 9, k = 0.9, ink = '#8a8f98';
+      const cx = x + w / 2, cy = y + h * 0.42, k = 0.9, ink = '#8a8f98';
       D.poly(c, [cx - 14 * k, cy + 4 * k, cx - 2 * k, cy - 14 * k, cx + 4 * k, cy + 2 * k], '#ffffff', ink, 1.2);
       D.poly(c, [cx - 4 * k, cy + 3 * k, cx + 12 * k, cy - 12 * k, cx + 10 * k, cy + 4 * k], '#eef1f5', ink, 1.2);
       D.poly(c, [cx - 14 * k, cy + 4 * k, cx + 10 * k, cy + 4 * k, cx - 2 * k, cy + 10 * k], '#dfe4ea', ink, 1.2);

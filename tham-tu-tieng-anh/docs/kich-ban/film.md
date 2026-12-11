@@ -52,7 +52,7 @@ Hai mảnh khớp vào nhau: **trang TV ướt** (trang 7, báo *Xu Dong News* t
 | `phong` | Phong | 6B, “thám tử” tự phong | | vẫn nhanh nhảu: chương 1 đổ cho ông Kiên, nhưng lần này **nêu được một ý thông minh** (chương trình có thể không phát trực tiếp); chương 2 muốn bắt ngay Khang, bị bác Long nhắc phải có bằng chứng; chính Phong **ghép trang báo ướt vào tờ báo của Khang**; cuối vụ: “Lần này tớ muốn có bằng chứng thật” và đề nghị lập **Đội thám tử Xứ Đông** |
 | `minh` | Minh | 6A, cao, mê thể thao | | thứ Sáu nào cũng xem bóng đá; buồn vì tối thứ Sáu trận đấu bị hoãn vì mưa |
 | `nam` | Nam | 6A, đeo kính, mê máy ảnh, rô-bốt | | chỉ có câu idle (ở phòng chiếu lúc con hạc xuất hiện) |
-| `vy` | Vy | 6B | | ít nói, ngồi ở đầu bên trái hàng ghế đầu, vuốt phẳng một tờ giấy trắng; một câu: muốn xem những con phố cũ “trước khi chúng mất đi” |
+| `vy` | Vy | 6B | | ít nói, đứng ở lối đi bên trái, sát đầu hàng ghế đầu, vuốt phẳng một tờ giấy trắng; một câu: muốn xem những con phố cũ “trước khi chúng mất đi” |
 | `thuha` | Thu Ha | phóng viên *Báo Phố Bạch Đằng* | | **9 giờ 15 mới tới** (sau khi con hạc đã được tìm thấy lúc 8:45); mang danh sách các kênh TV gửi toà báo mỗi sáng (những chương trình đã thật sự phát tối hôm trước); tối thứ Sáu xem ông Kiên trên TV ở toà báo |
 
 Đúng 3 người `suspect: true`: `kien`, `tram`, `khang`.
@@ -80,16 +80,17 @@ Mỗi phòng dùng kiểu sàn/tường **do vụ này tự đăng ký** (`film_
   - `film_snack` — quầy đồ ăn vặt: máy bỏng ngô kính đỏ, khay bánh nhỏ, biển “SNACKS”; bên phải quầy có cái móc nhỏ treo **một chiếc chìa khoá** (vẽ luôn trong hình quầy). (4.6, 3.4), 3.6 × 0.9 (rắn), không bấm.
   - `film_poster` — tấm áp phích đứng trên giá: “OUR OLD STREETS — a film by Quan”, hình một con phố cũ có tiệm bánh. **Bấm được** (`fm_poster`, chỉ idle), (14.0, 1.4), 1.4 × 0.8.
   - `bench` (8.0, 6.9), 2.4 × 0.7 · `film_ticket` — quầy vé gỗ, biển “TICKETS” (16.6, 6.6), 2.8 × 0.9 (rắn) · `film_frontdoor` — cửa kính hai cánh, biển “SAO MAI CINEMA” (phẳng, sát tường dưới) (12.8, 7.6), 2.6 × 0.6, trang trí · `plant` (18.4, 1.5) · `plant` (1.5, 7.0). Không đặt gì ở x 9–11 sát tường trên (cửa cầu thang).
-- Người: cô Trâm (4.6, 2.4) **sau quầy** (phía trên quầy) · anh Quân (10.0, 6.3), bên phải ghế dài · Phong (16.0, 3.8) · Khang (12.4, 2.8, chỉ chương 2) bên trái tấm áp phích · chị Thu Hà (6.8, 5.4, chỉ chương 2).
+- Người: cô Trâm (4.6, 2.4) **sau quầy** (phía trên quầy) · anh Quân (9.6, 6.9), đứng ở đầu bên phải ghế dài · Phong (16.0, 3.8) · Khang (12.4, 2.8, chỉ chương 2) bên trái tấm áp phích · chị Thu Hà (6.8, 5.4, chỉ chương 2).
 
 ### `fm_hall` — Cinema Hall / Phòng chiếu phim (trong nhà, tối vừa)
 - Sàn `film_aisle` (thảm xanh tím than, lối đi giữa sáng hơn, những ngọn đèn nhỏ sát chân bậc) · tường `film_screen` (màn ảnh trắng lớn chạy ngang tường trên, hai bên rèm nhung đỏ), màu tường `#2a2440`.
 - Cửa: tường trái (0, 4) → `fm_lobby` (tới 18, 4), nhãn “Lobby”.
 - Đồ đạc (ghế đỏ xếp ba hàng; lối đi giữa x 8.5–11, lối bên trái x 1–3.5, lối bên phải x 16.5–19):
   - `film_seats` — một dãy ghế nhung đỏ (rắn): hàng đầu (6.0, 2.4) 5.0 × 0.8 và (13.2, 2.4) 4.4 × 0.8 · hàng giữa (6.0, 4.2) 5.0 × 0.8 và (13.6, 4.2) 5.2 × 0.8 · hàng sau (6.0, 5.8) 5.0 × 0.8 và (13.6, 5.8) 5.2 × 0.8.
-  - `film_seat` — **một chiếc ghế lẻ** cuối hàng đầu bên phải, trên đệm có con hạc giấy trắng nhỏ (vẽ luôn trong hình ghế). **Bấm được** (`fm_seat`), (16.0, 2.4), 0.8 × 0.8.
+  - `film_seat` — **một chiếc ghế lẻ** cuối hàng đầu bên phải (đồ của phòng), (16.0, 2.4), 0.8 × 0.8.
+  - `film_crane` — con hạc giấy trắng nhỏ trên lưng chiếc ghế lẻ ấy. **Bấm được** (`fm_seat`), cùng chỗ với ghế (16.0, 2.4), 0.8 × 0.82 (sâu hơn ghế một chút để được vẽ sau ghế), when `['!clue:fm_crane']`: biến mất ngay khi con hạc đã vào sổ tay.
   - `plant` (18.4, 7.3).
-- Người: Vy (2.4, 2.6) đầu bên trái hàng ghế đầu · Nam (2.4, 5.0) · Lan (17.6, 3.2) lối bên phải, gần chiếc ghế có con hạc · Minh (17.6, 5.6) · cô Mai (9.8, 7.0) cuối lối đi giữa.
+- Người: Vy (2.4, 2.6) đứng ở lối bên trái, sát đầu hàng ghế đầu · Nam (2.4, 5.0) · Lan (17.6, 3.2) lối bên phải, gần chiếc ghế có con hạc · Minh (17.6, 5.6) · cô Mai (9.8, 7.0) cuối lối đi giữa.
 
 ### `fm_booth` — Projection Room / Phòng máy chiếu (trong nhà, trên lầu, nơi xảy ra vụ án)
 - Sàn `film_boards` (ván gỗ sơn xanh xám đã bạc, vài chỗ tróc sơn) · tường `film_booth` (tường xám than, dây điện chạy dọc chân tường, áp phích cuộn phim cũ), màu tường `#4a4f55`.
@@ -114,7 +115,7 @@ Mỗi phòng dùng kiểu sàn/tường **do vụ này tự đăng ký** (`film_
 - Người: bà Tuyết (7.4, 5.4) bên phải quán · bác Long (12.8, 2.4, chỉ chương 2) cạnh cửa sau.
 
 ### Đồ đạc và kiểu mới vụ này tự vẽ (`art.js`)
-Đồ: `film_tv`, `film_coat`, `film_snack`, `film_poster`, `film_ticket`, `film_frontdoor`, `film_seats`, `film_seat`, `film_window`, `film_projector`, `film_cable`, `film_page`, `film_checklist`, `film_switch`, `film_reels`, `film_lock`, `film_teastall`, `film_bin`.
+Đồ: `film_tv`, `film_coat`, `film_snack`, `film_poster`, `film_ticket`, `film_frontdoor`, `film_seats`, `film_seat`, `film_crane`, `film_window`, `film_projector`, `film_cable`, `film_page`, `film_checklist`, `film_switch`, `film_reels`, `film_lock`, `film_teastall`, `film_bin`.
 Kiểu: sàn `film_carpet`, `film_aisle`, `film_boards`, `film_wetstone`; tường `film_posters`, `film_screen`, `film_booth`; xung quanh `film_lane`.
 Hình manh mối (`TT.art.clues`): `fm_cable`, `fm_page`, `fm_wire`, `fm_crane`, `fm_paper`, `fm_receipt`, `fm_schedule`; thêm hình cho thử thách: `fm_fit` (hai mép giấy rách ghép khít). Chi tiết hình ở mục 17.
 
@@ -156,8 +157,8 @@ Lưu ý dựng: máy phim không có bước “người ngã”; như Vụ 5, c
 1. nar: Sáng thứ Bảy. Rạp Sao Mai, rạp chiếu phim sáu mươi năm tuổi ở cuối phố Bạch Đằng, hôm nay chiếu miễn phí một bộ phim tài liệu cho lớp 6A và 6B. Cô Mai dẫn hai lớp tới rạp lúc 8 giờ 25.
 2. doc `fm_flyer`
 3. vocab `cinema`, `documentary`
-4. nar: Nhưng vừa tới cửa, bạn đã thấy một chiếc xe cấp cứu đỗ trước rạp. Trong sảnh, anh kỹ thuật viên Quân ngồi trên ghế dài, tay phải quấn băng trắng.
-5. nar: Lúc 8 giờ 10, anh Quân bị điện giật nhẹ khi bật máy chiếu, ngất đi một lúc. Các cô chú cấp cứu đã khám rất kỹ: anh chỉ bị bỏng nhẹ ở tay, đã được băng lại. Anh không sao, chỉ cần ngồi nghỉ.
+4. nar: Nhưng vừa tới cửa, bạn đã thấy một chiếc xe cấp cứu đỗ trước rạp. Trong sảnh, anh kỹ thuật viên Quân đang nghỉ bên chiếc ghế dài, tay phải quấn băng trắng.
+5. nar: Lúc 8 giờ 10, anh Quân bị điện giật nhẹ khi bật máy chiếu, ngất đi một lúc. Các cô chú cấp cứu đã khám rất kỹ: anh chỉ bị bỏng nhẹ ở tay, đã được băng lại. Anh không sao, chỉ cần nghỉ một lát.
 6. vocab `electric_shock`
 7. say quan: **I’m OK, children. Really. Only my hand hurts a little.** / Anh không sao đâu các em. Thật đấy. Chỉ hơi đau tay một chút thôi.
 8. say quan: **But my film! It’s on at nine o’clock!** / Nhưng còn bộ phim của anh! Chín giờ là chiếu rồi!
@@ -165,8 +166,8 @@ Lưu ý dựng: máy phim không có bước “người ngã”; như Vụ 5, c
 10. **mcq `fm_q_happen`** (words: electric_shock)
     Q: Chuyện gì đã xảy ra với anh Quân?
     - ✔ He gets a small electric shock, but he’s OK now.
-    - ✘ He’s in hospital, and he’s very ill. — *Các cô chú cấp cứu đã khám: anh chỉ bị bỏng nhẹ ở tay, đã băng lại, không phải nằm viện. Anh đang ngồi ngay trong sảnh.*
-    - ✘ He’s watching his film in the hall. — *Phim chưa chiếu được, vì máy chiếu hỏng. Anh Quân đang ngồi ở sảnh, tay quấn băng.*
+    - ✘ He’s in hospital, and he’s very ill. — *Các cô chú cấp cứu đã khám: anh chỉ bị bỏng nhẹ ở tay, đã băng lại, không phải nằm viện. Anh đang ở ngay trong sảnh.*
+    - ✘ He’s watching his film in the hall. — *Phim chưa chiếu được, vì máy chiếu hỏng. Anh Quân đang nghỉ ở sảnh, tay quấn băng.*
 11. say lan: **An electric shock? In an old cinema? Is it an accident, detective?** / Điện giật á? Trong một rạp chiếu phim cũ? Có phải tai nạn không, thám tử?
 12. say me: **I don’t know. Let’s find out. Quan, can I ask you some questions?** / Tớ chưa biết. Mình cùng tìm hiểu nhé. Anh Quân, em hỏi anh mấy câu được không ạ?
 13. flag `fm_intro`
@@ -179,7 +180,7 @@ Ký hiệu: **say** người: EN / VI · **nar** lời dẫn · **vocab** · **l
 
 ### 6.1. `fm_lobby` — Sảnh rạp
 
-#### `fm_quan` — npc `quan`, nhãn “Anh Quân” (10.0, 6.3)
+#### `fm_quan` — npc `quan`, nhãn “Anh Quân” (9.6, 6.9)
 **Beat `fm_quan_talk`** — when `['ch=1']`
 1. say quan: **I’m Quan. I’m the technician here. I look after the projector and the lights.** / Anh là Quân. Anh là kỹ thuật viên ở đây. Anh trông coi máy chiếu và đèn.
 2. vocab `technician`, `projector`
@@ -439,7 +440,7 @@ idle: say kien: **The electrician is coming at a quarter to ten. Then the film c
 
 #### `fm_tuyet` — npc `tuyet`, nhãn “Bà Tuyết bán nước chè” (7.4, 5.4)
 **Beat `fm_tuyet_talk`** — when `['ch=1', 'beat:fm_cable_look']`
-1. nar: Bà Tuyết ngồi dưới mái bạt của quán nước chè nhỏ trong hẻm sau rạp. Trên bàn có một chiếc TV nhỏ; góc màn hình có chữ SPORT TV.
+1. nar: Bà Tuyết đứng bên quán nước chè nhỏ có mái bạt xanh trong hẻm sau rạp. Trên bàn có một chiếc TV nhỏ; góc màn hình có chữ SPORT TV.
 2. say tuyet: **Good morning, little detective! Yes, I’m here every evening, in the rain or in the sun. I watch TV, and I sell tea.** / Chào cháu thám tử nhỏ! Ừ, tối nào bà cũng ngồi đây, mưa cũng như nắng. Bà xem TV và bán nước chè.
 3. **order `fm_ask_see`** — Hỏi bà Tuyết: “Tối thứ Sáu bà thấy ai ở cửa sau ạ?” → **Who do you see at the back door on Friday evening?** (also: *On Friday evening, who do you see at the back door?*; extra: `what`)
 4. say tuyet: **At eight o’clock, it’s raining a lot. A person in a long dark raincoat comes to the back door. I can’t see the face.** / Lúc tám giờ, trời đang mưa to. Một người mặc áo mưa dài màu tối đi tới cửa sau. Bà không nhìn thấy mặt.
@@ -501,7 +502,7 @@ idle: say long: **I’m a retired police officer. But today, I’m a police offi
 
 ### 6.4. `fm_hall` — Phòng chiếu phim
 
-#### `fm_seat` — prop `film_seat`, nhãn “Ghế cuối hàng đầu” (16.0, 2.4, 0.8 × 0.8)
+#### `fm_seat` — prop `film_crane`, nhãn “Con hạc trên ghế cuối hàng đầu” (16.0, 2.4, 0.8 × 0.82), when `['!clue:fm_crane']`
 **Beat `fm_seat_look`** — when `['ch=1']`
 1. nar: Ở hàng ghế đầu, trên chiếc ghế cuối dãy bên phải, có một con hạc gấp bằng giấy trắng. Trên cánh hạc là mấy chữ in hoa viết bằng mực xanh.
 2. say me: **Another paper crane! There are three words on it: BACH DANG STREET.** / Lại một con hạc giấy! Trên đó có ba chữ: BACH DANG STREET.
@@ -515,7 +516,7 @@ idle: say long: **I’m a retired police officer. But today, I’m a police offi
 6. say mai: **A crane? At half past eight, I’m the first person in this hall, and the front row is empty. I’m sure.** / Một con hạc ư? Lúc tám rưỡi, cô là người đầu tiên vào phòng này, và hàng ghế đầu còn trống trơn. Cô chắc chắn.
 7. nar: Bây giờ là 8 giờ 45. Con hạc xuất hiện trong mười lăm phút vừa rồi, khi lớp 6A và 6B đã vào phòng chiếu: Lan, Nam, Minh, Vy và các bạn… Bạn cẩn thận kẹp con hạc vào sổ tay. Sáu con hạc, sáu mảnh ghép: câu đã đủ.
 
-idle: nar: Chiếc ghế nhung đỏ cuối hàng đầu, nơi bạn tìm thấy con hạc BACH DANG STREET.
+idle: nar: Một con hạc giấy trắng trên lưng chiếc ghế nhung đỏ cuối hàng đầu.
 
 #### `fm_lan` — npc `lan`, nhãn “Lan” (17.6, 3.2)
 **Beat `fm_lan_tram`** — when `['ch>=2']`
@@ -553,7 +554,7 @@ idle: say minh: **I love sport, and I watch football every Friday. Usually!** / 
 
 #### `fm_vy` — npc `vy`, nhãn “Vy” (2.4, 2.6)
 **Beat `fm_vy_hello`** — không có `when` (gặp được ở cả hai chương)
-1. nar: Vy ngồi một mình ở đầu bên trái hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng trên đầu gối. Thấy bạn, Vy ngẩng lên nhìn màn ảnh còn trống.
+1. nar: Vy đứng một mình ở lối đi bên trái, sát đầu hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng. Thấy bạn, Vy ngẩng lên nhìn màn ảnh còn trống.
 2. say me: **Hi, Vy. Do you like documentaries?** / Chào Vy. Cậu có thích phim tài liệu không?
 3. say vy: **Yes. I want to see the old streets… before they go.** / Có. Tớ muốn xem những con phố cũ… trước khi chúng mất đi.
 
@@ -747,8 +748,8 @@ Ví dụ: The person doesn’t have a key, so he or she uses a wire. — Ngườ
    - Cô Trâm bán bỏng ngô ở quầy trong sảnh. Hỏi bà Tuyết trước khi xem áo mưa; hỏi ông Kiên trước khi nghe Phong.
    - Ở sảnh, bấm vào cô Trâm đứng sau quầy bên trái; bấm vào chiếc áo mưa vàng trên tường và chiếc TV trên tường phía trên quầy; rồi bấm vào Phong đứng bên phải sảnh.
 5. Vào phòng chiếu: xem hàng ghế đầu — done `clue:fm_crane`
-   - Phòng chiếu là cửa ghi “Cinema Hall” ở tường phải của sảnh. Hai lớp đang ngồi chờ trong đó.
-   - Ở phòng chiếu, bấm vào chiếc ghế cuối hàng ghế đầu, bên phải, gần chỗ Lan đứng.
+   - Phòng chiếu là cửa ghi “Cinema Hall” ở tường phải của sảnh. Hai lớp đang chờ trong đó.
+   - Ở phòng chiếu, bấm vào con hạc giấy trên chiếc ghế cuối hàng ghế đầu, bên phải, gần chỗ Lan đứng.
 
 **Cảnh cuối chương 1 (`end`):**
 1. nar: 9 giờ. Bác Long tới, xách hai thùng nước cho hai lớp. Bạn kể cho bác nghe mọi chuyện và đưa bác xem sợi dây thép trong sổ tay.
@@ -856,8 +857,8 @@ Các loại: mcq 15 (nghe: `fm_quan_time`, `fm_kien_live`, `fm_khang_listen`, `f
 **Con hạc:** `C.crane = { n: 6, word: 'BACH DANG STREET' }` — trên chiếc ghế cuối hàng đầu (bên phải) của phòng chiếu rạp Sao Mai. Giấy trắng, chữ in hoa mực xanh. Tìm thấy lúc 8 giờ 45; lúc 8 giờ 30 hàng ghế đầu còn trống (cô Mai).
 
 **Ghi chú trên Bảng điều tra (`C.notes`):**
-- `fm_crane6` · `cranes` · Con hạc giấy thứ sáu, con cuối cùng: trên chiếc ghế cuối hàng đầu, phòng chiếu rạp Sao Mai, sáng thứ Bảy. Giấy trắng, chữ BACH DANG STREET in hoa bằng mực xanh. Cô Mai vào phòng lúc 8 giờ 30, hàng ghế đầu còn trống; 8 giờ 45 em tìm thấy con hạc. Trong mười lăm phút ấy, lớp 6A và 6B đã ngồi trong phòng: Lan, Nam, Minh, Vy và các bạn. Câu đã đủ: SAVE THE OLD SHOPS ON BACH DANG STREET — Hãy cứu những cửa hàng cũ trên phố Bạch Đằng!
-- `fm_vy` · `cranes` · Vy (6B) đi xem phim cùng lớp, ngồi ở đầu bên trái hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng. Vy nói: “Tớ muốn xem những con phố cũ… trước khi chúng mất đi.”
+- `fm_crane6` · `cranes` · Con hạc giấy thứ sáu, con cuối cùng: trên chiếc ghế cuối hàng đầu, phòng chiếu rạp Sao Mai, sáng thứ Bảy. Giấy trắng, chữ BACH DANG STREET in hoa bằng mực xanh. Cô Mai vào phòng lúc 8 giờ 30, hàng ghế đầu còn trống; 8 giờ 45 em tìm thấy con hạc. Trong mười lăm phút ấy, lớp 6A và 6B đã ở trong phòng: Lan, Nam, Minh, Vy và các bạn. Câu đã đủ: SAVE THE OLD SHOPS ON BACH DANG STREET — Hãy cứu những cửa hàng cũ trên phố Bạch Đằng!
+- `fm_vy` · `cranes` · Vy (6B) đi xem phim cùng lớp, đứng ở lối đi bên trái, sát đầu hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng. Vy nói: “Tớ muốn xem những con phố cũ… trước khi chúng mất đi.”
 - `fm_thuha` · `thuha` · Chị Thu Hà tới rạp lúc 9 giờ 15, sau khi con hạc BACH DANG STREET đã nằm trong sổ tay của em. Chị mang danh sách chương trình thật các kênh TV gửi toà báo: nhờ nó mà phá được chứng cứ ngoại phạm của Khang. Chị sẽ viết bài về Đội thám tử Xứ Đông.
 - `fm_khang` · `quach` · Vụ rạp Sao Mai: Khang cắt dây điện máy chiếu để bộ phim phản đối trung tâm thương mại không được chiếu. Hắn nói tối thứ Sáu ở nhà xem trực tiếp trận bóng, nhưng **lịch phát sóng** ghi trận đấu bị hoãn vì mưa (manh mối `fm_schedule`). Trang báo hắn đánh rơi ở phòng máy chiếu khớp với tờ báo của hắn. Sợi dây thép trong ổ khoá: cùng mẹo ở nhà hàng bác Tư. Khang bị công an bắt nhưng **không chịu nói ai thuê**: “Chẳng ai trả tiền cho tôi cả.” Ông Kiên kể: người của Quách Phát đến rạp mỗi chiều thứ Sáu, đòi mua rạp.
 - `fm_phong` · `phong` · Vụ rạp Sao Mai: Phong nêu ý hay (chương trình TV có thể không phát trực tiếp), rồi ghép trang báo ướt vào tờ báo của Khang. Lần này Phong nói: “Tớ muốn có bằng chứng thật.” Cuối vụ, Phong và em lập **Đội thám tử Xứ Đông**.

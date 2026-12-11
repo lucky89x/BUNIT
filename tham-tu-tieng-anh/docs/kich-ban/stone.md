@@ -41,7 +41,7 @@ Hai mảnh còn lại khớp vào: **bảng tên** của Bình nằm dưới gh�
 | `lan` | Lan | 6A, bạn thân | | tốt bụng, giàu cảm xúc; là người thấy chú Hùng nằm dưới sàn; muốn mua bưu thiếp vịnh Hạ Long tặng bà vì tiệm bánh vắng khách, bà buồn; đọc ra câu “Save the old shops” |
 | `nam` | Nam | 6A, đeo kính, mê máy ảnh | | chính xác, “máy ảnh tớ luôn ghi giờ” (như Vụ 3); ảnh 12:10 của Nam là ảnh viên đá thật |
 | `phong` | Phong | 6B, “thám tử” tự phong | | vẫn tự tin quá mức, đoán nhanh (đổ cho ông Toàn, rồi chị Hiền), chạy trong bảo tàng nên bị nhắc nội quy; tức cười khi hoá ra chính mình là chứng cứ ngoại phạm của chị Hiền; **chính Phong phát hiện chữ trong ảnh bị ngược**; cuối vụ: “Chúng mình là một đội!” |
-| `vy` | Vy | 6B | | rất ít nói, ngồi gấp giấy trắng ở ghế dài Phòng Đồi Cát; chỉ nói một câu ngắn xác nhận cả lớp 6B ở quầy lúc 12:15 |
+| `vy` | Vy | 6B | | rất ít nói, đứng gấp giấy trắng bên ghế dài Phòng Đồi Cát; chỉ nói một câu ngắn xác nhận cả lớp 6B ở quầy lúc 12:15 |
 | `hung` | Mr. Hung | chú bảo vệ Phòng Vịnh Hạ Long, bạn cũ của bác Long | | hiền lành nhưng nghiêm, thuộc nội quy. Bị xô ngã từ phía sau lúc 12:15, **ngất một lúc rồi tỉnh, không bị thương, ngồi nghỉ là khỏi** |
 | `long` | Mr. Long | bác bảo vệ trường | | 12:40 tới bảo tàng thăm ông bạn cũ là chú Hùng, tiện mang cơm hộp cho hai lớp; thấy bạn cũ vừa bị xô ngã; kể **mình là công an đã nghỉ hưu**; từ đây dẫn dắt thám tử |
 | `thuha` | Thu Ha | phóng viên | | **vắng mặt lúc tìm thấy con hạc**: cả buổi sáng ở bệnh viện phỏng vấn một bác sĩ, **12:50 mới tới**, khi con hạc đã nằm trong sổ tay của thám tử từ 12:30 |
@@ -80,12 +80,13 @@ Mỗi phòng dùng kiểu sàn/tường **do vụ này tự đăng ký** (`stone
 - Sàn `stone_waves` (gạch xanh ngọc có những đường sóng trắng mảnh) · tường `stone_sea` (tranh tường biển xanh với những núi đá vôi nhô lên, thuyền buồm nâu ở xa), màu tường `#bfe0e0`.
 - Cửa: tường trái (0, 4) → `st_hall` (tới 18, 4), nhãn “Hall”.
 - Đồ đạc:
-  - `stone_case` — tủ kính trên bệ gỗ: bên trong có tấm nhung đỏ, viên đá xanh lục, 6 vỏ sò, một ít cát trắng; thẻ nhỏ trên nóc tủ; **sát chân tủ bên trái có con hạc giấy trắng nhỏ** (vẽ luôn trong hình tủ). **Bấm được** (`st_case`), giữa phòng phía trên (10, 2.6), 1.6 × 1.2 (rắn, đi vòng quanh được).
+  - `stone_case` — tủ kính trên bệ gỗ: bên trong có tấm nhung đỏ, viên đá xanh lục, 6 vỏ sò, một ít cát trắng; thẻ nhỏ trên nóc tủ. **Bấm được** (`st_case`), giữa phòng phía trên (10, 2.6), 1.6 × 1.2 (rắn, đi vòng quanh được).
+  - `stone_crane` — con hạc giấy trắng nhỏ trên sàn, **sát chân tủ bên trái**. Vật riêng, **bấm được** (`st_cranething`) (9.0, 3.15), 0.45 × 0.3, when `['!clue:st_crane']`: biến khỏi phòng ngay khi con hạc đã vào sổ tay.
   - `stone_chair` — ghế gỗ của chú bảo vệ, ngay bên phải tủ kính. **Bấm được** (`st_chair`) (12.2, 2.5), 0.8 × 0.8.
   - `stone_model` — mô hình vịnh Hạ Long: cái bàn thấp, mặt nước xanh, **20 hòn đảo đá xám nhỏ và một “hòn đảo” màu xanh lục** gần mép nước (tổng 21, đúng như hình đếm `st_islands`), biển nhỏ “20 islands”. **Bấm được** (`st_model`), giữa phía dưới (10, 6.0), 4.4 × 1.6.
   - `stone_junk` — mô hình thuyền buồm nâu trên giá, góc trên bên phải (16.6, 1.6), 1.6 × 1.0, trang trí.
   - `bench` — ghế dài, góc dưới bên trái (4.2, 6.9), 2.4 × 0.7 · `plant` (1.5, 1.5) · `plant` (18.4, 7.3).
-- Người: chú Hùng (4.2, 5.9) cạnh ghế dài · ông Toàn (8.2, 3.2) ngay bên trái tủ kính · Nam (14.4, 3.4) bên phải ghế bảo vệ · Lan (15.4, 5.8) · bác Long (6.2, 5.9, chỉ chương 2) bên phải chú Hùng.
+- Người: chú Hùng (2.3, 6.8) đứng ở đầu bên trái ghế dài · ông Toàn (8.2, 3.2) ngay bên trái tủ kính · Nam (14.4, 3.4) bên phải ghế bảo vệ · Lan (15.4, 5.8) · bác Long (3.5, 5.9, chỉ chương 2) bên phải chú Hùng, sau ghế dài.
 
 ### `st_cave` — Phong Nha Cave Room / Phòng Động Phong Nha (trong nhà, tối)
 - Sàn `stone_rock` (đá xám nâu sẫm, vài vũng nước nhỏ ánh xanh) · tường `stone_cave` (vách đá tối, thạch nhũ rủ xuống, đèn hắt xanh tím), màu tường `#3d3a4a`.
@@ -105,7 +106,7 @@ Mỗi phòng dùng kiểu sàn/tường **do vụ này tự đăng ký** (`stone
   - `stone_sandbox` — hộp kính thấp đựng cát đỏ Mũi Né, nặn thành những đồi cát nhỏ, biển “RED SAND FROM MUI NE”. **Bấm được** (`st_sandbox`), góc trên bên trái (6.4, 2.4), 3.6 × 1.4.
   - `stone_waterfall` — mô hình thác Bản Giốc (nước nhựa trắng xanh, đá xám), góc trên bên phải (14.6, 1.8), 3.2 × 1.3, trang trí.
   - `bench` (4.6, 6.9), 2.4 × 0.7 · `plant` (18.4, 7.3) · `plant` (1.5, 7.3). Không đặt gì ở x 9–11 sát tường dưới.
-- Người: anh Bình (11.2, 3.6, chỉ chương 1) · Phong (14.4, 5.4, chỉ chương 1) · Vy (4.6, 6.0) ở ghế dài.
+- Người: anh Bình (11.2, 3.6, chỉ chương 1) · Phong (14.4, 5.4, chỉ chương 1) · Vy (6.5, 6.8) đứng ở đầu bên phải ghế dài.
 
 ### Đồ đạc và kiểu mới vụ này tự vẽ (`art.js`)
 Đồ: `stone_rules`, `stone_map`, `stone_desk`, `stone_frontdoor`, `stone_case`, `stone_chair`, `stone_model`, `stone_junk`, `stone_mirror`, `stone_clock`, `stone_cavesign`, `stone_rocks`, `stone_sandbox`, `stone_waterfall`; đồ vật trong phim: `stone_gem` (viên đá xanh nhỏ), `stone_badge` (tấm bảng tên nhỏ), `stone_patch` (một mảng nước nhỏ che chỗ “hòn đảo” xanh của mô hình cho tới khi cái bóng đặt viên đá vào).
@@ -178,7 +179,7 @@ Ký hiệu: **say** người: EN / VI · **nar** lời dẫn · **vocab** · **l
 
 ### 6.1. `st_bay` — Phòng Vịnh Hạ Long
 
-#### `st_hung` — npc `hung`, nhãn “Chú Hùng” (4.2, 5.9)
+#### `st_hung` — npc `hung`, nhãn “Chú Hùng” (2.3, 6.8)
 **Beat `st_hung_talk`** — when `['ch=1']`
 1. say hung: **I’m Hung. I’m the guard of this room. I’m here every day.** / Chú là Hùng. Chú là bảo vệ của phòng này. Ngày nào chú cũng ở đây.
 2. vocab `guard`
@@ -225,18 +226,24 @@ idle: say hung: **My head is OK now. Thank you, detective.** / Đầu chú đỡ
    - ✘ It’s the real stone from Ha Long Bay. — *Viên đá thật rất nặng (2 kilos) và có đường trắng như chiếc thuyền nhỏ. Viên này nhẹ và không có đường trắng.*
    - ✘ It’s a stone from Mr. Toan’s house. — *Dưới đáy viên đá dán chữ MUSEUM SHOP: đó là đá mô phỏng bán ở cửa hàng của bảo tàng.*
 9. clue `st_fake`
-10. nar: Bạn cúi xuống nhìn kỹ chân tủ. Sát chân tủ bên trái có một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.
-11. say me: **A paper crane! There is a word on it: SHOPS.** / Một con hạc giấy! Trên đó có một chữ: SHOPS.
-12. say lan: **SAVE… THE… OLD… and now SHOPS. Save the old shops! Our bakery is an old shop!** / SAVE… THE… OLD… giờ là SHOPS. Hãy cứu những cửa hàng cũ! Tiệm bánh nhà tớ cũng là một cửa hàng cũ!
-13. **mcq `st_q_crane`** (words: glass_case)
+10. nar: Bạn đặt viên đá giả về chỗ cũ. Ơ, sát chân tủ bên trái, trên sàn, có một vật nhỏ màu trắng…
+
+idle: nar: Tủ kính của viên đá vịnh Hạ Long. Viên đá giả vẫn nằm trên tấm nhung đỏ, cạnh sáu vỏ sò.
+
+#### `st_cranething` — prop `stone_crane`, nhãn “Con hạc giấy” (9.0, 3.15, 0.45 × 0.3), when `['!clue:st_crane']`
+**Beat `st_crane_look`** — when `['ch=1', 'beat:st_case_look']`
+1. nar: Bạn cúi xuống nhìn kỹ. Sát chân tủ bên trái là một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.
+2. say me: **A paper crane! There is a word on it: SHOPS.** / Một con hạc giấy! Trên đó có một chữ: SHOPS.
+3. say lan: **SAVE… THE… OLD… and now SHOPS. Save the old shops! Our bakery is an old shop!** / SAVE… THE… OLD… giờ là SHOPS. Hãy cứu những cửa hàng cũ! Tiệm bánh nhà tớ cũng là một cửa hàng cũ!
+4. **mcq `st_q_crane`** (words: glass_case)
     Q: Where is the paper crane?
     - ✔ It’s next to the glass case.
     - ✘ It’s in the glass case, on the red cloth. — *Trong tủ chỉ có viên đá, vỏ sò và cát. Con hạc nằm ở bên ngoài, sát chân tủ: next to the glass case.*
     - ✘ It’s on the island model. — *Mô hình các hòn đảo ở phía dưới phòng. Con hạc nằm cạnh tủ kính (next to the glass case).*
-14. clue `st_crane`
-15. nar: Bây giờ là 12 giờ 30. Ai đã đặt con hạc ở đây? Hôm nay cả lớp 6A và 6B đều ở bảo tàng: Lan, Nam, Phong, Vy… Bạn cẩn thận kẹp con hạc vào sổ tay.
+5. clue `st_crane`
+6. nar: Bây giờ là 12 giờ 30. Ai đã đặt con hạc ở đây? Hôm nay cả lớp 6A và 6B đều ở bảo tàng: Lan, Nam, Phong, Vy… Bạn cẩn thận kẹp con hạc vào sổ tay.
 
-idle: nar: Tủ kính của viên đá vịnh Hạ Long. Viên đá giả vẫn nằm trên tấm nhung đỏ, cạnh sáu vỏ sò.
+idle: nar: Một vật nhỏ màu trắng nằm trên sàn, sát chân tủ kính. Hỏi chú Hùng và xem tủ kính trước đã, rồi hãy nhìn kỹ nó.
 
 #### `st_toan` — npc `toan`, nhãn “Ông khách đeo ba lô” (8.2, 3.2)
 **Beat `st_toan_talk`** — when `['ch=1', 'beat:st_hung_talk']`
@@ -325,7 +332,7 @@ idle: nar: Chiếc ghế gỗ của chú bảo vệ, ngay cạnh tủ kính.
 idle: nar: Mô hình vịnh Hạ Long: mặt nước xanh và những hòn đảo đá nhỏ. Tấm biển ghi: “20 islands”.
 *(Idle hiện được cả ở chương 1: chỉ đọc biển, không đếm.)*
 
-#### `st_long` — npc `long`, nhãn “Bác Long” (6.2, 5.9), thing when `['ch>=2']`
+#### `st_long` — npc `long`, nhãn “Bác Long” (3.5, 5.9), thing when `['ch>=2']`
 **Beat `st_long_badge`** — when `['ch>=2']`
 1. say long: **Detective, look at the museum rules again. Staff must wear their name badges. Hung has his badge. Hien has her badge. And Binh?** / Thám tử, cháu xem lại nội quy bảo tàng đi. Nhân viên phải đeo bảng tên. Hùng có bảng tên. Hiền có bảng tên. Còn Bình thì sao?
 2. vocab `name_badge`
@@ -489,9 +496,9 @@ idle: nar: Hộp cát đỏ Mũi Né. Không ai được lấy cát mang về, d
 
 idle: say phong: **A good detective is fast. I’m very fast… but sometimes I’m wrong.** / Thám tử giỏi thì phải nhanh. Tớ nhanh lắm… nhưng đôi khi tớ sai.
 
-#### `st_vy` — npc `vy`, nhãn “Vy” (4.6, 6.0)
+#### `st_vy` — npc `vy`, nhãn “Vy” (6.5, 6.8)
 **Beat `st_vy_hello`** — when `['ch=1']`
-1. nar: Vy ngồi một mình ở ghế dài, lặng lẽ gấp một tờ giấy trắng. Thấy bạn, Vy ngẩng lên, mỉm cười rất khẽ.
+1. nar: Vy đứng một mình ở đầu bên phải chiếc ghế dài, lặng lẽ gấp một tờ giấy trắng. Thấy bạn, Vy ngẩng lên, mỉm cười rất khẽ.
 2. say me: **Hi, Vy. Do you like the museum?** / Chào Vy. Cậu có thích bảo tàng không?
 3. say vy: **Yes. I like the old things.** / Có. Tớ thích những thứ cũ.
 
@@ -710,8 +717,8 @@ Ví dụ: How many islands are there? — Có bao nhiêu hòn đảo? · How muc
 
 **Mục tiêu (mỗi mục 2 gợi ý, gợi ý 2 chỉ chỗ bấm):**
 1. Hỏi chú Hùng, rồi xem tủ kính — done `beat:st_hung_talk`, `clue:st_fake`, `clue:st_crane`
-   - Chú Hùng đang nghỉ cạnh ghế dài. Hỏi chú xong, hãy nhìn thật kỹ cái tủ kính giữa phòng.
-   - Ở Phòng Vịnh Hạ Long, bấm vào chú Hùng đứng cạnh ghế dài ở góc dưới bên trái. Rồi bấm vào tủ kính ở giữa phòng, phía trên.
+   - Chú Hùng đang nghỉ cạnh ghế dài. Hỏi chú xong, hãy nhìn thật kỹ cái tủ kính giữa phòng, cả dưới chân tủ nữa.
+   - Ở Phòng Vịnh Hạ Long, bấm vào chú Hùng đứng ở đầu bên trái chiếc ghế dài, góc dưới bên trái. Rồi bấm vào tủ kính ở giữa phòng, phía trên; cuối cùng bấm vào vật nhỏ màu trắng trên sàn, sát chân tủ bên trái.
 2. Hỏi ông khách đeo ba lô, và hỏi Nam — done `stmt:toan_time`, `clue:st_namphoto`
    - Ông khách đeo ba lô to đứng ngay cạnh tủ kính. Nam đeo kính, cầm máy ảnh. Nhớ xem tủ kính trước khi gặp Nam.
    - Ở Phòng Vịnh Hạ Long, bấm vào ông khách đứng ngay bên trái tủ kính. Rồi bấm vào Nam đứng bên phải chiếc ghế của chú bảo vệ.
@@ -820,7 +827,7 @@ Ví dụ: How many islands are there? — Có bao nhiêu hòn đảo? · How muc
 
 ## 13. Đếm thử thách: 33 (trong khoảng 24–34)
 
-intro 1 (`st_missing`) · st_hung_talk 2 (`st_hung_time`, `st_ask_know`) · st_case_look 3 (`st_read_label`, `st_q_fake`, `st_q_crane`) · st_toan_talk 2 (`st_toan_time`, `st_fill_some`) · st_nam_talk 1 (`st_q_namphoto`) · st_rules_look 2 (`st_read_rules`, `st_q_toanrule`) · st_hien_talk 1 (`st_read_book`) · st_binh_talk 1 (`st_q_selfie`) · st_phong_talk 2 (`st_q_alibi`, `st_w_hien`) · cuối chương 1: 2 (`st_q_long`, `st_order_must`) · st_thuha_talk 2 (`st_thuha_hosp`, `st_order_stone`) · st_long_badge 1 (`st_q_badge`) · st_chair_look 1 (`st_fill_must`) · st_binh_badge 1 (`st_contra_badge`) · st_phong_mirror 2 (`st_q_backwards`, `st_q_realtime`) · st_model_count 2 (`st_q_islands`, `st_w_real`) · st_long_time 1 (`st_time`) · cuối chương 2: 3 (`st_who`, `st_why_mirror`, `st_w_truth`) · câu hỏi nhanh của bài học 3 (`st_q_count`, `st_q_must`, `st_q_much`).
+intro 1 (`st_missing`) · st_hung_talk 2 (`st_hung_time`, `st_ask_know`) · st_case_look 2 (`st_read_label`, `st_q_fake`) · st_crane_look 1 (`st_q_crane`) · st_toan_talk 2 (`st_toan_time`, `st_fill_some`) · st_nam_talk 1 (`st_q_namphoto`) · st_rules_look 2 (`st_read_rules`, `st_q_toanrule`) · st_hien_talk 1 (`st_read_book`) · st_binh_talk 1 (`st_q_selfie`) · st_phong_talk 2 (`st_q_alibi`, `st_w_hien`) · cuối chương 1: 2 (`st_q_long`, `st_order_must`) · st_thuha_talk 2 (`st_thuha_hosp`, `st_order_stone`) · st_long_badge 1 (`st_q_badge`) · st_chair_look 1 (`st_fill_must`) · st_binh_badge 1 (`st_contra_badge`) · st_phong_mirror 2 (`st_q_backwards`, `st_q_realtime`) · st_model_count 2 (`st_q_islands`, `st_w_real`) · st_long_time 1 (`st_time`) · cuối chương 2: 3 (`st_who`, `st_why_mirror`, `st_w_truth`) · câu hỏi nhanh của bài học 3 (`st_q_count`, `st_q_must`, `st_q_much`).
 
 Các loại: mcq 18 (nghe: `st_hung_time`, `st_toan_time`, `st_thuha_hosp`; nhìn ảnh: `st_q_namphoto`, `st_q_selfie`, `st_q_realtime`, `st_q_islands`) · order 3 · fill 2 · read 3 · write 3 · contra 1 · timeline 1 · accuse 1. Không có mcq nào bắt đầu bằng “Ai đã / Ai đang” (câu `st_who` là `accuse`, không phải mcq).
 
@@ -833,7 +840,7 @@ Các loại: mcq 18 (nghe: `st_hung_time`, `st_toan_time`, `st_thuha_hosp`; nhì
 **Ghi chú trên Bảng điều tra (`C.notes`):**
 - `st_crane4` · `cranes` · Con hạc giấy thứ tư: cạnh tủ kính trưng bày viên đá ở Phòng Vịnh Hạ Long, bảo tàng thành phố, tìm thấy lúc 12 giờ 30. Giấy trắng, chữ SHOPS in hoa bằng mực xanh. Hôm ấy cả lớp 6A và 6B đi tham quan: Lan, Nam, Phong, Vy đều có mặt ở bảo tàng. SAVE THE OLD SHOPS: hãy cứu những cửa hàng cũ! Nhưng cửa hàng nào, ở đâu?
 - `st_thuha` · `cranes` · Chị Thu Hà KHÔNG có mặt khi con hạc SHOPS được tìm thấy. Cả buổi sáng chị ở bệnh viện phỏng vấn một bác sĩ; 12 giờ 50 chị mới tới bảo tàng, hai mươi phút sau khi con hạc đã nằm trong sổ tay của em. Vậy chị không thể đặt con hạc SHOPS.
-- `st_vy` · `cranes` · Vy (6B) cũng đi tham quan cùng lớp. Giờ nghỉ tự do, Vy ngồi một mình ở ghế dài Phòng Đồi Cát, gấp giấy trắng. Vy nói: “Tớ thích những thứ cũ.”
+- `st_vy` · `cranes` · Vy (6B) cũng đi tham quan cùng lớp. Giờ nghỉ tự do, Vy đứng một mình bên chiếc ghế dài ở Phòng Đồi Cát, gấp giấy trắng. Vy nói: “Tớ thích những thứ cũ.”
 - `st_long` · `long` · Bác Long kể bí mật: bác là công an đã nghỉ hưu. Chú Hùng, bảo vệ bảo tàng, là bạn cũ cùng làm công an với bác hơn hai mươi năm trước. Mẹo mở khoá bằng sợi dây thép nhỏ ở nhà hàng là bác biết từ hồi đó. Từ nay bác Long giúp em phá án: “Thám tử phải kiểm tra mọi chứng cứ ngoại phạm.”
 - `st_phong` · `phong` · Vụ viên đá: Phong đoán sai hai lần (ông Toàn, rồi chị Hiền: hoá ra chính Phong là chứng cứ ngoại phạm của chị Hiền!). Nhưng chính Phong phát hiện chữ trong ảnh của anh Bình bị ngược: đó là ảnh chụp vào gương. Không có Phong thì không phá được chứng cứ ngoại phạm giả. Phong nói: “Chúng mình là những thám tử giỏi. Cùng nhau!”
 - `st_bakery` · `bakery` · Lan muốn mua bưu thiếp vịnh Hạ Long tặng bà vì dạo này tiệm bánh vắng khách, bà buồn. Đọc chữ trên các con hạc, Lan nói: “Hãy cứu những cửa hàng cũ! Tiệm bánh nhà tớ cũng là một cửa hàng cũ!” Chị Thu Hà đang viết bài về những cửa hàng cũ trên phố Bạch Đằng.

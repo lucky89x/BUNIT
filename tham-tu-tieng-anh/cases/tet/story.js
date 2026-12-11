@@ -111,7 +111,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Sạp bánh chưng của bà Năm: bánh xếp thành chồng cao, lá dong xanh mướt, lạt buộc màu đỏ. Trên cột sạp có một cái đinh, nhưng trên đinh chẳng treo gì cả.'),
         say('luc', 'That’s the nail for the big scissors. They have a green string. We cut the strings for the banh chung with them.', 'Đó là cái đinh treo cái kéo to. Quai kéo có buộc một sợi dây xanh lá. Bọn anh dùng kéo để cắt lạt buộc bánh chưng.'),
         say('luc', 'The scissors aren’t there? Er… maybe the man in the black cap takes them!', 'Cái kéo không có ở đó à? Ờ… có khi gã đội mũ đen lấy mất rồi!'),
-        nar('Phong ngửa cổ nhìn lên mái lán. Trên nóc tấm bạt đỏ có một vật nhỏ màu trắng, gấp hình con chim.'),
+        nar('Phong ngửa cổ nhìn lên mái lán. Ở góc phải mép tấm bạt đỏ có một vật nhỏ màu trắng, gấp hình con chim.'),
         say('phong', 'Detective! Look up! There’s a paper crane on the roof!', 'Thám tử! Nhìn lên kìa! Có một con hạc giấy trên mái!'),
         mcq('tt_q_crane', 'Where is the paper crane?', [
           ['It’s on the roof of the banh chung stall.', 1],
@@ -134,7 +134,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   // tt_stall_look; then it is in the notebook and goes from the roof.
   T.tt_cranething = {
     room: 'tt_lane', x: 11.95, y: 0.6, prop: 'tet_crane', w: 0.4, h: 0.4, label: 'Vật nhỏ trên mái lán', when: ['!clue:tt_crane'],
-    idle: [nar('Trên nóc mái lán sạp bánh chưng có một vật nhỏ màu trắng, gấp hình con chim. Cao quá, bạn với không tới. Hãy xem kỹ sạp bánh chưng: biết đâu có ai giúp được.')],
+    idle: [nar('Ở góc phải mép mái lán sạp bánh chưng có một vật nhỏ màu trắng, gấp hình con chim. Cao quá, bạn với không tới. Hãy xem kỹ sạp bánh chưng: biết đâu có ai giúp được.')],
   };
 
   T.tt_hanh = {
@@ -239,7 +239,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'tt_lane', x: 2.0, y: 6.4, npc: 'ongtho', label: 'Ông đồ Thọ',
     beats: [
       { id: 'tt_tho_talk', when: ['ch>=2', 'beat:tt_khoa_talk'], steps: [
-        nar('Ông đồ râu tóc bạc phơ, mặc áo dài the đen, đứng bên chiếc bàn thấp trải giấy đỏ. Ngọn bút lông trong tay ông đưa từng nét chậm rãi.'),
+        nar('Ông đồ râu tóc bạc phơ, mặc áo dài the đen, đứng bên chiếc bàn thấp trải giấy đỏ, tay cầm ngọn bút lông còn ướt mực.'),
         say('ongtho', 'Good morning, young detective. At Tet, people ask me for a word. A word is a wish.', 'Chào cháu, thám tử nhỏ. Tết đến, người ta xin ông một chữ. Mỗi chữ là một lời chúc.'),
         vocab('wish'),
         say('ongtho', 'This word is PHUC. It means happiness. It’s a good wish for Tet.', 'Chữ này là PHÚC. Nghĩa là hạnh phúc. Đó là một lời chúc tốt lành dịp Tết.'),

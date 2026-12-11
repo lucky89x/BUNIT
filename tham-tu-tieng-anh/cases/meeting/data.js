@@ -113,7 +113,8 @@ TT.cases = TT.cases || {};
       doors: [{ x: 10, y: 8, to: 'mt_street', tx: 3, ty: 2, label: 'Bach Dang Street' }],
       props: [
         P('meeting_board', 10.0, 0.7, 10.0, 1.2, { flat: true }),
-        P('bed', 2.6, 3.4, 2.2, 2.4), P('chair', 16.6, 3.3, 0.8, 0.7), P('lamp', 18.5, 1.4, 0.7, 0.7),
+        P('meeting_cranebox', 13.2, 0.8, 2.0, 0.9, { flat: true }),
+        P('bed', 2.6, 3.4, 2.2, 2.4), P('chair', 16.6, 3.6, 0.8, 0.7), P('lamp', 18.5, 1.4, 0.7, 0.7),
         P('schoolbag', 14.4, 6.8, 0.9, 0.7), P('plant', 1.4, 7.0, 0.8, 0.8),
       ],
     },
@@ -125,6 +126,7 @@ TT.cases = TT.cases || {};
         { x: 19, y: 4, to: 'mt_lobby', tx: 1, ty: 4, label: 'Town Hall' },
       ],
       props: [
+        P('meeting_step', 3.5, 1.3, 1.0, 0.6, { flat: true }),
         P('meeting_boxes', 9.0, 2.0, 1.0, 0.8),
         P('table', 15.4, 3.6, 1.6, 0.9), P('stool', 14.2, 3.8, 0.7, 0.7),
         P('bench', 14.6, 6.9, 2.4, 0.7), P('tree', 1.2, 6.8, 1.0, 0.8), P('tree', 18.6, 6.8, 1.0, 0.8),
@@ -392,11 +394,11 @@ TT.cases = TT.cases || {};
     ], { words: ['always'] })),
     mt_l_there: L('There is / there are, giới từ chỉ vị trí và ’s (Unit 2)', [
       'There is + một thứ (số ít) hoặc thứ không đếm được: There is a card on the board. There is some ink on my hand.',
-      'There are + nhiều thứ (số nhiều): There are seven cranes in the box.',
+      'There are + nhiều thứ (số nhiều): There are many photos on the board.',
       'Phủ định: There isn’t a… / There aren’t any… · Câu hỏi: Is there…? / Are there…?',
       'Giới từ: in (trong) · on (trên) · under (dưới) · next to (bên cạnh) · between (ở giữa) · behind (phía sau) · in front of (phía trước) · above (phía trên).',
       '’s chỉ sở hữu: Khang’s card (tấm thiếp của Khang) · Grandma Hanh’s bakery (tiệm bánh của bà Hạnh).',
-    ], [['There is a photo of the restaurant on the board.', 'Trên bảng có một tấm ảnh nhà hàng.'], ['There are four photos under the crane box.', 'Có bốn tấm ảnh ở dưới hộp hạc giấy.'], ['Khang’s card is next to Luc’s words.', 'Tấm thiếp của Khang ở cạnh lời khai của Lực.']],
+    ], [['There is a photo of the restaurant on the board.', 'Trên bảng có một tấm ảnh nhà hàng.'], ['There are three red strings on the board.', 'Có ba sợi chỉ đỏ trên tấm bảng.'], ['Khang’s card is next to Luc’s words.', 'Tấm thiếp của Khang ở cạnh lời khai của Lực.']],
     Q('mt_qq_there', 'Chọn câu đúng: “Có bốn tấm ảnh ở trên tấm bảng.”', [
       ['There are four photos on the board.', 1],
       ['There is four photos on the board.', '“four photos” là số nhiều, nên dùng “There are”.'],

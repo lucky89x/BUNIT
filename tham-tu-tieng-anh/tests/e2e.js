@@ -730,6 +730,11 @@ function autoplayer() {
   await page.click('#opening-skip');
   await page.waitForSelector('.chapter-card');
   assert.strictEqual(await page.evaluate(() => window.__auto('idle')), 'idle');
+  const bar = await page.evaluate(() => { const t = document.getElementById('hud-case'); return { h: t.getBoundingClientRect().height, line: parseFloat(getComputedStyle(t).lineHeight) || 30, full: t.title }; });
+  assert.ok(bar.h <= 34, 'a long case title stays on one line in the top bar (' + bar.h + 'px)');
+  assert.strictEqual(bar.full, 'The Bracelet in the Locked Room', 'the whole title shows when pointing at it');
+  await page.evaluate(() => { for (let i = 0; i < 9; i++) TT.ui.toast('+10 ⭐', 'good'); });
+  assert.ok(await page.locator('#toasts .toast').count() <= 4, 'quick messages do not pile up down the screen');
   await snap(page, 'bracelet-living-room');
   for (const [room, x, y] of [['bedroom', 10, 4.6], ['kitchen', 10, 3.6], ['garden', 10, 4]]) {
     await page.evaluate(([r, px, py]) => TT.game.test.warp(r, px, py), [room, x, y]);

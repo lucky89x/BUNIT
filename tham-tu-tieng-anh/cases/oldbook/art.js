@@ -55,6 +55,75 @@ TT.art.clues = TT.art.clues || {};
       <text x="80" y="106" font-size="7.4" text-anchor="middle" fill="#666" font-family="Arial">23:10</text>`),
   });
 
+  // ---- Mrs. Nga's uniform ----------------------------------------------------------------------------
+  // The shared figure drawing (js/art/people.js, portraits.js) has no uniform, so on top of Mrs. Nga's figure
+  // and portrait (and only hers: the look of this story, TT.cast.looks.nga) we add what makes the olive
+  // uniform of the police: a red band round the cap, red collar tabs, shoulder boards, breast pockets and a
+  // belt, and her bun of hair under the cap at the back. Pictures listed in hinh-anh/ still come first.
+  const A = TT.art, NGA = TT.cast && TT.cast.looks && TT.cast.looks.nga;
+  if (NGA && A.char && A.draw) {
+    const { rr, circle, line, poly, shade } = A.draw;
+    const FACE = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0], 'down-left': [-1, 1], 'down-right': [1, 1], 'up-left': [-1, -1], 'up-right': [1, -1] };
+    const RED = '#c8322b', GOLD = '#e3b23c', INK = 'rgba(52,32,20,.85)';
+    const drawn = A.char;
+    // drawn without the shared bun on top of the head (it would peek out above the cap): her bun is low, at the back
+    const PLAIN = Object.assign({}, NGA, { style: 'short' });
+    A.char = function (c, look, x, y, dir, walk, time) {
+      if (look !== NGA) return drawn.apply(this, arguments);
+      const out = drawn.call(this, c, PLAIN, x, y, dir, walk, time);
+      // the same frame as people.js: scale, turn, breathing
+      const [fx, fy] = FACE[dir] || FACE.down, s = 1.14, back = fy < 0, t = fy === 0 ? 1 : fx ? 0.55 : 0;
+      const bob = walk ? Math.abs(Math.cos(walk)) * 2 : Math.sin(time / 620 + x * 0.05) * 0.8;
+      const tw = 32 - 9 * t, cx = t * 5.5, hx = t * 1.6 + (back ? -t * 1.2 : 0), hy = -61, R = 19.2;
+      const shirtD = shade(look.shirt, -0.16);
+      c.save(); c.translate(x, y); c.scale(fx < 0 ? -s : s, s); c.translate(t * 1, -bob);
+      // the belt: across the front or the back; turned, only the part the near arm leaves free; not from the side
+      if (t === 0) rr(c, -tw / 2 + 4, -22.5, tw - 8, 3.8, 1.5, '#3b2a1c');
+      else if (t < 1 && !back) rr(c, cx - 1, -22.5, tw / 2 - cx - 3, 3.8, 1.5, '#3b2a1c');
+      if (!back && t < 1) rr(c, cx - 2.6, -23.2, 5.2, 5.2, 1, GOLD, '#8a6a10', 0.8);
+      if (t === 0) {
+        // shoulder boards, seen from the front or the back (under the collar tabs)
+        for (const k of [-1, 1]) { rr(c, k > 0 ? tw / 2 - 11 : -tw / 2 + 1, -47.5, 10, 4.4, 1.6, shirtD, INK, 0.8); line(c, [k * (tw / 2 - 9), -45.3, k * (tw / 2 - 3), -45.3], GOLD, 1.2); }
+      }
+      if (!back) {
+        // red collar tabs on each side of the neck, breast pockets with flaps
+        if (t < 1) poly(c, [cx - 10, -45.5, cx - 4.5, -45.5, cx - 6.5, -41], RED, INK, 0.8);
+        poly(c, [cx + 4.5 - t * 5, -45.5, cx + 10 - t * 7, -45.5, cx + 6.5 - t * 5, -41], RED, INK, 0.8);
+        const pocket = px => { rr(c, px, -39.5, 7, 7, 1.5, shade(look.shirt, -0.06), INK, 0.8); line(c, [px, -37.3, px + 7, -37.3], shirtD, 1.2); };
+        if (t < 1) pocket(cx - 12.5 + t * 3);
+        pocket(cx + 5.5 - t * 8);
+      }
+      // her bun, low at the back of the head, under the cap
+      if (back) circle(c, hx - t * 2, hy + 12, 7, look.hair, INK, 1.3);
+      else if (t) circle(c, hx - R + 0.5, hy + 8, 6, look.hair, INK, 1.3);
+      // the red band of the cap, over the cap's own band
+      rr(c, hx - R - 1 - (back ? 0 : t * 1.5), hy - 11, R * 2 + 2, 4.6, 2, RED);
+      if (!back) circle(c, hx + t * 11, hy - 16.5, 3.4, '#f1cf73', '#8a6a1c', 1.2);
+      c.restore();
+      return out;
+    };
+  }
+  if (NGA && A.portrait) {
+    const drawnP = A.portrait;
+    A.portrait = function (look, mood) {
+      const out = drawnP.apply(this, arguments);
+      if (look !== NGA || typeof out !== 'string') return out;
+      const o = '#3a2518', d = A.shade(look.shirt, -0.2);
+      // a red cap band, put in just before the gold badge so the badge stays on top of it
+      const band = '<path d="M46 62 Q100 50 154 62 L154 76 Q100 62 46 76 Z" fill="#c8322b" stroke="' + o + '" stroke-width="3" stroke-linejoin="round"/>';
+      const badge = out.indexOf('<circle cx="100" cy="46"');
+      let withBand = badge > 0 ? out.slice(0, badge) + band + out.slice(badge) : out;
+      // no bun on the crown above the cap: her bun is low at the back, where a face seen from the front hides it
+      withBand = withBand.replace(/<circle cx="100" cy="27" r="21"[^>]*\/>/, '').replace(/<path d="M88 18 Q100 10 112 18"[^>]*\/>/, '');
+      const extra =
+        // red collar tabs, shoulder boards with a gold stripe
+        '<path d="M60 152 L80 150 L74 168 Z M140 152 L120 150 L126 168 Z" fill="#c8322b" stroke="' + o + '" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M34 176 Q40 160 60 154 L64 164 Q46 170 40 182 Z M166 176 Q160 160 140 154 L136 164 Q154 170 160 182 Z" fill="' + d + '" stroke="' + o + '" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M40 170 Q48 162 60 158 M160 170 Q152 162 140 158" stroke="#e3b23c" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+      return withBand.replace(/<\/svg>$/, extra + '</svg>');
+    };
+  }
+
   // ---- furniture of its own: Mrs. Nga's desk, the grey file cabinet, the low tea table ------------------
   const D = TT.art.draw;
   TT.art.addProps({

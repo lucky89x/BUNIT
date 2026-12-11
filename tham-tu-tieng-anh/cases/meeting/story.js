@@ -163,7 +163,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [nar('Lịch phát sóng thật của tối thứ Sáu, ghim dưới ảnh rạp Sao Mai.')],
   };
   T.mt_pin_cranes = {
-    room: 'mt_home', x: 13.2, y: 0.8, prop: 'meeting_pin_cranes', w: 2.0, h: 0.9, flat: true, label: 'Hộp hạc giấy trên bảng',
+    room: 'mt_home', x: 13.2, y: 0.7, prop: 'meeting_pin_cranes', w: 2.0, h: 0.7, flat: true, label: 'Hộp hạc giấy trên bảng', when: ['!beat:mt_pin_cranes_look'],
     beats: [
       { id: 'mt_pin_cranes_look', when: ['ch=1', 'beat:mt_step_look'], steps: [
         nar('Góc phải của bảng là chiếc hộp giấy trong đựng sáu con hạc, xếp thành một hàng: SAVE · THE · OLD · SHOPS · ON · BACH DANG STREET. Bạn đặt con hạc thứ bảy bên cạnh, rồi cẩn thận kẹp cả bảy con vào sổ tay để mang theo.'),
@@ -180,7 +180,12 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Nét chữ ấy là của một người. Ai viết chữ A có chấm như thế, người đó gấp những con hạc.'),
       ] },
     ],
-    idle: [nar('Chiếc hộp hạc giấy trên Bảng điều tra, giờ đã trống: bảy con hạc đang nằm trong sổ tay của bạn.')],
+    idle: [nar('Chiếc hộp hạc giấy trên Bảng điều tra: sáu con hạc trắng xếp thành một hàng.')],
+  };
+  // Phong's four photos come onto the board with him; the crane box above them is empty by then.
+  T.mt_pin_photos = {
+    room: 'mt_home', x: 13.2, y: 1.15, prop: 'meeting_pin_photos', w: 2.0, h: 0.3, flat: true, label: 'Bốn tấm ảnh của Phong', when: ['beat:mt_phong_four'],
+    idle: [nar('Bốn tấm ảnh Phong ghim dưới chiếc hộp hạc: anh Tuấn, chị Thu Hà, Nam và Vy. Chiếc hộp giờ đã trống, bảy con hạc nằm trong sổ tay của bạn.')],
   };
   T.mt_phong1 = {
     room: 'mt_home', x: 13.4, y: 4.6, npc: 'phong', label: 'Phong', when: ['ch=1', 'beat:mt_pin_cranes_look'],
@@ -212,13 +217,13 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [say('phong', 'Four photos, four names. And one of them folds the cranes!', 'Bốn tấm ảnh, bốn cái tên. Và một trong số đó gấp hạc!')],
   };
   T.mt_desk = {
-    room: 'mt_home', x: 16.6, y: 2.2, prop: 'desk', w: 2.4, h: 1.0, label: 'Bàn học của bạn',
+    room: 'mt_home', x: 16.6, y: 2.5, prop: 'desk', w: 2.4, h: 1.0, label: 'Bàn học của bạn',
     idle: [nar('Bàn học của bạn: sổ tay thám tử, kính lúp, và tờ Báo Phố Bạch Đằng số 6 với dòng chữ “No Match on Friday!”.')],
   };
 
   // ======== Bach Dang Street ========
   T.mt_step = {
-    room: 'mt_street', x: 3.5, y: 1.3, prop: 'meeting_step', w: 1.0, h: 0.6, flat: true, label: 'Bậc cửa nhà bạn', when: ['flag:mt_intro'],
+    room: 'mt_street', x: 3.5, y: 1.3, prop: 'meeting_stepcrane', w: 1.0, h: 0.6, flat: true, label: 'Bậc cửa nhà bạn', when: ['flag:mt_intro', '!clue:mt_crane7'],
     beats: [
       { id: 'mt_step_look', when: ['ch=1'], steps: [
         nar('Trên bậc cửa nhà bạn có một con hạc giấy. Nó hơi to hơn những con trước, giấy dày hơn và ngả màu kem. Trên cánh hạc có mấy chữ in hoa viết bằng mực xanh.'),

@@ -79,7 +79,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // ======== Cinema Lobby ========
   T.fm_quan = {
-    room: 'fm_lobby', x: 9.85, y: 6.9, npc: 'quan', label: 'Anh Quân',
+    room: 'fm_lobby', x: 9.6, y: 6.9, npc: 'quan', label: 'Anh Quân',
     beats: [
       { id: 'fm_quan_talk', when: ['ch=1'], steps: [
         say('quan', 'I’m Quan. I’m the technician here. I look after the projector and the lights.', 'Anh là Quân. Anh là kỹ thuật viên ở đây. Anh trông coi máy chiếu và đèn.'),

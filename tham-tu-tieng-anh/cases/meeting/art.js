@@ -253,17 +253,26 @@ TT.art.clues = TT.art.clues || {};
       D.line(c, [x + w / 2 - 15, y + h / 2 + 10, x + w / 2 + 15, y + h / 2 + 10], '#d63a2f', 2);
       redPin(c, x + w / 2, y + h / 2 - 14);
     },
-    // A clear box with six white cranes in a row, four photos pinned under it (flat, a thing).
-    meeting_pin_cranes(c, x, y, w, h) {
+    // The clear crane box on the investigation board, empty (flat, part of the room: the cranes are a thing).
+    meeting_cranebox(c, x, y, w, h) {
       D.rr(c, x + 8, y + 4, w - 16, 26, 3, 'rgba(230,245,255,.55)', '#7a8a9a', 1.5);
-      for (let i = 0; i < 6; i++) tinyCrane(c, x + 22 + i * (w - 40) / 5, y + 24, 0.8);
       D.line(c, [x + 10, y + 7, x + w - 10, y + 7], 'rgba(255,255,255,.7)', 2);
-      for (let i = 0; i < 4; i++) { const px = x + 22 + i * (w - 44) / 3; D.rr(c, px - 9, y + 33, 18, 20, 1, '#fff', '#888', 1); D.circle(c, px, y + 41, 4, '#e8bd94'); D.rr(c, px - 6, y + 46, 12, 6, 2, ['#3a6a8a', '#d7a84a', '#3f7fd6', '#7ec8c0'][i]); redPin(c, px, y + 33); }
     },
-    // The stone step under the detective's door, a cream paper crane on it (flat, a thing).
+    // The six white cranes in a row inside that box (flat, a thing; gone once the detective takes them).
+    meeting_pin_cranes(c, x, y, w, h) {
+      for (let i = 0; i < 6; i++) tinyCrane(c, x + 22 + i * (w - 40) / 5, y + 24, 0.8);
+    },
+    // Phong's four photos pinned just under the crane box (flat, a thing; they come with Phong).
+    meeting_pin_photos(c, x, y, w, h) {
+      for (let i = 0; i < 4; i++) { const px = x + 22 + i * (w - 44) / 3; D.rr(c, px - 9, y - 9, 18, 20, 1, '#fff', '#888', 1); D.circle(c, px, y - 1, 4, '#e8bd94'); D.rr(c, px - 6, y + 4, 12, 6, 2, ['#3a6a8a', '#d7a84a', '#3f7fd6', '#7ec8c0'][i]); redPin(c, px, y - 9); }
+    },
+    // The stone step under the detective's door (flat, part of the street).
     meeting_step(c, x, y, w, h) {
       D.rr(c, x + 2, y + 2, w - 4, h - 4, 3, D.grad(c, y, y + h, ['#b9b4a8', '#9a958a']), '#6b6658', 1.5);
       D.line(c, [x + 6, y + 6, x + w - 6, y + 6], 'rgba(255,255,255,.35)', 2);
+    },
+    // The cream paper crane lying on that step (flat, a thing; gone once the detective picks it up).
+    meeting_stepcrane(c, x, y, w, h) {
       D.ell(c, x + w / 2 + 2, y + h - 8, 14, 3, 'rgba(0,0,0,.2)');
       tinyCrane(c, x + w / 2 + 2, y + h - 9, 1.5, '#f3e6c4');
     },
@@ -439,7 +448,7 @@ TT.art.clues = TT.art.clues || {};
       D.text(c, 'BACH DANG WARD', x + w / 2, y + h / 2 + 2, 9, '#9aa0a8', 'center', true);
     },
   }, {
-    meeting_board: 8, meeting_pin_card: 8, meeting_pin_luc: 8, meeting_pin_tv: 8, meeting_pin_cranes: 8, meeting_step: 8, meeting_crane: 20,
+    meeting_board: 8, meeting_pin_card: 8, meeting_pin_luc: 8, meeting_pin_tv: 8, meeting_pin_cranes: 8, meeting_cranebox: 8, meeting_pin_photos: 8, meeting_step: 8, meeting_stepcrane: 8, meeting_crane: 20,
     meeting_menu: 70, meeting_forsale: 8, meeting_boxes: 60, meeting_signpost: 76, meeting_counter: 64, meeting_papershelf: 68, meeting_orderstand: 36,
     meeting_bookpile: 50, meeting_reception: 58, meeting_visitorbook: 44, meeting_noticeboard: 8, meeting_clock: 8, meeting_filetable: 36,
     meeting_oldphoto: 8, meeting_longtable: 36, meeting_filecab: 66, meeting_filebox: 34, meeting_screen: 12,

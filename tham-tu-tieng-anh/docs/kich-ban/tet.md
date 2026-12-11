@@ -93,7 +93,8 @@ Bản đồ (một vòng khép kín, đúng đường chạy của thủ phạm)
   - `bench` — ghế dài bằng gỗ (15.0, 6.9), 2.4 × 0.7.
   - `tet_kumquat` — cây quất trong chậu, góc dưới bên phải (18.3, 6.8), 1.0 × 0.9.
 - Vật/người (things):
-  - `tt_stall` — prop `tet_chungstall`, **sạp bánh chưng** của bà Năm: bàn gỗ chất bánh chưng thành chồng, lá dong, lạt đỏ, mái bạt đỏ; trên cột sạp một **cái đinh trống: cái kéo to (quai buộc dây xanh lá) không còn ở đó**; trên mép mái bạt có **một con hạc giấy trắng nhỏ** (vẽ luôn trong prop). Giữa tường trên (9.4, 2.0), 4.4 × 1.3.
+  - `tt_stall` — prop `tet_chungstall`, **sạp bánh chưng** của bà Năm: bàn gỗ chất bánh chưng thành chồng, lá dong, lạt đỏ, mái bạt đỏ; trên cột sạp một **cái đinh trống: cái kéo to (quai buộc dây xanh lá) không còn ở đó**. Giữa tường trên (9.4, 2.0), 4.4 × 1.3.
+  - `tt_cranething` — prop `tet_crane`, nhãn “Vật nhỏ trên mái lán”: **con hạc giấy trắng nhỏ ở góc phải mái bạt** (vật riêng, ngay bên phải góc mái để bấm vào không bị sạp “giành” mất) (11.95, 0.6), 0.4 × 0.4, when `['!clue:tt_crane']`: biến khỏi mái ngay khi con hạc đã vào sổ tay. Chỉ có idle (cao quá, không với tới); con hạc được khều xuống trong `tt_stall_look`.
   - `tt_hanh` — bà Hạnh (3.0, 3.1), trước sạp bánh.
   - `tt_lan` — Lan (5.2, 3.1), bên phải bà Hạnh.
   - `tt_luc1` — Lực (8.0, 3.2), trước sạp bánh chưng, bên trái (chỉ chương 1).
@@ -110,14 +111,14 @@ Bản đồ (một vòng khép kín, đúng đường chạy của thủ phạm)
 - Cửa: `{ x: 10, y: 8, to: 'tt_lane', tx: 13, ty: 1, label: 'Stall front' }` · `{ x: 19, y: 3, to: 'tt_alley', tx: 1, ty: 3, label: 'Back alley' }` (cửa sau).
 - Đồ đạc:
   - `tet_wraptable` — bàn gói bánh: lá dong xếp chồng, khuôn gỗ, lạt, gạo nếp trong rổ. Góc trên bên trái (5.4, 2.0), 3.4 × 1.1.
-  - `stool` — ghế đẩu (7.8, 5.3), 0.7 × 0.7 (bà Năm ngồi nghỉ cạnh đó).
+  - `stool` — ghế đẩu (7.8, 5.3), 0.7 × 0.7 (bà Năm đứng nghỉ cạnh đó).
   - `tet_leaves` — đống lá dong bó, góc dưới bên trái (2.2, 6.6), 1.8 × 1.0.
   - `tet_box` (2.0, 1.7, 1.0, 0.9) và `tet_box` (11.2, 1.7, 1.0, 0.9) — thùng giấy đựng bánh chưng (không dùng `box` chung: nó in chữ OLD CLOTHES).
 - Vật (things):
   - `tt_shelf` — prop `tet_shelf`, **kệ hàng gỗ cao** chất thùng bánh chưng; ở tầng trên cùng, bên trái, có một chỗ trống; một sợi dây thừng buộc ở cột kệ bên phải, đầu kia buông thõng (đầu dây cắt phẳng). Tường trên, bên phải (14.6, 2.0), 2.6 × 1.0.
   - `tt_flour` — prop `tet_flour`, **phẳng** (đi qua được), `when: ['flag:intro']`: lớp bột gạo trắng từ chân kệ tới cửa sau, một bao bột bục ở mép trái, **một hàng** dấu giày to đế răng cưa, mũi giày hướng về cửa sau. **(16.4, 3.4), 4.2 × 1.6** (phủ x 14.3–18.5, y 2.6–4.2). Phía trái lớp bột (chỗ bà Năm ngã, quanh x 13) sạch trơn.
   - `tt_nail` — prop `tet_nail`, phẳng: cái đinh đóng trên cột gỗ cạnh cửa sau, không treo gì. (17.4, 0.55), 0.7 × 0.7.
-  - `tt_nam` — bà Năm (8.8, 5.0), ngồi nghỉ cạnh ghế đẩu, cổ tay phải quấn băng trắng.
+  - `tt_nam` — bà Năm (8.8, 5.0), đứng nghỉ cạnh ghế đẩu, cổ tay phải quấn băng trắng.
 - `when: ['flag:intro']` của `tt_flour` là để **phim mở đầu bắt đầu với sàn sạch** (phim vẽ các vật có `prop` thoả điều kiện của một vụ mới tinh); trong phim, lớp bột là vật `flour` hiện ra sau khi thùng hàng rơi.
 
 ### 3.3 `tt_alley` — Back Alley / Ngõ sau chợ (ngoài trời)
@@ -139,7 +140,7 @@ Bản đồ (một vòng khép kín, đúng đường chạy của thủ phạm)
 - Người: `tt_vy` — Vy (12.8, 5.0), **bên trái** cây quất nhỏ ở bên phải phòng · `tt_thuha` — chị Thu Hà (5.6, 4.4), bên trái, dưới hàng đào (chỉ chương 2).
 
 ### 3.5 Đồ đạc và kiểu mới vụ này tự vẽ (`art.js`)
-Đồ (`TT.art.addProps`, tên bắt đầu bằng `tet_`): `tet_chungstall`, `tet_bakerystall`, `tet_mutstall`, `tet_calligraphy`, `tet_shelf`, `tet_flour` (phẳng), `tet_nail` (phẳng),
+Đồ (`TT.art.addProps`, tên bắt đầu bằng `tet_`): `tet_chungstall`, `tet_crane` (con hạc trên mái), `tet_bakerystall`, `tet_mutstall`, `tet_calligraphy`, `tet_shelf`, `tet_flour` (phẳng), `tet_nail` (phẳng),
 `tet_wraptable`, `tet_leaves`, `tet_tap`, `tet_pot`, `tet_trail` (phẳng), `tet_peach`, `tet_apricot`, `tet_kumquat`; đồ trong phim: `tet_box` (thùng giấy nhỏ),
 `tet_moneybag` (túi vải đỏ thêu chữ PHÚC, có quai).
 Kiểu (`TT.art.addStyles`): sàn `tet_bricks`, `tet_planks`, `tet_cement`, `tet_petals`; tường `tet_tarp`; xung quanh `tet_market`, `tet_backyard`, `tet_garden`.
@@ -201,7 +202,7 @@ viết *The red money bag*, không viết *lucky money bag*. (Chữ tiếng Vi�
 8. nar: Mọi người chạy qua tấm rèm vào phía sau sạp bánh chưng. Bà Năm nằm trên sàn, mắt nhắm, bên cạnh là một thùng giấy bẹp dúm. Phía bên kia, sàn trắng xoá một lớp bột gạo. Một lúc sau, bà Năm từ từ mở mắt. Cô y tá của chợ chạy tới, băng cổ tay cho bà.
 9. say banam: **Oh… my wrist! I’m OK, children. I’m OK.** / Ôi… cổ tay của bà! Bà không sao, các cháu ạ. Bà không sao.
 10. vocab `wrist`
-11. nar: Bà Năm bị bong gân cổ tay, nhưng không sao cả. Bà ngồi nghỉ cạnh chiếc ghế đẩu phía sau sạp. Còn anh thanh niên áo xanh đã quay ra đứng trước sạp, mặt vẫn còn tái mét.
+11. nar: Bà Năm bị bong gân cổ tay, nhưng không sao cả. Bà đứng nghỉ cạnh chiếc ghế đẩu phía sau sạp. Còn anh thanh niên áo xanh đã quay ra đứng trước sạp, mặt vẫn còn tái mét.
 12. say phong: **An accident at the Tet market? Or… on purpose?** / Tai nạn ở chợ Tết á? Hay là… có người cố ý?
 13. vocab `accident`, `on_purpose`
 14. say lan: **Detective, that boy is Mrs. Nam’s new helper. Talk to him first. He’s in front of the stall.** / Thám tử, anh kia là người phụ bán hàng mới của bà Năm. Cậu hỏi anh ấy trước đi. Anh ấy đang đứng trước sạp.
@@ -242,7 +243,7 @@ idle: say luc: **Poor Mrs. Nam! That man is a bad man!** / Tội nghiệp bà N�
 1. nar: Sạp bánh chưng của bà Năm: bánh xếp thành chồng cao, lá dong xanh mướt, lạt buộc màu đỏ. Trên cột sạp có một cái đinh, nhưng trên đinh chẳng treo gì cả.
 2. say luc: **That’s the nail for the big scissors. They have a green string. We cut the strings for the banh chung with them.** / Đó là cái đinh treo cái kéo to. Quai kéo có buộc một sợi dây xanh lá. Bọn anh dùng kéo để cắt lạt buộc bánh chưng.
 3. say luc: **The scissors aren’t there? Er… maybe the man in the black cap takes them!** / Cái kéo không có ở đó à? Ờ… có khi gã đội mũ đen lấy mất rồi!
-4. nar: Phong ngửa cổ nhìn lên mái lán. Trên mép tấm bạt đỏ có một vật nhỏ màu trắng, gấp hình con chim.
+4. nar: Phong ngửa cổ nhìn lên mái lán. Ở góc phải mép tấm bạt đỏ có một vật nhỏ màu trắng, gấp hình con chim.
 5. say phong: **Detective! Look up! There’s a paper crane on the roof!** / Thám tử! Nhìn lên kìa! Có một con hạc giấy trên mái!
 6. **mcq `tt_q_crane`** (words: banh_chung) — hỏi lúc con hạc còn nằm trên mái.
    Q: Where is the paper crane?
@@ -258,6 +259,9 @@ idle: say luc: **Poor Mrs. Nam! That man is a bad man!** / Tội nghiệp bà N�
 13. nar: Ảnh Nam gửi vào điện thoại của Lan: cả đội rô-bốt đứng quanh một con rô-bốt nhỏ, góc ảnh ghi 9:50. Cả buổi sáng nay Nam ở câu lạc bộ rô-bốt, cách chợ cả cây số.
 
 idle: nar: Sạp bánh chưng của bà Năm. Bánh xếp thành chồng cao, lá dong xanh mướt.
+
+#### `tt_cranething` — prop `tet_crane`, nhãn “Vật nhỏ trên mái lán” (11.95, 0.6, 0.4 × 0.4), when `['!clue:tt_crane']`
+idle: nar: Ở góc phải mép mái lán sạp bánh chưng có một vật nhỏ màu trắng, gấp hình con chim. Cao quá, bạn với không tới. Hãy xem kỹ sạp bánh chưng: biết đâu có ai giúp được.
 
 #### `tt_hanh` — npc `hanh`, nhãn “Bà Hạnh” (3.0, 3.1)
 **Beat `tt_hanh_talk`** — when `['ch=1']`
@@ -349,7 +353,7 @@ idle: say phong: **I want to find the thief first. And then… some banh chung!*
 
 #### `tt_nam` — npc `banam`, nhãn “Bà Năm” (8.8, 5.0)
 **Beat `tt_nam_talk`** — when `['ch=1', 'beat:tt_luc_talk']`
-1. nar: Bà Năm ngồi cạnh chiếc ghế đẩu, cổ tay phải quấn băng trắng. Bà đã tỉnh hẳn, mắt vẫn sáng và giọng vẫn sang sảng.
+1. nar: Bà Năm đứng cạnh chiếc ghế đẩu, cổ tay phải quấn băng trắng. Bà đã tỉnh hẳn, mắt vẫn sáng và giọng vẫn sang sảng.
 2. say banam: **I’m OK, children. Only my wrist hurts a little.** / Bà không sao, các cháu ạ. Chỉ hơi đau cổ tay thôi.
 3. say banam: **Look at my watch. It stops at 9:40. That’s the time of the fall.** / Nhìn đồng hồ của bà này. Nó dừng ở 9 giờ 40. Đó là lúc bà bị ngã.
 4. **mcq ảnh `tt_q_watch`** — art: `tt_watch` (words: wrist)
@@ -493,7 +497,7 @@ idle: say thuha: **Peach flowers, apricot flowers, kumquat trees… The Tet mark
 
 #### `tt_tho` — npc `ongtho`, nhãn “Ông đồ Thọ” (2.0, 6.4)
 **Beat `tt_tho_talk`** — when `['ch>=2', 'beat:tt_khoa_talk']`
-1. nar: Ông đồ râu tóc bạc phơ, mặc áo dài the đen, ngồi bên chiếc bàn thấp trải giấy đỏ. Ngọn bút lông trong tay ông đưa từng nét chậm rãi.
+1. nar: Ông đồ râu tóc bạc phơ, mặc áo dài the đen, đứng bên chiếc bàn thấp trải giấy đỏ, tay cầm ngọn bút lông còn ướt mực.
 2. say ongtho: **Good morning, young detective. At Tet, people ask me for a word. A word is a wish.** / Chào cháu, thám tử nhỏ. Tết đến, người ta xin ông một chữ. Mỗi chữ là một lời chúc.
 3. vocab `wish`
 4. say ongtho: **This word is PHUC. It means happiness. It’s a good wish for Tet.** / Chữ này là PHÚC. Nghĩa là hạnh phúc. Đó là một lời chúc tốt lành dịp Tết.
@@ -515,7 +519,7 @@ idle: (như ở 6.1) say ongtho: **Happy New Year, young detective!** / Chúc m�
 
 #### `tt_luc2` — npc `luc`, nhãn “Anh Lực” (13.2, 6.6), thing when `['ch>=2']`
 **Beat `tt_luc_shoes`** — when `['ch>=2', 'clue:tt_scissors', 'flag:front_lie', 'beat:tt_vy_talk']`
-1. nar: Anh Lực ngồi cạnh chiếc ghế dài cuối dãy hàng. Trời nắng ráo, đất khô cong. Nhưng đôi giày thể thao trắng của anh thì ướt sũng.
+1. nar: Anh Lực đứng cạnh chiếc ghế dài cuối dãy hàng. Trời nắng ráo, đất khô cong. Nhưng đôi giày thể thao trắng của anh thì ướt sũng.
 2. say me: **Your shoes are wet, Luc.** / Giày của anh ướt nhẹp kìa, anh Lực.
 3. say luc: **Er… yes. I… I wash them. There’s some mud on them.** / Ờ… ừ. Anh… anh rửa giày. Giày dính ít bùn.
 4. nar: Bạn nhìn đế giày của anh Lực: những đường răng cưa ngoằn ngoèo. Trong các rãnh vẫn còn dính mấy vệt trắng.
@@ -692,7 +696,7 @@ Ví dụ: At Tet, people make banh chung. — Tết đến, người ta gói bá
 **Mục tiêu (mỗi mục 2 gợi ý, gợi ý 2 chỉ đúng chỗ bấm):**
 1. Nghe anh Lực kể, rồi vào phía sau sạp hỏi bà Năm — done `stmt:luc_chase`, `clue:tt_watch`
    - Anh Lực đứng ngay trước sạp bánh chưng. Phía sau sạp thì đi qua tấm rèm ở bên phải sạp.
-   - Ở dãy hàng Tết, bấm vào anh Lực áo xanh lá, đứng trước sạp bánh chưng, phía bên trái. Rồi đi qua cửa “Behind the stall” ngay bên phải sạp, bấm vào bà Năm đang ngồi cạnh ghế đẩu.
+   - Ở dãy hàng Tết, bấm vào anh Lực áo xanh lá, đứng trước sạp bánh chưng, phía bên trái. Rồi đi qua cửa “Behind the stall” ngay bên phải sạp, bấm vào bà Năm đang đứng cạnh ghế đẩu.
 2. Xem kệ hàng và lớp bột gạo trên sàn — done `clue:tt_rope`, `clue:tt_flour`
    - Thùng hàng rơi từ chiếc kệ cao. Dưới chân kệ, sàn trắng xoá bột. Hãy hỏi bà Năm trước đã.
    - Phía sau sạp, bấm vào kệ hàng cao ở tường trên, bên phải. Rồi bấm vào lớp bột trắng trên sàn, giữa kệ hàng và cửa sau.
@@ -704,7 +708,7 @@ Ví dụ: At Tet, people make banh chung. — Tết đến, người ta gói bá
    - Ở dãy hàng Tết, bấm vào sạp bánh chưng ở giữa tường trên. Rồi bấm vào bà Hạnh trước sạp bánh HANH’S BAKERY ở góc trên bên trái.
 
 **Cảnh cuối chương 1 (`end`):**
-1. nar: Mọi người tụ lại phía sau sạp. Bà Năm vẫn ngồi cạnh ghế đẩu, tay ôm cổ tay băng trắng. Phong đi đi lại lại, nhưng cẩn thận tránh xa lớp bột.
+1. nar: Mọi người tụ lại phía sau sạp. Bà Năm vẫn đứng cạnh ghế đẩu, tay ôm cổ tay băng trắng. Phong đi đi lại lại, nhưng cẩn thận tránh xa lớp bột.
 2. say banam: **Well, detective? Is it an accident?** / Thế nào, thám tử? Có phải tai nạn không?
 3. **mcq `tt_q_purpose`** (words: accident, on_purpose, footprint)
    Q: Tai nạn hay cố ý? Chọn câu đúng với sổ tay của bạn.
@@ -734,7 +738,7 @@ Ví dụ: At Tet, people make banh chung. — Tết đến, người ta gói bá
    - Anh Khoa nói lúc ấy anh ngồi ở bàn ông đồ. Hỏi ông đồ xem có đúng không.
    - Ở dãy hàng Tết, bấm vào ông đồ râu tóc bạc ở góc dưới bên trái, bên trái chiếc bàn trải giấy đỏ.
 4. Nói chuyện lại với anh Lực — done `clue:tt_shoes`, `flag:luc_lie`
-   - Anh Lực đang ngồi nghỉ ở cuối dãy hàng. Hãy tìm cái kéo, hỏi Vy và xem ảnh của chị Thu Hà trước đã.
+   - Anh Lực đang đứng nghỉ ở cuối dãy hàng. Hãy tìm cái kéo, hỏi Vy và xem ảnh của chị Thu Hà trước đã.
    - Ở dãy hàng Tết, bấm vào anh Lực ở bên trái chiếc ghế dài, góc dưới bên phải.
 5. Cùng Phong xếp lại buổi sáng — done `flag:timeline`
    - Phong muốn cùng bạn xếp các việc theo giờ. Sổ tay đã có đủ giờ giấc.

@@ -286,7 +286,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   };
   // The crane on the sill: a small thing of its own, gone once it is in the notebook.
   T.b_crane = {
-    room: 'garden', x: 15.0, y: 1.3, prop: 'br_crane', w: 0.6, h: 0.4, flat: true, label: 'Con hạc giấy', when: ['!clue:br_crane'],
+    room: 'garden', x: 15.0, y: 1.0, prop: 'br_crane', w: 0.6, h: 0.5, flat: true, label: 'Con hạc giấy', when: ['!clue:br_crane'],
     beats: [
       { id: 'sill_look', when: ['ch>=2', 'clue:br_photo'], steps: [
         nar('Đây là cửa sổ phòng ngủ của bà, nhìn từ ngoài vườn. Trên bậu cửa có một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.'),

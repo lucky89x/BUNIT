@@ -90,15 +90,18 @@ Mọi phòng dùng kiểu sàn/tường (hoặc xung quanh) **do vụ này tự 
     - `meeting_pin_card` — tấm danh thiếp trắng nhỏ dưới ảnh nhà hàng (`mt_pin_card`), (6.2, 0.8), 1.4 × 0.9.
     - `meeting_pin_luc` — tờ giấy kẻ dòng ghi lời khai, dưới ảnh chợ Tết (`mt_pin_luc`), (8.4, 0.8), 1.4 × 0.9.
     - `meeting_pin_tv` — tờ lịch phát sóng có dòng bóng đá gạch đỏ, dưới ảnh rạp (`mt_pin_tv`), (10.6, 0.8), 1.4 × 0.9.
-    - `meeting_pin_cranes` — một hộp giấy trong ghim sáu con hạc trắng xếp hàng (`mt_pin_cranes`), (13.2, 0.8), 2.0 × 0.9.
-  - `bed` (2.6, 3.4), 2.2 × 2.4 · `desk` (16.6, 2.2), 2.4 × 1.0 · `chair` (16.6, 3.3), 0.8 × 0.7 · `lamp` (18.5, 1.4) · `schoolbag` (14.4, 6.8) · `plant` (1.4, 7.0). Không đặt gì ở x 9–11 sát tường dưới (cửa).
+    - `meeting_cranebox` — chiếc hộp giấy trong, trống (đồ của phòng, phẳng), (13.2, 0.8), 2.0 × 0.9.
+    - `meeting_pin_cranes` — sáu con hạc trắng xếp hàng trong hộp ấy (`mt_pin_cranes`, when `['!beat:mt_pin_cranes_look']`: bạn lấy cả bảy con kẹp vào sổ tay nên hộp trống từ đó), (13.2, 0.7), 2.0 × 0.7.
+    - `meeting_pin_photos` — bốn tấm ảnh Phong ghim ngay dưới hộp (`mt_pin_photos`, when `['beat:mt_phong_four']`), (13.2, 1.15), 2.0 × 0.3.
+  - `bed` (2.6, 3.4), 2.2 × 2.4 · `desk` (16.6, 2.5), 2.4 × 1.0 · `chair` (16.6, 3.6), 0.8 × 0.7 · `lamp` (18.5, 1.4) · `schoolbag` (14.4, 6.8) · `plant` (1.4, 7.0). Không đặt gì ở x 9–11 sát tường dưới (cửa).
 - Người: Lan (7.4, 4.6) (chương 1) · Phong (13.4, 4.6) (chương 1, chỉ hiện sau khi xem hàng hạc).
 
 ### `mt_street` — Bach Dang Street / Phố Bạch Đằng (ngoài trời)
 - Sàn `meeting_pavement` (gạch vuông xám xanh, vài vũng nước nhỏ sau cơn mưa sáng, một hàng gạch đỏ dọc mép đường phía dưới) · xung quanh `meeting_street` (phía trên, từ trái sang phải: **nhà thám tử** — ngôi nhà nhỏ tường vàng, cửa gỗ xanh lá ở ô x 3; **tiệm bánh Hanh’s Bakery** — mái hiên sọc đỏ trắng, cửa cuốn kéo xuống một nửa, tấm biển “FOR SALE” — x 5–9; **hiệu sách “BOOKS”** mặt tiền xanh đậm, cửa ở ô x 11; **quán trà “KIM’S TEA”** mặt tiền xanh lá, đồng hồ cũ trên tường — x 13–16; x 17–18: hàng cây và cột đèn; phía dưới: lòng đường, vài chiếc xe máy đỗ).
 - Cửa: tường trên (3, 0) → `mt_home` (tới 10, 7), nhãn “Home” · tường trên (11, 0) → `mt_bookshop` (tới 10, 7), nhãn “Bookshop” · tường phải (19, 4) → `mt_lobby` (tới 1, 4), nhãn “Town Hall”.
 - Đồ đạc:
-  - `meeting_step` — bậc cửa nhà thám tử, trên đó một con hạc giấy màu kem (phẳng, đi qua được). **Bấm được** (`mt_step`), (3.5, 1.3), 1.0 × 0.6. (Ngay dưới cửa nhà, không chồng lên ô cửa.)
+  - `meeting_step` — bậc cửa đá nhà thám tử (đồ của phòng, phẳng), (3.5, 1.3), 1.0 × 0.6. (Ngay dưới cửa nhà, không chồng lên ô cửa.)
+  - `meeting_stepcrane` — con hạc giấy màu kem nằm trên bậc cửa (phẳng). **Bấm được** (`mt_step`), (3.5, 1.3), 1.0 × 0.6; mất đi khi bạn đã cầm con hạc (`!clue:mt_crane7`).
   - `meeting_menu` — tấm bảng giá chữ A đứng, viết phấn xanh “HANH’S BAKERY · CAKES 5,000 · BREAD 3,000 · CLOSED TODAY” (rắn). **Bấm được** (`mt_menu`), (5.4, 1.5), 1.0 × 0.8.
   - `meeting_forsale` — tấm biển “FOR SALE” trên cửa cuốn tiệm bánh (phẳng, trên tường). **Bấm được** (`mt_forsale`, chỉ idle), (7.6, 0.7), 1.0 × 0.7.
   - `meeting_boxes` — chồng hộp bánh bằng bìa trắng (rắn), (8.9, 2.0), 1.0 × 0.8.
@@ -149,7 +152,7 @@ Mọi phòng dùng kiểu sàn/tường (hoặc xung quanh) **do vụ này tự 
 - Người (chương 4): bà Diệp (10.4, 2.2), đầu bàn phía trên · ông Quách (12.6, 2.3) · bà Hạnh (7.6, 5.8) · bác Tư (10.0, 5.8) · bà Năm (13.0, 5.8). (Người đứng phía trên hoặc phía dưới bàn, không đứng trong bàn: bàn trải x 5.9–14.9, y 3.1–4.5.)
 
 ### Đồ đạc và kiểu mới vụ này tự vẽ (`art.js`)
-Đồ: `meeting_board`, `meeting_pin_card`, `meeting_pin_luc`, `meeting_pin_tv`, `meeting_pin_cranes`, `meeting_step`, `meeting_menu`, `meeting_forsale`, `meeting_boxes`, `meeting_signpost`, `meeting_counter`, `meeting_papershelf`, `meeting_orderstand`, `meeting_bookpile`, `meeting_reception`, `meeting_visitorbook`, `meeting_noticeboard`, `meeting_clock`, `meeting_filetable`, `meeting_filecab`, `meeting_filebox`, `meeting_oldphoto`, `meeting_longtable`, `meeting_screen`, và `meeting_crane` (con hạc nhỏ màu kem, chỉ dùng trong phim mở đầu).
+Đồ: `meeting_board`, `meeting_pin_card`, `meeting_pin_luc`, `meeting_pin_tv`, `meeting_pin_cranes`, `meeting_cranebox`, `meeting_pin_photos`, `meeting_step`, `meeting_stepcrane`, `meeting_menu`, `meeting_forsale`, `meeting_boxes`, `meeting_signpost`, `meeting_counter`, `meeting_papershelf`, `meeting_orderstand`, `meeting_bookpile`, `meeting_reception`, `meeting_visitorbook`, `meeting_noticeboard`, `meeting_clock`, `meeting_filetable`, `meeting_filecab`, `meeting_filebox`, `meeting_oldphoto`, `meeting_longtable`, `meeting_screen`, và `meeting_crane` (con hạc nhỏ màu kem, chỉ dùng trong phim mở đầu).
 Kiểu: sàn `meeting_homefloor`, `meeting_pavement`, `meeting_oldboards`, `meeting_marble`, `meeting_lino`, `meeting_bluecarpet`; tường `meeting_homewall`, `meeting_books`, `meeting_hallwall`, `meeting_files`, `meeting_panel`; xung quanh `meeting_street`.
 Hình manh mối (`TT.art.clues`): 15 hình theo mã manh mối (mục 8); thêm hai hình cho thử thách: `mt_menu_art` (tấm bảng giá của anh Tuấn cạnh chữ A của con hạc) và `mt_board_art` (không bắt buộc). Chi tiết ở mục 17.
 
@@ -182,7 +185,7 @@ Hình manh mối (`TT.art.clues`): 15 hình theo mã manh mối (mục 8); thêm
 
 Không câu nào chứa tên người gấp hạc (kiểm tra chuỗi “vy”: không có; chú ý không viết các từ có chứa “vy” như *heavy*). Bản đầu dài 57 giây nên đã rút câu 11 và cho cái bóng đi nhanh hơn (tốc độ 2.6, chờ 0.5); giờ dài khoảng 48 giây.
 Phim cho trẻ tinh mắt thấy hai điều công bằng: người đặt hạc **viết vào cuốn sổ ở cửa hiệu sách** trước khi đặt hạc (chính là dòng đặt giấy trong sổ đặt hàng), và đó là một người mặc áo mưa dài trùm kín, không thấy mặt.
-Lưu ý dựng: thing `mt_step` của phòng có vẽ con hạc trên bậc cửa; để phim không vẽ sẵn con hạc trước khi nó được đặt xuống, cho thing `mt_step` điều kiện `when: ['flag:mt_intro']` (cờ đặt ở cuối phần mở đầu), giống cách Vụ 7 cho `fm_page` chỉ hiện sau một nhịp.
+Lưu ý dựng: bậc cửa là đồ của phòng; thing `mt_step` chỉ vẽ con hạc trên bậc cửa. Để phim không vẽ sẵn con hạc trước khi nó được đặt xuống, thing `mt_step` có điều kiện `when: ['flag:mt_intro', '!clue:mt_crane7']` (cờ đặt ở cuối phần mở đầu; con hạc biến mất khi bạn đã cầm nó), giống cách Vụ 7 cho `fm_page` chỉ hiện sau một nhịp.
 
 ---
 
@@ -213,7 +216,7 @@ Bạn bè đi cùng (Lan, Phong) nói được ở mọi phòng dù không đứ
 
 ### 6.1. Chương 1 — `mt_home` và `mt_street`
 
-#### `mt_step` — prop `meeting_step`, nhãn “Bậc cửa nhà bạn” (3.5, 1.3, 1.0 × 0.6), phòng `mt_street`, thing when `['flag:mt_intro']`
+#### `mt_step` — prop `meeting_stepcrane`, nhãn “Bậc cửa nhà bạn” (3.5, 1.3, 1.0 × 0.6), phòng `mt_street`, thing when `['flag:mt_intro', '!clue:mt_crane7']`
 **Beat `mt_step_look`** — when `['ch=1']`
 1. nar: Trên bậc cửa nhà bạn có một con hạc giấy. Nó hơi to hơn những con trước, giấy dày hơn và ngả màu kem. Trên cánh hạc có mấy chữ in hoa viết bằng mực xanh.
 2. say me: **There are words on it: “TODAY · 4 P.M. · TOWN HALL”.** / Trên đó có chữ: “HÔM NAY · 4 GIỜ CHIỀU · UỶ BAN”.
@@ -313,7 +316,7 @@ idle: nar: Lời khai của Lực, ghim dưới ảnh chợ Tết.
 
 idle: nar: Lịch phát sóng thật của tối thứ Sáu, ghim dưới ảnh rạp Sao Mai.
 
-#### `mt_pin_cranes` — prop `meeting_pin_cranes`, nhãn “Hộp hạc giấy trên bảng” (13.2, 0.8, 2.0 × 0.9), phòng `mt_home`
+#### `mt_pin_cranes` — prop `meeting_pin_cranes`, nhãn “Hộp hạc giấy trên bảng” (13.2, 0.7, 2.0 × 0.7), phòng `mt_home`, thing when `['!beat:mt_pin_cranes_look']`
 **Beat `mt_pin_cranes_look`** — when `['ch=1', 'beat:mt_step_look']`
 1. nar: Góc phải của bảng là chiếc hộp giấy trong đựng sáu con hạc, xếp thành một hàng: SAVE · THE · OLD · SHOPS · ON · BACH DANG STREET. Bạn đặt con hạc thứ bảy bên cạnh, rồi cẩn thận kẹp cả bảy con vào sổ tay để mang theo.
 2. say lan: **Seven cranes. All the words are in blue ink, and all the letters are capital letters.** / Bảy con hạc. Chữ nào cũng viết bằng mực xanh, và toàn là chữ in hoa.
@@ -328,7 +331,10 @@ idle: nar: Lịch phát sóng thật của tối thứ Sáu, ghim dưới ảnh 
 7. clue `mt_cranes`
 8. nar: Nét chữ ấy là của một người. Ai viết chữ A có chấm như thế, người đó gấp những con hạc.
 
-idle: nar: Chiếc hộp hạc giấy trên Bảng điều tra, giờ đã trống: bảy con hạc đang nằm trong sổ tay của bạn.
+idle: nar: Chiếc hộp hạc giấy trên Bảng điều tra: sáu con hạc trắng xếp thành một hàng.
+
+#### `mt_pin_photos` — prop `meeting_pin_photos`, nhãn “Bốn tấm ảnh của Phong” (13.2, 1.15, 2.0 × 0.3), phòng `mt_home`, thing when `['beat:mt_phong_four']`
+idle: nar: Bốn tấm ảnh Phong ghim dưới chiếc hộp hạc: anh Tuấn, chị Thu Hà, Nam và Vy. Chiếc hộp giờ đã trống, bảy con hạc nằm trong sổ tay của bạn.
 
 #### `mt_phong1` — npc `phong`, nhãn “Phong” (13.4, 4.6), phòng `mt_home`, thing when `['ch=1', 'beat:mt_pin_cranes_look']`
 **Beat `mt_phong_four`** — when `['ch=1']`
@@ -1167,11 +1173,11 @@ Ví dụ: Tuan always folds the cake boxes. — Anh Tuấn luôn là người g�
 
 ### `mt_l_there` — There is / there are, giới từ chỉ vị trí và ’s (Unit 2) (hiện ở `mt_pin_card_look`)
 - There is + một thứ (số ít) / thứ không đếm được: There is a card on the board. There is some ink on my hand.
-- There are + nhiều thứ (số nhiều): There are seven cranes in the box.
+- There are + nhiều thứ (số nhiều): There are many photos on the board.
 - Phủ định: There isn’t a… / There aren’t any… · Câu hỏi: Is there…? / Are there…?
 - Giới từ: in (trong) · on (trên) · under (dưới) · next to (bên cạnh) · between (ở giữa) · behind (phía sau) · in front of (phía trước) · above (phía trên).
 - ’s chỉ sở hữu: Khang’s card (tấm thiếp của Khang) · Grandma Hanh’s bakery (tiệm bánh của bà Hạnh).
-Ví dụ: There is a photo of the restaurant on the board. — Trên bảng có một tấm ảnh nhà hàng. · There are four photos under the crane box. — Có bốn tấm ảnh ở dưới hộp hạc giấy. · Khang’s card is next to Luc’s words. — Tấm thiếp của Khang ở cạnh lời khai của Lực.
+Ví dụ: There is a photo of the restaurant on the board. — Trên bảng có một tấm ảnh nhà hàng. · There are three red strings on the board. — Có ba sợi chỉ đỏ trên tấm bảng. · Khang’s card is next to Luc’s words. — Tấm thiếp của Khang ở cạnh lời khai của Lực.
 **quick `mt_qq_there`** (words: board) — Chọn câu đúng: “Có bốn tấm ảnh ở trên tấm bảng.”
 - ✔ There are four photos on the board.
 - ✘ There is four photos on the board. — *“four photos” là số nhiều, nên dùng “There are”.*

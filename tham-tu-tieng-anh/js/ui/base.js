@@ -31,6 +31,7 @@ TT.ui = TT.ui || {};
     const box = document.getElementById('toasts');
     const t = el('div', { class: 'toast ' + (kind || '') }, msg);
     box.appendChild(t);
+    while (box.children.length > 4) box.firstChild.remove();   // many at once: only the newest stay
     setTimeout(() => t.classList.add('gone'), 2200);
     setTimeout(() => t.remove(), 2800);
   };

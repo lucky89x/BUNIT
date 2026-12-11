@@ -21,7 +21,7 @@ TT.cases = TT.cases || {};
     blurb: 'Trưa thứ Bảy ở nhà hàng Bếp nhà Tư. Bác đầu bếp ngã ở cầu thang kho tối om, cuốn sổ công thức gia truyền biến mất. Tai nạn, hay có người cố ý?',
     start: { room: 'rc_dining', x: 10, y: 6.6 },
     culprit: 'khang',
-    names: ['Tu', 'Bao', 'Oanh', 'Khang', 'Ba', 'Lien', 'Son', 'Vy', 'Lan', 'Phong', 'Long', 'Quach', 'Phat', 'Bach', 'Dang', 'Nguyen', 'Du',
+    names: ['Tu', 'Hanh', 'Bao', 'Oanh', 'Khang', 'Ba', 'Lien', 'Son', 'Vy', 'Lan', 'Phong', 'Long', 'Quach', 'Phat', 'Bach', 'Dang', 'Nguyen', 'Du',
       'Tran', 'Hung', 'Dao', 'Mr', 'Mrs', 'OLD', 'SAVE', 'THE', 'St'],
     ranks: [
       { min: 0, title: 'Thám tử tập sự' },
@@ -341,6 +341,7 @@ field=cánh đồng (Green Field = tên công ty rau)
 crane=con hạc
 third=thứ ba
 white=màu trắng
+yellow=màu vàng
 word=từ, chữ
 blue=màu xanh dương
 box=cái hộp, cái thùng

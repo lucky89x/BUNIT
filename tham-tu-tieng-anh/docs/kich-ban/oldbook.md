@@ -19,7 +19,7 @@ Tuyến truyện: ghi chú `long` + ghi chú `quach` (có phải cùng một ng�
 
 ## Nhân vật
 - `long` — Mr. Long, bác bảo vệ trường, ngày trước là công an.
-- `nga` — Mrs. Nga (mới, chỉ có trong chuyện này; hình tạm khai trong `data.js`): công an phường, quân phục xanh rêu, đội mũ, tóc búi. Hay cười, chê cà phê bác Long pha.
+- `nga` — Mrs. Nga (mới, chỉ có trong chuyện này; hình tạm khai trong `data.js`): công an phường, quân phục xanh rêu (cầu vai, ve áo đỏ, túi ngực, thắt lưng; vẽ thêm trong `art.js`), đội mũ kê-pi viền đỏ có huy hiệu vàng, tóc búi thấp sau gáy. Hay cười, chê cà phê bác Long pha.
 
 ## Manh mối (3)
 - `ob_book` — cuốn sổ cũ bìa nâu của bác Long (ảnh bìa trên bản đồ).

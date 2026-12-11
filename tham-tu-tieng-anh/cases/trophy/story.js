@@ -253,9 +253,9 @@ var TT = globalThis.TT = globalThis.TT || {};
   // In chapter 5 everybody comes to the classroom.
   const gathered = (who, x, en, vi) => ({ room: 'class6a', x, y: 3.2, npc: who, label: C.people[who].name, when: ['ch>=5'], idle: [say(who, en, vi)] });
   T.long5 = gathered('long', 4.6, 'I hope you know the answer, detective.', 'Bác mong là cháu đã có câu trả lời, thám tử ạ.');
-  T.lan5 = gathered('lan', 11.2, "I didn't take it. Please believe me!", 'Tớ không lấy nó. Hãy tin tớ!');
-  T.minh5 = gathered('minh', 12.6, 'Who took the trophy? Tell us, detective!', 'Ai đã lấy chiếc cúp? Nói đi, thám tử!');
-  T.phong5 = gathered('phong', 14, 'We want our trophy back!', 'Chúng tớ muốn lấy lại chiếc cúp!');
+  T.lan5 = gathered('lan', 11.7, "I didn't take it. Please believe me!", 'Tớ không lấy nó. Hãy tin tớ!');
+  T.minh5 = gathered('minh', 13, 'Who took the trophy? Tell us, detective!', 'Ai đã lấy chiếc cúp? Nói đi, thám tử!');
+  T.phong5 = gathered('phong', 14.3, 'We want our trophy back!', 'Chúng tớ muốn lấy lại chiếc cúp!');
 
   // Corridor
   T.board = {

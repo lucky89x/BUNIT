@@ -27,7 +27,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   function hud() {
     if (!S || mode !== 'play') return;
     const ch = C.chapters[S.chapter - 1], goals = st.goals(S, C), next = goals.find(g => !g.done);
-    $('hud-case').textContent = C.title;
+    $('hud-case').textContent = C.title; $('hud-case').title = C.title; $('hud-case').classList.toggle('long', C.title.length > 22);
     $('hud-chapter').textContent = 'Chương ' + S.chapter + '/' + C.chapters.length + ' · ' + ch.titleVi;
     $('hud-goal').textContent = next ? next.text : 'Đã xong mọi việc của chương này!';
     $('hud-goal-n').textContent = goals.filter(g => g.done).length + '/' + goals.length;

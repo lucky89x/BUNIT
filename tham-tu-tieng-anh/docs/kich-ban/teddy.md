@@ -72,11 +72,12 @@ Mỗi phòng dùng kiểu sàn/tường/xung quanh **do vụ này tự đăng k�
 - Cửa: tường phải (19, 4) → `td_carousel` (tới 1, 4), nhãn “Carousel”.
 - Đồ đạc:
   - `teddy_stall` — gian ném lon “THROW AND WIN!”: quầy gỗ sọc đỏ trắng, mái bạt, tháp lon và rổ bóng trên quầy. **Là một thứ bấm được** (`td_stall`), giữa tường trên (9.4, 1.7), 4.4 × 1.2.
-  - `teddy_prizes` — kệ phần thưởng 3 tầng: hai tầng dưới đầy gấu nhỏ, tầng trên trống; ở giữa có con hạc giấy trắng. **Bấm được** (`td_shelf`), bên phải quầy (13.8, 1.5), 2.2 × 1.3.
+  - `teddy_prizes` — kệ phần thưởng 3 tầng: hai tầng dưới đầy gấu nhỏ, tầng trên trống; ở giữa tầng giữa có một chỗ trống giữa các con gấu nhỏ. **Bấm được** (`td_shelf`), bên phải quầy (13.8, 1.5), 2.2 × 1.2.
+  - `teddy_crane` — con hạc giấy trắng trên tầng giữa của kệ, vẽ riêng thành thing `td_paper` (13.9, 1.95, 0.24 × 0.4, chân kệ; hình con hạc vẽ cao lên đúng chỗ trống của tầng giữa), `when: ['!clue:td_crane']`: con hạc còn trên kệ khi bạn xem kệ và khi chị Thu Hà chụp ảnh, và biến mất khi bạn lấy nó ở cuối chương 1. Chỉ có `idle`: nar `Một con hạc giấy trắng nằm giữa đám gấu bông nhỏ trên kệ phần thưởng. Khoan cầm nó đi: cứ để nó yên trên kệ, xem kỹ cả kệ và gian hàng đã.` (đúng cả trước lẫn sau khi xem kệ).
   - `teddy_balloons` — xe bóng bay của bà Thoa (bóng nổi cao lên trên), góc trên bên phải (17.4, 2.0), 1.2 × 1.0.
-  - `bench` — ghế đá, góc dưới bên trái (3.4, 5.8), 2.4 × 0.7 (Vy đứng ngay trước ghế; người trong game không ngồi được, nên ghế đặt phía sau để không che Vy).
+  - `bench` — ghế đá, góc dưới bên trái (3.4, 5.8), 2.4 × 0.7 (Vy đứng ngay bên phải ghế (5.1, 5.95); người trong game không ngồi được, đứng trước ghế thì trông như đứng lẫn vào ghế).
   - `tree` (1.5, 1.6), `bush` (6.0, 7.3), `path` phẳng chạy ngang giữa phòng (10, 4.6, 18 × 1.2).
-- Người: Dũng (6.0, 3.2) bên trái quầy · Đạt (8.6, 3.5, chỉ chương 1) trước quầy, cạnh anh Dũng · bà Thoa (17.0, 3.8) trước xe bóng bay · Vy (3.4, 6.55) ở ghế đá · Lan (11.6, 5.6) giữa phòng · Phong (14.4, 5.8, chỉ chương 1).
+- Người: Dũng (6.0, 3.2) bên trái quầy · Đạt (8.6, 3.5, chỉ chương 1) trước quầy, cạnh anh Dũng · bà Thoa (17.0, 3.8) trước xe bóng bay · Vy (5.1, 5.95) đứng cạnh ghế đá · Lan (11.6, 5.6) giữa phòng · Phong (14.4, 5.8, chỉ chương 1).
 
 ### `td_carousel` — Carousel / Khu đu quay (ngoài trời)
 - Sàn `teddy_rubber` (thảm cao su ô vuông nhiều màu) · xung quanh `teddy_park`.
@@ -96,7 +97,7 @@ Mỗi phòng dùng kiểu sàn/tường/xung quanh **do vụ này tự đăng k�
   - `bush` (6.6, 1.4) và `bush` (15.0, 1.4) — **không đặt gì ở khoảng x 9–11 sát tường trên** (chỗ người chơi từ khu đu quay đi xuống).
   - `teddy_bin` — thùng rác xanh lá, ngay bên trái bụi cây bên phải. **Bấm được** (`td_bin`) (13.2, 1.7), 0.8 × 0.9.
   - `bench` — ghế đá gần cửa tiệm Sao Mai, góc dưới bên phải (15.6, 5.7), 2.4 × 0.7 (anh Đạt đứng ngay trước ghế).
-- Người (chỉ chương 2): Phong (11.6, 3.0) bên trái thùng rác · chị Thu Hà (6.4, 4.0) bên trái, gần chòi vé · Đạt (15.6, 6.45) ở ghế đá.
+- Người (chỉ chương 2): Phong (11.6, 3.0) bên trái thùng rác · chị Thu Hà (6.4, 4.0) bên trái, gần chòi vé · Đạt (13.7, 5.85) đứng ngay bên trái ghế đá.
 
 ### `td_costume` — Sao Mai Costumes / Tiệm đồ hoá trang Sao Mai (trong nhà)
 - Sàn `teddy_boards` (ván gỗ sơn tím nhạt) · tường `teddy_curtain` (rèm nhung đỏ, viền vàng như sân khấu), màu tường `#7d2a3a`.
@@ -120,8 +121,8 @@ Hình manh mối: `td_hair`, `td_crane`, `td_photo` (ảnh: quầy kem vàng, ch
 ## 4. Phim mở đầu (`C.opening`)
 
 - room `td_games` · when `['Saturday, 10:15 a.m.', 'Thứ Bảy, 10 giờ 15 sáng']` · light 0 (sáng nắng).
-- cast: `dung { x: 8.0, y: 3.0, dir: 'down' }` · `thoa { x: 17.6, y: 3.2, dir: 'left' }` (bà Thoa đứng trước xe bóng bay, thấy hết) · `vy { x: 3.4, y: 6.55, dir: 'down' }` (Vy ở ghế đá suốt buổi sáng, đúng như lời bà Thoa; phim không được cho thấy ghế đá trống) · `culprit { x: 18.5, y: 4.5, dir: 'left', hidden: true }` (bóng đen bình thường, không phải bóng dài).
-- items: `bear { prop: 'teddy_bigbear', x: 13.8, y: 1.4, w: 0.8, h: 0.8, lift: 1.1 }` (ngồi trên tầng cao nhất của kệ; y 1.4 để con gấu được vẽ sau, tức là ở trước, cái kệ).
+- cast: `dung { x: 8.0, y: 3.0, dir: 'down' }` · `thoa { x: 17.6, y: 3.2, dir: 'left' }` (bà Thoa đứng trước xe bóng bay, thấy hết) · `vy { x: 5.1, y: 5.95, dir: 'left' }` (Vy ở ghế đá suốt buổi sáng, đúng như lời bà Thoa; phim không được cho thấy ghế đá trống) · `culprit { x: 18.5, y: 4.5, dir: 'left', hidden: true }` (bóng đen bình thường, không phải bóng dài).
+- items: `bear { prop: 'teddy_bigbear', x: 13.8, y: 1.4, w: 0.56, h: 0.56, lift: 1.0 }` (nhỏ vừa đủ để tai gấu không bị thanh trên của phim che) (ngồi trên tầng cao nhất của kệ; y 1.4 để con gấu được vẽ sau, tức là ở trước, cái kệ).
 
 | # | Bước | Chữ (EN / VI) |
 |---|---|---|
@@ -225,8 +226,8 @@ idle: nar: Quầy ném lon của anh Dũng. Tháp lon vẫn đứng nguyên, ch�
     - ✔ It’s on the prize shelf, between the small teddy bears.
     - ✘ It’s under the counter. — *Con hạc không ở dưới quầy (under the counter). Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.*
     - ✘ It’s in Dung’s hand. — *Anh Dũng không cầm con hạc. Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.*
-6. nar: SAVE… rồi THE… Ai đã đặt con hạc ở đây, và từ lúc nào? Không ai để ý cả. Bạn ghi vào sổ tay chỗ con hạc nằm, và để nó yên trên kệ cho tới khi xem xét xong gian hàng. (Con hạc đã nằm trên kệ từ trước, phim mở đầu cũng thấy nó.)
-7. clue `td_crane`
+6. nar: SAVE… rồi THE… Ai đã đặt con hạc ở đây, và từ lúc nào? Không ai để ý cả. Bạn nhớ kỹ chỗ con hạc nằm, và để nó yên trên kệ cho tới khi xem xét xong gian hàng. (Con hạc đã nằm trên kệ từ trước, phim mở đầu cũng thấy nó.)
+7. (Chưa có clue: con hạc còn nằm trên kệ. Bạn chỉ lấy nó, và clue `td_crane` mới vào sổ tay, ở cuối chương 1, sau khi chị Thu Hà chụp ảnh.)
 
 idle: nar: Kệ phần thưởng. Tầng trên cùng vẫn trống trơn.
 
@@ -254,7 +255,7 @@ idle: nar: Kệ phần thưởng. Tầng trên cùng vẫn trống trơn.
 
 idle: say thoa: **Do you want a balloon? A red one or a yellow one?** / Cháu có muốn một quả bóng bay không? Quả đỏ hay quả vàng?
 
-#### `td_vy` — npc `vy`, nhãn “Bạn nữ ở ghế đá” (3.4, 6.55)
+#### `td_vy` — npc `vy`, nhãn “Bạn nữ ở ghế đá” (5.1, 5.95, đứng ngay bên phải ghế)
 **Beat `vy_talk`** — when `['ch=1', 'beat:thoa_talk']`
 1. nar: Bạn nữ ở ghế đá nhỏ người, tóc dài buông qua vai, mặc áo xanh ngọc, đeo ba lô hồng, đi đôi giày hồng nhỏ. Bạn ấy không đội mũ. Trên tay là một xấp giấy trắng và mấy hình gấp dở.
 2. say me: **Hi! What’s your name?** / Chào bạn! Bạn tên là gì?
@@ -441,9 +442,9 @@ idle: say phong: **Don’t tell everybody, but… your ideas are good.** / Đừ
 
 idle: say thuha: **People in Hai Duong love this old fun park.** / Người Hải Dương ai cũng quý khu vui chơi cũ này.
 
-#### `td_dat2` — npc `dat`, nhãn “Anh Đạt” (15.6, 6.45), thing when `['ch>=2']`
+#### `td_dat2` — npc `dat`, nhãn “Anh Đạt” (13.7, 5.85), thing when `['ch>=2']`
 **Beat `dat_shoes`** — when `['ch>=2', 'stmt:yen_boy']`
-1. nar: Anh Đạt ngồi trên ghế đá gần cửa tiệm Sao Mai, cứ nhìn đồng hồ mãi.
+1. nar: Anh Đạt đứng cạnh ghế đá gần cửa tiệm Sao Mai, cứ nhìn đồng hồ mãi.
 2. say dat: **Oh… hi again. I’m waiting for my friend.** / Ồ… lại là em à. Anh đang đợi bạn.
 3. nar: Bạn nhìn xuống chân anh Đạt.
 4. **mcq `td_dat_shoes`** (words: trainers)
@@ -629,7 +630,7 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 **recap:** Sáng thứ Bảy, nhóm bạn 6A đi khu vui chơi, Phong lớp 6B đi cùng. Lúc 10 giờ 15, anh Dũng ở gian ném lon bị một cô gái tóc dài đội mũ đỏ xô ngã: anh trẹo chân, ngất một lúc rồi tỉnh, giờ đã không sao. Con gấu bông giải nhất biến mất. Việc đầu tiên: hỏi anh Dũng và các nhân chứng.
 
 **Mục tiêu (mỗi mục 2 gợi ý, gợi ý 2 chỉ chỗ bấm):**
-1. Hỏi anh Dũng, rồi xem quầy ném lon và kệ phần thưởng — done `beat:dung_talk`, `clue:td_hair`, `clue:td_crane`
+1. Hỏi anh Dũng, rồi xem quầy ném lon và kệ phần thưởng — done `beat:dung_talk`, `clue:td_hair`, `beat:shelf_look`
    - Anh Dũng đứng ở bên trái gian ném lon. Sau khi hỏi anh, hãy nhìn thật kỹ quầy và kệ đựng gấu bông.
    - Bấm vào anh Dũng (đội mũ đỏ, bên trái quầy sọc đỏ trắng). Rồi bấm vào quầy ném lon ở giữa tường trên, sau đó bấm vào kệ gấu bông ngay bên phải quầy.
 2. Hỏi bà Thoa bán bóng bay, rồi nói chuyện với bạn nữ ở ghế đá — done `stmt:thoa_girl`, `beat:vy_talk`
@@ -676,6 +677,8 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 15. say thuha: **Reporters are always fast!** / Phóng viên thì lúc nào chẳng nhanh!
 16. nar: Chị Thu Hà đứng nhìn con hạc giấy trên kệ phần thưởng rất lâu, rồi chụp liền mấy tấm ảnh.
 17. say phong: **How does she know about the bear? Strange…** / Sao chị ấy biết chuyện con gấu nhỉ? Lạ thật…
+17a. nar: Gian ném lon đã xem xét xong, chị Thu Hà cũng chụp ảnh xong. Bạn cẩn thận lấy con hạc THE trên kệ, kẹp vào sổ tay cạnh con hạc SAVE.
+17b. clue `td_crane` (con hạc biến khỏi kệ phần thưởng)
 18. say dung: **Detectives, please work together. Find my bear!** / Hai thám tử ơi, làm cùng nhau đi. Tìm giúp anh con gấu!
 19. say lan: **Phong, work with the detective today. Please?** / Phong, hôm nay cậu làm cùng thám tử nhé. Đi mà?
 20. say phong: **Hmm… OK. Just today! The girl runs to the gate. Let’s go, detective!** / Hừm… Được thôi. Chỉ hôm nay thôi đấy! Cô gái chạy xuống cổng. Đi nào, thám tử!
@@ -695,14 +698,14 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
    - Tiệm Sao Mai là cửa ghi “Sao Mai Costumes” ở tường bên phải khu cổng. Mang theo hoá đơn tìm thấy trong thùng rác.
    - Trong tiệm: bấm vào cô Yến đứng bên trái quầy thu tiền. Rồi bấm vào kệ đầu ma-nơ-canh đội tóc giả ở tường trên, bên phải quầy.
 4. Nói chuyện lại với anh Đạt ở ghế đá gần cổng — done `clue:td_trainers`, `flag:dat_lie`
-   - Hỏi cô Yến xong, hãy quay ra cổng. Anh Đạt đang ngồi đợi ai đó.
-   - Ở cổng khu vui chơi, bấm vào anh Đạt ở ghế đá góc dưới bên phải, gần cửa tiệm Sao Mai.
+   - Hỏi cô Yến xong, hãy quay ra cổng. Anh Đạt đang đứng đợi ai đó.
+   - Ở cổng khu vui chơi, bấm vào anh Đạt đứng bên trái ghế đá ở góc dưới bên phải, gần cửa tiệm Sao Mai.
 5. Cùng Phong xếp lại các việc buổi sáng — done `flag:timeline`
    - Phong muốn cùng bạn xếp các việc theo giờ. Sổ tay đã có đủ giờ giấc.
    - Ở cổng khu vui chơi, bấm vào Phong đứng cạnh thùng rác, phía trên ở giữa.
 
 **Cảnh cuối chương 2 (`end`):**
-1. nar: Bạn và Phong gọi mọi người ra cổng: Lan, Minh, Nam, anh Dũng (đi tập tễnh, bà Thoa dìu), chị Chi, cô Yến và cả chị Thu Hà. Anh Đạt vẫn ngồi trên ghế đá, mặt cúi gằm.
+1. nar: Bạn và Phong gọi mọi người ra cổng: Lan, Minh, Nam, anh Dũng (đi tập tễnh, bà Thoa dìu), chị Chi, cô Yến và cả chị Thu Hà. Anh Đạt vẫn đứng cạnh ghế đá, mặt cúi gằm.
 2. say dung: **Detective, do you know the answer?** / Thám tử, em biết đáp án rồi à?
 3. nar: Trước khi trả lời, hãy mở **sổ tay** vụ án và xem lại các manh mối: sợi tóc nhựa trên quầy, con hạc giấy, ảnh của Nam lúc 10:15, áo phông vàng cỡ L, hoá đơn thuê tóc giả, đôi giày của anh Đạt. Rồi chọn người đã lấy con gấu bông và manh mối chứng minh điều đó.
 4. **accuse `td_who`**
@@ -746,7 +749,7 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 21. say thuha: **Can I write a story about this? I don’t want to write Dat’s name.** / Chị viết bài về chuyện này được không? Chị sẽ không viết tên Đạt đâu.
 22. say me: **Yes, please!** / Dạ, chị viết đi ạ!
 23. say phong: **And the paper crane? Who puts it on the shelf?** / Còn con hạc giấy? Ai đặt nó lên kệ nhỉ?
-24. nar: Bạn nhìn về phía ghế đá cạnh gian ném lon. Vy đã về từ lúc nào. Bạn cẩn thận lấy con hạc THE trên kệ, kẹp vào sổ tay cạnh con hạc SAVE. SAVE… THE… Câu ấy còn dài. Hãy xem Bảng điều tra ở nhà bạn.
+24. nar: Bạn nhìn về phía ghế đá cạnh gian ném lon. Vy đã về từ lúc nào. Bạn mở sổ tay: con hạc THE nằm cạnh con hạc SAVE. SAVE… THE… Câu ấy còn dài. Hãy xem Bảng điều tra ở nhà bạn.
 25. finish
 
 ---

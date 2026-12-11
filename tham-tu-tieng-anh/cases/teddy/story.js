@@ -25,11 +25,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     cast: {
       dung: { x: 8.0, y: 3.0, dir: 'down' },
       thoa: { x: 17.6, y: 3.2, dir: 'left' },        // the balloon seller sees everything (a witness)
-      vy: { x: 3.4, y: 6.55, dir: 'down' },          // Vy is on the bench all morning, as Mrs. Thoa says
+      vy: { x: 5.1, y: 5.95, dir: 'left' },          // Vy is at the bench all morning, as Mrs. Thoa says (beside it: nobody is drawn sitting)
       // in the truth replay: Dat in his disguise, as the witnesses describe the "girl"
-      culprit: { x: 18.5, y: 4.5, dir: 'left', hidden: true, look: Object.assign({}, TT.cast.looks.dat, { style: 'long', hat: '#d8382e', shirt: '#f4c430' }) },
+      culprit: { x: 18.5, y: 4.5, dir: 'left', hidden: true, look: Object.assign({}, TT.cast.looks.dat, { style: 'long', hat: '#d8382e', shirt: '#f4c430', pic: 'dat-toc-gia' }) },
     },
-    items: { bear: { prop: 'teddy_bigbear', x: 13.8, y: 1.4, w: 0.8, h: 0.8, lift: 1.1 } },
+    items: { bear: { prop: 'teddy_bigbear', x: 13.8, y: 1.4, w: 0.56, h: 0.56, lift: 1.0 } },   // small enough to sit on the top shelf below the top of the picture
     steps: [
       ['line', 'Saturday morning at the fun park.', 'Sáng thứ Bảy ở khu vui chơi.'],
       ['line', 'The big teddy bear is the first prize. Nobody can win it!', 'Con gấu bông to là giải nhất. Chưa ai thắng được nó!'],
@@ -145,7 +145,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   // it is gone once the detective takes it, at the end of chapter 1.
   T.td_paper = {
     room: 'td_games', x: 13.9, y: 1.95, prop: 'teddy_crane', w: 0.24, h: 0.4, label: 'Con hạc giấy', when: ['!clue:td_crane'],
-    idle: [nar('Một con hạc giấy trắng nằm giữa đám gấu bông nhỏ trên kệ phần thưởng. Bạn để nó yên trên kệ cho tới khi xem xét xong cả gian hàng.')],
+    idle: [nar('Một con hạc giấy trắng nằm giữa đám gấu bông nhỏ trên kệ phần thưởng. Khoan cầm nó đi: cứ để nó yên trên kệ, xem kỹ cả kệ và gian hàng đã.')],
   };
   T.td_thoa = {
     room: 'td_games', x: 17.0, y: 3.8, npc: 'thoa', label: 'Bà Thoa bán bóng bay',
@@ -174,7 +174,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [say('thoa', 'Do you want a balloon? A red one or a yellow one?', 'Cháu có muốn một quả bóng bay không? Quả đỏ hay quả vàng?')],
   };
   T.td_vy = {
-    room: 'td_games', x: 3.4, y: 6.55, npc: 'vy', label: 'Bạn nữ ở ghế đá',
+    room: 'td_games', x: 5.1, y: 5.95, npc: 'vy', label: 'Bạn nữ ở ghế đá', when: ['!flag:td_vy_home'],
     beats: [
       { id: 'vy_talk', when: ['ch=1', 'beat:thoa_talk'], steps: [
         nar('Bạn nữ ở ghế đá nhỏ người, tóc dài buông qua vai, mặc áo xanh ngọc, đeo ba lô hồng, đi đôi giày hồng nhỏ. Bạn ấy không đội mũ. Trên tay là một xấp giấy trắng và mấy hình gấp dở.'),
@@ -391,10 +391,10 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [say('thuha', 'People in Hai Duong love this old fun park.', 'Người Hải Dương ai cũng quý khu vui chơi cũ này.')],
   };
   T.td_dat2 = {
-    room: 'td_gate', x: 15.6, y: 6.45, npc: 'dat', label: 'Anh Đạt', when: ['ch>=2'],
+    room: 'td_gate', x: 13.7, y: 5.85, npc: 'dat', label: 'Anh Đạt', when: ['ch>=2'],
     beats: [
       { id: 'dat_shoes', when: ['ch>=2', 'stmt:yen_boy'], steps: [
-        nar('Anh Đạt ngồi trên ghế đá gần cửa tiệm Sao Mai, cứ nhìn đồng hồ mãi.'),
+        nar('Anh Đạt đứng cạnh ghế đá gần cửa tiệm Sao Mai, cứ nhìn đồng hồ mãi.'),
         say('dat', 'Oh… hi again. I’m waiting for my friend.', 'Ồ… lại là em à. Anh đang đợi bạn.'),
         nar('Bạn nhìn xuống chân anh Đạt.'),
         mcq('td_dat_shoes', 'Nhìn chân anh Đạt. Anh ấy đang đi giày gì?', [
@@ -463,7 +463,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         { text: 'Hỏi anh Dũng, rồi xem quầy ném lon và kệ phần thưởng', done: ['beat:dung_talk', 'clue:td_hair', 'beat:shelf_look'],
           hints: ['Anh Dũng đứng ở bên trái gian ném lon. Sau khi hỏi anh, hãy nhìn thật kỹ quầy và kệ đựng gấu bông.', 'Bấm vào anh Dũng (đội mũ đỏ, bên trái quầy sọc đỏ trắng). Rồi bấm vào quầy ném lon ở giữa phía trên, sau đó bấm vào kệ gấu bông ngay bên phải quầy.'] },
         { text: 'Hỏi bà Thoa bán bóng bay, rồi nói chuyện với bạn nữ ở ghế đá', done: ['stmt:thoa_girl', 'beat:vy_talk'],
-          hints: ['Bà Thoa đứng cạnh xe bóng bay. Bạn nữ tóc dài ở ghế đá phía dưới.', 'Bấm vào bà Thoa trước xe bóng bay ở bên phải. Rồi bấm vào bạn nữ ở ghế đá, góc dưới bên trái.'] },
+          hints: ['Bà Thoa đứng cạnh xe bóng bay. Bạn nữ tóc dài ở ghế đá phía dưới.', 'Bấm vào bà Thoa trước xe bóng bay ở bên phải. Rồi bấm vào bạn nữ đứng ngay bên phải ghế đá, góc dưới bên trái.'] },
         { text: 'Nói chuyện với anh áo xám đang mang nước cho anh Dũng', done: ['beat:dat_talk'],
           hints: ['Có một anh cao, mặc áo xám, đứng cạnh anh Dũng. Hãy hỏi anh Dũng trước đã.', 'Bấm vào anh áo xám đứng trước quầy ném lon, ngay bên phải anh Dũng.'] },
         { text: 'Sang khu đu quay: hỏi bé Ti, Minh, chị bán kem và xem ảnh của Nam', done: ['stmt:ti_shoes', 'stmt:minh_fast', 'clue:td_photo'],
@@ -526,12 +526,12 @@ var TT = globalThis.TT = globalThis.TT || {};
         { text: 'Vào tiệm Sao Mai: hỏi cô Yến, rồi xem kệ tóc giả', done: ['stmt:yen_boy', 'beat:wigs_look'],
           hints: ['Tiệm Sao Mai là cửa ghi “Sao Mai Costumes” ở bên phải khu cổng. Mang theo hoá đơn tìm thấy trong thùng rác.', 'Trong tiệm: bấm vào cô Yến đứng bên trái quầy thu tiền. Rồi bấm vào kệ đầu ma-nơ-canh đội tóc giả ở phía trên, bên phải quầy.'] },
         { text: 'Nói chuyện lại với anh Đạt ở ghế đá gần cổng', done: ['clue:td_trainers', 'flag:dat_lie'],
-          hints: ['Hỏi cô Yến xong, hãy quay ra cổng. Anh Đạt đang ngồi đợi ai đó.', 'Ở cổng khu vui chơi, bấm vào anh Đạt ở ghế đá góc dưới bên phải, gần cửa tiệm Sao Mai.'] },
+          hints: ['Hỏi cô Yến xong, hãy quay ra cổng. Anh Đạt đang đứng đợi ai đó.', 'Ở cổng khu vui chơi, bấm vào anh Đạt đứng bên trái ghế đá ở góc dưới bên phải, gần cửa tiệm Sao Mai.'] },
         { text: 'Cùng Phong xếp lại các việc buổi sáng', done: ['flag:timeline'],
           hints: ['Phong muốn cùng bạn xếp các việc theo giờ. Sổ tay đã có đủ giờ giấc.', 'Ở cổng khu vui chơi, bấm vào Phong đứng bên trái thùng rác, phía trên ở giữa.'] },
       ],
       end: [
-        nar('Bạn và Phong gọi mọi người ra cổng: Lan, Minh, Nam, anh Dũng (đi tập tễnh, bà Thoa dìu), chị Chi, cô Yến và cả chị Thu Hà. Anh Đạt vẫn ngồi trên ghế đá, mặt cúi gằm.'),
+        nar('Bạn và Phong gọi mọi người ra cổng: Lan, Minh, Nam, anh Dũng (đi tập tễnh, bà Thoa dìu), chị Chi, cô Yến và cả chị Thu Hà. Anh Đạt vẫn đứng cạnh ghế đá, mặt cúi gằm.'),
         say('dung', 'Detective, do you know the answer?', 'Thám tử, em biết đáp án rồi à?'),
         nar('Trước khi trả lời, hãy mở sổ tay vụ án và xem lại các manh mối: sợi tóc nhựa trên quầy, con hạc giấy, ảnh của Nam lúc 10:15, áo phông vàng cỡ L, hoá đơn thuê tóc giả, đôi giày của anh Đạt. Rồi chọn người đã lấy con gấu bông và manh mối chứng minh điều đó.'),
         ['ch', { id: 'td_who', type: 'accuse', q: 'Ai là “cô gái đội mũ đỏ” đã lấy con gấu bông? Manh mối nào chứng minh?',
@@ -576,6 +576,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('thuha', 'Can I write a story about this? I don’t want to write Dat’s name.', 'Chị viết bài về chuyện này được không? Chị sẽ không viết tên Đạt đâu.'),
         say('me', 'Yes, please!', 'Dạ, chị viết đi ạ!'),
         say('phong', 'And the paper crane? Who puts it on the shelf?', 'Còn con hạc giấy? Ai đặt nó lên kệ nhỉ?'),
+        ['flag', 'td_vy_home'],
         nar('Bạn nhìn về phía ghế đá cạnh gian ném lon. Vy đã về từ lúc nào. Bạn mở sổ tay: con hạc THE nằm cạnh con hạc SAVE. SAVE… THE… Câu ấy còn dài. Hãy xem Bảng điều tra ở nhà bạn.'),
         ['finish'],
       ],
