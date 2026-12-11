@@ -57,16 +57,16 @@ var TT = globalThis.TT = globalThis.TT || {};
     nar('Sáng thứ Bảy. Rạp Sao Mai, rạp chiếu phim sáu mươi năm tuổi ở cuối phố Bạch Đằng, hôm nay chiếu miễn phí một bộ phim tài liệu cho lớp 6A và 6B. Cô Mai dẫn hai lớp tới rạp lúc 8 giờ 25.'),
     ['doc', 'fm_flyer'],
     vocab('cinema', 'documentary'),
-    nar('Nhưng vừa tới cửa, bạn đã thấy một chiếc xe cấp cứu đỗ trước rạp. Trong sảnh, anh kỹ thuật viên Quân ngồi trên ghế dài, tay phải quấn băng trắng.'),
-    nar('Lúc 8 giờ 10, anh Quân bị điện giật nhẹ khi bật máy chiếu, ngất đi một lúc. Các cô chú cấp cứu đã khám rất kỹ: anh chỉ bị bỏng nhẹ ở tay, đã được băng lại. Anh không sao, chỉ cần ngồi nghỉ.'),
+    nar('Nhưng vừa tới cửa, bạn đã thấy một chiếc xe cấp cứu đỗ trước rạp. Trong sảnh, anh kỹ thuật viên Quân đang nghỉ bên chiếc ghế dài, tay phải quấn băng trắng.'),
+    nar('Lúc 8 giờ 10, anh Quân bị điện giật nhẹ khi bật máy chiếu, ngất đi một lúc. Các cô chú cấp cứu đã khám rất kỹ: anh chỉ bị bỏng nhẹ ở tay, đã được băng lại. Anh không sao, chỉ cần nghỉ một lát.'),
     vocab('electric_shock'),
     say('quan', 'I’m OK, children. Really. Only my hand hurts a little.', 'Anh không sao đâu các em. Thật đấy. Chỉ hơi đau tay một chút thôi.'),
     say('quan', 'But my film! It’s on at nine o’clock!', 'Nhưng còn bộ phim của anh! Chín giờ là chiếu rồi!'),
     say('mai', 'Don’t worry, Quan. Mr. Kien is calling an electrician. The film can start at ten.', 'Đừng lo, Quân. Ông Kiên đang gọi thợ điện. Phim có thể bắt đầu lúc mười giờ.'),
     mcq('fm_q_happen', 'Chuyện gì đã xảy ra với anh Quân?', [
       ['He gets a small electric shock, but he’s OK now.', 1],
-      ['He’s in hospital, and he’s very ill.', 'Các cô chú cấp cứu đã khám: anh chỉ bị bỏng nhẹ ở tay, đã băng lại, không phải nằm viện. Anh đang ngồi ngay trong sảnh.'],
-      ['He’s watching his film in the hall.', 'Phim chưa chiếu được, vì máy chiếu hỏng. Anh Quân đang ngồi ở sảnh, tay quấn băng.'],
+      ['He’s in hospital, and he’s very ill.', 'Các cô chú cấp cứu đã khám: anh chỉ bị bỏng nhẹ ở tay, đã băng lại, không phải nằm viện. Anh đang ở ngay trong sảnh.'],
+      ['He’s watching his film in the hall.', 'Phim chưa chiếu được, vì máy chiếu hỏng. Anh Quân đang nghỉ ở sảnh, tay quấn băng.'],
     ], { words: ['electric_shock'] }),
     say('lan', 'An electric shock? In an old cinema? Is it an accident, detective?', 'Điện giật á? Trong một rạp chiếu phim cũ? Có phải tai nạn không, thám tử?'),
     say('me', 'I don’t know. Let’s find out. Quan, can I ask you some questions?', 'Tớ chưa biết. Mình cùng tìm hiểu nhé. Anh Quân, em hỏi anh mấy câu được không ạ?'),
@@ -79,7 +79,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // ======== Cinema Lobby ========
   T.fm_quan = {
-    room: 'fm_lobby', x: 10.0, y: 6.3, npc: 'quan', label: 'Anh Quân',
+    room: 'fm_lobby', x: 9.85, y: 6.9, npc: 'quan', label: 'Anh Quân',
     beats: [
       { id: 'fm_quan_talk', when: ['ch=1'], steps: [
         say('quan', 'I’m Quan. I’m the technician here. I look after the projector and the lights.', 'Anh là Quân. Anh là kỹ thuật viên ở đây. Anh trông coi máy chiếu và đèn.'),
@@ -245,7 +245,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'fm_lane', x: 7.4, y: 5.4, npc: 'tuyet', label: 'Bà Tuyết bán nước chè',
     beats: [
       { id: 'fm_tuyet_talk', when: ['ch=1', 'beat:fm_cable_look'], steps: [
-        nar('Bà Tuyết ngồi dưới mái bạt của quán nước chè nhỏ trong hẻm sau rạp. Trên bàn có một chiếc TV nhỏ; góc màn hình có chữ SPORT TV.'),
+        nar('Bà Tuyết đứng bên quán nước chè nhỏ có mái bạt xanh trong hẻm sau rạp. Trên bàn có một chiếc TV nhỏ; góc màn hình có chữ SPORT TV.'),
         say('tuyet', 'Good morning, little detective! Yes, I’m here every evening, in the rain or in the sun. I watch TV, and I sell tea.', 'Chào cháu thám tử nhỏ! Ừ, tối nào bà cũng ngồi đây, mưa cũng như nắng. Bà xem TV và bán nước chè.'),
         order('fm_ask_see', 'Hỏi bà Tuyết: “Tối thứ Sáu bà thấy ai ở cửa sau ạ?”', 'Who do you see at the back door on Friday evening?',
           { also: ['On Friday evening, who do you see at the back door?'], extra: ['what'] }),
@@ -432,7 +432,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // ======== Cinema Hall ========
   T.fm_seat = {
-    room: 'fm_hall', x: 16.0, y: 2.4, prop: 'film_seat', w: 0.8, h: 0.8, label: 'Ghế cuối hàng đầu',
+    room: 'fm_hall', x: 16.0, y: 2.4, prop: 'film_crane', w: 0.8, h: 0.82, label: 'Con hạc trên ghế cuối hàng đầu', when: ['!clue:fm_crane'],
     beats: [
       { id: 'fm_seat_look', when: ['ch=1'], steps: [
         nar('Ở hàng ghế đầu, trên chiếc ghế cuối dãy bên phải, có một con hạc gấp bằng giấy trắng. Trên cánh hạc là mấy chữ in hoa viết bằng mực xanh.'),
@@ -448,13 +448,13 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Bây giờ là 8 giờ 45. Con hạc xuất hiện trong mười lăm phút vừa rồi, khi lớp 6A và 6B đã vào phòng chiếu: Lan, Nam, Minh, Vy và các bạn… Bạn cẩn thận kẹp con hạc vào sổ tay. Sáu con hạc, sáu mảnh ghép: câu đã đủ.'),
       ] },
     ],
-    idle: [nar('Chiếc ghế nhung đỏ cuối hàng đầu, nơi bạn tìm thấy con hạc BACH DANG STREET.')],
+    idle: [nar('Một con hạc giấy trắng trên lưng chiếc ghế nhung đỏ cuối hàng đầu.')],
   };
   T.fm_vy = {
     room: 'fm_hall', x: 2.4, y: 2.6, npc: 'vy', label: 'Vy',
     beats: [
       { id: 'fm_vy_hello', steps: [
-        nar('Vy ngồi một mình ở đầu bên trái hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng trên đầu gối. Thấy bạn, Vy ngẩng lên nhìn màn ảnh còn trống.'),
+        nar('Vy đứng một mình ở lối đi bên trái, sát đầu hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng. Thấy bạn, Vy ngẩng lên nhìn màn ảnh còn trống.'),
         say('me', 'Hi, Vy. Do you like documentaries?', 'Chào Vy. Cậu có thích phim tài liệu không?'),
         say('vy', 'Yes. I want to see the old streets… before they go.', 'Có. Tớ muốn xem những con phố cũ… trước khi chúng mất đi.'),
       ] },
@@ -556,7 +556,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         { text: 'Ở sảnh: hỏi cô Trâm, xem chiếc áo mưa, xem TV và nghe Phong', done: ['stmt:tram_bakery', 'beat:fm_coat_look', 'beat:fm_tv_look', 'beat:fm_phong_kien'],
           hints: ['Cô Trâm bán bỏng ngô ở quầy trong sảnh. Hỏi bà Tuyết trước khi xem áo mưa; hỏi ông Kiên trước khi nghe Phong.', 'Ở sảnh, bấm vào cô Trâm đứng sau quầy bên trái; bấm vào chiếc áo mưa vàng trên tường và chiếc TV trên tường phía trên quầy; rồi bấm vào Phong đứng bên phải sảnh.'] },
         { text: 'Vào phòng chiếu: xem hàng ghế đầu', done: ['clue:fm_crane'],
-          hints: ['Phòng chiếu là cửa ghi “Cinema Hall” ở tường phải của sảnh. Hai lớp đang ngồi chờ trong đó.', 'Ở phòng chiếu, bấm vào chiếc ghế cuối hàng ghế đầu, bên phải, gần chỗ Lan đứng.'] },
+          hints: ['Phòng chiếu là cửa ghi “Cinema Hall” ở tường phải của sảnh. Hai lớp đang chờ trong đó.', 'Ở phòng chiếu, bấm vào con hạc giấy trên chiếc ghế cuối hàng ghế đầu, bên phải, gần chỗ Lan đứng.'] },
       ],
       end: [
         nar('9 giờ. Bác Long tới, xách hai thùng nước cho hai lớp. Bạn kể cho bác nghe mọi chuyện và đưa bác xem sợi dây thép trong sổ tay.'),

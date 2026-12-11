@@ -193,7 +193,7 @@ TT.cases = TT.cases || {};
       'next to = sát bên cạnh · opposite = đối diện, ở bên kia đường · between A and B = ở giữa A và B · behind = phía sau · on the corner = ở góc phố',
       'Tên phố đi với “in”: in Bach Dang Street = ở phố Bạch Đằng.',
       'Hỏi: Where is the post office? — It’s in Nguyen Du Street, next to the bookshop.',
-    ], [['Lan’s bakery is next to Tu’s Kitchen.', 'Tiệm bánh nhà Lan ở cạnh Bếp nhà Tư.'], ['Mrs. Oanh’s shop is opposite Tu’s Kitchen.', 'Quán cô Oanh ở đối diện Bếp nhà Tư.'], ['The bank is opposite the post office.', 'Ngân hàng ở đối diện bưu điện.'], ['The café is on the corner.', 'Quán cà phê ở góc phố.']],
+    ], [['Lan’s bakery is next to my house.', 'Tiệm bánh nhà Lan ở ngay cạnh nhà tớ.'], ['Mrs. Oanh’s shop is opposite Tu’s Kitchen.', 'Quán cô Oanh ở đối diện Bếp nhà Tư.'], ['The bank is opposite the post office.', 'Ngân hàng ở đối diện bưu điện.'], ['The café is on the corner.', 'Quán cà phê ở góc phố.']],
     Q('rc_lq_places', 'Quán cô Oanh ở bên kia đường, ngay trước mặt nhà hàng. Chọn câu đúng.', [
       ['Mrs. Oanh’s shop is opposite the restaurant.', 1],
       ['Mrs. Oanh’s shop is next to the restaurant.', 'next to là sát bên cạnh, cùng một phía đường. Bên kia đường, ngay trước mặt, là opposite.'],

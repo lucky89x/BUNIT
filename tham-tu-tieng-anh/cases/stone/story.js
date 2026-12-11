@@ -91,7 +91,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // Ha Long Bay Room
   T.st_hung = {
-    room: 'st_bay', x: 4.2, y: 5.9, npc: 'hung', label: 'Chú Hùng',
+    room: 'st_bay', x: 2.3, y: 6.8, npc: 'hung', label: 'Chú Hùng',
     beats: [
       { id: 'st_hung_talk', when: ['ch=1'], steps: [
         say('hung', 'I’m Hung. I’m the guard of this room. I’m here every day.', 'Chú là Hùng. Chú là bảo vệ của phòng này. Ngày nào chú cũng ở đây.'),
@@ -145,7 +145,17 @@ var TT = globalThis.TT = globalThis.TT || {};
           ['It’s a stone from Mr. Toan’s house.', 'Dưới đáy viên đá dán chữ MUSEUM SHOP: đó là đá mô phỏng bán ở cửa hàng của bảo tàng.'],
         ], { words: ['fake', 'stone'] }),
         ['clue', 'st_fake'],
-        nar('Bạn cúi xuống nhìn kỹ chân tủ. Sát chân tủ bên trái có một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.'),
+        nar('Bạn đặt viên đá giả về chỗ cũ. Ơ, sát chân tủ bên trái, trên sàn, có một vật nhỏ màu trắng…'),
+      ] },
+    ],
+    idle: [nar('Tủ kính của viên đá vịnh Hạ Long. Viên đá giả vẫn nằm trên tấm nhung đỏ, cạnh sáu vỏ sò.')],
+  };
+  // The paper crane on the floor at the left foot of the glass case. It goes from the room once it is in the notebook.
+  T.st_cranething = {
+    room: 'st_bay', x: 9.0, y: 3.15, prop: 'stone_crane', w: 0.45, h: 0.3, label: 'Con hạc giấy', when: ['!clue:st_crane'],
+    beats: [
+      { id: 'st_crane_look', when: ['ch=1', 'beat:st_case_look'], steps: [
+        nar('Bạn cúi xuống nhìn kỹ. Sát chân tủ bên trái là một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.'),
         say('me', 'A paper crane! There is a word on it: SHOPS.', 'Một con hạc giấy! Trên đó có một chữ: SHOPS.'),
         say('lan', 'SAVE… THE… OLD… and now SHOPS. Save the old shops! Our bakery is an old shop!', 'SAVE… THE… OLD… giờ là SHOPS. Hãy cứu những cửa hàng cũ! Tiệm bánh nhà tớ cũng là một cửa hàng cũ!'),
         mcq('st_q_crane', 'Where is the paper crane?', [
@@ -157,7 +167,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Bây giờ là 12 giờ 30. Ai đã đặt con hạc ở đây? Hôm nay cả lớp 6A và 6B đều ở bảo tàng: Lan, Nam, Phong, Vy… Bạn cẩn thận kẹp con hạc vào sổ tay.'),
       ] },
     ],
-    idle: [nar('Tủ kính của viên đá vịnh Hạ Long. Viên đá giả vẫn nằm trên tấm nhung đỏ, cạnh sáu vỏ sò.')],
+    idle: [nar('Một vật nhỏ màu trắng nằm trên sàn, sát chân tủ kính. Hỏi chú Hùng và xem tủ kính trước đã, rồi hãy nhìn kỹ nó.')],
   };
   T.st_toan = {
     room: 'st_bay', x: 8.2, y: 3.2, npc: 'toan', label: 'Ông khách đeo ba lô',
@@ -259,7 +269,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [nar('Mô hình vịnh Hạ Long: mặt nước xanh và những hòn đảo đá nhỏ. Tấm biển ghi: “20 islands”.')],
   };
   T.st_long = {
-    room: 'st_bay', x: 6.2, y: 5.9, npc: 'long', label: 'Bác Long', when: ['ch>=2'],
+    room: 'st_bay', x: 3.5, y: 5.9, npc: 'long', label: 'Bác Long', when: ['ch>=2'],
     beats: [
       { id: 'st_long_badge', when: ['ch>=2'], steps: [
         say('long', 'Detective, look at the museum rules again. Staff must wear their name badges. Hung has his badge. Hien has her badge. And Binh?', 'Thám tử, cháu xem lại nội quy bảo tàng đi. Nhân viên phải đeo bảng tên. Hùng có bảng tên. Hiền có bảng tên. Còn Bình thì sao?'),
@@ -449,10 +459,10 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [say('phong', 'A good detective is fast. I’m very fast… but sometimes I’m wrong.', 'Thám tử giỏi thì phải nhanh. Tớ nhanh lắm… nhưng đôi khi tớ sai.')],
   };
   T.st_vy = {
-    room: 'st_dunes', x: 4.6, y: 6.0, npc: 'vy', label: 'Vy',
+    room: 'st_dunes', x: 6.5, y: 6.8, npc: 'vy', label: 'Vy',
     beats: [
       { id: 'st_vy_hello', when: ['ch=1'], steps: [
-        nar('Vy ngồi một mình ở ghế dài, lặng lẽ gấp một tờ giấy trắng. Thấy bạn, Vy ngẩng lên, mỉm cười rất khẽ.'),
+        nar('Vy đứng một mình ở đầu bên phải chiếc ghế dài, lặng lẽ gấp một tờ giấy trắng. Thấy bạn, Vy ngẩng lên, mỉm cười rất khẽ.'),
         say('me', 'Hi, Vy. Do you like the museum?', 'Chào Vy. Cậu có thích bảo tàng không?'),
         say('vy', 'Yes. I like the old things.', 'Có. Tớ thích những thứ cũ.'),
       ] },
@@ -525,7 +535,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       recap: 'Thứ Sáu, lớp 6A và 6B đi tham quan triển lãm “Kỳ quan thiên nhiên Việt Nam” ở bảo tàng. 12 giờ, anh Bình cho cả đoàn nghỉ tự do. Khoảng 12 giờ 20, Lan thấy chú bảo vệ Hùng nằm cạnh tủ kính: chú bị xô ngã từ phía sau, ngất một lúc rồi tỉnh, không bị thương. Rồi ông khách Toàn phát hiện viên đá quý từ vịnh Hạ Long trong tủ kính là đá giả! Việc đầu tiên: hỏi chú Hùng và xem thật kỹ cái tủ kính.',
       goals: [
         { text: 'Hỏi chú Hùng, rồi xem tủ kính', done: ['beat:st_hung_talk', 'clue:st_fake', 'clue:st_crane'],
-          hints: ['Chú Hùng đang nghỉ cạnh ghế dài. Hỏi chú xong, hãy nhìn thật kỹ cái tủ kính giữa phòng.', 'Ở Phòng Vịnh Hạ Long, bấm vào chú Hùng đứng cạnh ghế dài ở góc dưới bên trái. Rồi bấm vào tủ kính ở giữa phòng, phía trên.'] },
+          hints: ['Chú Hùng đang nghỉ cạnh ghế dài. Hỏi chú xong, hãy nhìn thật kỹ cái tủ kính giữa phòng, cả dưới chân tủ nữa.', 'Ở Phòng Vịnh Hạ Long, bấm vào chú Hùng đứng ở đầu bên trái chiếc ghế dài, góc dưới bên trái. Rồi bấm vào tủ kính ở giữa phòng, phía trên; cuối cùng bấm vào vật nhỏ màu trắng trên sàn, sát chân tủ bên trái.'] },
         { text: 'Hỏi ông khách đeo ba lô, và hỏi Nam', done: ['stmt:toan_time', 'clue:st_namphoto'],
           hints: ['Ông khách đeo ba lô to đứng ngay cạnh tủ kính. Nam đeo kính, cầm máy ảnh. Nhớ xem tủ kính trước khi gặp Nam.', 'Ở Phòng Vịnh Hạ Long, bấm vào ông khách đứng ngay bên trái tủ kính. Rồi bấm vào Nam đứng bên phải chiếc ghế của chú bảo vệ.'] },
         { text: 'Ra sảnh: đọc nội quy và hỏi chị bán vé', done: ['beat:st_rules_look', 'clue:st_book'],

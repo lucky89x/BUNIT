@@ -50,7 +50,7 @@ TT.cases = TT.cases || {};
     phong: { name: 'Phong', role: 'Lớp 6B, “thám tử” tự phong', about: 'Vẫn đoán rất nhanh, nhưng lần này Phong có một ý thông minh.', look: LOOK.phong },
     minh: { name: 'Minh', role: 'Lớp 6A, mê thể thao', about: 'Thứ Sáu nào Minh cũng xem bóng đá trên TV.', look: LOOK.minh },
     nam: { name: 'Nam', role: 'Lớp 6A, mê máy ảnh và rô-bốt', about: 'Nam cũng đang làm một bộ phim nhỏ bằng máy ảnh của mình.', look: LOOK.nam },
-    vy: { name: 'Vy', role: 'Lớp 6B', about: 'Rất ít nói. Vy ngồi ở đầu bên trái hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng.', look: LOOK.vy },
+    vy: { name: 'Vy', role: 'Lớp 6B', about: 'Rất ít nói. Vy đứng ở lối đi bên trái, sát đầu hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng.', look: LOOK.vy },
     thuha: { name: 'Thu Ha', role: 'Phóng viên Báo Phố Bạch Đằng', about: '9 giờ 15 chị mới tới rạp. Sáng nào các kênh TV cũng gửi cho toà báo danh sách những chương trình đã thật sự phát tối hôm trước.', look: LOOK.thuha },
   };
   C.playerLooks = TT.cast.detectives;
@@ -71,10 +71,10 @@ TT.cases = TT.cases || {};
   // fm_lobby: the TV high on the wall top left (a thing), the yellow raincoat on its hook right of it (a thing), the
   //   snack bar below them with the key hook at its right end, Ms. Tram behind it; the poster of the film on its
   //   stand top right (a thing), the ticket desk bottom right, the glass front door in the bottom wall, a bench
-  //   bottom left with Quan right of it. Nothing at x 9–11 near the top wall (the stairs).
+  //   bottom left with Quan standing at its right end. Nothing at x 9–11 near the top wall (the stairs).
   // fm_hall: the big screen along the top wall; three rows of red seats with an aisle in the middle (x 8.5–11), a lane
   //   on the left (x 1–3.5) and one on the right (x 16.5–19); the single seat at the right end of the front row
-  //   (a thing) holds the paper crane.
+  //   holds the paper crane (the crane is a thing, fm_seat, over the seat; it goes once it is in the notebook).
   // fm_booth: the small window on the top wall, the old projector on its iron table under it (a thing), its cable
   //   on the floor to the right (a thing), the wet page close under the table (a thing), the checklist on the wall
   //   (a thing), the fuse box right of it, a shelf of film tins top left.
@@ -102,7 +102,7 @@ TT.cases = TT.cases || {};
       name: 'Cinema Hall', nameVi: 'Phòng chiếu phim', floor: 'film_aisle', wall: '#2a2440', wallStyle: 'film_screen',
       doors: [{ x: 0, y: 4, to: 'fm_lobby', tx: 18, ty: 4, label: 'Lobby' }],
       props: [
-        P('film_seats', 6.0, 2.4, 5.0, 0.8), P('film_seats', 13.2, 2.4, 4.4, 0.8),
+        P('film_seats', 6.0, 2.4, 5.0, 0.8), P('film_seats', 13.2, 2.4, 4.4, 0.8), P('film_seat', 16.0, 2.4, 0.8, 0.8),
         ...seats(4.2), ...seats(5.8),
         P('plant', 18.4, 7.3, 0.8, 0.8),
       ],
@@ -276,7 +276,7 @@ TT.cases = TT.cases || {};
   C.crane = { n: 6, word: 'BACH DANG STREET' };
   C.notes = [
     { id: 'fm_crane6', thread: 'cranes', text: 'Con hạc giấy thứ sáu, con cuối cùng: trên chiếc ghế cuối hàng đầu, phòng chiếu rạp Sao Mai, sáng thứ Bảy. Giấy trắng, chữ BACH DANG STREET in hoa bằng mực xanh. Cô Mai vào phòng lúc 8 giờ 30, hàng ghế đầu còn trống; 8 giờ 45 em tìm thấy con hạc. Trong mười lăm phút ấy, lớp 6A và 6B đã ngồi trong phòng: Lan, Nam, Minh, Vy và các bạn. Câu đã đủ: SAVE THE OLD SHOPS ON BACH DANG STREET — Hãy cứu những cửa hàng cũ trên phố Bạch Đằng!' },
-    { id: 'fm_vy', thread: 'cranes', text: 'Vy (6B) đi xem phim cùng lớp, ngồi ở đầu bên trái hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng. Vy nói: “Tớ muốn xem những con phố cũ… trước khi chúng mất đi.”' },
+    { id: 'fm_vy', thread: 'cranes', text: 'Vy (6B) đi xem phim cùng lớp, đứng ở lối đi bên trái, sát đầu hàng ghế đầu, lặng lẽ vuốt phẳng một tờ giấy trắng. Vy nói: “Tớ muốn xem những con phố cũ… trước khi chúng mất đi.”' },
     { id: 'fm_thuha', thread: 'thuha', text: 'Chị Thu Hà tới rạp lúc 9 giờ 15, sau khi con hạc BACH DANG STREET đã nằm trong sổ tay của em. Chị mang danh sách chương trình thật các kênh TV gửi toà báo: nhờ nó mà phá được chứng cứ ngoại phạm của Khang. Chị sẽ viết bài về Đội thám tử Xứ Đông.' },
     { id: 'fm_khang', thread: 'quach', text: 'Vụ rạp Sao Mai: Khang cắt dây điện máy chiếu để bộ phim phản đối trung tâm thương mại không được chiếu. Hắn nói tối thứ Sáu ở nhà xem trực tiếp trận bóng, nhưng lịch phát sóng ghi trận đấu bị hoãn vì mưa (manh mối “lịch phát sóng thật”). Trang báo hắn đánh rơi ở phòng máy chiếu khớp với tờ báo của hắn. Sợi dây thép trong ổ khoá: cùng mẹo ở nhà hàng bác Tư. Khang bị công an bắt nhưng không chịu nói ai thuê: “Chẳng ai trả tiền cho tôi cả.” Ông Kiên kể: người của Quách Phát đến rạp mỗi chiều thứ Sáu, đòi mua rạp.' },
     { id: 'fm_phong', thread: 'phong', text: 'Vụ rạp Sao Mai: Phong nêu ý hay (chương trình TV có thể không phát trực tiếp), rồi ghép trang báo ướt vào tờ báo của Khang. Lần này Phong nói: “Tớ muốn có bằng chứng thật.” Cuối vụ, Phong và em lập Đội thám tử Xứ Đông.' },

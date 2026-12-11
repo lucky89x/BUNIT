@@ -223,7 +223,8 @@ TT.art.clues = TT.art.clues || {};
       D.line(c, [x + w / 2, y + h - 2, x + w / 2, y + h + 10], '#6a7f8c', 2);
     },
     // The glass case on its wooden stand: red cloth, the green stone, six shells, white sand, a card on top.
-    // The little white crane stands at the left foot of the stand. A thing (st_case).
+    // A thing (st_case). The paper crane at its left foot is a thing of its own (stone_crane, st_cranething), so it
+    // can go once it is in the notebook.
     stone_case(c, x, y, w, h) {
       const cx = x + w / 2;
       D.shadow(c, cx, y + h - 2, w / 2 + 4, 9);
@@ -242,8 +243,11 @@ TT.art.clues = TT.art.clues || {};
       D.poly(c, [x + 16, y - 84, x + 28, y - 84, x + 18, y - 64], 'rgba(255,255,255,.5)');
       D.rr(c, x + 10, y - 94, w - 20, 8, 2, '#b07e50', '#4a2e16', 1.5);
       D.rr(c, cx - 12, y - 102, 24, 9, 1, '#fffdf4', '#8a7a5a', 1);
-      // the crane
-      tinyCrane(c, x + 6, y + h - 4);
+    },
+    // The little white paper crane on the floor, at the left foot of the glass case (a thing, st_cranething).
+    stone_crane(c, x, y, w, h) {
+      D.ell(c, x + w / 2 + 1, y + h - 3, 11, 3, 'rgba(0,0,0,.15)');
+      tinyCrane(c, x + w / 2, y + h - 3);
     },
     // The guard's wooden chair, right of the glass case (a thing, st_chair).
     stone_chair(c, x, y, w, h) {
@@ -354,7 +358,7 @@ TT.art.clues = TT.art.clues || {};
     stone_badge(c, x, y, w, h) { D.rr(c, x, y, w, h, 2, '#fff', '#2f8f8a', 2); D.rr(c, x, y, w, 4, 2, '#2f8f8a'); },
     // In the film: a little water of the model, over the spot where the real stone is put down at 12:15.
     stone_patch(c, x, y, w, h) { D.rr(c, x, y, w, h, 6, '#51a0cc'); },
-  }, { stone_desk: 110, stone_case: 102, stone_chair: 36, stone_model: 22, stone_junk: 76, stone_clock: 104, stone_cavesign: 36, stone_rocks: 70, stone_sandbox: 30, stone_waterfall: 76, stone_gem: 8, stone_badge: 4, stone_patch: 2 });
+  }, { stone_desk: 110, stone_case: 102, stone_crane: 12, stone_chair: 36, stone_model: 22, stone_junk: 76, stone_clock: 104, stone_cavesign: 36, stone_rocks: 70, stone_sandbox: 30, stone_waterfall: 76, stone_gem: 8, stone_badge: 4, stone_patch: 2 });
 
   // ---- the looks of the four rooms ------------------------------------------------------------------
   A.addStyles({

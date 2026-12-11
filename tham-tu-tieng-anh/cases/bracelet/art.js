@@ -52,4 +52,31 @@ TT.art.clues = TT.art.clues || {};
       ${bracelet(80, 78, 15)}<path d="M66 46 L62 68" stroke="rgba(255,255,255,.7)" stroke-width="4" stroke-linecap="round"/>
       ${paw(22, 102, 0.9, '#fff')}${paw(36, 110, 0.9, '#fff')}${paw(124, 104, 0.9, '#fff')}`),
   });
+
+  // ---- in the garden: Grandma's window and the crane on its sill, as two things --------------------
+  // The crane is a small thing of its own (b_crane) so that it is gone once the detective takes it; the
+  // window (b_sill) stays, with the small white footprints on its sill.
+  const A = TT.art, D = A.draw;
+  if (!A.addProps) return;
+  A.addProps({
+    // The barred window seen from the garden, with three small white paw prints on the sill.
+    br_pawwindow(c, x, y, w, h) {
+      A.prop(c, { k: 'barwindow', x: (x + w / 2) / 64, y: (y + h / 2) / 64, w: w / 64, h: h / 64 }, 64);
+      for (const [dx, dy] of [[0.62, 5], [0.72, 6], [0.82, 5]]) {
+        D.circle(c, x + w * dx, y + h + dy, 2.2, '#fff');
+        D.circle(c, x + w * dx - 2.5, y + h + dy - 2.8, 1, '#fff'); D.circle(c, x + w * dx + 2.5, y + h + dy - 2.8, 1, '#fff');
+      }
+    },
+    // The white paper crane. Its floor box is just below the window (b_crane: 15.0, 1.3, 0.6 × 0.4); the
+    // bird itself is drawn up on the sill.
+    br_crane(c, x, y, w, h) {
+      const cx = x + w / 2, cy = y - 9, k = 0.9, ink = '#8a8f98';
+      D.poly(c, [cx - 14 * k, cy + 4 * k, cx - 2 * k, cy - 14 * k, cx + 4 * k, cy + 2 * k], '#ffffff', ink, 1.2);
+      D.poly(c, [cx - 4 * k, cy + 3 * k, cx + 12 * k, cy - 12 * k, cx + 10 * k, cy + 4 * k], '#eef1f5', ink, 1.2);
+      D.poly(c, [cx - 14 * k, cy + 4 * k, cx + 10 * k, cy + 4 * k, cx - 2 * k, cy + 10 * k], '#dfe4ea', ink, 1.2);
+      D.poly(c, [cx + 10 * k, cy + 4 * k, cx + 20 * k, cy - 8 * k, cx + 16 * k, cy + 5 * k], '#ffffff', ink, 1.2);
+      D.poly(c, [cx + 20 * k, cy - 8 * k, cx + 25 * k, cy - 5 * k, cx + 20 * k, cy - 4.5 * k], '#eef1f5', ink, 1);
+      D.poly(c, [cx - 14 * k, cy + 4 * k, cx - 24 * k, cy - 4 * k, cx - 12 * k, cy + 0 * k], '#eef1f5', ink, 1.2);
+    },
+  });
 })();

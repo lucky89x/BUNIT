@@ -109,42 +109,56 @@ TT.art.clues = TT.art.clues || {};
   });
 
   // ---- the street map of the neighbourhood (a picture, not a clue: the challenges show it with art: 'rc_map').
-  // North at the top. Bach Dang Street across; Tran Hung Dao Street (left) and Nguyen Du Street (right) go up.
+  // North at the top. Bach Dang Street across; Tran Hung Dao Street (left of the middle, the whole way down)
+  // and Nguyen Du Street (right, going up) cross it. The old row of Bach Dang Street, west of Tran Hung Dao
+  // Street: the detective's small yellow house, Hanh's Bakery right next to it, Mr. Thanh's small bookshop,
+  // Kim's tea shop. Tu's Kitchen (red star) is further along, on the corner of Tran Hung Dao Street; Mrs. Oanh's
+  // noodle shop is opposite it, the toy shop below it on Tran Hung Dao Street.
   // From the door of Tu's Kitchen, facing the street: turn left (east), along Bach Dang Street, left into Nguyen Du
-  // Street (north): on the left, between the post office and the café, is the bookshop. Turning right at the door
-  // leads to the toy shop; "on your right" in Nguyen Du Street would be the flower shop.
+  // Street (north): on the left, between the post office and the café, is the bookshop (not Mr. Thanh's one:
+  // another bookshop, in Nguyen Du Street). "On your right" in Nguyen Du Street would be the flower shop, between
+  // the bank and the pharmacy. Turning right at the door and left into Tran Hung Dao Street leads to the toy shop.
+  // The back lane goes from the back of Tu's Kitchen to the back of that bookshop, in the same block.
   // A challenge picture is small, so the map asks for a bigger frame while it is shown (the <style> applies only
   // while this picture is on the screen).
-  const shop = (x0, y0, x1, y1, col, label, extra) => {
-    const words = label.split('|');
+  const shop = (x0, y0, x1, y1, col, label, extra, fs) => {
+    const words = label.split('|'), f = fs || 8.6;
     return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="2" fill="${col}" stroke="#6b5a48" stroke-width="1.2"/>
-      ${words.map((w, i) => `<text x="${(x0 + x1) / 2}" y="${(y0 + y1) / 2 + 3.5 + (i - (words.length - 1) / 2) * 10}" font-size="8.6" text-anchor="middle" fill="#2a2016" font-family="Arial" font-weight="700">${w}</text>`).join('')}${extra || ''}`;
+      ${words.map((w, i) => `<text x="${(x0 + x1) / 2}" y="${(y0 + y1) / 2 + f * 0.4 + (i - (words.length - 1) / 2) * (f + 1.4)}" font-size="${f}" text-anchor="middle" fill="#2a2016" font-family="Arial" font-weight="700">${w}</text>`).join('')}${extra || ''}`;
   };
   const tree = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5fae5a"/><circle cx="${x - r * 0.3}" cy="${y - r * 0.3}" r="${r * 0.45}" fill="#8fd17f"/>`;
+  // The detective's house: small, yellow, a red roof and a green door.
+  const house = (x0, x1) => `<path d="M${x0 - 1} 120 L${(x0 + x1) / 2} 104 L${x1 + 1} 120 Z" fill="#d9573f" stroke="#6b5a48" stroke-width="1.2" stroke-linejoin="round"/>
+    <rect x="${x0}" y="119" width="${x1 - x0}" height="29" rx="1.5" fill="#f2d27a" stroke="#6b5a48" stroke-width="1.2"/>
+    <rect x="${(x0 + x1) / 2 - 4}" y="134" width="8" height="14" fill="#3f8a4a" stroke="#2a5a30" stroke-width=".8"/>
+    <rect x="${x0 + 3}" y="124" width="7" height="6" fill="#cfe8f8" stroke="#6b5a48" stroke-width=".6"/><rect x="${x1 - 10}" y="124" width="7" height="6" fill="#cfe8f8" stroke="#6b5a48" stroke-width=".6"/>`;
   TT.art.clues.rc_map = `<svg xmlns="http://www.w3.org/2000/svg" class="rc-map" viewBox="0 0 320 240"><style>.ch-art:has(> svg.rc-map){width:470px;height:352px;float:left;margin:0 22px 8px 0}</style>
     <rect width="320" height="240" fill="#e6dcc0"/>
-    ${[[16, 20, 9], [22, 120, 10], [16, 210, 9], [88, 30, 10], [120, 60, 9], [100, 82, 8], [150, 30, 9], [282, 200, 10], [300, 226, 8], [264, 220, 7]].map(t => tree(...t)).join('')}
-    <rect x="64" y="0" width="108" height="96" fill="rgba(0,0,0,0)"/>
-    <rect x="0" y="150" width="320" height="26" fill="#8b8f96"/><rect x="40" y="0" width="24" height="240" fill="#8b8f96"/><rect x="220" y="0" width="24" height="176" fill="#8b8f96"/>
-    <path d="M0 163 H320" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><path d="M52 0 V240" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><path d="M232 0 V163" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/>
-    <rect x="40" y="150" width="24" height="26" fill="#8b8f96"/><rect x="220" y="150" width="24" height="26" fill="#8b8f96"/>
-    <text x="150" y="173" font-size="8" fill="#fff" font-family="Arial" font-weight="700" text-anchor="middle" letter-spacing="1">BACH DANG STREET</text>
-    <text x="0" y="0" font-size="7.5" fill="#fff" font-family="Arial" font-weight="700" text-anchor="middle" transform="translate(49 100) rotate(-90)" letter-spacing=".5">TRAN HUNG DAO ST.</text>
-    <text x="0" y="0" font-size="7.5" fill="#fff" font-family="Arial" font-weight="700" text-anchor="middle" transform="translate(229 112) rotate(-90)" letter-spacing=".5">NGUYEN DU ST.</text>
-    <path d="M154 100 V80 H176" stroke="#c99a5a" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M154 100 V80 H176" stroke="#f3dcae" stroke-width="2.2" fill="none" stroke-dasharray="3 3"/>
-    <text x="118" y="93" font-size="6.5" fill="#7a5226" font-family="Arial" font-style="italic">back lane</text>
-    ${shop(70, 104, 120, 148, '#f6c9a8', 'LAN’S|BAKERY')}
-    ${shop(124, 100, 184, 148, '#f4e0a0', 'TU’S|KITCHEN', `<rect x="148" y="144" width="12" height="4" fill="#7a4a2a"/><path d="M133 103 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8 Z" fill="#d6332f" stroke="#7a1a18" stroke-width=".8"/>`)}
-    ${shop(188, 104, 220, 150, '#d9c2a6', 'CAFÉ')}
-    ${shop(176, 56, 220, 100, '#b9d6f0', 'BOOK|SHOP')}
-    ${shop(176, 8, 220, 52, '#f2d36b', 'POST|OFFICE')}
-    ${shop(244, 8, 300, 52, '#cfd8dc', 'BANK')}
-    ${shop(244, 56, 300, 100, '#f7c6d9', 'FLOWER|SHOP')}
-    ${shop(244, 104, 300, 150, '#c8e6c9', 'PHARMACY')}
-    ${shop(124, 178, 184, 230, '#f0b8a8', 'OANH’S|NOODLES')}
-    ${shop(190, 178, 246, 230, '#e3f0f7', 'CLINIC')}
-    ${shop(66, 178, 120, 204, '#d7e7b5', 'SUPER-|MARKET')}
-    ${shop(66, 208, 120, 236, '#ffe0a3', 'TOY SHOP')}
+    ${[[52, 22, 10], [88, 30, 10], [122, 18, 9], [70, 70, 9], [110, 66, 10], [140, 88, 7], [186, 24, 9], [194, 56, 8], [300, 226, 8], [304, 196, 7], [22, 214, 9], [44, 230, 7]].map(t => tree(...t)).join('')}
+    <rect x="0" y="150" width="320" height="26" fill="#8b8f96"/><rect x="150" y="0" width="22" height="240" fill="#8b8f96"/><rect x="256" y="0" width="22" height="176" fill="#8b8f96"/>
+    <path d="M0 163 H320" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><path d="M161 0 V240" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><path d="M267 0 V163" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/>
+    <rect x="150" y="150" width="22" height="26" fill="#8b8f96"/><rect x="256" y="150" width="22" height="26" fill="#8b8f96"/>
+    <text x="75" y="173" font-size="8" fill="#fff" font-family="Arial" font-weight="700" text-anchor="middle" letter-spacing="1">BACH DANG STREET</text>
+    <text x="214" y="173" font-size="8" fill="#fff" font-family="Arial" font-weight="700" text-anchor="middle" letter-spacing="1">BACH DANG ST.</text>
+    <text x="0" y="0" font-size="7.5" fill="#fff" font-family="Arial" font-weight="700" text-anchor="middle" transform="translate(158.5 64) rotate(-90)" letter-spacing=".5">TRAN HUNG DAO ST.</text>
+    <text x="0" y="0" font-size="7.5" fill="#fff" font-family="Arial" font-weight="700" text-anchor="middle" transform="translate(264.5 112) rotate(-90)" letter-spacing=".5">NGUYEN DU ST.</text>
+    <path d="M196 100 V80 H212" stroke="#c99a5a" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M196 100 V80 H212" stroke="#f3dcae" stroke-width="2.2" fill="none" stroke-dasharray="3 3"/>
+    <text x="176" y="74" font-size="6.5" fill="#7a5226" font-family="Arial" font-style="italic">back lane</text>
+    ${house(6, 34)}
+    ${shop(36, 104, 82, 148, '#f6c9a8', 'HANH’S|BAKERY', '', 7.8)}
+    ${shop(84, 104, 118, 148, '#c9b8e0', 'THANH’S|BOOKS', '', 6.2)}
+    ${shop(120, 104, 148, 148, '#a8d8b0', 'KIM’S|TEA', '', 7)}
+    ${shop(176, 100, 226, 148, '#f4e0a0', 'TU’S|KITCHEN', `<rect x="195" y="144" width="12" height="4" fill="#7a4a2a"/><path d="M185 103 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8 Z" fill="#d6332f" stroke="#7a1a18" stroke-width="1" transform="translate(182 103) scale(.72) translate(-185 -101)"/>`, 8.2)}
+    ${shop(228, 104, 256, 150, '#d9c2a6', 'CAFÉ', '', 7.6)}
+    ${shop(212, 56, 256, 100, '#b9d6f0', 'BOOK|SHOP')}
+    ${shop(212, 8, 256, 52, '#f2d36b', 'POST|OFFICE', '', 8)}
+    ${shop(278, 8, 318, 52, '#cfd8dc', 'BANK', '', 8)}
+    ${shop(278, 56, 318, 100, '#f7c6d9', 'FLOWER|SHOP', '', 7.4)}
+    ${shop(278, 104, 318, 150, '#c8e6c9', 'PHARMACY', '', 6.2)}
+    ${shop(176, 178, 226, 212, '#f0b8a8', 'OANH’S|NOODLES', '', 7.2)}
+    ${shop(176, 215, 226, 238, '#ffe0a3', 'TOY SHOP', '', 7.2)}
+    ${shop(230, 178, 290, 226, '#e3f0f7', 'CLINIC')}
+    ${shop(70, 178, 146, 222, '#d7e7b5', 'SUPERMARKET', '', 8)}
     <circle cx="20" cy="58" r="11" fill="#fffaf0" stroke="#6b5a48" stroke-width="1.2"/><path d="M20 49 L24 60 L20 57 L16 60 Z" fill="#d6332f"/>
     <text x="20" y="67" font-size="7" text-anchor="middle" fill="#2a2016" font-family="Arial" font-weight="700">N</text>
   </svg>`;
@@ -242,9 +256,11 @@ TT.art.clues = TT.art.clues || {};
     // The framed street map on the wall of the dining room: roads, small shops and the red star.
     recipe_wallmap(c, x, y, w, h) {
       D.rr(c, x - 4, y - 4, w + 8, h + 8, 3, '#7a4a2a', '#3e2414', 1.5); D.rr(c, x, y, w, h, 2, '#efe4c6');
-      c.fillStyle = '#9a9ea5'; c.fillRect(x, y + h * 0.66, w, 6); c.fillRect(x + w * 0.14, y, 5, h); c.fillRect(x + w * 0.74, y, 5, h * 0.7);
-      for (const [px, py, col] of [[0.24, 0.42, '#f6c9a8'], [0.42, 0.4, '#f4e0a0'], [0.6, 0.44, '#d9c2a6'], [0.6, 0.18, '#b9d6f0'], [0.86, 0.2, '#f7c6d9'], [0.42, 0.84, '#f0b8a8']]) D.rr(c, x + w * px - 7, y + h * py - 6, 14, 11, 1, col, '#6b5a48', 0.8);
-      D.star(c, x + w * 0.42, y + h * 0.36, 5, '#d6332f');
+      // the same streets and shops as the big map (rc_map): Tran Hung Dao Street left of the middle, Nguyen Du right
+      c.fillStyle = '#9a9ea5'; c.fillRect(x, y + h * 0.66, w, 6); c.fillRect(x + w * 0.47, y, 5, h); c.fillRect(x + w * 0.8, y, 5, h * 0.7);
+      for (const [px, col] of [[0.06, '#f2d27a'], [0.17, '#f6c9a8'], [0.28, '#c9b8e0'], [0.39, '#a8d8b0']]) D.rr(c, x + w * px - 5, y + h * 0.44 - 6, 10, 11, 1, col, '#6b5a48', 0.8);
+      for (const [px, py, col] of [[0.6, 0.42, '#f4e0a0'], [0.72, 0.44, '#d9c2a6'], [0.72, 0.18, '#b9d6f0'], [0.93, 0.2, '#f7c6d9'], [0.6, 0.86, '#f0b8a8']]) D.rr(c, x + w * px - 6, y + h * py - 6, 12, 11, 1, col, '#6b5a48', 0.8);
+      D.star(c, x + w * 0.6, y + h * 0.36, 5, '#d6332f');
       D.circle(c, x + w / 2, y - 6, 2, '#5a3a1a');
     },
     // Sacks of rice and bags of rice noodles.

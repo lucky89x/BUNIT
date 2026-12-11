@@ -225,14 +225,17 @@ TT.art.clues = TT.art.clues || {};
       for (let i = 0; i < n; i++) seatBack(c, x + i * sw, y, sw, h);
       for (let i = 0; i <= n; i++) D.rr(c, x + i * sw - 3, y - 2, 6, h * 0.6, 2, '#3a2a2a');
     },
-    // One seat at the end of the front row, with a small white paper crane on top of its back (a thing, fm_seat).
+    // One seat at the end of the front row (in the room's furniture). The paper crane on top of its back is a thing
+    // of its own (film_crane, fm_seat), so it can go once it is in the notebook.
     film_seat(c, x, y, w, h) {
       D.shadow(c, x + w / 2, y + h - 2, w / 2 + 3, 7);
       D.rr(c, x, y + h * 0.55, w, h * 0.45, 3, '#4a2028', '#2a1014', 1);
       seatBack(c, x + 2, y, w - 4, h);
       D.rr(c, x - 1, y - 2, 6, h * 0.6, 2, '#3a2a2a'); D.rr(c, x + w - 5, y - 2, 6, h * 0.6, 2, '#3a2a2a');
-      tinyCrane(c, x + w / 2, y - 24);
     },
+    // The small white paper crane on top of the back of that seat. Its footprint is the seat's (a hair deeper, so it
+    // is drawn after the seat): a click anywhere on the seat finds the crane.
+    film_crane(c, x, y, w, h) { tinyCrane(c, x + w / 2, y - 24); },
     // The small square window of the projection room, a beam of light going through it (flat, on the wall).
     film_window(c, x, y, w, h) {
       D.rr(c, x, y - 6, w, h, 3, '#2a2c30', '#111', 2);
@@ -344,7 +347,7 @@ TT.art.clues = TT.art.clues || {};
       for (let i = 0; i < 3; i++) D.line(c, [x + 18 + i * 12, y - 30, x + 18 + i * 12, y + h - 12], 'rgba(0,0,0,.15)', 2);
       D.circle(c, x + 12, y + h - 4, 5, '#222'); D.circle(c, x + w - 12, y + h - 4, 5, '#222');
     },
-  }, { film_snack: 104, film_ticket: 98, film_poster: 104, film_seats: 26, film_seat: 34, film_projector: 104, film_reels: 60, film_teastall: 96, film_bin: 48, film_tv: 8, film_coat: 8, film_checklist: 8, film_lock: 8 });
+  }, { film_snack: 104, film_ticket: 98, film_poster: 104, film_seats: 26, film_seat: 34, film_crane: 34, film_projector: 104, film_reels: 60, film_teastall: 96, film_bin: 48, film_tv: 8, film_coat: 8, film_checklist: 8, film_lock: 8 });
 
   // ---- the looks of the four rooms ------------------------------------------------------------------
   A.addStyles({

@@ -191,17 +191,21 @@ TT.art.clues = TT.art.clues || {};
         const n = 5;
         for (let i = 0; i < n; i++) {
           const bx = x + 16 + i * (w - 32) / (n - 1);
-          if (r === 1 && i === 2) continue;
+          if (r === 1 && i === 2) continue;      // the place of the crane (a thing of its own: teddy_crane)
           smallBear(c, bx, sy + tier - 7, 1.05, BEARS[(i + r * 2) % BEARS.length]);
         }
-        if (r === 1) {                           // the crane
-          const cx = x + w / 2, cy = sy + tier - 14;
-          D.poly(c, [cx - 12, cy + 3, cx - 2, cy - 11, cx + 3, cy + 2], '#fff', '#8a8f98', 1);
-          D.poly(c, [cx - 3, cy + 2, cx + 10, cy - 10, cx + 9, cy + 3], '#eef1f5', '#8a8f98', 1);
-          D.poly(c, [cx - 12, cy + 3, cx + 9, cy + 3, cx - 2, cy + 8], '#dfe4ea', '#8a8f98', 1);
-          D.poly(c, [cx + 9, cy + 3, cx + 16, cy - 6, cx + 13, cy + 4], '#fff', '#8a8f98', 1);
-        }
       }
+    },
+    // The white crane on the middle shelf, a thing of its own (td_paper) so that it can go once it is taken.
+    // Its floor box is a thin strip at the foot of the shelf (x 13.9, y 1.95, 0.24 × 0.4, the shelf being at
+    // 13.8, 1.5, 2.2 × 1.2): the paper bird is drawn 0.1 tile to the left and 40 px up, in the gap between the
+    // small bears of the middle shelf.
+    teddy_crane(c, x, y, w, h) {
+      const cx = x + w / 2 - 6.4, cy = y - 40;
+      D.poly(c, [cx - 12, cy + 3, cx - 2, cy - 11, cx + 3, cy + 2], '#fff', '#8a8f98', 1);
+      D.poly(c, [cx - 3, cy + 2, cx + 10, cy - 10, cx + 9, cy + 3], '#eef1f5', '#8a8f98', 1);
+      D.poly(c, [cx - 12, cy + 3, cx + 9, cy + 3, cx - 2, cy + 8], '#dfe4ea', '#8a8f98', 1);
+      D.poly(c, [cx + 9, cy + 3, cx + 16, cy - 6, cx + 13, cy + 4], '#fff', '#8a8f98', 1);
     },
     // The big prize bear (only in the film): brown, with a red bow. Drawn standing in its box.
     teddy_bigbear(c, x, y, w, h) {
@@ -367,7 +371,7 @@ TT.art.clues = TT.art.clues || {};
       D.rr(c, x + 6, y - 4, w - 12, h - 6, 5, D.grad(c, y - 4, y + h - 10, ['#e6f2f8', '#b9d6e2']));
       D.line(c, [x + 16, y, x + 34, y + h - 16], 'rgba(255,255,255,.8)', 4); D.line(c, [x + 30, y, x + 42, y + h - 22], 'rgba(255,255,255,.6)', 2);
     },
-  }, { teddy_stall: 52, teddy_prizes: 50, teddy_balloons: 96, teddy_carousel: 100, teddy_kiosk: 56, teddy_bin: 34, teddy_ticket: 62, teddy_arch: 100, teddy_rack: 58, teddy_bag: 40, teddy_wigs: 52 });
+  }, { teddy_stall: 52, teddy_prizes: 50, teddy_crane: 52, teddy_balloons: 96, teddy_carousel: 100, teddy_kiosk: 56, teddy_bin: 34, teddy_ticket: 62, teddy_arch: 100, teddy_rack: 58, teddy_bag: 40, teddy_wigs: 52 });
 
   // ---- the looks of the four places -----------------------------------------------------------------
   const rng = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };

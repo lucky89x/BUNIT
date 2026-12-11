@@ -281,7 +281,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [say('thuha', 'I like this old street. The houses are beautiful.', 'Chị thích con phố cũ này. Những ngôi nhà ở đây đẹp lắm.')],
   };
   T.b_sill = {
-    room: 'garden', x: 15.4, y: 0.6, prop: 'cranewindow', w: 2, h: 0.8, flat: true, label: 'Cửa sổ phòng bà',
+    room: 'garden', x: 15.4, y: 0.6, prop: 'br_pawwindow', w: 2, h: 0.8, flat: true, label: 'Cửa sổ phòng bà',
+    idle: [nar('Cửa sổ phòng ngủ của bà, nhìn từ ngoài vườn. Song sắt rất chắc: người không chui qua được.')],
+  };
+  // The crane on the sill: a small thing of its own, gone once it is in the notebook.
+  T.b_crane = {
+    room: 'garden', x: 15.0, y: 1.3, prop: 'br_crane', w: 0.6, h: 0.4, flat: true, label: 'Con hạc giấy', when: ['!clue:br_crane'],
     beats: [
       { id: 'sill_look', when: ['ch>=2', 'clue:br_photo'], steps: [
         nar('Đây là cửa sổ phòng ngủ của bà, nhìn từ ngoài vườn. Trên bậu cửa có một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.'),
@@ -296,7 +301,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         ['clue', 'br_crane'],
       ] },
     ],
-    idle: [nar('Cửa sổ phòng ngủ của bà, nhìn từ ngoài vườn. Song sắt rất chắc. Trên bậu cửa có cái gì trăng trắng…')],
+    idle: [nar('Trên bậu cửa sổ phòng bà có cái gì trăng trắng…')],
   };
 
   // ---- chapters -----------------------------------------------------------------------------------
@@ -337,7 +342,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         { text: 'Hỏi người phụ nữ lạ ở ngoài vườn', done: ['clue:br_photo'],
           hints: ['Ra vườn bằng cửa ghi “Garden” ở phía dưới phòng khách.', 'Ở ngoài vườn, bấm vào người phụ nữ cầm máy ảnh đứng gần cửa sổ phòng bà, phía bên phải.'] },
         { text: 'Xem cửa sổ phòng bà từ ngoài vườn', done: ['clue:br_crane'],
-          hints: ['Chị Thu Hà nói cạnh cửa sổ có một con chim giấy. Cửa sổ phòng bà nằm trên bức tường phía trên của khu vườn, bên phải.', 'Ở ngoài vườn, đi lên góc trên bên phải rồi bấm vào cái cửa sổ có dấu chấm than.'] },
+          hints: ['Chị Thu Hà nói cạnh cửa sổ có một con chim giấy. Cửa sổ phòng bà nằm trên bức tường phía trên của khu vườn, bên phải.', 'Ở ngoài vườn, đi lên góc trên bên phải rồi bấm vào con hạc giấy trắng trên bậu cửa sổ (có dấu chấm than).'] },
         { text: 'Tìm xem dấu chân trắng từ đâu ra: xem túi bột trong bếp', done: ['clue:br_flour'],
           hints: ['Thứ gì trong nhà có màu trắng và dính vào chân được? Đây là nhà làm bánh mà. Hãy vào bếp.', 'Trong bếp, bấm vào túi bột mì bị đổ trên sàn, cạnh cái bàn ở phía dưới.'] },
         { text: 'Quay lại cái bàn trong phòng ngủ của bà', done: ['clue:br_bracelet'],

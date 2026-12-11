@@ -67,7 +67,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     nar('Mọi người chạy qua tấm rèm vào phía sau sạp bánh chưng. Bà Năm nằm trên sàn, mắt nhắm, bên cạnh là một thùng giấy bẹp dúm. Phía bên kia, sàn trắng xoá một lớp bột gạo. Một lúc sau, bà Năm từ từ mở mắt. Cô y tá của chợ chạy tới, băng cổ tay cho bà.'),
     say('banam', 'Oh… my wrist! I’m OK, children. I’m OK.', 'Ôi… cổ tay của bà! Bà không sao, các cháu ạ. Bà không sao.'),
     vocab('wrist'),
-    nar('Bà Năm bị bong gân cổ tay, nhưng không sao cả. Bà ngồi nghỉ cạnh chiếc ghế đẩu phía sau sạp. Còn anh thanh niên áo xanh đã quay ra đứng trước sạp, mặt vẫn còn tái mét.'),
+    nar('Bà Năm bị bong gân cổ tay, nhưng không sao cả. Bà đứng nghỉ cạnh chiếc ghế đẩu phía sau sạp. Còn anh thanh niên áo xanh đã quay ra đứng trước sạp, mặt vẫn còn tái mét.'),
     say('phong', 'An accident at the Tet market? Or… on purpose?', 'Tai nạn ở chợ Tết á? Hay là… có người cố ý?'),
     vocab('accident', 'on_purpose'),
     say('lan', 'Detective, that boy is Mrs. Nam’s new helper. Talk to him first. He’s in front of the stall.', 'Thám tử, anh kia là người phụ bán hàng mới của bà Năm. Cậu hỏi anh ấy trước đi. Anh ấy đang đứng trước sạp.'),
@@ -111,7 +111,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Sạp bánh chưng của bà Năm: bánh xếp thành chồng cao, lá dong xanh mướt, lạt buộc màu đỏ. Trên cột sạp có một cái đinh, nhưng trên đinh chẳng treo gì cả.'),
         say('luc', 'That’s the nail for the big scissors. They have a green string. We cut the strings for the banh chung with them.', 'Đó là cái đinh treo cái kéo to. Quai kéo có buộc một sợi dây xanh lá. Bọn anh dùng kéo để cắt lạt buộc bánh chưng.'),
         say('luc', 'The scissors aren’t there? Er… maybe the man in the black cap takes them!', 'Cái kéo không có ở đó à? Ờ… có khi gã đội mũ đen lấy mất rồi!'),
-        nar('Phong ngửa cổ nhìn lên mái lán. Trên mép tấm bạt đỏ có một vật nhỏ màu trắng, gấp hình con chim.'),
+        nar('Phong ngửa cổ nhìn lên mái lán. Trên nóc tấm bạt đỏ có một vật nhỏ màu trắng, gấp hình con chim.'),
         say('phong', 'Detective! Look up! There’s a paper crane on the roof!', 'Thám tử! Nhìn lên kìa! Có một con hạc giấy trên mái!'),
         mcq('tt_q_crane', 'Where is the paper crane?', [
           ['It’s on the roof of the banh chung stall.', 1],
@@ -128,6 +128,13 @@ var TT = globalThis.TT = globalThis.TT || {};
       ] },
     ],
     idle: [nar('Sạp bánh chưng của bà Năm. Bánh xếp thành chồng cao, lá dong xanh mướt.')],
+  };
+
+  // The paper crane on top of the stall roof: too high to reach by hand. Mrs. Xuan's pole brings it down in
+  // tt_stall_look; then it is in the notebook and goes from the roof.
+  T.tt_cranething = {
+    room: 'tt_lane', x: 11.95, y: 0.6, prop: 'tet_crane', w: 0.4, h: 0.4, label: 'Vật nhỏ trên mái lán', when: ['!clue:tt_crane'],
+    idle: [nar('Trên nóc mái lán sạp bánh chưng có một vật nhỏ màu trắng, gấp hình con chim. Cao quá, bạn với không tới. Hãy xem kỹ sạp bánh chưng: biết đâu có ai giúp được.')],
   };
 
   T.tt_hanh = {
@@ -232,7 +239,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'tt_lane', x: 2.0, y: 6.4, npc: 'ongtho', label: 'Ông đồ Thọ',
     beats: [
       { id: 'tt_tho_talk', when: ['ch>=2', 'beat:tt_khoa_talk'], steps: [
-        nar('Ông đồ râu tóc bạc phơ, mặc áo dài the đen, ngồi bên chiếc bàn thấp trải giấy đỏ. Ngọn bút lông trong tay ông đưa từng nét chậm rãi.'),
+        nar('Ông đồ râu tóc bạc phơ, mặc áo dài the đen, đứng bên chiếc bàn thấp trải giấy đỏ. Ngọn bút lông trong tay ông đưa từng nét chậm rãi.'),
         say('ongtho', 'Good morning, young detective. At Tet, people ask me for a word. A word is a wish.', 'Chào cháu, thám tử nhỏ. Tết đến, người ta xin ông một chữ. Mỗi chữ là một lời chúc.'),
         vocab('wish'),
         say('ongtho', 'This word is PHUC. It means happiness. It’s a good wish for Tet.', 'Chữ này là PHÚC. Nghĩa là hạnh phúc. Đó là một lời chúc tốt lành dịp Tết.'),
@@ -261,7 +268,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'tt_lane', x: 13.2, y: 6.6, npc: 'luc', label: 'Anh Lực', when: ['ch>=2'],
     beats: [
       { id: 'tt_luc_shoes', when: ['ch>=2', 'clue:tt_scissors', 'flag:front_lie', 'beat:tt_vy_talk'], steps: [
-        nar('Anh Lực ngồi cạnh chiếc ghế dài cuối dãy hàng. Trời nắng ráo, đất khô cong. Nhưng đôi giày thể thao trắng của anh thì ướt sũng.'),
+        nar('Anh Lực đứng cạnh chiếc ghế dài cuối dãy hàng. Trời nắng ráo, đất khô cong. Nhưng đôi giày thể thao trắng của anh thì ướt sũng.'),
         say('me', 'Your shoes are wet, Luc.', 'Giày của anh ướt nhẹp kìa, anh Lực.'),
         say('luc', 'Er… yes. I… I wash them. There’s some mud on them.', 'Ờ… ừ. Anh… anh rửa giày. Giày dính ít bùn.'),
         nar('Bạn nhìn đế giày của anh Lực: những đường răng cưa ngoằn ngoèo. Trong các rãnh vẫn còn dính mấy vệt trắng.'),
@@ -309,7 +316,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'tt_back', x: 8.8, y: 5.0, npc: 'banam', label: 'Bà Năm',
     beats: [
       { id: 'tt_nam_talk', when: ['ch=1', 'beat:tt_luc_talk'], steps: [
-        nar('Bà Năm ngồi cạnh chiếc ghế đẩu, cổ tay phải quấn băng trắng. Bà đã tỉnh hẳn, mắt vẫn sáng và giọng vẫn sang sảng.'),
+        nar('Bà Năm đứng cạnh chiếc ghế đẩu, cổ tay phải quấn băng trắng. Bà đã tỉnh hẳn, mắt vẫn sáng và giọng vẫn sang sảng.'),
         say('banam', 'I’m OK, children. Only my wrist hurts a little.', 'Bà không sao, các cháu ạ. Chỉ hơi đau cổ tay thôi.'),
         say('banam', 'Look at my watch. It stops at 9:40. That’s the time of the fall.', 'Nhìn đồng hồ của bà này. Nó dừng ở 9 giờ 40. Đó là lúc bà bị ngã.'),
         mcq('tt_q_watch', 'Nhìn chiếc đồng hồ trên cổ tay bà Năm. Câu nào đúng?', [
@@ -475,7 +482,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       recap: 'Thứ Bảy, hai ngày trước Tết, ở chợ cũ cuối phố Bạch Đằng. Lúc 9 giờ 40, một thùng hàng trên kệ cao rơi trúng bà Năm bán bánh chưng: bà ngất một lúc, bong gân cổ tay, giờ đã ổn. Túi tiền lì xì bà để dành cho các cháu biến mất. Anh Lực, người phụ bán hàng, chạy đi kêu cứu và nói có một người đàn ông đội mũ đen chạy ra cửa sau. Tai nạn, hay có người cố ý?',
       goals: [
         { text: 'Nghe anh Lực kể, rồi vào phía sau sạp hỏi bà Năm', done: ['stmt:luc_chase', 'clue:tt_watch'],
-          hints: ['Anh Lực đứng ngay trước sạp bánh chưng. Phía sau sạp thì đi qua tấm rèm ở bên phải sạp.', 'Ở dãy hàng Tết, bấm vào anh Lực áo xanh lá, đứng trước sạp bánh chưng, phía bên trái. Rồi đi qua cửa “Behind the stall” ngay bên phải sạp, bấm vào bà Năm đang ngồi cạnh ghế đẩu.'] },
+          hints: ['Anh Lực đứng ngay trước sạp bánh chưng. Phía sau sạp thì đi qua tấm rèm ở bên phải sạp.', 'Ở dãy hàng Tết, bấm vào anh Lực áo xanh lá, đứng trước sạp bánh chưng, phía bên trái. Rồi đi qua cửa “Behind the stall” ngay bên phải sạp, bấm vào bà Năm đang đứng cạnh ghế đẩu.'] },
         { text: 'Xem kệ hàng và lớp bột gạo trên sàn', done: ['clue:tt_rope', 'clue:tt_flour'],
           hints: ['Thùng hàng rơi từ chiếc kệ cao. Dưới chân kệ, sàn trắng xoá bột. Hãy hỏi bà Năm trước đã.', 'Phía sau sạp, bấm vào kệ hàng cao ở tường trên, bên phải. Rồi bấm vào lớp bột trắng trên sàn, giữa kệ hàng và cửa sau.'] },
         { text: 'Hỏi anh Khoa và bà Xuân bán mứt', done: ['beat:tt_khoa_talk', 'beat:tt_xuan_talk'],
@@ -484,7 +491,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           hints: ['Nhìn kỹ sạp bánh chưng, cả trên mái lán. Bà Hạnh bán bánh ở sạp bên trái.', 'Ở dãy hàng Tết, bấm vào sạp bánh chưng ở giữa tường trên. Rồi bấm vào bà Hạnh trước sạp bánh HANH’S BAKERY ở góc trên bên trái.'] },
       ],
       end: [
-        nar('Mọi người tụ lại phía sau sạp. Bà Năm vẫn ngồi cạnh ghế đẩu, tay ôm cổ tay băng trắng. Phong đi đi lại lại, nhưng cẩn thận tránh xa lớp bột.'),
+        nar('Mọi người tụ lại phía sau sạp. Bà Năm vẫn đứng cạnh ghế đẩu, tay ôm cổ tay băng trắng. Phong đi đi lại lại, nhưng cẩn thận tránh xa lớp bột.'),
         say('banam', 'Well, detective? Is it an accident?', 'Thế nào, thám tử? Có phải tai nạn không?'),
         mcq('tt_q_purpose', 'Tai nạn hay cố ý? Chọn câu đúng với sổ tay của bạn.', [
           ['On purpose. Someone cuts the rope, and someone is next to the shelf at 9:40.', 1],
@@ -510,7 +517,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         { text: 'Hỏi ông đồ Thọ về anh Khoa', done: ['beat:tt_tho_talk'],
           hints: ['Anh Khoa nói lúc ấy anh ngồi ở bàn ông đồ. Hỏi ông đồ xem có đúng không.', 'Ở dãy hàng Tết, bấm vào ông đồ râu tóc bạc ở góc dưới bên trái, bên trái chiếc bàn trải giấy đỏ.'] },
         { text: 'Nói chuyện lại với anh Lực', done: ['clue:tt_shoes', 'flag:luc_lie'],
-          hints: ['Anh Lực đang ngồi nghỉ ở cuối dãy hàng. Hãy tìm cái kéo, hỏi Vy và xem ảnh của chị Thu Hà trước đã.', 'Ở dãy hàng Tết, bấm vào anh Lực ở bên trái chiếc ghế dài, góc dưới bên phải.'] },
+          hints: ['Anh Lực đang đứng nghỉ ở cuối dãy hàng. Hãy tìm cái kéo, hỏi Vy và xem ảnh của chị Thu Hà trước đã.', 'Ở dãy hàng Tết, bấm vào anh Lực ở bên trái chiếc ghế dài, góc dưới bên phải.'] },
         { text: 'Cùng Phong xếp lại buổi sáng', done: ['flag:timeline'],
           hints: ['Phong muốn cùng bạn xếp các việc theo giờ. Sổ tay đã có đủ giờ giấc.', 'Ở dãy hàng Tết, bấm vào Phong đứng giữa dãy hàng, phía trên bên trái chiếc ghế dài.'] },
       ],

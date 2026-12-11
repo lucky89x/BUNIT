@@ -58,7 +58,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   };
 
   C.intro = [
-    nar('Trưa thứ Bảy. Như mọi tuần, Lan mang bánh mì tới nhà hàng Bếp nhà Tư trên phố Bạch Đằng, ngay cạnh tiệm bánh nhà Lan. Bạn và Phong đi cùng. Vừa bước vào, cả ba đã biết có chuyện.'),
+    nar('Trưa thứ Bảy. Như mọi tuần, Lan mang bánh mì tới nhà hàng Bếp nhà Tư ở góc phố Bạch Đằng và phố Trần Hưng Đạo, đi bộ từ tiệm bánh nhà Lan chỉ một lát là tới. Bạn và Phong đi cùng. Vừa bước vào, cả ba đã biết có chuyện.'),
     say('lan', 'This is Tu’s Kitchen. It is my favourite restaurant!', 'Đây là Bếp nhà Tư. Đây là nhà hàng tớ thích nhất!'),
     vocab('restaurant'),
     nar('Bác Tư đứng tựa vào bàn, một chân bó bột trắng toát, cái mũ đầu bếp vẫn đội lệch trên đầu.'),
@@ -218,11 +218,12 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('lan', 'Look, it is a map of our neighbourhood. Here is Tu’s Kitchen, with the red star.', 'Nhìn này, bản đồ khu phố mình đấy. Đây là Bếp nhà Tư, chỗ có ngôi sao đỏ.'),
         say('lan', 'There is a post office in Nguyen Du Street, and a café on the corner.', 'Bưu điện ở phố Nguyễn Du, còn quán cà phê thì ở góc phố.'),
         vocab('post_office', 'cafe'),
+        say('lan', 'And here is our bakery, Hanh’s Bakery. The small yellow house is your house, detective!', 'Còn đây là tiệm bánh nhà tớ, tiệm bánh Hạnh. Ngôi nhà nhỏ màu vàng là nhà cậu đấy, thám tử!'),
         ['lesson', 'places'],
         mcq('rc_q_map1', 'Look at the map. Where is Lan’s bakery?', [
-          ['It is next to Tu’s Kitchen.', 1],
-          ['It is opposite Tu’s Kitchen.', 'Đối diện Bếp nhà Tư, bên kia phố Bạch Đằng, là quán bún của cô Oanh. Tiệm bánh nhà Lan nằm sát bên cạnh: next to.'],
-          ['It is between the bank and the pharmacy.', 'Giữa ngân hàng và hiệu thuốc là cửa hàng hoa, ở bên kia phố Nguyễn Du. Tiệm bánh nằm ngay cạnh Bếp nhà Tư.'],
+          ['It is next to my house.', 1],
+          ['It is next to Tu’s Kitchen.', 'Giữa tiệm bánh và Bếp nhà Tư còn có hiệu sách nhỏ của ông Thanh, quán trà cô Kim và cả phố Trần Hưng Đạo. Tiệm bánh nhà Lan nằm sát bên cạnh ngôi nhà nhỏ màu vàng, nhà của bạn: next to my house.'],
+          ['It is opposite Tu’s Kitchen.', 'Đối diện Bếp nhà Tư, bên kia phố Bạch Đằng, là quán bún của cô Oanh. Tiệm bánh nhà Lan ở cùng phía phố, sát bên cạnh nhà bạn: next to my house.'],
         ], { art: 'rc_map', words: ['opposite', 'post_office', 'cafe'] }),
         say('phong', 'I know this neighbourhood very well. I can read maps in the dark!', 'Khu này tớ thuộc như lòng bàn tay. Tớ đọc bản đồ trong bóng tối cũng được!'),
       ] },
@@ -251,7 +252,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           '{|Then }turn left {into|onto} Nguyen Du{| Street}.',
         ], { words: ['turn_left'] }),
         say('me', 'It is the bookshop. “Go behind it. Look in the green box. 2 pm.”', 'Là hiệu sách. “Đi ra phía sau. Tìm trong cái thùng xanh. 2 giờ chiều.”'),
-        say('lan', 'It is almost two o’clock! But wait, I know this neighbourhood. Our back lane goes from the kitchen door to the back of the bookshop.', 'Gần hai giờ rồi! Nhưng khoan, tớ thuộc khu này. Con hẻm sau đi thẳng từ cửa bếp tới phía sau hiệu sách.'),
+        say('lan', 'It is almost two o’clock! But wait, I know this neighbourhood. The back lane goes from the kitchen door to the back of the bookshop.', 'Gần hai giờ rồi! Nhưng khoan, tớ thuộc khu này. Con hẻm sau đi thẳng từ cửa bếp tới phía sau hiệu sách.'),
         mcq('rc_q_shorter', 'Nhìn bản đồ. Đường nào ngắn hơn để tới phía sau hiệu sách?', [
           ['The way along the back lane is shorter.', 1],
           ['The way along Bach Dang Street and Nguyen Du Street is shorter.', 'Đi theo hai con phố là phải vòng qua góc phố. Con hẻm sau đi thẳng từ cửa sau nhà hàng tới sau hiệu sách: ngắn hơn.'],
@@ -261,7 +262,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         ['flag', 'map_done'],
       ] },
     ],
-    idle: [nar('Tấm bản đồ khu phố vẽ tay: phố Bạch Đằng, phố Nguyễn Du, phố Trần Hưng Đạo và các cửa hàng. Bếp nhà Tư có ngôi sao đỏ.')],
+    idle: [nar('Tấm bản đồ khu phố vẽ tay: phố Bạch Đằng, phố Nguyễn Du, phố Trần Hưng Đạo và các cửa hàng. Bếp nhà Tư ở góc phố Trần Hưng Đạo, có ngôi sao đỏ. Xa xa bên trái là dãy nhà cũ: nhà bạn, tiệm bánh Hạnh, hiệu sách ông Thanh và quán trà cô Kim.')],
   };
 
   // Kitchen
@@ -448,7 +449,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     idle: [nar('Chỗ mảnh giấy rơi, sát mép tấm thảm.')],
   };
   T.rc_crane = {
-    room: 'rc_store', x: 3.9, y: 3.0, prop: 'recipe_crane', w: 0.6, h: 0.5, flat: true, label: 'Con hạc giấy', when: ['beat:bulb_fix'],
+    room: 'rc_store', x: 3.9, y: 3.0, prop: 'recipe_crane', w: 0.6, h: 0.5, flat: true, label: 'Con hạc giấy', when: ['beat:bulb_fix', '!clue:rc_crane'],
     beats: [
       { id: 'crane_look', when: ['ch>=2'], steps: [
         nar('Trên bậc thứ ba có một con hạc gấp bằng giấy trắng. Trên cánh có một chữ in hoa viết bằng mực xanh.'),
@@ -459,7 +460,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         ['clue', 'rc_crane'],
       ] },
     ],
-    idle: [nar('Bậc thứ ba của cầu thang. Con hạc giấy nằm ở đây.')],
+    idle: [nar('Bậc thứ ba của cầu thang. Có một con hạc giấy trắng nằm ở đây.')],
   };
 
   // Back lane

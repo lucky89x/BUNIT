@@ -210,7 +210,7 @@ TT.art.clues = TT.art.clues || {};
   A.addProps({
     // Mrs. Nam's banh chung stall (a thing, tt_stall): a wooden table piled with banh chung, dong leaves and red
     // strings under a red tarp roof on four poles. On the left front pole: a nail with a green string, nothing on it.
-    // On the edge of the roof: a small white paper crane.
+    // The paper crane on top of the roof is a thing of its own (tet_crane, tt_cranething), so it can go once taken.
     tet_chungstall(c, x, y, w, h) {
       // kept low: the game view starts just above the room, so nothing may rise far over the footprint
       const roofY = y - 62;
@@ -234,8 +234,10 @@ TT.art.clues = TT.art.clues || {};
       for (let px = x + 30; px < x + w - 20; px += 34) D.line(c, [px, roofY - 2, px - 6, roofY + 20], 'rgba(255,255,255,.18)', 3);
       D.rr(c, x + w / 2 - 54, roofY + 2, 108, 16, 3, '#f7d038', '#8a6a1c', 1);
       D.text(c, 'BANH CHUNG', x + w / 2, roofY + 10, 11, '#8f1d15', 'center', true);
-      tinyCrane(c, x + w - 46, roofY + 8);
     },
+    // The little white paper crane on the right corner of the red roof of the banh chung stall (a thing,
+    // tt_cranething, high up, just right of the roof's corner so that a click on it is not taken by the stall).
+    tet_crane(c, x, y, w, h) { tinyCrane(c, x + 8, y + 20); },
     // Grandma Hanh's little bakery stall: a checked cloth, trays of bread and sponge cakes, the sign HANH'S BAKERY.
     tet_bakerystall(c, x, y, w, h) {
       block(c, x, y, w, h, 26, '#f2ece0', 4);
@@ -412,7 +414,7 @@ TT.art.clues = TT.art.clues || {};
       D.circle(c, x + w / 2, y + h * 0.55, w * 0.26, '#f0b429', '#8a6a1c', 1);
       D.text(c, 'PHÚC', x + w / 2, y + h * 0.56, 6, '#8f1d15', 'center', true);
     },
-  }, { tet_chungstall: 64, tet_bakerystall: 62, tet_mutstall: 66, tet_calligraphy: 66, tet_shelf: 84, tet_wraptable: 34, tet_leaves: 16, tet_tap: 56, tet_pot: 64, tet_peach: 80, tet_apricot: 80, tet_kumquat: 56, tet_box: 20, tet_moneybag: 8 });
+  }, { tet_chungstall: 64, tet_crane: 10, tet_bakerystall: 62, tet_mutstall: 66, tet_calligraphy: 66, tet_shelf: 84, tet_wraptable: 34, tet_leaves: 16, tet_tap: 56, tet_pot: 64, tet_peach: 80, tet_apricot: 80, tet_kumquat: 56, tet_box: 20, tet_moneybag: 8 });
 
   // ---- the looks of the four places -----------------------------------------------------------------
   A.addStyles({

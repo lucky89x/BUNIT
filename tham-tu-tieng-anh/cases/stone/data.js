@@ -40,7 +40,7 @@ TT.cases = TT.cases || {};
     lan: { name: 'Lan', role: 'Lớp 6A, bạn thân', about: 'Tốt bụng, giàu cảm xúc. Lan là người thấy chú Hùng nằm dưới sàn. Lan muốn mua bưu thiếp vịnh Hạ Long tặng bà, vì dạo này tiệm bánh vắng khách, bà buồn.', look: LOOK.lan },
     nam: { name: 'Nam', role: 'Lớp 6A, đeo kính, mê máy ảnh', about: 'Máy ảnh của Nam luôn ghi giờ trên mỗi tấm ảnh.', look: LOOK.nam },
     phong: { name: 'Phong', role: 'Lớp 6B, “thám tử” tự phong', about: 'Tự tin, đoán rất nhanh. Hay chạy trong bảo tàng nên bị nhắc nội quy.', look: LOOK.phong },
-    vy: { name: 'Vy', role: 'Lớp 6B', about: 'Rất ít nói. Giờ nghỉ, Vy ngồi một mình ở ghế dài Phòng Đồi Cát, lặng lẽ gấp giấy trắng.', look: LOOK.vy },
+    vy: { name: 'Vy', role: 'Lớp 6B', about: 'Rất ít nói. Giờ nghỉ, Vy đứng một mình bên chiếc ghế dài ở Phòng Đồi Cát, lặng lẽ gấp giấy trắng.', look: LOOK.vy },
     hung: { name: 'Mr. Hung', role: 'Chú bảo vệ Phòng Vịnh Hạ Long', about: 'Hiền lành nhưng nghiêm, thuộc lòng nội quy. Bị xô ngã từ phía sau, ngất đi một lúc rồi tỉnh. Chú không bị thương, ngồi nghỉ một lát là khỏe.', look: LOOK.hung },
     long: { name: 'Mr. Long', role: 'Bác bảo vệ trường', about: 'Tới bảo tàng thăm ông bạn cũ là chú Hùng, tiện mang cơm hộp cho hai lớp.', look: LOOK.long },
     thuha: { name: 'Thu Ha', role: 'Phóng viên trẻ', about: 'Cả buổi sáng ở bệnh viện phỏng vấn một bác sĩ. 12 giờ 50 chị mới tới bảo tàng.', look: LOOK.thuha },
@@ -268,7 +268,7 @@ TT.cases = TT.cases || {};
   C.notes = [
     { id: 'st_crane4', thread: 'cranes', text: 'Con hạc giấy thứ tư: cạnh tủ kính trưng bày viên đá ở Phòng Vịnh Hạ Long, bảo tàng thành phố, tìm thấy lúc 12 giờ 30. Giấy trắng, chữ SHOPS in hoa bằng mực xanh. Hôm ấy cả lớp 6A và 6B đi tham quan: Lan, Nam, Phong, Vy đều có mặt ở bảo tàng. SAVE THE OLD SHOPS: hãy cứu những cửa hàng cũ! Nhưng cửa hàng nào, ở đâu?' },
     { id: 'st_thuha', thread: 'cranes', text: 'Chị Thu Hà KHÔNG có mặt khi con hạc SHOPS được tìm thấy. Cả buổi sáng chị ở bệnh viện phỏng vấn một bác sĩ; 12 giờ 50 chị mới tới bảo tàng, hai mươi phút sau khi con hạc đã nằm trong sổ tay của em. Vậy chị không thể đặt con hạc SHOPS.' },
-    { id: 'st_vy', thread: 'cranes', text: 'Vy (6B) cũng đi tham quan cùng lớp. Giờ nghỉ tự do, Vy ngồi một mình ở ghế dài Phòng Đồi Cát, gấp giấy trắng. Vy nói: “Tớ thích những thứ cũ.”' },
+    { id: 'st_vy', thread: 'cranes', text: 'Vy (6B) cũng đi tham quan cùng lớp. Giờ nghỉ tự do, Vy đứng một mình bên chiếc ghế dài ở Phòng Đồi Cát, gấp giấy trắng. Vy nói: “Tớ thích những thứ cũ.”' },
     { id: 'st_long', thread: 'long', text: 'Bác Long kể bí mật: bác là công an đã nghỉ hưu. Chú Hùng, bảo vệ bảo tàng, là bạn cũ cùng làm công an với bác hơn hai mươi năm trước. Mẹo mở khoá bằng sợi dây thép nhỏ ở nhà hàng là bác biết từ hồi đó. Từ nay bác Long giúp em phá án: “Thám tử phải kiểm tra mọi chứng cứ ngoại phạm.”' },
     { id: 'st_phong', thread: 'phong', text: 'Vụ viên đá: Phong đoán sai hai lần (ông Toàn, rồi chị Hiền: hoá ra chính Phong là chứng cứ ngoại phạm của chị Hiền!). Nhưng chính Phong phát hiện chữ trong ảnh của anh Bình bị ngược: đó là ảnh chụp vào gương. Không có Phong thì không phá được chứng cứ ngoại phạm giả. Phong nói: “Chúng mình là những thám tử giỏi. Cùng nhau!”' },
     { id: 'st_bakery', thread: 'bakery', text: 'Lan muốn mua bưu thiếp vịnh Hạ Long tặng bà vì dạo này tiệm bánh vắng khách, bà buồn. Đọc chữ trên các con hạc, Lan nói: “Hãy cứu những cửa hàng cũ! Tiệm bánh nhà tớ cũng là một cửa hàng cũ!” Chị Thu Hà đang viết bài về những cửa hàng cũ trên phố Bạch Đằng.' },

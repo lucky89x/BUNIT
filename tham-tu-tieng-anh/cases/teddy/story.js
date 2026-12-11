@@ -136,11 +136,16 @@ var TT = globalThis.TT = globalThis.TT || {};
           ['It’s under the counter.', 'Con hạc không ở dưới quầy (under the counter). Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.'],
           ['It’s in Dung’s hand.', 'Anh Dũng không cầm con hạc. Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.'],
         ], { words: ['prize', 'teddy_bear'] }),
-        nar('SAVE… rồi THE… Ai đã đặt con hạc ở đây, và từ lúc nào? Không ai để ý cả. Bạn ghi vào sổ tay chỗ con hạc nằm, và để nó yên trên kệ cho tới khi xem xét xong gian hàng.'),
-        ['clue', 'td_crane'],
+        nar('SAVE… rồi THE… Ai đã đặt con hạc ở đây, và từ lúc nào? Không ai để ý cả. Bạn nhớ kỹ chỗ con hạc nằm, và để nó yên trên kệ cho tới khi xem xét xong gian hàng.'),
       ] },
     ],
     idle: [nar('Kệ phần thưởng. Tầng trên cùng vẫn trống trơn.')],
+  };
+  // The crane on the middle shelf, drawn as a small thing of its own (prop teddy_crane rises up to the shelf):
+  // it is gone once the detective takes it, at the end of chapter 1.
+  T.td_paper = {
+    room: 'td_games', x: 13.9, y: 1.95, prop: 'teddy_crane', w: 0.24, h: 0.4, label: 'Con hạc giấy', when: ['!clue:td_crane'],
+    idle: [nar('Một con hạc giấy trắng nằm giữa đám gấu bông nhỏ trên kệ phần thưởng. Bạn để nó yên trên kệ cho tới khi xem xét xong cả gian hàng.')],
   };
   T.td_thoa = {
     room: 'td_games', x: 17.0, y: 3.8, npc: 'thoa', label: 'Bà Thoa bán bóng bay',
@@ -455,7 +460,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       title: 'The Girl in the Red Cap', titleVi: 'Cô gái đội mũ đỏ',
       recap: 'Sáng thứ Bảy, nhóm bạn 6A đi khu vui chơi, Phong lớp 6B đi cùng. Lúc 10 giờ 15, anh Dũng ở gian ném lon bị một cô gái tóc dài đội mũ đỏ xô ngã: anh trẹo chân, ngất một lúc rồi tỉnh, giờ đã không sao. Con gấu bông giải nhất biến mất. Việc đầu tiên: hỏi anh Dũng và các nhân chứng.',
       goals: [
-        { text: 'Hỏi anh Dũng, rồi xem quầy ném lon và kệ phần thưởng', done: ['beat:dung_talk', 'clue:td_hair', 'clue:td_crane'],
+        { text: 'Hỏi anh Dũng, rồi xem quầy ném lon và kệ phần thưởng', done: ['beat:dung_talk', 'clue:td_hair', 'beat:shelf_look'],
           hints: ['Anh Dũng đứng ở bên trái gian ném lon. Sau khi hỏi anh, hãy nhìn thật kỹ quầy và kệ đựng gấu bông.', 'Bấm vào anh Dũng (đội mũ đỏ, bên trái quầy sọc đỏ trắng). Rồi bấm vào quầy ném lon ở giữa phía trên, sau đó bấm vào kệ gấu bông ngay bên phải quầy.'] },
         { text: 'Hỏi bà Thoa bán bóng bay, rồi nói chuyện với bạn nữ ở ghế đá', done: ['stmt:thoa_girl', 'beat:vy_talk'],
           hints: ['Bà Thoa đứng cạnh xe bóng bay. Bạn nữ tóc dài ở ghế đá phía dưới.', 'Bấm vào bà Thoa trước xe bóng bay ở bên phải. Rồi bấm vào bạn nữ ở ghế đá, góc dưới bên trái.'] },
@@ -502,6 +507,8 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('thuha', 'Reporters are always fast!', 'Phóng viên thì lúc nào chẳng nhanh!'),
         nar('Chị Thu Hà đứng nhìn con hạc giấy trên kệ phần thưởng rất lâu, rồi chụp liền mấy tấm ảnh.'),
         say('phong', 'How does she know about the bear? Strange…', 'Sao chị ấy biết chuyện con gấu nhỉ? Lạ thật…'),
+        nar('Gian ném lon đã xem xét xong, chị Thu Hà cũng chụp ảnh xong. Bạn cẩn thận lấy con hạc THE trên kệ, kẹp vào sổ tay cạnh con hạc SAVE.'),
+        ['clue', 'td_crane'],
         say('dung', 'Detectives, please work together. Find my bear!', 'Hai thám tử ơi, làm cùng nhau đi. Tìm giúp anh con gấu!'),
         say('lan', 'Phong, work with the detective today. Please?', 'Phong, hôm nay cậu làm cùng thám tử nhé. Đi mà?'),
         say('phong', 'Hmm… OK. Just today! The girl runs to the gate. Let’s go, detective!', 'Hừm… Được thôi. Chỉ hôm nay thôi đấy! Cô gái chạy xuống cổng. Đi nào, thám tử!'),
@@ -569,7 +576,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('thuha', 'Can I write a story about this? I don’t want to write Dat’s name.', 'Chị viết bài về chuyện này được không? Chị sẽ không viết tên Đạt đâu.'),
         say('me', 'Yes, please!', 'Dạ, chị viết đi ạ!'),
         say('phong', 'And the paper crane? Who puts it on the shelf?', 'Còn con hạc giấy? Ai đặt nó lên kệ nhỉ?'),
-        nar('Bạn nhìn về phía ghế đá cạnh gian ném lon. Vy đã về từ lúc nào. Bạn cẩn thận lấy con hạc THE trên kệ, kẹp vào sổ tay cạnh con hạc SAVE. SAVE… THE… Câu ấy còn dài. Hãy xem Bảng điều tra ở nhà bạn.'),
+        nar('Bạn nhìn về phía ghế đá cạnh gian ném lon. Vy đã về từ lúc nào. Bạn mở sổ tay: con hạc THE nằm cạnh con hạc SAVE. SAVE… THE… Câu ấy còn dài. Hãy xem Bảng điều tra ở nhà bạn.'),
         ['finish'],
       ],
     },
