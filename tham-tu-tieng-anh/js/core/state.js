@@ -184,11 +184,13 @@ var TT = globalThis.TT = globalThis.TT || {};
   function tokens(C, text) {
     const idx = index(C);
     const names = new Set((C.names || []).map(n => n.toLowerCase()));
-    const parts = String(text).match(/[ap]\.m\.|[A-Za-z]+(?:['’][A-Za-z]+)*|[^A-Za-z]+/g) || [];
+    // Whole words of any alphabet are cut out, so a Vietnamese word (Tiếng, lần) stays in one piece and
+    // is never looked up as English.
+    const parts = String(text).match(/[ap]\.m\.|\p{L}+(?:['’]\p{L}+)*|[^\p{L}]+/gu) || [];
     const out = [];
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
-      if (!/^[A-Za-z]/.test(p)) { out.push({ t: p }); continue; }
+      if (!/^[A-Za-z]/.test(p) || /[^A-Za-z.'’]/.test(p)) { out.push({ t: p }); continue; }
       // A letter glued to a digit (6A, 4:30 p.m. handled by dict) is a label, not a word.
       const prev = out.length ? out[out.length - 1].t : '';
       if (/\d$/.test(prev) && p.length === 1) { out.push({ t: p }); continue; }

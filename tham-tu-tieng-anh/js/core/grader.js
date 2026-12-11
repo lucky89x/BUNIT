@@ -7,13 +7,15 @@ var TT = globalThis.TT = globalThis.TT || {};
     [/\bcan't\b/g, 'cannot'], [/\bwon't\b/g, 'will not'], [/\bi'm\b/g, 'i am'],
     [/\b(\w+)n't\b/g, '$1 not'], [/\b(\w+)'re\b/g, '$1 are'], [/\b(\w+)'ll\b/g, '$1 will'],
     [/\b(\w+)'ve\b/g, '$1 have'],
-    [/\b(he|she|it|that|there|what|where|who)'s\b/g, '$1 is'],
+    [/\b(he|she|it|that|there|what|where|who|here|how)'s\b/g, '$1 is'], [/\blet's\b/g, 'let us'],
   ];
+  // Every apostrophe a keyboard may type: ' ’ ‘ ` ´ ʼ ′ ＇ ‛
+  const APOS = /[’‘`´ʼ′＇‛]/g;
   const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 
   // glue: an apostrophe left inside a word joins it ("o'clocx" stays one word) instead of splitting it.
   function normalize(s, glue) {
-    let t = String(s == null ? '' : s).toLowerCase().replace(/[’‘`´]/g, "'");
+    let t = String(s == null ? '' : s).toLowerCase().replace(APOS, "'");
     t = t.replace(/\bo'clock\b/g, 'oclock').replace(/\b([ap])\.\s?m\.?/g, '$1m');
     for (const [re, to] of CONTRACTIONS) t = t.replace(re, to);
     if (glue) t = t.replace(/([a-z])'(?=[a-z])/g, '$1');
@@ -70,17 +72,28 @@ var TT = globalThis.TT = globalThis.TT || {};
     return i === part.length ? gap : -1;
   }
 
+  // Short forms written without the apostrophe, and what they stand for.
+  const SHORT = { isnt: 'is not', arent: 'are not', dont: 'do not', doesnt: 'does not', didnt: 'did not', wasnt: 'was not', werent: 'were not', cant: 'cannot', wont: 'will not', havent: 'have not', hasnt: 'has not', im: 'i am', youre: 'you are', theyre: 'they are', lets: 'let us', thats: 'that is', whats: 'what is', theres: 'there is' };
+  const withApostrophe = w => (w === 'im' ? "I'm" : /nt$/.test(w) ? w.slice(0, -1) + "'t" : /re$/.test(w) ? w.slice(0, -2) + "'re" : w.slice(0, -1) + "'s");
+  // Only a missing apostrophe: the player is told where, and the try does not count as wrong.
+  const missedApostrophe = word => ({ kind: 'apostrophe', soft: true, hint: 'Gần đúng rồi! Bạn viết thiếu dấu nháy (’)' + (word ? ' trong từ “' + word + '”' : '') + '. Thêm dấu nháy rồi bấm Kiểm tra lại, lần này không tính là sai.' });
+
   // A sentence that matches no accepted answer: says in Vietnamese what kind of mistake it is, compared
   // with the closest accepted answer, without giving that answer away. -> {kind, hint}
   function diagnose(input, accepted) {
     const raw = (accepted || []).flatMap(expand);
-    const bare = s => normalize(String(s).replace(/[’‘`´']/g, ''));
+    const bare = s => normalize(String(s).replace(APOS, "'").replace(/'/g, ''));
     const lost = raw.find(a => bare(a) === bare(input));
     if (lost) {
       const typed = bare(input).split(' ');
-      const word = lost.replace(/[’‘`´]/g, "'").split(/\s+/).map(w => w.replace(/[.,?!]/g, '')).find(w => w.includes("'") && typed.includes(w.replace(/'/g, '').toLowerCase()));
-      return { kind: 'apostrophe', hint: 'Gần đúng rồi! Bạn viết thiếu dấu nháy (’)' + (word ? ' trong từ “' + word + '”.' : '.') };
+      const word = lost.replace(APOS, "'").split(/\s+/).map(w => w.replace(/[.,?!]/g, '')).find(w => w.includes("'") && typed.includes(w.replace(/'/g, '').toLowerCase()));
+      return missedApostrophe(word);
     }
+    // A short form typed without its apostrophe (isnt, dont) where the answer has the long form (is not).
+    const words = String(input).toLowerCase().replace(APOS, "'").split(/\s+/);
+    const short = words.map(w => w.replace(/[^a-z']/g, '')).find(w => SHORT[w]);
+    if (short && raw.some(a => normalize(a) === normalize(words.map(w => (SHORT[w.replace(/[^a-z']/g, '')] ? SHORT[w.replace(/[^a-z']/g, '')] : w)).join(' '))))
+      return missedApostrophe(withApostrophe(short));
     const got = normalize(input, true).split(' ').filter(Boolean);
     let want = [], best = Infinity;
     for (const a of raw) { const w = normalize(a, true).split(' '), d = distance(got, w); if (d < best) { best = d; want = w; } }

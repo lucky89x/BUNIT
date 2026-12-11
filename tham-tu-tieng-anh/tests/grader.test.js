@@ -105,3 +105,19 @@ test('choices with nothing in common, or only reordered, get no underlining', ()
   assert.ok(g.diffWords(['Who has the key?', 'Who the key has?']).every(s => s.size === 0));
   assert.ok(g.diffWords(['I like cats very much.', 'She went home early today.']).every(s => s.size === 0));
 });
+test('contractions count as their long forms whatever apostrophe the keyboard types', () => {
+  const ok = ['This is not my pencil case.'];
+  for (const s of ["This isn't my pencil case", 'This isn’t my pencil case', 'This isnʼt my pencil case', 'This isn′t my pencil case', 'This isn＇t my pencil case', 'This isn´t my pencil case'])
+    assert.ok(g.matches(s, ok), s);
+  assert.ok(g.matches("This isn't my pencil case.", ["This isn't my pencil case."]));
+  assert.ok(g.matches('This is not my pencil case', ["This isn't my pencil case."]));
+  assert.ok(g.matches("Let's go to the library.", ['Let us go to the library.']));
+  assert.ok(g.matches("There's a cat.", ['There is a cat.']));
+  assert.ok(!g.matches("Minh's bag is red.", ['Minh is bag is red.']), "a name's 's is not 'is'");
+});
+test('diagnose: a missing apostrophe does not count as a wrong try', () => {
+  const d = g.diagnose('This isnt my pencil case', ['This is not my pencil case.']);
+  assert.strictEqual(d.kind, 'apostrophe');
+  assert.strictEqual(d.soft, true);
+  assert.match(d.hint, /isn’t|isn't/);
+});

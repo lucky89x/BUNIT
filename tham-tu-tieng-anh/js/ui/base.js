@@ -81,7 +81,7 @@ TT.ui = TT.ui || {};
         out.appendChild(el('span', { class: 'w' + (tok.hit.core ? ' core' : '') + (marked(tok.t) ? ' diff' : ''), title: tok.hit.vi, onclick: e => { if (e.target.closest('button')) return; e.stopPropagation(); showWord(e.target, tok.hit); } }, tok.t));
         const base = help && TT.state.pastBase(ui.ctx.C, tok.t);
         if (base) out.appendChild(el('span', { class: 'past-base', title: 'Quá khứ của “' + base + '”' }, '(' + base + ')'));
-      } else if (marked(tok.t)) for (const part of tok.t.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/)) { if (part) out.appendChild(marked(part) ? el('u', { class: 'diff' }, part) : document.createTextNode(part)); }
+      } else if (marked(tok.t)) for (const part of tok.t.split(/(\p{L}+(?:['’]\p{L}+)*)/u)) { if (part) out.appendChild(marked(part) ? el('u', { class: 'diff' }, part) : document.createTextNode(part)); }
       else out.appendChild(document.createTextNode(tok.t));
     }
     return out;

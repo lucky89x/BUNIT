@@ -329,7 +329,9 @@ TT.ui = TT.ui || {};
         if (api.over || !text) return;
         if (G.hasVietnameseMarks(text)) return api.note('warn', 'Câu bạn gõ đang có dấu tiếng Việt. Hãy tắt bộ gõ tiếng Việt (Unikey) rồi gõ lại. Lần này không tính là sai.');
         if (G.matches(text, ch.accepted)) { input.disabled = true; ui.autoSpeak(ch.model); return api.ok(model()); }
-        if (api.bad(G.diagnose(text, ch.accepted).hint, model())) input.disabled = true;
+        const d = G.diagnose(text, ch.accepted);
+        if (d.soft) return api.note('warn', d.hint);
+        if (api.bad(d.hint, model())) input.disabled = true;
       }
       check.addEventListener('click', go);
       api.onClose(ui.onKey(e => { if (e.key === 'Enter' && !api.over && !input.disabled) { go(); return false; } }));

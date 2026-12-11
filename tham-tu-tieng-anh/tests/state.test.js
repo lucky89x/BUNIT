@@ -249,3 +249,13 @@ test('a past verb shows the verb it comes from, for players who have not learnt 
   assert.strictEqual(st.pastBase(C, 'red'), null);
   assert.strictEqual(st.pastBase(C, 'see'), null);
 });
+test('tokens never cuts a Vietnamese word in two (no "Ti ếng", "lầ n")', () => {
+  const C = fixture();
+  const text = 'Minh ___ checks his bag. (không lần nào cả) Môn Tiếng Anh, Tiếng anh, đường Trần Hưng Đạo.';
+  const toks = st.tokens(C, text);
+  assert.strictEqual(toks.map(t => t.t).join(''), text);
+  for (const w of ['không', 'lần', 'nào', 'Tiếng', 'đường', 'Trần', 'Hưng', 'Đạo']) {
+    assert.ok(toks.some(t => new RegExp('(^|[^\\p{L}])' + w + '([^\\p{L}]|$)', 'u').test(t.t)), w + ' is cut');
+  }
+  assert.ok(toks.filter(t => t.hit || t.unknown).every(t => /^[A-Za-z.' ’]+$/.test(t.t)), 'a Vietnamese word was taken as English');
+});
