@@ -376,3 +376,19 @@ for (const [id, notYet] of [['pencil', []], ['bracelet', []], ['trophy', ['troph
   assert.ok(!st.challenges(C).some(c => c.type === 'mcq' && /^Ai (đã|đang)/.test(c.q) && c.opts.some(o => o.ok)) , 'no plain question asks the same any more');
 });
 
+
+// ---- found by the review of the cases ----
+test('help mode shows the base verb next to closed, used and wanted too', () => {
+  const C = TT.cases.trophy;
+  assert.strictEqual(st.pastBase(C, 'closed'), 'close');
+  assert.strictEqual(st.pastBase(C, 'used'), 'use');
+  assert.strictEqual(st.pastBase(C, 'wanted'), 'want');
+});
+test('a writing answer may say the name of the person it is said to', () => {
+  const C = TT.cases.trophy, chs = st.challenges(C), by = id => chs.find(c => c.id === id);
+  const ok = (id, text) => assert.ok(TT.grader.matches(text, by(id).accepted), id + ': ' + text);
+  ok('c5_w', 'You should tell the truth, Nam.');
+  ok('c5_w', 'Nam, you should tell the truth.');
+  ok('c2_w_nam', 'Do you like sports, Nam?');
+  ok('c2_w_where', "Mr. Long, where were you at five o'clock?");
+});

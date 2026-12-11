@@ -49,18 +49,18 @@ var TT = globalThis.TT = globalThis.TT || {};
   };
 
   C.intro = [
-    nar('Sáng thứ Hai, tuần đầu tiên ở trường THCS Xứ Đông. Bạn vừa vào Câu lạc bộ Thám tử. Sắp đến giờ ra chơi thì cô Mai gọi bạn.'),
+    nar('Sáng thứ Hai, tuần đầu tiên ở trường THCS Xứ Đông. Bạn vừa vào Câu lạc bộ Thám tử. Giờ ra chơi vừa bắt đầu được một lúc thì cô Mai gọi bạn.'),
     nar('Mẹo: bấm vào bất kỳ từ tiếng Anh nào để xem nghĩa. Bấm “Dịch” để xem nghĩa cả câu, bấm 🔊 để nghe lại.'),
     say('mai', 'Hello, detective! This is Lan. She is your classmate.', 'Chào em, thám tử! Đây là Lan. Bạn ấy là bạn cùng lớp của em.'),
     vocab('classmate'),
     say('mai', 'Lan has a problem. Please help her.', 'Lan đang gặp rắc rối. Em giúp bạn nhé.'),
-    say('lan', 'My pencil case is not in my school bag!', 'Hộp bút của tớ không có trong cặp!'),
-    vocab('pencil_case', 'school_bag'),
-    mcq('p_missing', 'Lan nói: “My pencil case is not in my school bag!” Lan gặp chuyện gì?', [
-      ['Hộp bút của Lan không có trong cặp.', 1],
-      ['Cặp của Lan không có trong lớp.', '“school bag” là cặp sách, vẫn còn đó. Thứ không thấy đâu là “pencil case” (hộp bút).'],
+    say('lan', 'My pencil case is not on my desk!', 'Hộp bút của tớ không còn trên bàn!'),
+    vocab('pencil_case'),
+    mcq('p_missing', 'Lan nói: “My pencil case is not on my desk!” Lan gặp chuyện gì?', [
+      ['Hộp bút của Lan không còn trên bàn.', 1],
+      ['Bàn của Lan không có trong lớp.', '“desk” là cái bàn, vẫn còn đó. Thứ không thấy đâu là “pencil case” (hộp bút).'],
       ['Lan không có bút chì.', '“pencil case” là hộp bút, không phải bút chì (pencil).'],
-    ], { words: ['pencil_case', 'school_bag'] }),
+    ], { words: ['pencil_case'] }),
     say('mai', 'Talk to Lan. Then look at her desk and at the timetable.', 'Em hãy nói chuyện với Lan. Sau đó xem bàn của bạn ấy và thời khoá biểu.'),
     nar('Đi: bấm chuột vào chỗ muốn đến, hoặc dùng phím mũi tên. Bấm vào người hay đồ vật có dấu chấm than để nói chuyện hoặc xem xét.'),
     ['flag', 'intro'],
@@ -138,7 +138,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       { id: 'mdesk_look', when: ['ch>=2', 'clue:pc_found'], steps: [
         nar('Dưới gầm bàn của Minh có một hộp bút màu đỏ nữa!'),
         say('me', 'A red pencil case! It is under the desk.', 'Một hộp bút màu đỏ! Nó ở dưới gầm bàn.'),
-        nar('Bạn mở ra xem. Bên trong có ghi tên: MINH. Trên nắp không dán gì cả.'),
+        nar('Bạn cầm lên xem. Trên nắp có ghi tên: MINH, nhưng không có hình dán nào.'),
         fill('p_doesnt', 'This pencil case ___ a cat sticker.', ["doesn't have"], ["doesn't have", "don't have", "doesn't has"],
           '“This pencil case” là số ít (it) nên phủ định dùng “doesn’t” + động từ nguyên mẫu “have”.', { words: ['sticker'] }),
         ['clue', 'pc_minh'],
@@ -182,6 +182,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       { id: 'minh_talk', when: ['ch>=2'], steps: [
         say('minh', 'Hi! I am Minh. I play football every day!', 'Chào! Tớ là Minh. Ngày nào tớ cũng đá bóng!'),
         say('me', 'Where is your school bag?', 'Cặp của cậu đâu?'),
+        vocab('school_bag'),
         say('minh', 'It is next to the bench.', 'Nó ở cạnh cái ghế dài.'),
         say('me', 'Can I look in your bag?', 'Tớ xem trong cặp của cậu được không?'),
         say('minh', 'Sure!', 'Được chứ!'),
@@ -219,7 +220,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   C.chapters = [
     {
       title: 'Where Is It?', titleVi: 'Nó ở đâu rồi?',
-      recap: 'Sáng thứ Hai, hộp bút màu đỏ của Lan không còn trong cặp. Trong hộp bút có cái máy tính mới. Cô Mai nhờ bạn tìm giúp. Việc đầu tiên là hỏi Lan và xem quanh lớp.',
+      recap: 'Sáng thứ Hai, giờ ra chơi, hộp bút màu đỏ của Lan không còn trên bàn. Cô Mai nhờ bạn tìm giúp. Việc đầu tiên là hỏi Lan và xem quanh lớp.',
       goals: [
         { text: 'Nói chuyện với Lan', done: ['beat:lan_talk'],
           hints: ['Lan đứng ở bên trái lớp 6A, cạnh bàn của bạn ấy.', 'Bấm chuột vào Lan (bạn nữ áo hồng ở bên trái lớp), hoặc đi lại gần rồi nhấn E.'] },
@@ -255,28 +256,28 @@ var TT = globalThis.TT = globalThis.TT || {};
           hints: ['Minh nói thỉnh thoảng bạn ấy để hộp bút dưới gầm bàn. Hãy quay lại lớp 6A.', 'Trong lớp 6A, bàn của Minh ở hàng dưới, phía bên phải (có dấu chấm than). Bấm vào đó.'] },
       ],
       end: [
-        nar('Bạn mang cả hai hộp bút về lớp. Giờ ra chơi vừa hết, mọi người đã có mặt.'),
-        say('mai', 'Detective, please tell us. Who has Lan’s pencil case?', 'Thám tử, em nói cho mọi người biết đi. Ai đang giữ hộp bút của Lan?'),
-        nar('Trước khi kết luận, hãy mở sổ tay vụ án và xem lại các manh mối: hình dán con mèo, thời khoá biểu, hai chiếc hộp bút màu đỏ. Rồi chọn người đang giữ hộp bút của Lan và manh mối chứng minh điều đó.'),
-        ['ch', { id: 'p_accuse', type: 'accuse', q: 'Ai đang giữ hộp bút của Lan? Manh mối nào chứng minh?',
+        nar('Giờ ra chơi vừa hết, mọi người đã về lớp. Bạn đặt hai chiếc hộp bút màu đỏ lên bàn cô Mai.'),
+        say('mai', 'Detective, please tell us. Lan’s pencil case is in a school bag. Whose school bag is it?', 'Thám tử, em nói cho mọi người biết đi. Hộp bút của Lan nằm trong một chiếc cặp. Đó là cặp của ai?'),
+        nar('Trước khi kết luận, hãy mở sổ tay vụ án và xem lại các manh mối: hình dán con mèo, thời khoá biểu, hai chiếc hộp bút màu đỏ. Rồi chọn xem hộp bút của Lan nằm trong cặp của ai, và manh mối chứng minh điều đó.'),
+        ['ch', { id: 'p_accuse', type: 'accuse', q: 'Hộp bút của Lan nằm trong cặp của ai? Manh mối nào chứng minh?',
           who: ['nam', 'minh', 'lan'], culprit: 'minh',
           evid: ['pc_sticker', 'pc_timetable', 'pc_found', 'pc_minh'], ev: ['pc_found'],
           whyWho: {
             nam: 'Hộp bút của Nam màu xanh (blue), không phải màu đỏ. Giờ ra chơi Nam ở thư viện đọc sách.',
-            lan: 'Lan là chủ của hộp bút, chính bạn ấy đang đi tìm nó.',
+            lan: 'Hộp bút không nằm trong cặp của Lan: chính bạn ấy đang đi tìm nó khắp nơi.',
           },
           whyEv: 'Manh mối này chưa cho biết hộp bút có hình mèo đang ở chỗ ai. Tìm manh mối nói hộp bút có hình mèo được tìm thấy ở đâu.',
           whyE: {
             pc_minh: 'Hộp bút dưới gầm bàn là của chính Minh: nó không có hình dán. Hộp bút của Lan là chiếc có hình mèo.',
             pc_sticker: 'Hình dán con mèo cho biết hộp bút nào là của Lan, nhưng chưa cho biết nó đang ở chỗ ai.',
-            pc_timetable: 'Thời khoá biểu cho biết các bạn học môn gì, ở đâu, nhưng không cho biết hộp bút của Lan đang ở chỗ ai.',
+            pc_timetable: 'Thời khoá biểu cho biết các bạn học môn gì, lúc mấy giờ, nhưng không cho biết hộp bút của Lan đang ở chỗ ai.',
           },
           why: 'Đúng rồi! Hộp bút màu đỏ có hình dán con mèo nằm trong cặp của Minh (red pencil case, in Minh’s school bag). Đó là hộp bút của Lan.' }],
         vocab('mistake'),
         mcq('p_why', 'Vì sao hộp bút của Lan lại ở trong cặp của Minh?', [
           ['Minh has a red pencil case too. It is a mistake.', 1],
           ['Minh likes cat stickers.', 'Không ai nói Minh thích hình dán mèo. Minh cầm nhầm vì hai hộp bút cùng màu đỏ.'],
-          ['Minh never has a pencil case.', 'Minh có hộp bút của mình: nó nằm dưới gầm bàn, bên trong ghi tên MINH.'],
+          ['Minh never has a pencil case.', 'Minh có hộp bút của mình: nó nằm dưới gầm bàn, trên nắp ghi tên MINH.'],
         ], { words: ['mistake'] }),
         say('minh', 'I am sorry, Lan. Here is your pencil case.', 'Tớ xin lỗi, Lan. Hộp bút của cậu đây.'),
         say('lan', "Thank you! It's OK, Minh.", 'Cảm ơn cậu! Không sao đâu, Minh.'),

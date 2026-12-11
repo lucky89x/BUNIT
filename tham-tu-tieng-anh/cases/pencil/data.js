@@ -10,7 +10,7 @@ TT.cases = TT.cases || {};
     titleVi: 'Hộp bút màu đỏ',
     grade: 6, unit: 1, order: 1, size: 'short', place: 'school', minutes: 20, cover: 'pc_found',
     focus: 'Đồ dùng học tập · thì hiện tại đơn · always, usually, sometimes, never',
-    blurb: 'Tuần đầu ở trường mới, hộp bút của Lan bỗng không còn trong cặp. Nó đang ở đâu?',
+    blurb: 'Tuần đầu ở trường mới, hộp bút của Lan bỗng không còn trên bàn. Nó đang ở đâu?',
     start: { room: 'class6a', x: 6.5, y: 3.4 },
     culprit: 'minh',
     names: ['Mai', 'Lan', 'Minh', 'Nam', 'Xu', 'Dong', 'Ms', 'Mr', 'Monday', 'English', 'Maths', 'PE', 'Science', 'MINH', 'Phong', 'Bach', 'Dang'],

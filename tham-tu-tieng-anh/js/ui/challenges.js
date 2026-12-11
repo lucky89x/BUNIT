@@ -321,7 +321,7 @@ TT.ui = TT.ui || {};
         b.classList.add('on'); set();
         check.disabled = !(who && ev);
       });
-      const people = el('div', { class: 'contra-col accuse-who' }, el('h4', {}, '1. Ai là người đó?'), ch.who.map(id => {
+      const people = el('div', { class: 'contra-col accuse-who' }, el('h4', {}, ch.whoQ || '1. Ai là người đó?'), ch.who.map(id => {
         const p = C.people[id];
         const b = el('button', { class: 'btn pick', 'data-who': id, 'data-ok': id === ch.culprit ? '1' : null },
           el('span', { class: 'pick-face-s', html: TT.art.portrait(p.look, 'neutral') }), el('span', {}, el('b', {}, p.name), el('br'), el('span', { class: 'muted' }, p.role)));
