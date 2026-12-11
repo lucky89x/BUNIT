@@ -48,8 +48,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   function idOf(look) {
     if (!look || typeof look !== 'object') return null;
     if (ids.has(look)) return ids.get(look);
-    let found = null;
-    for (const cid in TT.cases || {}) {
+    let found = look.pic || null;          // a look that is not a person's own (a disguise) names its picture
+    if (!found) for (const cid in TT.cases || {}) {
       const C = TT.cases[cid];
       for (const id in C.people || {}) if (C.people[id].look === look) found = id;
       for (const id in C.playerLooks || {}) if (C.playerLooks[id] === look) found = id;

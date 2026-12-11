@@ -104,15 +104,17 @@ Hiện trên bản đồ sau một số vụ, không bắt buộc, được thê
 
 ## 6. Nhân vật mới cần vẽ (bằng ChatGPT, theo từng vụ)
 
+Câu lệnh dán sẵn cho từng người (bảng tư thế + chân dung, tên tệp cần lưu): `hinh-anh/CAU-LENH-NHAN-VAT.md`. Mã trong ngoặc là mã nhân vật trong game (`cases/chung.js`).
+
 | Vụ | Nhân vật |
 |---|---|
-| 2 | Bà nội Lan (bà Hạnh), anh họ Tuấn (15 tuổi), mèo Mướp, chị phóng viên Thu Hà |
-| 3 | Anh Dũng (nhân viên khu vui chơi), Đạt (15 tuổi; vẽ thêm một hình khi đội tóc giả), em gái Đạt |
-| 4 | Bác đầu bếp Tư, Khang (mũ lưỡi trai, áo khoác tối màu) |
-| 5 | Chú bảo vệ Hùng, anh hướng dẫn viên Bình |
-| 6 | Bà Năm bán bánh chưng, cậu Lực |
-| 7 | Anh kỹ thuật viên Quân |
-| 8 | Vy (lớp 6B, thích gấp giấy), ông Quách (doanh nhân) |
+| 2 | Bà nội Lan, bà Hạnh (`hanh`); anh họ Tuấn, 15 tuổi (`tuan`); mèo Mướp (`muop`); chị phóng viên Thu Hà (`thuha`) |
+| 3 | Anh Dũng, nhân viên khu vui chơi (`dung`); Đạt, 15 tuổi (`dat`; tuỳ chọn vẽ thêm một bảng khi cải trang: tóc giả dài, mũ đỏ, áo vàng, lưu tên `dat-toc-gia-sheet.png`, dùng cho phim “Xem sự thật”); bé Ngân, em gái Đạt (`ngan`) |
+| 4 | Bác đầu bếp Tư (`tu`); Khang, mũ lưỡi trai đen, áo khoác tối màu (`khang`); “người đàn ông mặc vest xám” dùng chung hình ông Quách (`quach`) |
+| 5 | Chú bảo vệ Hùng (`hung`); anh hướng dẫn viên Bình (`binh`) |
+| 6 | Bà Năm bán bánh chưng (`banam`); cậu Lực (`luc`) |
+| 7 | Anh kỹ thuật viên Quân (`quan`) |
+| 8 | Vy, lớp 6B, thích gấp giấy (`vy`); ông Quách, doanh nhân (`quach`) |
 
 Khi chưa có hình, game tự vẽ tạm.
 

@@ -77,3 +77,11 @@ test('drop moves the picture down; fit rect fills the space exactly', () => {
   assert.strictEqual(P.layout({ drop: 6 }, { x: 5, y: 3, w: 2, h: 1 }, T, 200, 100).boxes[0].y, 166);
   assert.deepStrictEqual(P.layout({ fit: 'rect' }, { x: 5, y: 3, w: 2, h: 1 }, T, 10, 90).boxes, [{ x: 256, y: 160, w: 128, h: 64 }]);
 });
+
+test('a look found in no case can name its own picture (a disguise): look.pic', () => {
+  TT.cases = { zz: { people: { dat: { look: { hair: 'short' } } } } };
+  assert.strictEqual(P.idOf(TT.cases.zz.people.dat.look), 'dat');
+  assert.strictEqual(P.idOf({ hair: 'long', pic: 'dat-toc-gia' }), 'dat-toc-gia');
+  assert.strictEqual(P.idOf({ hair: 'long' }), null);
+  delete TT.cases;
+});
