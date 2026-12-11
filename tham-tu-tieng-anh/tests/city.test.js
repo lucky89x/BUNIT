@@ -301,6 +301,19 @@ test('cases open in the order of the units of the book: Unit 8 waits until Unit 
   assert.deepStrictEqual(city.before({ cases: {}, earned: 0 }, TT.cases.pencil), [], 'the first case never waits');
 });
 
+test('a side story waits only for the case it follows, and never holds up the cases of the season', () => {
+  const side = { id: 'zz_side', side: true, place: 'post', order: 9, unit: 2, size: 'mini', after: ['bracelet'] };
+  TT.cases.zz_side = side;
+  try {
+    assert.strictEqual(city.status({ cases: {}, solved: { pencil: true } }, side), 'locked', 'it waits for the case it follows');
+    const two = { cases: {}, solved: { pencil: true, bracelet: true } };
+    assert.strictEqual(city.status(two, side), 'new', 'and for nothing else');
+    assert.deepStrictEqual(city.before(two, TT.cases.trophy), [], 'the next case never waits for a side story');
+    side.order = 1;
+    assert.deepStrictEqual(city.before({ cases: {}, solved: {} }, TT.cases.bracelet).map(C => C.id), ['pencil']);
+  } finally { delete TT.cases.zz_side; }
+});
+
 // ---- found by the review of the free walking ----
 const wayLen = (from, w) => w.reduce((s, p, i) => s + Math.hypot(p.x - (i ? w[i - 1].x : from.x), p.y - (i ? w[i - 1].y : from.y)), 0);
 

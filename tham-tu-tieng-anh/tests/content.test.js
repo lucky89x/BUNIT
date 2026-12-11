@@ -1,15 +1,32 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/core/opening.js', 'js/core/audio.js', 'js/world/world.js', 'cases/tu-dien.js', 'cases/chung.js',
-  'cases/trophy/data.js', 'cases/trophy/story.js', 'cases/pencil/data.js', 'cases/pencil/story.js', 'cases/bracelet/data.js', 'cases/bracelet/story.js');
-const st = TT.state, g = TT.grader;
 
-// What each case must be: a big case has many rooms and chapters, a short one is over in about 20 minutes.
-const SPECS = {
-  trophy: { rooms: 8, chapters: 5, suspects: 4, clues: [12, 15], words: [45, 60], lessons: [6, 8], challenges: [60, 80] },
+// What each case must be: a big case has many rooms and chapters, a short one is over in about 20 minutes,
+// a side story (side: true, a "chuyện nhỏ" between cases) in about 5 minutes.
+// notYet: clues found only after the final decision, so not on its table.
+const ALL = {
+  trophy: { rooms: 8, chapters: 5, suspects: 4, clues: [12, 15], words: [45, 60], lessons: [6, 8], challenges: [60, 80], notYet: ['trophy'] },
   pencil: { rooms: 4, chapters: 2, suspects: 2, clues: [3, 6], words: [12, 16], lessons: [2, 3], challenges: [15, 24] },
   bracelet: { rooms: 4, chapters: 2, suspects: 3, clues: [3, 6], words: [12, 16], lessons: [2, 3], challenges: [20, 28] },
+  teddy: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
+  recipe: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
+  stone: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
+  tet: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
+  film: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
+  meeting: { rooms: 6, chapters: 4, suspects: 4, clues: [12, 16], words: [36, 56], lessons: [5, 8], challenges: [55, 80] },
+  headline: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
+  riddle: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
+  review: { side: true, rooms: 1, chapters: 1, suspects: 3, clues: [2, 4], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
+  oldbook: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
+  lostcat: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
 };
+// ONLY=a,b checks just those cases (used while a case is being written; the full run checks all of them).
+const SPECS = {};
+for (const id in ALL) if (!process.env.ONLY || process.env.ONLY.split(',').includes(id)) SPECS[id] = ALL[id];
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/core/opening.js', 'js/core/audio.js', 'js/world/world.js', 'cases/tu-dien.js', 'cases/chung.js',
+  ...Object.keys(SPECS).flatMap(id => ['cases/' + id + '/data.js', 'cases/' + id + '/story.js']));
+const st = TT.state, g = TT.grader;
+
 
 test('every case in the game has its rules checked here', () => {
   assert.deepStrictEqual(Object.keys(TT.cases).sort(), Object.keys(SPECS).sort());
@@ -100,6 +117,7 @@ function rules(C, spec) {
   // The film before the case: the moment of the crime, with the culprit as a black figure.
   test(C.id + ': ' + 'the opening film shows the moment of the crime without telling who did it', () => {
     const op = C.opening, O = TT.opening;
+    if (spec.side && !op) return;                            // a side story may start without a film
     assert.ok(op, 'every case begins with an opening film');
     assert.ok(C.rooms[op.room], 'room');
     assert.ok(op.when && op.when[0] && VI.test(op.when[1]), 'the day and time, in English and Vietnamese');
@@ -257,7 +275,7 @@ function rules(C, spec) {
     assert.strictEqual(S.finished, true);
     assert.deepStrictEqual(order, C.chapters.map((_, i) => i + 1));
     assert.strictEqual(S.clues.length, Object.keys(C.clues).length);
-    assert.ok(C.people[C.culprit].suspect);
+    if (!spec.side || C.culprit) assert.ok(C.people[C.culprit].suspect);
   });
 
   test(C.id + ': ' + 'a chapter cannot be finished before the player has done its work', () => {
@@ -285,6 +303,7 @@ function rules(C, spec) {
   });
 }
 for (const id in SPECS) rules(TT.cases[id], SPECS[id]);
+if (!process.env.ONLY) {
 
 const C = TT.cases.trophy;
 
@@ -357,7 +376,8 @@ test('bracelet: the flour is on the floor from the start, so its picture and its
   assert.match(idle, /đổ/);
 });
 // Every case ends with the detective deciding: who did it, and which clue of the notebook proves it.
-for (const [id, notYet] of [['pencil', []], ['bracelet', []], ['trophy', ['trophy']]]) test('case ' + id + ' ends with the detective deciding who did it, from the clues in the notebook', () => {
+}
+for (const [id, notYet] of Object.keys(SPECS).filter(id => !SPECS[id].side).map(id => [id, SPECS[id].notYet || []])) test('case ' + id + ' ends with the detective deciding who did it, from the clues in the notebook', () => {
   const C = TT.cases[id];
   const ch = st.challenges(C).find(c => c.type === 'accuse');
   assert.ok(ch, 'there is a step where the detective decides');
@@ -377,6 +397,7 @@ for (const [id, notYet] of [['pencil', []], ['bracelet', []], ['trophy', ['troph
 });
 
 
+if (!process.env.ONLY) {
 // ---- found by the review of the cases ----
 test('help mode shows the base verb next to closed, used and wanted too', () => {
   const C = TT.cases.trophy;
@@ -392,3 +413,4 @@ test('a writing answer may say the name of the person it is said to', () => {
   ok('c2_w_nam', 'Do you like sports, Nam?');
   ok('c2_w_where', "Mr. Long, where were you at five o'clock?");
 });
+}

@@ -2,8 +2,13 @@
 // Rooms of one building share nothing but their style; the same room in two cases looks the same.
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+// Every case folder: its data, and its art file, which may bring furniture and room styles of its own.
+const caseDirs = fs.readdirSync(path.join(__dirname, '..', 'cases'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)
+  .filter(id => !process.env.ONLY || process.env.ONLY.split(',').includes(id));
 const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'cases/tu-dien.js', 'cases/chung.js', 'js/art/sprites.js',
-  'cases/trophy/data.js', 'cases/pencil/data.js', 'cases/bracelet/data.js');
+  ...caseDirs.flatMap(id => ['cases/' + id + '/data.js', 'cases/' + id + '/story.js', 'cases/' + id + '/art.js']));
 const S = TT.art.styles;
 
 const rooms = [];
@@ -26,6 +31,30 @@ test('no two different places look alike; the same place looks the same in every
   const byId = {};
   for (const { id, room } of rooms) (byId[id] = byId[id] || new Set()).add(look(room));
   for (const k in byId) assert.strictEqual(byId[k].size, 1, k + ' looks different in different cases');
+});
+
+test('a case can bring furniture and room styles of its own, but never replace one that exists', () => {
+  const A = TT.art;
+  A.addProps({ zz_test_prop() {} }, { zz_test_prop: 40 });
+  assert.ok(A.hasProp('zz_test_prop'));
+  assert.strictEqual(A.tall.zz_test_prop, 40);
+  A.addStyles({ floors: { zz_test_floor() {} }, walls: { zz_test_wall() {} }, around: { zz_test_around() {} } });
+  assert.ok(A.styles.floors.includes('zz_test_floor') && A.styles.walls.includes('zz_test_wall') && A.styles.around.includes('zz_test_around'));
+  assert.throws(() => A.addProps({ desk() {} }), /desk/);
+  assert.throws(() => A.addStyles({ floors: { wood() {} } }), /wood/);
+});
+
+test('every piece of furniture a room or a film names can be drawn', () => {
+  for (const id in TT.cases) {
+    const C = TT.cases[id];
+    for (const r in C.rooms) for (const p of C.rooms[r].props || []) assert.ok(TT.art.hasProp(p.k), id + '/' + r + ': ' + p.k);
+    for (const t in C.things) if (C.things[t].prop) assert.ok(TT.art.hasProp(C.things[t].prop), id + '/' + t + ': ' + C.things[t].prop);
+    for (const i in (C.opening && C.opening.items) || {}) assert.ok(TT.art.hasProp(C.opening.items[i].prop), id + ' film: ' + C.opening.items[i].prop);
+  }
+});
+
+test('every clue has a picture, for the notebook, the map and the newspaper', () => {
+  for (const id in TT.cases) for (const k in TT.cases[id].clues) assert.match(TT.art.clues[k] || '', /^<svg/, id + ': clue ' + k);
 });
 
 test('a garden at home is not drawn like the school yard', () => {

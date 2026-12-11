@@ -238,7 +238,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   const won = (profile, X) => !!((profile.solved && profile.solved[X.id]) || (profile.cases[X.id] && profile.cases[X.id].finished));
   // The cases of earlier units not solved yet: the cases are taken in the order of the book, so a child
   // learns Unit 1 before Unit 2 and never jumps to Unit 8.
-  const before = (profile, C) => cases().filter(X => X.order < C.order && !won(profile, X));
+  // A side story (side: true, a "chuyện nhỏ" between cases) waits only for the cases in its `after`, and no case waits for it.
+  const before = (profile, C) => (C.side ? [] : cases().filter(X => !X.side && X.order < C.order && !won(profile, X)));
 
   // 'locked' | 'new' | 'going' | 'done'. A case opens once every case before it (by unit) is solved; a big
   // case also needs `needs` short cases, a case of the long story the cases in `after`. A case already begun
@@ -249,7 +250,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (begun && S.finished) return 'done';
     if (begun && (S.stars > 0 || (S.flags && S.flags.intro) || S.cur)) return 'going';
     const won = X => (profile.solved && profile.solved[X.id]) || (profile.cases[X.id] && profile.cases[X.id].finished);
-    const solved = cases().filter(X => X.size === 'short' && won(X)).length;
+    const solved = cases().filter(X => X.size === 'short' && !X.side && won(X)).length;
     const waiting = (C.after || []).some(id => TT.cases[id] && !won(TT.cases[id]));
     return solved >= (C.needs || 0) && !waiting && !before(profile, C).length ? 'new' : 'locked';
   }

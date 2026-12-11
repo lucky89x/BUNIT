@@ -438,7 +438,11 @@ TT.art = TT.art || {};
     for (const d of room.doors) doorway(c, room, d, T);
   };
   // What a room may name: tests/rooms.test.js checks every room against these.
-  A.styles = { floors: Object.keys(FLOORS), walls: Object.keys(WALLS), around: Object.keys(AROUND) };
+  A.styles = { get floors() { return Object.keys(FLOORS); }, get walls() { return Object.keys(WALLS); }, get around() { return Object.keys(AROUND); } };
+  // A case may bring room styles of its own (in its art.js): { floors: { name(c, T) }, walls: { name(c, room, W, T) },
+  // around: { name(c, room, W, H, T) } }. A name that exists already is refused, so no case changes another's rooms.
+  const addTo = (into, more, what) => { for (const k in more || {}) { if (into[k]) throw new Error(what + ' ' + k + ' exists already'); into[k] = more[k]; } };
+  A.addStyles = function (s) { addTo(FLOORS, s.floors, 'floor'); addTo(WALLS, s.walls, 'wall'); addTo(AROUND, s.around, 'around'); };
 
   // Door signs and bobbing arrows, drawn over everything else.
   A.doors = function (c, room, T, time) {
@@ -1041,6 +1045,10 @@ TT.art = TT.art || {};
 
   // How far each kind of furniture rises above its footprint, so markers sit above it.
   A.tall = { wardrobe: 92, fridge: 84, cupboard: 70, drawers: 34, sofa: 44, lamp: 96, vasetable: 80, kcounter: 26, ktable: 20, cabinet: 62, shelf: 46, cshelf: 30, lockers: 52, paints: 36, gdesk: 56, box: 28, rack: 36, table: 20, phototable: 20, arttable: 18 };
+  // A case may bring furniture of its own (in its art.js): { name(c, x, y, w, h, p) } drawn in the box
+  // (x, y, w, h) in pixels, and how far each rises above its floor space. Names that exist are refused.
+  A.addProps = function (more, tall) { addTo(PROPS, more, 'prop'); Object.assign(A.tall, tall || {}); };
+  A.hasProp = k => typeof PROPS[k] === 'function';
   A.shade = shade;
-  A.draw = { shade, grad, rr, circle, ell, line, poly, star };
+  A.draw = { shade, grad, rr, circle, ell, line, poly, star, text, shadow };
 })();

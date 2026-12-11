@@ -685,7 +685,7 @@ TT.ui = TT.ui || {};
     return '🎉 Bạn đã phá hết các vụ án hiện có. Vụ án mới sẽ sớm xuất hiện trong thành phố!' + home;
   }
 
-  const sizeVi = C => (C.size === 'big' ? 'Vụ lớn' : 'Vụ ngắn') + ' · khoảng ' + C.minutes + ' phút';
+  const sizeVi = C => (C.side ? 'Không bắt buộc, được thêm sao' : C.size === 'big' ? 'Vụ lớn' : 'Vụ ngắn') + ' · khoảng ' + C.minutes + ' phút';
   function caseRow(m, C) {
     const s = city.status(m.profile, C), S = TT.state.repair(m.profile.cases[C.id], C);
     const need = C.needs || 0;
@@ -701,7 +701,7 @@ TT.ui = TT.ui || {};
     return el('div', { class: 'case-row ' + s, 'data-case': C.id, 'data-status': s },
       el('div', { class: 'case-pic', html: A.clue(C.cover) }),
       el('div', { class: 'case-text' },
-        el('div', { class: 'case-meta' }, 'Vụ ' + C.order + ' · Unit ' + C.unit + ' · ' + sizeVi(C)),
+        el('div', { class: 'case-meta' }, (C.side ? 'Chuyện nhỏ' : 'Vụ ' + C.order) + ' · Unit ' + C.unit + ' · ' + sizeVi(C)),
         el('h3', {}, C.title, el('span', { class: 'case-vi' }, ' — ' + C.titleVi)),
         el('p', {}, C.blurb), el('p', { class: 'case-focus' }, 'Luyện: ' + C.focus),
         el('div', { class: 'case-line' }, state)),

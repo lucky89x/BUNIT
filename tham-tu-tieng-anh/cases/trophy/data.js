@@ -8,7 +8,7 @@ TT.cases = TT.cases || {};
     id: 'trophy',
     title: 'The Missing Trophy',
     titleVi: 'Chiếc cúp biến mất',
-    grade: 6, unit: 8, order: 8, size: 'big', place: 'school', needs: 1, minutes: 75, cover: 'trophy',
+    grade: 6, unit: 8, order: 9, size: 'big', place: 'school', needs: 1, minutes: 75, cover: 'trophy',
     focus: 'quá khứ đơn',
     blurb: 'Chiếc cúp vàng của trường biến mất ngay trước Ngày hội thể thao. Ai đã lấy nó?',
     start: { room: 'class6a', x: 6.5, y: 3.5 },
