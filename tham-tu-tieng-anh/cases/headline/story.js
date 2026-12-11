@@ -25,7 +25,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     nar('Cạnh cái bàn giữa phòng, chị Thu Hà đứng trước một đống giấy nháp, hai tay ôm đầu. Vừa thấy bạn, chị vẫy rối rít.'),
     say('thuha', 'Detective! Over here! Please help me!', 'Thám tử! Đằng này! Giúp chị với!'),
     say('hoa', 'Shh, Thu Ha!', 'Suỵt, Thu Hà!'),
-    say('thuha', 'Sorry, Mrs. Hoa…', 'Em xin lỗi cô Hoa…'),
+    say('thuha', 'Sorry, Ms. Hoa…', 'Em xin lỗi cô Hoa…'),
     ['flag', 'hl_intro'],
   ];
 
@@ -66,7 +66,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         vocab('photo'),
       ] },
     ],
-    idle: [say('thuha', 'Shh… Mrs. Hoa hears everything in this library!', 'Suỵt… Cô Hoa nghe thấy hết mọi thứ trong thư viện này đấy!')],
+    idle: [say('thuha', 'Shh… Ms. Hoa hears everything in this library!', 'Suỵt… Cô Hoa nghe thấy hết mọi thứ trong thư viện này đấy!')],
   };
 
   T.hl_desk = {
@@ -101,7 +101,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Bạn để ý: cây bút trên bàn của chị Thu Hà là bút mực xanh, giống hệt màu nét vẽ con hạc.'),
         say('me', 'Your pen is blue. The drawing is blue too.', 'Bút của chị màu xanh. Hình vẽ cũng màu xanh.'),
         say('thuha', 'Yes, but a lot of people have blue pens, detective!', 'Ừ, nhưng rất nhiều người có bút xanh mà, thám tử!'),
-        say('thuha', 'Ask Mrs. Hoa. She knows everybody in this library.', 'Em hỏi cô Hoa xem. Cô biết hết mọi người trong thư viện này.'),
+        say('thuha', 'Ask Ms. Hoa. She knows everybody in this library.', 'Em hỏi cô Hoa xem. Cô biết hết mọi người trong thư viện này.'),
       ] },
     ],
     idle: [nar('Bàn làm việc của chị Thu Hà: một cái máy tính, một cây bút mực xanh và rất nhiều giấy nháp.')],
@@ -111,7 +111,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'hl_library', x: 3.5, y: 3.6, npc: 'hoa', label: 'Cô Hoa',
     beats: [
       { id: 'hl_hoa_bag', when: ['clue:hl_photo'], steps: [
-        say('me', 'Mrs. Hoa, is Thu Ha always at her table on Saturday mornings?', 'Cô Hoa ơi, sáng thứ Bảy chị Thu Hà có ngồi ở bàn suốt không ạ?'),
+        say('me', 'Ms. Hoa, is Thu Ha always at her table on Saturday mornings?', 'Cô Hoa ơi, sáng thứ Bảy chị Thu Hà có ngồi ở bàn suốt không ạ?'),
         say('hoa', 'No, she isn’t. She often looks for old books at the back. Her bag and her papers are on the table.', 'Không đâu. Chị ấy hay ra phía sau tìm sách cũ, còn cặp với giấy tờ thì để lại trên bàn.'),
         say('hoa', 'And there are a lot of people here on Saturdays. Students, old people, children…', 'Mà thứ Bảy thì ở đây đông người lắm. Học sinh, các cụ, trẻ con…'),
         order('hl_many', 'Xếp thành câu: “Thứ Bảy nào cũng có nhiều người đến thư viện.”', 'Many people come to the library on Saturdays.', { also: ['On Saturdays many people come to the library.'], words: ['library'] }),
@@ -151,7 +151,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         ]),
         say('thuha', 'Thank you, detective! You are a great helper!', 'Cảm ơn em, thám tử! Em giúp chị nhiều lắm!'),
         say('hoa', 'Shh!', 'Suỵt!'),
-        say('thuha', 'Sorry, Mrs. Hoa… Thank you, detective.', 'Em xin lỗi cô Hoa… Cảm ơn em nhé, thám tử.'),
+        say('thuha', 'Sorry, Ms. Hoa… Thank you, detective.', 'Em xin lỗi cô Hoa… Cảm ơn em nhé, thám tử.'),
         nar('Chị Thu Hà gấp trang nháp có con hạc vẽ ở góc, cất vội vào cặp. Chị nói không phải chị vẽ. Thật không nhỉ? Bạn ghim chuyện này lên Bảng điều tra ở nhà. Còn Mướp thì chắc giờ này đang ngủ trên một cái bàn phím khác…'),
         ['finish'],
       ],

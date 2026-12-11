@@ -67,7 +67,7 @@ Ai cũng có dấu “!” trong lúc có câu đố, nên không đoán đượ
 ### Câu đố 3 — cô Mai (cô Hoa cũng cầm sách, Vy cũng tóc dài: phải ghép đủ các ý)
 - Cô Mai: *Yes, it's me! I am holding my English book. Well done, detective!* — Đúng là cô! Cô đang cầm quyển sách tiếng Anh. Giỏi lắm, thám tử!
 - **Thử thách** (điền, `rd_f_mai`): *Ms. Mai is ___ a purple shirt.* → **wearing** (wear / wears không đứng sau “is”).
-- Cô Mai: *Mrs. Hoa has a book too. But she is wearing a green shirt and glasses.* — Cô Hoa cũng cầm sách. Nhưng cô Hoa mặc áo xanh lá và đeo kính.
+- Cô Mai: *Ms. Hoa has a book too. But she is wearing a green shirt and glasses.* — Cô Hoa cũng cầm sách. Nhưng cô Hoa mặc áo xanh lá và đeo kính.
 - Phong: *Riddle four! She has long black hair too. She is folding paper right now.* — Câu đố số bốn! Bạn ấy cũng có mái tóc đen dài. Ngay lúc này bạn ấy đang gấp giấy.
 - Phong: *She is shy and quiet. She is in class 6B, like me. Who is she?* — Bạn ấy nhút nhát và ít nói. Bạn ấy học lớp 6B, giống tớ. Bạn ấy là ai? → từ **shy**
 

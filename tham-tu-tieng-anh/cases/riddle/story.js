@@ -179,7 +179,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       { id: 'rd_mai', when: ['beat:rd_lan'], steps: [
         say('mai', 'Yes, it’s me! I am holding my English book. Well done, detective!', 'Đúng là cô! Cô đang cầm quyển sách tiếng Anh. Giỏi lắm, thám tử!'),
         fill('rd_f_mai', 'Ms. Mai is ___ a purple shirt.', ['wearing'], ['wearing', 'wear', 'wears'], 'Sau “is” phải là động từ thêm -ing: is wearing (đang mặc). “wear” và “wears” không đứng ngay sau “is”.', { words: ['wear', 'clever'] }),
-        say('mai', 'Mrs. Hoa has a book too. But she is wearing a green shirt and glasses.', 'Cô Hoa cũng cầm sách. Nhưng cô Hoa mặc áo xanh lá và đeo kính.'),
+        say('mai', 'Ms. Hoa has a book too. But she is wearing a green shirt and glasses.', 'Cô Hoa cũng cầm sách. Nhưng cô Hoa mặc áo xanh lá và đeo kính.'),
         say('phong', 'Riddle four! She has long black hair too. She is folding paper right now.', 'Câu đố số bốn! Bạn ấy cũng có mái tóc đen dài. Ngay lúc này bạn ấy đang gấp giấy.'),
         say('phong', 'She is shy and quiet. She is in class 6B, like me. Who is she?', 'Bạn ấy nhút nhát và ít nói. Bạn ấy học lớp 6B, giống tớ. Bạn ấy là ai?'),
         vocab('shy'),

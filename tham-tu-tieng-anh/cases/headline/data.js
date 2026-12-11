@@ -16,7 +16,7 @@ TT.cases = TT.cases || {};
     focus: 'Ôn Unit 2 · There is / There are · in, on, under, between, in front of · sở hữu cách ’s',
     blurb: 'Mèo Mướp nằm lên máy tính của chị Thu Hà, làm các tiêu đề báo rối tung. Giúp chị sửa lại trước khi báo in!',
     start: { room: 'hl_library', x: 10, y: 7.3 },
-    names: ['Thu', 'Ha', 'Hoa', 'Lan', 'Muop', 'Hanh', 'Bach', 'Dang', 'Quach', 'Phat', 'Mr', 'Mrs'],
+    names: ['Thu', 'Ha', 'Hoa', 'Lan', 'Muop', 'Hanh', 'Bach', 'Dang', 'Quach', 'Phat', 'Mr', 'Mrs', 'Ms'],
     ranks: [
       { min: 0, title: 'Bạn đọc nhí' },
       { min: 60, title: 'Trợ lý toà soạn' },
@@ -27,7 +27,7 @@ TT.cases = TT.cases || {};
   const LOOK = TT.cast.looks;
   C.people = {
     thuha: { name: 'Thu Ha', role: 'Phóng viên Báo Phố Bạch Đằng', about: 'Lúc nào cũng cầm máy ảnh. Chị đang viết số báo mới về những cửa hàng cũ trên phố Bạch Đằng.', look: LOOK.thuha },
-    hoa: { name: 'Mrs. Hoa', role: 'Cô thủ thư', about: 'Cô Hoa trông thư viện ở trường bạn. Thứ Bảy nào cô cũng đến phụ thư viện thành phố. Cô rất thích sự yên lặng.', look: LOOK.hoa },
+    hoa: { name: 'Ms. Hoa', role: 'Cô thủ thư', about: 'Cô Hoa trông thư viện ở trường bạn. Thứ Bảy nào cô cũng đến phụ thư viện thành phố. Cô rất thích sự yên lặng.', look: LOOK.hoa },
   };
   C.playerLooks = TT.cast.detectives;
   C.statements = {};

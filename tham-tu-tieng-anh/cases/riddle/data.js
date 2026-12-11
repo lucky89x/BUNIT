@@ -28,7 +28,7 @@ TT.cases = TT.cases || {};
     phong: { name: 'Phong', role: 'Lớp 6B, “thám tử” tự xưng', about: 'Hôm nay Phong không đoán thủ phạm mà mang tới năm câu đố mẹo.', look: LOOK.phong },
     mai: { name: 'Ms. Mai', role: 'Cô chủ nhiệm lớp 6A', about: 'Cô lập Câu lạc bộ Thám tử. Cô hay cầm quyển sách tiếng Anh.', look: LOOK.mai },
     long: { name: 'Mr. Long', role: 'Bác bảo vệ trường', about: 'Chiều nào bác cũng đứng ở cổng trông các bạn ra về.', look: LOOK.long },
-    hoa: { name: 'Mrs. Hoa', role: 'Cô thư viện', about: 'Cô đeo kính, tay lúc nào cũng có một quyển sách.', look: LOOK.hoa },
+    hoa: { name: 'Ms. Hoa', role: 'Cô thư viện', about: 'Cô đeo kính, tay lúc nào cũng có một quyển sách.', look: LOOK.hoa },
     lan: { name: 'Lan', role: 'Lớp 6A, bạn cùng lớp', about: 'Lan thích vẽ. Hôm nay bạn ấy mang giá vẽ ra cổng trường.', look: LOOK.lan },
     minh: { name: 'Minh', role: 'Lớp 6A, mê thể thao', about: 'Cao, khoẻ, lúc nào cũng có quả bóng bên cạnh.', look: LOOK.minh },
     nam: { name: 'Nam', role: 'Lớp 6A, mê rô-bốt', about: 'Đeo kính, đang đứng chờ mẹ đến đón.', look: LOOK.nam },

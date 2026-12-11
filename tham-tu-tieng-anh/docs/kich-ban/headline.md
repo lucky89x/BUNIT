@@ -17,7 +17,7 @@ Sáng thứ Bảy, chị Thu Hà viết số Báo Phố Bạch Đằng mới ở
 
 ## Nhân vật
 - `thuha` — Thu Ha, phóng viên Báo Phố Bạch Đằng.
-- `hoa` — Mrs. Hoa, cô thủ thư (ở trường bạn; thứ Bảy phụ thư viện thành phố). Hay “Suỵt!”.
+- `hoa` — Ms. Hoa, cô thủ thư (ở trường bạn; thứ Bảy phụ thư viện thành phố). Hay “Suỵt!”.
 
 ## Manh mối (2)
 - `hl_draft` — trang nháp của chị Thu Hà: tiêu đề chữ đảo lộn, có dấu chân của Mướp (*Muop’s footprints are on it too!*). (ảnh bìa trên bản đồ)
@@ -35,7 +35,7 @@ Bài ôn: `hl_rev` — Ôn nhanh: There is / There are (câu hỏi nhanh `hl_q_r
 - (dẫn) Cạnh cái bàn giữa phòng, chị Thu Hà đứng trước một đống giấy nháp, hai tay ôm đầu. Vừa thấy bạn, chị vẫy rối rít.
 - Thu Hà: *Detective! Over here! Please help me!* — Thám tử! Đằng này! Giúp chị với!
 - Cô Hoa: *Shh, Thu Ha!* — Suỵt, Thu Hà!
-- Thu Hà: *Sorry, Mrs. Hoa…* — Em xin lỗi cô Hoa…
+- Thu Hà: *Sorry, Ms. Hoa…* — Em xin lỗi cô Hoa…
 
 ### Việc 1 — Chị Thu Hà (`hl_help`)
 - Thu Hà: *I am a reporter. I write for the Bach Dang Street News.* — Chị là phóng viên. Chị viết cho Báo Phố Bạch Đằng. → **reporter, newspaper**
@@ -66,10 +66,10 @@ Bài ôn: `hl_rev` — Ôn nhanh: There is / There are (câu hỏi nhanh `hl_q_r
 - (dẫn) Cây bút trên bàn chị Thu Hà là bút mực xanh, giống hệt màu nét vẽ con hạc.
 - Thám tử: *Your pen is blue. The drawing is blue too.* — Bút của chị màu xanh. Hình vẽ cũng màu xanh.
 - Thu Hà: *Yes, but a lot of people have blue pens, detective!* — Ừ, nhưng rất nhiều người có bút xanh mà, thám tử!
-- Thu Hà: *Ask Mrs. Hoa. She knows everybody in this library.* — Em hỏi cô Hoa xem. Cô biết hết mọi người trong thư viện này.
+- Thu Hà: *Ask Ms. Hoa. She knows everybody in this library.* — Em hỏi cô Hoa xem. Cô biết hết mọi người trong thư viện này.
 
 ### Việc 3 — Cô Hoa (`hl_hoa_bag`, sau khi có `hl_photo`)
-- Thám tử: *Mrs. Hoa, is Thu Ha always at her table on Saturday mornings?* — Cô Hoa ơi, sáng thứ Bảy chị Thu Hà có ngồi ở bàn suốt không ạ?
+- Thám tử: *Ms. Hoa, is Thu Ha always at her table on Saturday mornings?* — Cô Hoa ơi, sáng thứ Bảy chị Thu Hà có ngồi ở bàn suốt không ạ?
 - Cô Hoa: *No, she isn’t. She often looks for old books at the back. Her bag and her papers are on the table.* — Không đâu. Chị ấy hay ra phía sau tìm sách cũ, còn cặp với giấy tờ thì để lại trên bàn.
 - Cô Hoa: *And there are a lot of people here on Saturdays. Students, old people, children…* — Mà thứ Bảy thì ở đây đông người lắm. Học sinh, các cụ, trẻ con…
 - **[9] order `hl_many`** — “Thứ Bảy nào cũng có nhiều người đến thư viện.” → *Many people come to the library on Saturdays.* (cũng đúng: *On Saturdays many people come to the library.*)
@@ -83,7 +83,7 @@ Bài ôn: `hl_rev` — Ôn nhanh: There is / There are (câu hỏi nhanh `hl_q_r
   - *What does Quach Phat Company want?* ✔ It wants to buy the street. · ✘ It wants to save the old shops. · ✘ It wants a new library.
 - Thu Hà: *Thank you, detective! You are a great helper!* — Cảm ơn em, thám tử! Em giúp chị nhiều lắm!
 - Cô Hoa: *Shh!* — Suỵt!
-- Thu Hà: *Sorry, Mrs. Hoa… Thank you, detective.* — Em xin lỗi cô Hoa… Cảm ơn em nhé, thám tử.
+- Thu Hà: *Sorry, Ms. Hoa… Thank you, detective.* — Em xin lỗi cô Hoa… Cảm ơn em nhé, thám tử.
 - (dẫn) Chị Thu Hà gấp trang nháp có con hạc, cất vội vào cặp. Chị nói không phải chị vẽ. Thật không nhỉ? Ghim lên Bảng điều tra. Còn Mướp chắc đang ngủ trên một cái bàn phím khác…
 
 ## Việc cần làm (3 việc, mỗi việc 2 gợi ý)

@@ -1,5 +1,5 @@
 // Plays one case from start to end in a real browser, answering everything right, and saves screenshots
-// of its film, each of its rooms and its ending. For writing a new case before it is added to index.html.
+// of its film, each of its rooms in every chapter and its ending. For writing a new case before it is added to index.html.
 // Run:  node tools/choi-thu.js <case id> [folder for screenshots]
 // It prints the errors of the page (none expected), the stars, and "OK" when the case could be finished.
 const { chromium } = require('playwright');
@@ -54,6 +54,7 @@ function autoplayer() {
       const t = Object.keys(C.things).find(k => TT.state.check(S, C.things[k].when) && TT.state.beatsFor(S, C, k).length);
       if (!t) return 'stuck';
       if (stop === 'idle') return 'idle';
+      if (typeof stop === 'number' && S.chapter >= stop) return 'chapter';
       T.use(t);
     }
     return 'timeout';
@@ -100,14 +101,19 @@ function autoplayer() {
     }
     await page.waitForSelector('.chapter-card', { timeout: 10000 }).catch(() => {});
     const first = await page.evaluate(() => window.__auto('idle'));
-    const rooms = await page.evaluate(id => Object.keys(TT.cases[id].rooms).map(r => [r, TT.cases[id].rooms[r].doors[0] ? TT.cases[id].rooms[r].doors[0].tx : 10]), id);
-    let n = 2;
-    for (const [r] of rooms) {
-      await page.evaluate(r => TT.game.test.warp(r, 10, 4.5), r);
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(shots, (n++) + '-phong-' + r + '.png') });
+    const rooms = await page.evaluate(id => Object.keys(TT.cases[id].rooms), id);
+    // every room at the start of every chapter, so people who come only later are seen too
+    let n = 2, end = first, ch = 1;
+    while (end !== 'ending' && end !== 'stuck' && end !== 'timeout') {
+      for (const r of rooms) {
+        await page.evaluate(r => TT.game.test.warp(r, 10, 4.5), r);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(shots, (n++) + '-chuong' + ch + '-phong-' + r + '.png') });
+      }
+      ch = await page.evaluate(() => TT.game.test.state().chapter) + 1;
+      end = await page.evaluate(c => window.__auto(c), ch);
+      if (end === 'chapter') await page.waitForTimeout(300);
     }
-    const end = await page.evaluate(() => window.__auto());
     console.log('start:', first, ' end:', end);
     if (end === 'ending') {
       await page.screenshot({ path: path.join(shots, (n++) + '-ket.png') });

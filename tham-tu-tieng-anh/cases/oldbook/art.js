@@ -55,7 +55,7 @@ TT.art.clues = TT.art.clues || {};
       <text x="80" y="106" font-size="7.4" text-anchor="middle" fill="#666" font-family="Arial">23:10</text>`),
   });
 
-  // ---- furniture of its own: Mrs. Thoa's desk, the grey file cabinet, the low tea table ------------------
+  // ---- furniture of its own: Mrs. Nga's desk, the grey file cabinet, the low tea table ------------------
   const D = TT.art.draw;
   TT.art.addProps({
     // An office desk of the police station: piles of folders, a telephone, a tea glass and a name plate.
@@ -153,7 +153,7 @@ TT.art.clues = TT.art.clues || {};
         // a darker green band below, like many offices
         c.fillStyle = '#7f9f86'; c.fillRect(T, T - 22, W - 2 * T, 22);
         c.fillStyle = '#668a6e'; c.fillRect(T, T - 24, W - 2 * T, 3);
-        // the emblem: a red disc with a gold star and a gold ring, over Mrs. Thoa's desk
+        // the emblem: a red disc with a gold star and a gold ring, over Mrs. Nga's desk
         const ex = 8.6 * T, ey = 22;
         D.circle(c, ex, ey, 17, '#e3b23c', '#8a6a10', 1.5); D.circle(c, ex, ey, 13, '#c8322b');
         D.star(c, ex, ey, 9, '#f6d34a');
