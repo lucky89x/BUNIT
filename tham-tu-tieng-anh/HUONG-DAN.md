@@ -15,17 +15,22 @@ Không cần cài đặt gì, không cần mạng. Đừng tách riêng tệp `i
 
 ### Thành phố Thám tử (bản đồ 2.5D)
 
-Vào game là thấy **thành phố**, dựng theo **bản đồ thật của trung tâm thành phố Hải Dương**: các phố giữ đúng hình dáng và tên thật (Hồng Quang, Quang Trung, Trần Hưng Đạo, Nguyễn Du, Bạch Đằng, Phạm Hồng Thái…), có sông Sặt, hồ Bạch Đằng và các hồ nhỏ, đường sắt cạnh nhà ga, rừng cây bao quanh. Trong phố có nhà dân, tiệm tạp hoá, tiệm bánh, hiệu sách, trường học, thư viện, bảo tàng, nhà ga, uỷ ban nhân dân, quảng trường, công viên bờ hồ có đài phun nước, khu vui chơi, chợ, nhà hàng, rạp chiếu phim, ngân hàng, bưu điện, công an, nhà văn hoá, bệnh viện, trung tâm thương mại, sân vận động, chùa… Xe chạy trên đường, người đi lại trên vỉa hè. Biển xanh ghi tên phố hiện khi phóng bản đồ đủ gần.
+Vào game là thấy **thành phố**, dựng theo **bản đồ thật của cả thành phố Hải Dương** (khoảng 10 × 10 km, **phía Bắc ở trên** như bản đồ thường). Nhà, phố, xe và người có **kích cỡ hợp với nhau như ngoài đời** (mỗi ô đất 5 m; phố lớn rộng chừng 10 m, một ngôi nhà rộng 12–18 m). Nhà dân xếp thành dãy dọc hai bên phố. Các phố giữ đúng hình dáng và tên thật (Hồng Quang, Quang Trung, Trần Hưng Đạo, Nguyễn Du, Bạch Đằng, Phạm Hồng Thái…), có sông Sặt, hồ Bạch Đằng và các hồ nhỏ, đường sắt cạnh nhà ga, rừng cây bao quanh. Trong phố có nhà dân, tiệm tạp hoá, tiệm bánh, hiệu sách, trường học, thư viện, bảo tàng, nhà ga, uỷ ban nhân dân, quảng trường, công viên bờ hồ có đài phun nước, khu vui chơi, chợ, nhà hàng, rạp chiếu phim, ngân hàng, bưu điện, công an, nhà văn hoá, bệnh viện, trung tâm thương mại, sân vận động, chùa… Xe chạy trên đường, người đi lại trên vỉa hè (vừa phải, không đông quá). **Biển xanh ghi tên phố** hiện ở mọi mức nhìn; nhìn xa thì chỉ hiện tên các phố lớn.
 
-- Các nơi trong game mang **tên chung** (Nhà ga, Bảo tàng, Chợ…), đặt gần chỗ có nơi tương tự ở ngoài đời; **nhà của thám tử** ở đường Bạch Đằng, gần ngã ba Nguyễn Du; trường học và các cửa hàng là **tưởng tượng**. Câu chuyện vụ án đều là chuyện bịa, không nói về nơi thật nào.
+- Các nơi trong game mang **tên chung** (Nhà ga, Bảo tàng, Chợ…), đặt gần chỗ có nơi tương tự ở ngoài đời; **nhà của thám tử** ở đường Bạch Đằng, gần ngã ba Nguyễn Du; trường học (**Trường THCS Xứ Đông**, lấy tên vùng đất Xứ Đông xưa của Hải Dương) và các cửa hàng là **tưởng tượng**. Câu chuyện vụ án đều là chuyện bịa, không nói về nơi thật nào.
 - Dữ liệu phố lấy từ **OpenStreetMap** (bản đồ mở, được phép dùng nếu ghi nguồn; góc trên bên phải bản đồ có dòng “© OpenStreetMap contributors”). Không dùng dữ liệu Google Maps vì Google không cho sao chép.
 
-- **Bấm vào một toà nhà có biển tên**: thám tử tự đi bộ theo vỉa hè tới đó, rồi hiện các vụ án của nơi ấy. Mỗi nơi đều có tên tiếng Anh, phiên âm và nút 🔊 để nghe.
-- Nút **−** và **+** ở góc dưới bên phải (hoặc **lăn chuột**): thu nhỏ để nhìn được nhiều phố, phóng to để nhìn gần. Nút **⛶** mở toàn màn hình.
-- **Giữ chuột rồi kéo** để xem chỗ khác; bấm **📍 Thám tử** để bản đồ quay về chỗ thám tử. Bản đồ nhỏ ở góc dưới bên trái cho biết mình đang ở đâu; bấm vào đó để nhìn sang khu khác.
+- **Đi tự do khắp thành phố**: bấm **phím mũi tên** (hoặc **W A S D**) để thám tử đi lên, xuống, sang trái, sang phải theo màn hình; bấm hai phím cùng lúc để đi chéo. Thám tử đi trên lòng đường, vỉa hè và lối vào cửa, không đi xuyên qua nhà.
+- **Bấm chuột vào một chỗ trên đường**: thám tử tự đi tới đúng chỗ đó theo vỉa hè (đi xa thì đi nhanh hơn, gần tới nơi thì chậm lại).
+- **Bấm vào một toà nhà có biển tên**: thám tử tự đi tới đó, rồi hiện các vụ án của nơi ấy. Mỗi nơi đều có tên tiếng Anh, phiên âm và nút 🔊 để nghe.
+- **Đứng trước cửa** một nơi có biển tên, dòng chữ dưới màn hình nhắc **“Bấm Enter để vào”**: bấm **Enter** (hoặc phím cách, hoặc bấm vào ngôi nhà) là vào trong.
+- Thám tử dừng ở giữa phố thì lần sau mở game vẫn đứng đúng chỗ đó.
+- Nút **−** và **+** ở góc dưới bên phải (hoặc **lăn chuột**): có 10 mức, từ nhìn rất gần (thấy rõ người) tới nhìn **gần cả thành phố** (chỉ còn phố, sông hồ và các nơi có biển tên). Nút **⛶** mở toàn màn hình.
+- **Giữ chuột rồi kéo** để xem chỗ khác; bấm **📍 Thám tử** để bản đồ quay về chỗ thám tử. Bản đồ nhỏ ở góc dưới bên trái vẽ **cả thành phố** (chữ **B** chỉ hướng Bắc), chấm vàng là thám tử, khung trắng là phần đang nhìn; bấm vào đó để nhìn sang khu khác.
 - Nút **🗺 Địa điểm** mở danh sách tất cả các nơi; bấm một dòng là thám tử đi tới nơi đó (tiện khi chưa thuộc đường).
 - Nơi có **dấu ! đỏ** là có vụ án mới. Nếu nơi đó nằm ngoài màn hình, ở mép màn hình có thẻ chỉ hướng, bấm vào thẻ cũng được.
-- Vụ ngắn đầu tiên mở sẵn. Vụ lớn mở sau khi phá xong một vụ ngắn. Các vụ của câu chuyện dài **mở lần lượt**: phá xong vụ trước thì vụ sau mới hiện dấu ! (ví dụ phá xong “Hộp bút màu đỏ” thì mở vụ ở Tiệm bánh nhà Lan).
+- **Các vụ án mở lần lượt theo bài học**: vụ Unit 1 mở sẵn; phá xong mới mở vụ Unit 2; phá xong cả hai mới mở vụ Unit 8. Vụ chưa mở có dòng nhắc 🔒 phải phá vụ nào trước. Như vậy con học từ bài dễ tới bài khó, không nhảy cóc.
+- **Cuối mỗi vụ, thám tử tự kết luận**: chọn **ai là người lấy đồ** và **manh mối nào chứng minh**. Chưa chắc thì bấm **📓 Sổ tay** để xem lại manh mối và lời khai rồi mới chọn. Chọn sai, game giải thích vì sao chưa đúng để con nghĩ lại.
 
 ### Cửa hàng và tủ đồ (đổi sao lấy đồ)
 
@@ -47,7 +52,7 @@ Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ 
 - **📰 Báo Phố Bạch Đằng**: sau một số vụ, chị Thu Hà viết một bài báo ngắn bằng **tiếng Anh dễ** (3–5 câu) về vụ đó. Báo hiện ra khi bấm “Về thành phố” ở màn kết vụ án. Bấm vào từ để xem nghĩa, bấm **Dịch** để xem cả bài bằng tiếng Việt. Báo cũ đọc lại được ở nhà.
 - Không vụ nào có án mạng. Có vụ sẽ có người bị thương, nhưng nạn nhân luôn bình phục và thủ phạm phải nhận lỗi.
 - Dàn ý cả mùa nằm ở `docs/mua-1.md` (có tiết lộ nội dung: đừng cho con đọc trước!).
-- Nếu máy chạy bản đồ bị giật, hãy bấm **+** để phóng to: màn hình phải vẽ ít nhà và cây hơn.
+- Nếu máy chạy bản đồ bị giật, hãy bấm **+** để phóng to (hoặc **−** thật xa): màn hình phải vẽ ít nhà và cây hơn.
 
 ### Cảnh mở đầu của mỗi vụ án
 
@@ -119,14 +124,16 @@ Game **tự chấm toàn bộ ngay trên máy**, không dùng AI, không cần m
 Trong vụ án có 5 thử thách “Tự viết câu”. Mỗi thử thách cho sẵn một câu tiếng Việt để học sinh viết sang tiếng Anh. Game so câu học sinh gõ với **tất cả các cách viết đúng** của câu đó:
 
 - Không phân biệt chữ hoa/thường, không bắt buộc dấu chấm hay dấu hỏi cuối câu.
-- Chấp nhận các cách viết tương đương: `wasn't` = `was not`, `5` = `five` = `5:00`, `anybody` = `anyone`, `sport` = `sports`…
+- Chấp nhận các cách viết tương đương: `wasn't` = `was not`, `this isn't` = `this is not`, `let's` = `let us`, `cannot` = `can not`, `5` = `five` = `5:00`, `anybody` = `anyone`, `sport` = `sports`…
+- Dấu nháy gõ kiểu nào cũng được: `'`, `’`, `` ` ``, `´` (bàn phím điện thoại hay Unikey hay đổi dấu này).
+- Viết thiếu dấu nháy (`isnt`, `dont`, `wasnt`…) **không bị tính là sai**: game nhắc “Gần đúng rồi! Bạn viết thiếu dấu nháy (’)…” để con sửa lại và không bị trừ sao.
 
 Khi câu chưa đúng, game **chỉ ra loại lỗi** bằng tiếng Việt chứ không chỉ báo “sai”:
 
 | Lỗi | Game nói gì |
 |---|---|
 | Sai chính tả một từ | “Hãy xem lại từ thứ 6 trong câu của bạn: …” |
-| Thiếu dấu nháy (`wasnt`) | “Bạn viết thiếu dấu nháy (’) trong từ wasn't.” |
+| Thiếu dấu nháy (`wasnt`) | “Gần đúng rồi! Bạn viết thiếu dấu nháy (’)…” — không bị tính là sai |
 | Đủ từ nhưng sai thứ tự | “Các từ đã đủ và đúng, nhưng thứ tự chưa đúng.” |
 | Thiếu từ | “Câu của bạn còn thiếu 1 từ sau từ …” |
 | Thừa từ | “Câu của bạn thừa từ …” |
