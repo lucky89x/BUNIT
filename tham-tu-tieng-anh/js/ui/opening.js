@@ -111,7 +111,7 @@ TT.ui = TT.ui || {};
           const culprit = a.id === 'culprit';
           if (culprit && !reveal && op.cast.culprit.shadow === 'big') { items.push({ y: 0.2, draw: () => bigShadow(ctx, a, now) }); continue; }
           if (culprit && !reveal) { items.push({ y: a.y, draw: () => figure(ctx, a, now) }); continue; }
-          const look = (C.people[culprit ? C.culprit : a.id] || {}).look;
+          const look = TT.opening.lookOf(C, op, a.id);
           if (look) items.push({ y: a.y, draw: () => A.char(ctx, look, a.x * T, a.y * T, a.dir, a.moving ? a.walk : 0, now) });
         }
         for (const it of f.items) {

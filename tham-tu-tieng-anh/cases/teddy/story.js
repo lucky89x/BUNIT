@@ -26,7 +26,8 @@ var TT = globalThis.TT = globalThis.TT || {};
       dung: { x: 8.0, y: 3.0, dir: 'down' },
       thoa: { x: 17.6, y: 3.2, dir: 'left' },        // the balloon seller sees everything (a witness)
       vy: { x: 3.4, y: 6.55, dir: 'down' },          // Vy is on the bench all morning, as Mrs. Thoa says
-      culprit: { x: 18.5, y: 4.5, dir: 'left', hidden: true },
+      // in the truth replay: Dat in his disguise, as the witnesses describe the "girl"
+      culprit: { x: 18.5, y: 4.5, dir: 'left', hidden: true, look: Object.assign({}, TT.cast.looks.dat, { style: 'long', hat: '#d8382e', shirt: '#f4c430' }) },
     },
     items: { bear: { prop: 'teddy_bigbear', x: 13.8, y: 1.4, w: 0.8, h: 0.8, lift: 1.1 } },
     steps: [

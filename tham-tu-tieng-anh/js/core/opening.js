@@ -5,6 +5,7 @@
 // A film (C.opening, in the case's story.js):
 //   room: the room it happens in          when: [en, vi]  the day and time, shown at the start
 //   light: how dark the room is (0–1)      cast: { id: { x, y, dir, hidden } }   people, by key of C.people
+//                                          (cast.culprit.look: the disguise the culprit wears, for the truth replay)
 //   items: { id: { prop, x, y, w, h, hidden } }   small things that are taken, put down, dropped
 //   steps, one after another:
 //     ['line', en, vi]         a caption, until the next one   ['clear']   no caption
@@ -145,5 +146,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     return out;
   }
 
-  TT.opening = { SPEED, timeline, frame, cues, lines };
+  // How someone looks when the film is watched again for the truth. The culprit may wear a disguise in the
+  // film: cast.culprit.look, else the culprit's own look.
+  function lookOf(C, op, id) {
+    if (id === 'culprit') return (op.cast.culprit && op.cast.culprit.look) || (C.people[C.culprit] || {}).look;
+    return (C.people[id] || {}).look;
+  }
+
+  TT.opening = { SPEED, timeline, frame, cues, lines, lookOf };
 })();

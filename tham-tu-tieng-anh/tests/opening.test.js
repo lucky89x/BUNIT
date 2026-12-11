@@ -126,3 +126,11 @@ test('a shake and a change of light last a moment; the film knows when it is ove
 test('every English line of a film can be listed, for the dictionary check', () => {
   assert.deepStrictEqual(O.lines(film()), ['A quiet morning.']);
 });
+
+test('in the truth replay the culprit is drawn as who they are, in the disguise the film gives them if any', () => {
+  const C = { culprit: 'dat', people: { dat: { look: { hair: 'short' } }, lan: { look: { hair: 'bun' } } } };
+  assert.deepStrictEqual(O.lookOf(C, { cast: { culprit: {} } }, 'culprit'), { hair: 'short' });
+  assert.deepStrictEqual(O.lookOf(C, { cast: { culprit: { look: { hair: 'long', hat: 'cap' } } } }, 'culprit'), { hair: 'long', hat: 'cap' });
+  assert.deepStrictEqual(O.lookOf(C, { cast: { culprit: {}, lan: {} } }, 'lan'), { hair: 'bun' });
+  assert.strictEqual(O.lookOf(C, { cast: { ti: {} } }, 'ti'), undefined);
+});
