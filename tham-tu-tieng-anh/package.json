@@ -5,6 +5,7 @@
   "type": "commonjs",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "e2e": "node tests/e2e.js"
+    "e2e": "node tests/e2e.js",
+    "e2e:mua1": "node tests/e2e-mua1.js"
   }
 }

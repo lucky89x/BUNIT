@@ -130,7 +130,7 @@ function autoplayer() {
   await page.waitForFunction(() => window.__auto);
   const city = (fn, arg) => page.evaluate(([f, a]) => TT.ui.city.test[f](a), [fn, arg]);
   const placeState = id => city('state', id);
-  assert.deepStrictEqual([await placeState('school'), await placeState('cinema'), await placeState('home')], ['new', 'none', 'own']);
+  assert.deepStrictEqual([await placeState('school'), await placeState('cinema'), await placeState('stadium'), await placeState('home')], ['new', 'locked', 'none', 'own']);
   await page.waitForFunction(() => TT.ui.city.test.pictures() === Object.keys(TT.cityArt).length, null, { timeout: 10000 });   // every picture of the town is in the folder
   assert.ok(await city('screenOf', 'home'), 'the map opens on the detective’s home');
   assert.strictEqual(await city('screenOf', 'school'), null, 'the town is much bigger than the screen');
@@ -219,7 +219,7 @@ function autoplayer() {
   await page.waitForSelector('[data-panel="market"]', { timeout: 15000 });
   assert.match(await page.textContent('[data-panel="market"] .place-en'), /Market.*\/ˈmɑːkɪt\//s, 'every place teaches its English name');
   assert.strictEqual(await page.evaluate(() => TT.ui.city.test.at()), 'market');
-  assert.match(await page.textContent('[data-panel="market"]'), /chưa có vụ án/);
+  assert.match(await page.textContent('[data-panel="market"]'), /🔒 Hãy phá vụ “The Red Pencil Case” \(Unit 1\) trước/, 'a case of a later unit waits for the first one');
   await snap(page, 'city-market');
   await page.keyboard.press('Escape');
   assert.strictEqual(await page.locator('[data-panel]').count(), 0, 'Esc goes back to the street');
@@ -362,8 +362,8 @@ function autoplayer() {
   assert.strictEqual(await page.getAttribute('[data-case="pencil"]', 'data-status'), 'going');
   assert.strictEqual(await page.getAttribute('[data-case="trophy"]', 'data-status'), 'locked', 'Unit 8 waits for Unit 2');
   assert.match(await page.textContent('[data-case="trophy"]'), /Unit 2\) trước/);
-  // here the test plays the Unit 8 case first: Unit 2 is marked solved for a while, then given back
-  await page.evaluate(() => { const p = TT.store.profiles()[0]; TT.store.solve(p.id, 'bracelet'); });
+  // here the test plays the Unit 8 case first: the cases of Units 2–7 are marked solved for a while, then given back
+  await page.evaluate(() => { const p = TT.store.profiles()[0]; for (const C of Object.values(TT.cases)) if (!C.side && C.order > 1 && C.order < TT.cases.trophy.order) TT.store.solve(p.id, C.id); });
   await page.click('[data-close]');
   await walk(page, 'home');
   await walk(page, 'school');
@@ -691,8 +691,8 @@ function autoplayer() {
   const purse = await page.evaluate(() => TT.store.profiles()[0]);
   assert.strictEqual(purse.earned, short.stars + end.stars, 'every star of both cases is on the record');
   assert.strictEqual(purse.wallet, short.stars + end.stars, 'and in the purse');
-  assert.deepStrictEqual(purse.solved, { pencil: true, bracelet: true, trophy: true });
-  await page.evaluate(() => { const p = TT.store.profiles()[0]; delete p.solved.bracelet; TT.store.solve(p.id, 'pencil'); });
+  assert.deepStrictEqual(Object.keys(purse.solved).sort(), await page.evaluate(() => Object.values(TT.cases).filter(C => !C.side && C.order <= TT.cases.trophy.order).map(C => C.id).sort()));
+  await page.evaluate(() => { const p = TT.store.profiles()[0]; for (const k in p.solved) if (k !== 'pencil' && k !== 'trophy') delete p.solved[k]; TT.store.solve(p.id, 'pencil'); });
   assert.strictEqual(end.clues.length, 13);
   assert.strictEqual(end.cur, null);
   step('case finished: ' + end.stars + ' stars, ' + total + ' challenges, rank “' + (await page.textContent('#rank-title')) + '”');
@@ -703,12 +703,12 @@ function autoplayer() {
   await city('hurry', 8);
   await walk(page, 'home');
   await page.waitForSelector('[data-panel="home"]', { timeout: 20000 });
-  assert.match(await page.textContent('#home-board'), /2 mới/, 'two notes from the first case');
+  assert.match(await page.textContent('#home-board'), /3 mới/, 'two notes from the first case, one from the trophy photo');
   assert.doesNotMatch(await page.textContent('#home-news'), /mới/, 'no newspaper yet');
   await page.click('#home-board');
   await page.waitForSelector('#board');
-  assert.strictEqual(await page.locator('#board .thread:not(.blank)').count(), 2);
-  assert.strictEqual(await page.locator('#board .note.fresh').count(), 2);
+  assert.strictEqual(await page.locator('#board .thread:not(.blank)').count(), 3);
+  assert.strictEqual(await page.locator('#board .note.fresh').count(), 3);
   assert.strictEqual(await page.locator('#board .crane.found').count(), 0);
   assert.match(await page.textContent('#board [data-thread="bakery"]'), /Bạch Đằng/);
   await snap(page, 'board-first');
