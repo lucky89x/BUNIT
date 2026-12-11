@@ -23,7 +23,7 @@ Mã vụ: `teddy` · tiền tố manh mối, phòng, nhịp (beat), thử thách
 | start | `{ room: 'td_games', x: 10, y: 6.4 }` |
 | focus | Tả ngoại hình và tính cách · Hiện tại tiếp diễn: She is wearing a red cap · be / have: She is tall, She has long hair |
 | blurb | Thứ Bảy ở khu vui chơi. Một “cô gái” tóc dài đội mũ đỏ xô ngã anh Dũng rồi lấy mất con gấu bông giải nhất. Ba nhân chứng, ba người tóc dài. Ai mới thật sự là “cô gái” ấy? |
-| names (tên riêng, không cần nghĩa) | Dung, Dat, Ngan, Thoa, Ti, Chi, Kim, Vy, Lan, Phong, Minh, Nam, Thu, Ha, Tuan, Sao, Mai, Hai, Duong, Bach, Dang, Mr, Mrs, SAVE, THE, VND, L |
+| names (tên riêng, không cần nghĩa) | Dung, Dat, Ngan, Thoa, Ti, Chi, Yen, Vy, Lan, Phong, Minh, Nam, Thu, Ha, Tuan, Sao, Mai, Hai, Duong, Bach, Dang, Mr, Mrs, SAVE, THE, VND, L |
 | ranks (tối đa 32 × 10 = 320) | 0 Thám tử tập sự · 180 Thám tử nhí · 250 Thám tử tài ba · 290 Thám tử lừng danh |
 
 **Mẹo của vụ:** cải trang. “Cô gái tóc dài đội mũ đỏ” thật ra là **Đạt** (15 tuổi), con trai, tóc ngắn, đội tóc giả dài thuê ở tiệm đồ hoá trang Sao Mai trong khu vui chơi. Đạt thay được áo, bỏ được tóc giả, nhưng **không kịp thay giày**.
@@ -44,8 +44,8 @@ Mã vụ: `teddy` · tiền tố manh mối, phòng, nhịp (beat), thử thách
 | `ti` (mới) | Ti | cậu bé 6 tuổi, nhân chứng 2 | | hồn nhiên: “Tớ bé nên tớ nhìn giày!” |
 | `chi` (mới) | Chi | chị bán kem, 17 tuổi | **có** | cao, tóc dài đen, mặc áo phông vàng (đồng phục quầy kem); có một mũ đỏ treo trên móc cạnh quầy; đi dép xăng-đan trắng nhỏ |
 | `vy` | Vy | 6B, bạn cùng lớp Phong | **có** | tóc dài, **nhỏ người (thấp)**, rất ít nói, thích gấp giấy, không đội mũ, áo xanh ngọc, ba lô hồng, giày hồng nhỏ |
-| `dat` | Dat | anh trai 15 tuổi | **có — thủ phạm** | cao, tóc ngắn, áo xám, **giày thể thao to màu xanh có sọc trắng**; ngày nào cũng chơi ném lon mà chưa thắng; em gái Ngân đang ốm rất thích con gấu to; tốt bụng, quay lại mang nước cho anh Dũng |
-| `kim` (mới) | Mrs. Kim | cô chủ tiệm đồ hoá trang Sao Mai | | vui vẻ, nói nhanh |
+| `dat` | Dat | anh trai của bé Ngân, 15 tuổi | **có — thủ phạm** | cao, tóc ngắn, áo xám, **giày thể thao to màu xanh có sọc trắng**; ngày nào cũng chơi ném lon mà chưa thắng; em gái Ngân đang ốm rất thích con gấu to; tốt bụng, quay lại mang nước cho anh Dũng |
+| `yen` (mới) | Mrs. Yen | cô chủ tiệm đồ hoá trang Sao Mai | | vui vẻ, nói nhanh |
 | `thuha` | Thu Ha | phóng viên | | đến **rất nhanh** (10:30, chỉ 15 phút sau khi anh Dũng ngã): nghi vấn đầu tiên về chị |
 | `ngan` | Ngan | em gái Đạt, đang ốm | | chỉ xuất hiện qua cuộc gọi video ở cảnh cuối |
 
@@ -55,7 +55,9 @@ Hình tạm cho nhân vật mới (khai trong `data.js`: `TT.cast.looks.<mã> = 
 - `thoa`: nữ, người lớn, tóc bạc búi, áo hoa tím, quần nâu.
 - `ti`: nam, nhỏ xíu (trẻ em), tóc ngắn, áo xanh lá, quần đùi.
 - `chi`: nữ, cao, tóc dài đen, áo vàng `#f2c94c`, quần trắng (không đội mũ: mũ đỏ treo ở quầy kem).
-- `kim`: nữ, người lớn, tóc xoăn ngắn, áo hồng đậm, khăn quàng nhiều màu.
+- `yen`: nữ, người lớn, tóc ngắn ngang vai (bob), đeo kính, áo hồng đậm.
+
+*Ghi chú khi dựng:* cô chủ tiệm hoá trang lúc đầu tên là “cô Kim”, nhưng chuyện nhỏ `review` đã có **cô Kim chủ quán trà** trên phố Bạch Đằng. Để trẻ không nhầm hai người, cô chủ tiệm Sao Mai đổi tên thành **cô Yến** (`yen`, Mrs. Yen).
 
 ---
 
@@ -72,15 +74,15 @@ Mỗi phòng dùng kiểu sàn/tường/xung quanh **do vụ này tự đăng k�
   - `teddy_stall` — gian ném lon “THROW AND WIN!”: quầy gỗ sọc đỏ trắng, mái bạt, tháp lon và rổ bóng trên quầy. **Là một thứ bấm được** (`td_stall`), giữa tường trên (9.4, 1.7), 4.4 × 1.2.
   - `teddy_prizes` — kệ phần thưởng 3 tầng: hai tầng dưới đầy gấu nhỏ, tầng trên trống; ở giữa có con hạc giấy trắng. **Bấm được** (`td_shelf`), bên phải quầy (13.8, 1.5), 2.2 × 1.3.
   - `teddy_balloons` — xe bóng bay của bà Thoa (bóng nổi cao lên trên), góc trên bên phải (17.4, 2.0), 1.2 × 1.0.
-  - `bench` — ghế đá, góc dưới bên trái (3.4, 6.9), 2.4 × 0.7.
+  - `bench` — ghế đá, góc dưới bên trái (3.4, 5.8), 2.4 × 0.7 (Vy đứng ngay trước ghế; người trong game không ngồi được, nên ghế đặt phía sau để không che Vy).
   - `tree` (1.5, 1.6), `bush` (6.0, 7.3), `path` phẳng chạy ngang giữa phòng (10, 4.6, 18 × 1.2).
-- Người: Dũng (6.0, 3.2) bên trái quầy · Đạt (8.8, 3.6, chỉ chương 1) trước quầy, cạnh anh Dũng · bà Thoa (17.0, 3.8) trước xe bóng bay · Vy (3.4, 6.0) ở ghế đá · Lan (11.6, 5.2) giữa phòng · Phong (14.4, 5.6, chỉ chương 1).
+- Người: Dũng (6.0, 3.2) bên trái quầy · Đạt (8.6, 3.5, chỉ chương 1) trước quầy, cạnh anh Dũng · bà Thoa (17.0, 3.8) trước xe bóng bay · Vy (3.4, 6.55) ở ghế đá · Lan (11.6, 5.6) giữa phòng · Phong (14.4, 5.8, chỉ chương 1).
 
 ### `td_carousel` — Carousel / Khu đu quay (ngoài trời)
 - Sàn `teddy_rubber` (thảm cao su ô vuông nhiều màu) · xung quanh `teddy_park`.
 - Cửa: tường trái (0, 4) → `td_games` (tới 18, 4); tường dưới (10, 8) → `td_gate` (tới 10, 1), nhãn “Park gate”.
 - Đồ đạc:
-  - `teddy_carousel` — đu quay ngựa gỗ, mái tròn sọc, giữa bên trái (7.6, 3.4), 4.6 × 3.0 (rắn, không đi xuyên).
+  - `teddy_carousel` — đu quay ngựa gỗ, mái tròn sọc, giữa bên trái (7.6, 3.2), 4.6 × 2.6 (rắn, không đi xuyên).
   - `teddy_kiosk` — quầy kem sơn vàng, biển “ICE CREAM”, một móc treo chiếc mũ đỏ, góc trên bên phải (15.6, 1.5), 3.0 × 1.2.
   - `bench` (17.6, 6.9), `plant`/`bush` trang trí ở góc.
 - Người: chị Chi (15.6, 3.0) trước quầy kem · Nam (12.6, 5.8) · bé Ti (3.4, 6.4) cạnh đu quay, góc dưới bên trái · Minh (7.0, 6.9) gần lối xuống cổng.
@@ -93,20 +95,20 @@ Mỗi phòng dùng kiểu sàn/tường/xung quanh **do vụ này tự đăng k�
   - `teddy_ticket` — chòi bán vé, góc trên bên trái (3.4, 1.6), 1.6 × 1.2.
   - `bush` (6.6, 1.4) và `bush` (15.0, 1.4) — **không đặt gì ở khoảng x 9–11 sát tường trên** (chỗ người chơi từ khu đu quay đi xuống).
   - `teddy_bin` — thùng rác xanh lá, ngay bên trái bụi cây bên phải. **Bấm được** (`td_bin`) (13.2, 1.7), 0.8 × 0.9.
-  - `bench` — ghế đá gần cửa tiệm Sao Mai, góc dưới bên phải (15.6, 6.9), 2.4 × 0.7.
-- Người (chỉ chương 2): Phong (11.8, 3.0) gần thùng rác · chị Thu Hà (6.4, 4.0) bên trái, gần chòi vé · Đạt (15.6, 6.0) ở ghế đá.
+  - `bench` — ghế đá gần cửa tiệm Sao Mai, góc dưới bên phải (15.6, 5.7), 2.4 × 0.7 (anh Đạt đứng ngay trước ghế).
+- Người (chỉ chương 2): Phong (11.6, 3.0) bên trái thùng rác · chị Thu Hà (6.4, 4.0) bên trái, gần chòi vé · Đạt (15.6, 6.45) ở ghế đá.
 
 ### `td_costume` — Sao Mai Costumes / Tiệm đồ hoá trang Sao Mai (trong nhà)
 - Sàn `teddy_boards` (ván gỗ sơn tím nhạt) · tường `teddy_curtain` (rèm nhung đỏ, viền vàng như sân khấu), màu tường `#7d2a3a`.
 - Cửa: tường trái (0, 4) → `td_gate` (tới 18, 4).
 - Đồ đạc:
-  - `teddy_rack` ×2 — giá treo váy công chúa, áo siêu nhân: (3.4, 1.6) và (3.4, 6.8), 2.6 × 1.
+  - `teddy_rack` ×2 — giá treo váy công chúa, áo siêu nhân: (3.4, 1.6), 2.6 × 1 và (3.4, 6.8), 2.5 × 1 (cái dưới màu khác; hơi khác cỡ để game vẽ riêng).
   - `counter` — quầy thu tiền (9.8, 2.0), 3.4 × 0.9.
-  - `teddy_bag` — một cái túi vải to sau quầy (12.0, 1.4), 1 × 0.8 (chỉ trang trí, không thấy gì bên trong).
+  - `teddy_bag` — một cái túi vải to sau quầy (12.2, 1.5), 1 × 0.8 (chỉ trang trí, không thấy gì bên trong).
   - `teddy_wigs` — kệ đầu ma-nơ-canh đội tóc giả: vàng, xoăn đỏ, bạc…, **một đầu để trống** có thẻ. **Bấm được** (`td_wigs`) (14.8, 1.6), 2.4 × 0.9.
   - `teddy_mirror` — gương to trên tường (17.6, 0.5), phẳng.
   - `plant` (18.4, 7.3).
-- Người: cô Kim (7.0, 3.4) bên trái quầy.
+- Người: cô Yến (7.0, 3.4) bên trái quầy.
 
 ### Đồ đạc và kiểu mới vụ này tự vẽ (`art.js`)
 Đồ: `teddy_stall`, `teddy_prizes`, `teddy_bigbear` (gấu to, đồ vật trong phim), `teddy_balloons`, `teddy_carousel`, `teddy_kiosk`, `teddy_bin`, `teddy_ticket`, `teddy_arch`, `teddy_rack`, `teddy_bag`, `teddy_wigs`, `teddy_mirror`.
@@ -118,8 +120,8 @@ Hình manh mối: `td_hair`, `td_crane`, `td_photo` (ảnh: quầy kem vàng, ch
 ## 4. Phim mở đầu (`C.opening`)
 
 - room `td_games` · when `['Saturday, 10:15 a.m.', 'Thứ Bảy, 10 giờ 15 sáng']` · light 0 (sáng nắng).
-- cast: `dung { x: 8.0, y: 3.0, dir: 'down' }` · `culprit { x: 18.5, y: 4.5, dir: 'left', hidden: true }` (bóng đen bình thường, không phải bóng dài).
-- items: `bear { prop: 'teddy_bigbear', x: 13.8, y: 1.2, w: 0.8, h: 0.8, lift: 0.9 }` (ngồi trên tầng cao nhất của kệ).
+- cast: `dung { x: 8.0, y: 3.0, dir: 'down' }` · `thoa { x: 17.6, y: 3.2, dir: 'left' }` (bà Thoa đứng trước xe bóng bay, thấy hết) · `vy { x: 3.4, y: 6.55, dir: 'down' }` (Vy ở ghế đá suốt buổi sáng, đúng như lời bà Thoa; phim không được cho thấy ghế đá trống) · `culprit { x: 18.5, y: 4.5, dir: 'left', hidden: true }` (bóng đen bình thường, không phải bóng dài).
+- items: `bear { prop: 'teddy_bigbear', x: 13.8, y: 1.4, w: 0.8, h: 0.8, lift: 1.1 }` (ngồi trên tầng cao nhất của kệ; y 1.4 để con gấu được vẽ sau, tức là ở trước, cái kệ).
 
 | # | Bước | Chữ (EN / VI) |
 |---|---|---|
@@ -129,12 +131,12 @@ Hình manh mối: `td_hair`, `td_crane`, `td_photo` (ảnh: quầy kem vàng, ch
 | 4 | sfx `steps`; show culprit; walk culprit → (15.6, 3.6), 1.6 | |
 | 5 | line | Someone is coming. Long hair… a red cap… / Có ai đó đang đi tới. Tóc dài… mũ lưỡi trai đỏ… |
 | 6 | walk culprit → (13.8, 2.5), 1.4; take culprit bear | |
-| 7 | line | Hey! Stop! That is my prize! / Này! Đứng lại! Đó là phần thưởng của tôi! |
+| 7 | line | Hey! Stop! That’s my bear! / Này! Đứng lại! Con gấu của tôi! |
 | 8 | walk dung → (12.6, 2.9), 2.0 | |
-| 9 | sfx `thud`; shake 0.6 | |
+| 9 | cùng lúc: sfx `thud`, shake 0.6, anh Dũng bị đẩy lùi → (11.6, 3.6) tốc độ 3; rồi face dung `down` | |
 | 10 | line | A push! Dung falls. Ouch, his ankle! / Một cú xô! Anh Dũng ngã. Ôi, mắt cá chân của anh! |
 | 11 | walk culprit → (16.5, 4.4), (18.6, 4.4), tốc độ 4.5 (rất nhanh) | |
-| 12 | hide culprit | |
+| 12 | hide culprit; hide bear (con gấu đi theo tay “cô gái” ra khỏi cảnh) | |
 | 13 | line | The “girl” runs away very, very fast… / “Cô gái” chạy đi rất, rất nhanh… |
 | 14 | sfx `tense` | |
 | 15 | line | Dung closes his eyes for a moment. Then he opens them. He is OK. / Anh Dũng ngất đi một lúc. Rồi anh mở mắt ra. Anh không sao. |
@@ -148,7 +150,7 @@ Không câu nào chứa tên thủ phạm (kể cả chuỗi “dat”). Dài kh
 
 1. nar: Thứ Bảy. Nhóm bạn lớp 6A rủ nhau đi khu vui chơi: bạn, Lan, Minh và Nam (Nam mang theo máy ảnh). Phong lớp 6B nghe thấy, cũng đòi đi cùng.
 2. say lan: **Tuan can’t come today. He’s helping at the bakery all day.** / Hôm nay anh Tuấn không đi được. Anh ấy phụ tiệm bánh cả ngày.
-3. nar: Khoảng 10 giờ 15, cả nhóm đang mua kem cạnh đu quay thì nghe tiếng hét từ dãy gian trò chơi bên cạnh. Bạn quay lại, chỉ kịp thấy một vệt áo vàng, mũ đỏ chạy vụt qua sau đu quay. Minh lập tức đuổi theo. Bạn và Lan chạy về phía tiếng hét.
+3. nar: Khoảng 10 giờ 15, cả nhóm đang ở khu đu quay: Lan và Phong mua kem, Nam chụp ảnh, bạn và Minh đứng xem đu quay. Bỗng có tiếng hét từ dãy gian trò chơi bên cạnh. Bạn quay lại, chỉ kịp thấy một vệt áo vàng, mũ đỏ chạy vụt qua sau đu quay. Minh lập tức đuổi theo. Bạn và Lan chạy về phía tiếng hét.
 4. nar: Ở gian ném lon, anh Dũng nằm dưới đất, mắt nhắm. Anh bị ngất một lúc, rồi từ từ mở mắt. Cô y tá của khu vui chơi chạy tới băng chân cho anh.
 5. say dung: **Ouch… my ankle! I’m OK, I’m OK. Don’t worry.** / Ui… mắt cá chân của anh! Anh không sao, không sao. Đừng lo.
 6. vocab `ankle`
@@ -223,7 +225,7 @@ idle: nar: Quầy ném lon của anh Dũng. Tháp lon vẫn đứng nguyên, ch�
     - ✔ It’s on the prize shelf, between the small teddy bears.
     - ✘ It’s under the counter. — *Con hạc không ở dưới quầy (under the counter). Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.*
     - ✘ It’s in Dung’s hand. — *Anh Dũng không cầm con hạc. Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.*
-6. nar: SAVE… rồi THE… Ai đã đặt con hạc ở đây, giữa lúc mọi người còn đang chạy tới chỗ anh Dũng? Bạn cẩn thận cất con hạc vào sổ tay.
+6. nar: SAVE… rồi THE… Ai đã đặt con hạc ở đây, và từ lúc nào? Không ai để ý cả. Bạn vẽ con hạc vào sổ tay, rồi để nó nằm yên trên kệ. (Con hạc đã nằm trên kệ từ trước, phim mở đầu cũng thấy nó.)
 7. clue `td_crane`
 
 idle: nar: Kệ phần thưởng. Tầng trên cùng vẫn trống trơn.
@@ -245,16 +247,16 @@ idle: nar: Kệ phần thưởng. Tầng trên cùng vẫn trống trơn.
 9. **fill `td_fill_is`** — `She ___ wearing a red cap.` · đáp án `is` · lựa chọn is / are / am (words: cap)
     why: *“She” (cô ấy) đi với “is”: She is wearing… “are” đi với you, we, they; “am” chỉ đi với I.*
 10. say thoa: **She runs to the carousel, very fast.** / Cô ấy chạy về phía đu quay, nhanh lắm.
-11. say phong: **Long hair! Look, that girl on the bench has long hair! It’s her!** / Tóc dài! Nhìn kìa, bạn gái ở ghế đá kia có tóc dài! Chính là bạn ấy!
+11. say phong: **Long hair! Look, that girl on the bench has long hair! It’s her!** / Tóc dài! Nhìn kìa, bạn nữ ở ghế đá kia tóc dài kìa! Chính là bạn ấy!
 12. say thoa: **No, no. That girl is on the bench all morning. She’s folding paper. She’s a quiet girl.** / Không, không. Cô bé ấy ngồi ở ghế đá cả buổi sáng. Cô bé đang gấp giấy. Một cô bé rất ít nói.
 13. stmt `thoa_vy`
 14. say phong: **Oh…** / Ơ…
 
 idle: say thoa: **Do you want a balloon? A red one or a yellow one?** / Cháu có muốn một quả bóng bay không? Quả đỏ hay quả vàng?
 
-#### `td_vy` — npc `vy`, nhãn “Bạn gái ở ghế đá” (3.4, 6.0)
+#### `td_vy` — npc `vy`, nhãn “Bạn nữ ở ghế đá” (3.4, 6.55)
 **Beat `vy_talk`** — when `['ch=1', 'beat:thoa_talk']`
-1. nar: Bạn gái ở ghế đá nhỏ người, tóc dài buông qua vai, mặc áo xanh ngọc, đeo ba lô hồng, đi đôi giày hồng nhỏ. Bạn ấy không đội mũ. Trên đùi là một xấp giấy trắng và mấy hình gấp dở.
+1. nar: Bạn nữ ở ghế đá nhỏ người, tóc dài buông qua vai, mặc áo xanh ngọc, đeo ba lô hồng, đi đôi giày hồng nhỏ. Bạn ấy không đội mũ. Trên tay là một xấp giấy trắng và mấy hình gấp dở.
 2. say me: **Hi! What’s your name?** / Chào bạn! Bạn tên là gì?
 3. say vy: **…Vy. I’m in 6B.** / …Vy. Tớ học lớp 6B.
 4. say phong: **Vy? She’s in my class. She’s very shy. She never talks in class!** / Vy à? Bạn ấy học lớp tớ đấy. Bạn ấy nhút nhát lắm. Trong lớp chẳng bao giờ nói câu nào!
@@ -280,9 +282,9 @@ idle: say thoa: **Do you want a balloon? A red one or a yellow one?** / Cháu c�
 
 idle: nar: Vy cúi đầu gấp giấy, mấy ngón tay thoăn thoắt. Bạn ấy chỉ mỉm cười, không nói gì.
 
-#### `td_dat1` — npc `dat`, nhãn “Anh trai áo xám” (8.8, 3.6), thing when `['ch=1']`
+#### `td_dat1` — npc `dat`, nhãn “Anh áo xám” (8.6, 3.5), thing when `['ch=1']`
 **Beat `dat_talk`** — when `['ch=1', 'beat:dung_talk']`
-1. nar: Một anh trai cao, tóc ngắn, mặc áo phông xám đang đưa chai nước cho anh Dũng. Áo anh ướt mồ hôi, anh thở hơi gấp.
+1. nar: Một anh cao, tóc ngắn, mặc áo phông xám đang đưa chai nước cho anh Dũng. Áo anh ướt mồ hôi, anh thở hơi gấp.
 2. say dat: **Here’s some water, Dung. Are you OK?** / Nước đây anh Dũng. Anh có sao không?
 3. say dung: **Thank you, Dat. You’re very kind.** / Cảm ơn em, Đạt. Em tốt bụng quá.
 4. vocab `kind`
@@ -301,9 +303,9 @@ idle: nar: Vy cúi đầu gấp giấy, mấy ngón tay thoăn thoắt. Bạn �
 idle: say dat: **Poor Dung. His ankle…** / Tội anh Dũng. Cái chân của anh ấy…
 
 #### `td_lan` — npc `lan`, nhãn “Lan” (11.6, 5.2)
-idle: say lan: **The carousel is next to the game stalls. Ti, Minh and Nam are there.** / Khu đu quay ở ngay cạnh dãy gian trò chơi. Bé Ti, Minh và Nam đang ở đó.
+idle: say lan: **The carousel is next to the game stalls. Minh, Nam and a little boy are there.** / Khu đu quay ở ngay cạnh dãy gian trò chơi. Minh, Nam và một cậu bé đang ở đó.
 
-#### `td_phong1` — npc `phong`, nhãn “Phong” (14.4, 5.6), thing when `['ch=1']`
+#### `td_phong1` — npc `phong`, nhãn “Phong” (14.4, 5.8), thing when `['ch=1']`
 idle: say phong: **I’m a very fast detective, you know!** / Tớ là thám tử rất nhanh nhạy đấy, biết chưa!
 
 ### 6.2. `td_carousel`
@@ -312,7 +314,8 @@ idle: say phong: **I’m a very fast detective, you know!** / Tớ là thám t�
 **Beat `ti_talk`** — when `['ch=1', 'beat:dung_talk']`
 1. nar: Một cậu bé khoảng sáu tuổi đứng cạnh đu quay, tay cầm que kem, mắt tròn xoe.
 2. say ti: **I’m Ti. I’m six. The girl runs past me! Very fast!** / Em là Ti. Em sáu tuổi. Chị ấy chạy vụt qua em! Nhanh lắm!
-3. say ti: **I’m small, so I look at her shoes. Her shoes are very big! Blue trainers with white lines. Like my dad’s shoes!** / Em bé nên em nhìn giày. Giày của chị ấy to lắm! Giày thể thao màu xanh có sọc trắng. Giống giày của bố em!
+2b. say ti: **She has long hair. She’s wearing a yellow T-shirt.** / Chị ấy tóc dài. Chị ấy mặc áo phông vàng.
+3. say ti: **I’m small, so I look at her shoes. Her shoes are very big! Blue trainers with white lines. Like my dad’s shoes!** / Em nhỏ nên em nhìn xuống giày. Giày của chị ấy to lắm! Giày thể thao màu xanh có sọc trắng. Giống giày của bố em!
 4. vocab `trainers`
 5. stmt `ti_shoes`
 6. **mcq nghe `td_ti_shoes`** — listen: *Her shoes are very big. Blue trainers with white lines.* (speaker ti; words: trainers)
@@ -343,7 +346,7 @@ idle: say minh: **That girl is a very fast runner!** / Chị ấy chạy nhanh t
 
 #### `td_chi` — npc `chi`, nhãn “Chị bán kem” (15.6, 3.0)
 **Beat `chi_talk`** — when `['ch=1', 'beat:thoa_talk']`
-1. nar: Quầy kem sơn màu vàng tươi. Một chị gái cao, tóc dài đen, mặc áo phông vàng in chữ ICE CREAM đang bán kem. Trên cái móc cạnh quầy treo một chiếc mũ lưỡi trai đỏ. Chị đi đôi dép xăng-đan trắng nhỏ.
+1. nar: Quầy kem sơn màu vàng tươi. Một chị cao, tóc dài đen, mặc áo phông vàng in chữ ICE CREAM đang bán kem. Trên cái móc cạnh quầy treo một chiếc mũ lưỡi trai đỏ. Chị đi đôi dép xăng-đan trắng nhỏ.
 2. say phong: **Tall! Long black hair! A yellow T-shirt! And a red cap! It’s her! I’m sure!** / Cao! Tóc dài màu đen! Áo phông vàng! Lại có mũ đỏ nữa! Chính là chị ấy! Tớ chắc chắn!
 3. vocab `confident`
 4. **mcq `td_phong_conf`** (words: confident)
@@ -411,7 +414,7 @@ idle: say nam: **I have a lot of photos of the fun park today.** / Hôm nay tớ
 idle: nar: Một thùng rác màu xanh lá cạnh bụi cây. Ruồi bay vo ve quanh mấy que kem.
 *(Idle luôn hiện được cả ở chương 1, nên không nói gì về cái áo.)*
 
-#### `td_phong2` — npc `phong`, nhãn “Phong” (11.8, 3.0), thing when `['ch>=2']`
+#### `td_phong2` — npc `phong`, nhãn “Phong” (11.6, 3.0), thing when `['ch>=2']`
 **Beat `phong_time`** — when `['ch>=2', 'flag:dat_lie']`
 1. say phong: **Wait, detective. Let’s put the morning in order. Together!** / Khoan đã, thám tử. Mình cùng xếp lại các việc buổi sáng theo thứ tự nhé. Cùng nhau!
 2. **timeline `td_time`**
@@ -419,7 +422,7 @@ idle: nar: Một thùng rác màu xanh lá cạnh bụi cây. Ruồi bay vo ve q
     - `10:15` — A “girl” in a red cap takes the big teddy bear.
     - `10:30` — Thu Ha is at the fun park with her camera.
     - `12:00` — The tall boy is coming back for his bag.
-    *(Sổ tay có giờ cho cả bốn: hoá đơn 9:30, ảnh của Nam 10:15, lời chị Thu Hà 10:30, lời cô Kim twelve o’clock.)*
+    *(Sổ tay có giờ cho cả bốn: hoá đơn 9:30, ảnh của Nam 10:15, lời chị Thu Hà 10:30, lời cô Yến twelve o’clock.)*
 3. say phong: **A boy with short hair, in a long wig… and he’s coming back at twelve!** / Một cậu tóc ngắn đội tóc giả dài… và cậu ta sẽ quay lại lúc mười hai giờ!
 4. say me: **Let’s call everybody, Phong. We’re a good team.** / Mình gọi mọi người đi, Phong. Tụi mình là một đội giỏi đấy.
 5. flag `timeline`
@@ -430,7 +433,7 @@ idle: say phong: **Don’t tell everybody, but… your ideas are good.** / Đừ
 **Beat `thuha_talk`** — when `['ch>=2']`
 1. say thuha: **Hi again! I’m writing a story about the fun park. What’s happening, detective?** / Lại gặp em rồi! Chị đang viết bài về khu vui chơi. Có chuyện gì thế, thám tử?
 2. **order `td_order_wig`** — Kể với chị Thu Hà. Xếp thành câu: “Có người đang đội tóc giả.” → **Someone is wearing a wig.** (words: wig)
-3. say thuha: **A wig! Very clever. The costume shop is right there. Ask Mrs. Kim.** / Tóc giả! Thông minh đấy. Tiệm đồ hoá trang ở ngay kia. Hỏi cô Kim xem.
+3. say thuha: **A wig! Very clever. The costume shop is right there. Ask Mrs. Yen.** / Tóc giả! Thông minh đấy. Tiệm đồ hoá trang ở ngay kia. Hỏi cô Yến xem.
 4. say phong: **Thu Ha, how do you know about the bear? You’re here very fast!** / Chị Thu Hà, sao chị biết chuyện con gấu? Chị đến nhanh quá!
 5. say thuha: **A good reporter always hears the news first!** / Phóng viên giỏi thì luôn nghe tin đầu tiên mà!
 6. nar: Chị cười, rồi giơ máy ảnh lên chụp cổng khu vui chơi. Phong ghé tai bạn thì thầm.
@@ -438,8 +441,8 @@ idle: say phong: **Don’t tell everybody, but… your ideas are good.** / Đừ
 
 idle: say thuha: **People in Hai Duong love this old fun park.** / Người Hải Dương ai cũng quý khu vui chơi cũ này.
 
-#### `td_dat2` — npc `dat`, nhãn “Anh Đạt” (15.6, 6.0), thing when `['ch>=2']`
-**Beat `dat_shoes`** — when `['ch>=2', 'stmt:kim_boy']`
+#### `td_dat2` — npc `dat`, nhãn “Anh Đạt” (15.6, 6.45), thing when `['ch>=2']`
+**Beat `dat_shoes`** — when `['ch>=2', 'stmt:yen_boy']`
 1. nar: Anh Đạt ngồi trên ghế đá gần cửa tiệm Sao Mai, cứ nhìn đồng hồ mãi.
 2. say dat: **Oh… hi again. I’m waiting for my friend.** / Ồ… lại là em à. Anh đang đợi bạn.
 3. nar: Bạn nhìn xuống chân anh Đạt.
@@ -463,33 +466,33 @@ idle: say dat: **Please… wait. I can tell you everything.** / Khoan… đợi 
 
 ### 6.4. `td_costume`
 
-#### `td_kim` — npc `kim`, nhãn “Cô Kim” (7.0, 3.4)
-**Beat `kim_talk`** — when `['ch>=2', 'clue:td_receipt']`
-1. say kim: **Welcome to Sao Mai Costumes! Princess dresses, superhero clothes, wigs…** / Chào mừng đến tiệm Sao Mai! Váy công chúa, đồ siêu nhân, tóc giả…
-2. say me: **Is this your receipt, Mrs. Kim?** / Đây có phải hoá đơn của tiệm cô không ạ?
-3. say kim: **Yes, it is. A long black wig and a red cap. A boy rents them at 9:30.** / Đúng rồi. Một bộ tóc giả dài màu đen và một mũ đỏ. Một cậu con trai thuê lúc 9 giờ 30.
-4. **order `td_ask_kim`** — Hỏi cô Kim: “Cậu ấy trông như thế nào ạ?” → **What does he look like?**
-5. say kim: **He’s tall. He has short black hair. He’s wearing big blue trainers.** / Cậu ấy cao. Tóc ngắn màu đen. Đi đôi giày thể thao to màu xanh.
-6. **mcq nghe `td_kim_boy`** — listen: *He’s tall. He has short black hair.* (speaker kim; words: tall, short)
-    Q: Nghe cô Kim tả. Người thuê tóc giả trông thế nào?
+#### `td_yen` — npc `yen`, nhãn “Cô Yến” (7.0, 3.4)
+**Beat `yen_talk`** — when `['ch>=2', 'clue:td_receipt']`
+1. say yen: **Welcome to Sao Mai Costumes! Princess dresses, superhero clothes, wigs…** / Chào mừng đến tiệm Sao Mai! Váy công chúa, đồ siêu nhân, tóc giả…
+2. say me: **Is this your receipt, Mrs. Yen?** / Đây có phải hoá đơn của tiệm cô không ạ?
+3. say yen: **Yes, it is. A long black wig and a red cap. A boy rents them at 9:30.** / Đúng rồi. Một bộ tóc giả dài màu đen và một mũ đỏ. Một cậu con trai thuê lúc 9 giờ 30.
+4. **order `td_ask_yen`** — Hỏi cô Yến: “Cậu ấy trông như thế nào ạ?” → **What does he look like?**
+5. say yen: **He’s tall. He has short black hair. He’s wearing big blue trainers.** / Cậu ấy cao. Tóc ngắn màu đen. Đi đôi giày thể thao to màu xanh.
+6. **mcq nghe `td_yen_boy`** — listen: *He’s tall. He has short black hair.* (speaker yen; words: tall, short)
+    Q: Nghe cô Yến tả. Người thuê tóc giả trông thế nào?
     - ✔ Một cậu con trai cao, tóc ngắn màu đen.
-    - ✘ Một cô gái thấp, tóc dài. — *Cô Kim nói “He” (cậu ấy, con trai), “tall” (cao), “short black hair” (tóc ngắn màu đen).*
-    - ✘ Một người đàn ông đeo kính. — *Cô Kim không nói gì về kính. Cô nói: cao (tall), tóc ngắn màu đen (short black hair).*
-7. say kim: **His big bag is here, behind my counter. He’s coming back for it at twelve o’clock.** / Cái túi to của cậu ấy đang ở đây, sau quầy của cô. Mười hai giờ cậu ấy sẽ quay lại lấy.
-8. stmt `kim_boy`
+    - ✘ Một cô gái thấp, tóc dài. — *Cô Yến nói “He” (cậu ấy, con trai), “tall” (cao), “short black hair” (tóc ngắn màu đen).*
+    - ✘ Một người đàn ông đeo kính. — *Cô Yến không nói gì về kính. Cô nói: cao (tall), tóc ngắn màu đen (short black hair).*
+7. say yen: **His big bag is here, behind my counter. He’s coming back for it at twelve o’clock.** / Cái túi to của cậu ấy đang ở đây, sau quầy của cô. Mười hai giờ cậu ấy sẽ quay lại lấy.
+8. stmt `yen_boy`
 9. say me: **A boy with short hair… in a long wig!** / Một cậu con trai tóc ngắn… đội tóc giả dài!
 10. say phong: **So the “girl” is a boy!** / Vậy “cô gái” là con trai!
 
-idle: say kim: **Do you want a superhero costume, detective?** / Thám tử có muốn thuê bộ đồ siêu nhân không?
+idle: say yen: **Do you want a superhero costume, detective?** / Thám tử có muốn thuê bộ đồ siêu nhân không?
 
 #### `td_wigs` — prop `teddy_wigs`, nhãn “Kệ tóc giả” (14.8, 1.6, 2.4 × 0.9)
-**Beat `wigs_look`** — when `['ch>=2', 'beat:kim_talk']`
+**Beat `wigs_look`** — when `['ch>=2', 'beat:yen_talk']`
 1. nar: Trên kệ có năm cái đầu ma-nơ-canh đội tóc giả: tóc vàng, tóc xoăn đỏ, tóc bạc, tóc ngắn nâu… Một cái đầu để trống. Tấm thẻ bên dưới ghi: LONG BLACK WIG — NOT HERE TODAY.
 2. say me: **The long black wig isn’t here today.** / Hôm nay bộ tóc giả dài màu đen không có ở đây.
 3. **write `td_w_wig`** — Bạn đã đoán ra mẹo của kẻ gian. Viết câu: “Cậu ấy đang đội một bộ tóc giả dài.” (words: wig)
     model: **He is wearing a long wig.**
     accepted:
-    - `{He|The boy}{ is|’s} wearing a long {|black }wig{| today}.`
+    - `{He|The boy|Dat|The thief}{ is|’s} wearing a long {|black }wig{| today}.`
     - `{He|The boy}{ is|’s} wearing a {|black }wig{| today}.` *(không bắt buộc chữ long)*
 
 idle: nar: Kệ tóc giả của tiệm Sao Mai. Một cái đầu ma-nơ-canh vẫn để trống.
@@ -506,7 +509,7 @@ idle: nar: Kệ tóc giả của tiệm Sao Mai. Một cái đầu ma-nơ-canh v
 | `minh_fast` | minh | She runs very, very fast. I can’t catch her. | Chị ấy chạy rất, rất nhanh. Tớ không đuổi kịp. |
 | `dat_kiosk` | dat | I’m at the ice-cream kiosk then. I’m buying an ice cream. | Lúc đó anh ở quầy kem. Anh đang mua kem. |
 | `chi_kiosk` | chi | I’m in my kiosk all morning. I never leave it. | Cả buổi sáng chị ở trong quầy kem. Chị không bao giờ rời quầy. |
-| `kim_boy` | kim | A tall boy with short black hair rents the wig and the cap. He’s wearing big blue trainers. He’s coming back for his bag at twelve o’clock. | Một cậu con trai cao, tóc ngắn màu đen thuê bộ tóc giả và cái mũ. Cậu ấy đi giày thể thao to màu xanh. 12 giờ cậu ấy sẽ quay lại lấy túi. |
+| `yen_boy` | yen | A tall boy with short black hair rents the wig and the cap. He’s wearing big blue trainers. He’s coming back for his bag at twelve o’clock. | Một cậu con trai cao, tóc ngắn màu đen thuê bộ tóc giả và cái mũ. Cậu ấy đi giày thể thao to màu xanh. 12 giờ cậu ấy sẽ quay lại lấy túi. |
 | `thuha_time` | thuha | It’s 10:30. I’m here for a story about the fun park. | Bây giờ là 10:30. Chị đến để viết bài về khu vui chơi. |
 
 ---
@@ -517,7 +520,7 @@ idle: nar: Kệ tóc giả của tiệm Sao Mai. Một cái đầu ma-nơ-canh v
 |---|---|---|---|---|---|
 | `td_hair` | long black hairs / mấy sợi tóc dài màu đen | There are three long black hairs on the counter of the game stall. They are very shiny and hard. They are not real hair. | Có ba sợi tóc dài màu đen trên quầy ném lon. Chúng rất bóng và cứng. Đó không phải tóc thật. | Game Stalls | `stall_look` |
 | `td_crane` | paper crane / con hạc giấy | A white paper crane on the prize shelf, between the small teddy bears. There is a word on it in blue: THE. | Một con hạc giấy trắng trên kệ phần thưởng, giữa các con gấu nhỏ. Trên đó có một chữ viết bằng mực xanh: THE. | Game Stalls | `shelf_look` |
-| `td_photo` | Nam’s photo / bức ảnh của Nam | Nam’s photo, 10:15 a.m. Chi is in her kiosk. She is giving an ice cream to Lan. Behind the carousel, a “girl” in a red cap and a yellow T-shirt is running. She is wearing big blue trainers with white lines. | Ảnh của Nam, 10:15 sáng. Chị Chi đang ở trong quầy kem, đưa kem cho Lan. Sau đu quay, một “cô gái” đội mũ đỏ, mặc áo vàng đang chạy. “Cô” đi đôi giày thể thao to màu xanh có sọc trắng. | Carousel | `nam_talk` |
+| `td_photo` | Nam’s photo / bức ảnh của Nam | Nam’s photo, 10:15 a.m. Chi is in her kiosk. She is giving an ice cream to Lan. Phong is holding an ice cream too. There are only three people at the kiosk: Chi, Lan and Phong. Behind the carousel, a “girl” in a red cap and a yellow T-shirt is running. She is wearing big blue trainers with white lines. | Ảnh của Nam, 10:15 sáng. Chị Chi đang ở trong quầy kem, đưa kem cho Lan. Phong cũng đang cầm kem. Ở quầy kem chỉ có ba người: chị Chi, Lan và Phong. Sau đu quay, một “cô gái” đội mũ đỏ, mặc áo vàng đang chạy. “Cô” đi đôi giày thể thao to màu xanh có sọc trắng. | Carousel | `nam_talk` |
 | `td_tshirt` | yellow T-shirt / chiếc áo phông vàng | A yellow T-shirt in the bin next to the park gate. It is very big: size L. | Một chiếc áo phông vàng trong thùng rác cạnh cổng khu vui chơi. Áo rất to: cỡ L. | Park Gate | `bin_look` |
 | `td_receipt` | costume shop receipt / hoá đơn tiệm hoá trang | A receipt from Sao Mai Costumes, under the yellow T-shirt. Saturday, 9:30 a.m.: one long black wig and one red cap. There is no name on it. | Hoá đơn của tiệm Sao Mai, nằm dưới chiếc áo vàng. Thứ Bảy, 9:30 sáng: một bộ tóc giả dài màu đen và một mũ đỏ. Không ghi tên. | Park Gate | `bin_look` (doc `td_receipt`) |
 | `td_trainers` | Dat’s trainers / đôi giày thể thao của anh Đạt | Dat is wearing big blue trainers with white lines. | Anh Đạt đang đi đôi giày thể thao to màu xanh có sọc trắng. | Park Gate | `dat_shoes` |
@@ -538,11 +541,11 @@ head: Witness · Tall or short? · Hair · Clothes · Shoes · Running
 
 | Witness | Tall or short? | Hair | Clothes | Shoes | Running |
 |---|---|---|---|---|---|
-| Mrs. Thoa | tall | long, black | red cap, yellow T-shirt, no glasses | ? | to the carousel |
+| Mrs. Thoa | tall | long, black | red cap, yellow T-shirt, no glasses | ? | very fast, to the carousel |
 | Ti | ? | long | yellow T-shirt | very big, blue, white lines | very fast |
 | Minh | tall | long, black | red cap, no glasses | ? | very, very fast, to the gate |
 
-vi: NHÂN CHỨNG — Thứ Bảy, 10:15 sáng · Cột: Nhân chứng · Cao hay thấp? · Tóc · Quần áo · Giày · Chạy · Bà Thoa — cao — dài, đen — mũ đỏ, áo phông vàng, không đeo kính — ? — chạy về phía đu quay · Bé Ti — ? — dài — áo phông vàng — rất to, màu xanh, sọc trắng — rất nhanh · Minh — cao — dài, đen — mũ đỏ, không đeo kính — ? — rất, rất nhanh, xuống cổng · (? = nhân chứng không thấy)
+vi: NHÂN CHỨNG — Thứ Bảy, 10:15 sáng · Cột: Nhân chứng · Cao hay thấp? · Tóc · Quần áo · Giày · Chạy · Bà Thoa — cao — dài, đen — mũ đỏ, áo phông vàng, không đeo kính — ? — rất nhanh, về phía đu quay · Bé Ti — ? — dài — áo phông vàng — rất to, màu xanh, sọc trắng — rất nhanh · Minh — cao — dài, đen — mũ đỏ, không đeo kính — ? — rất, rất nhanh, xuống cổng · (? = nhân chứng không thấy)
 
 **`td_receipt`** — kind `receipt`, title SAO MAI COSTUMES
 - Saturday — 9:30 a.m.
@@ -562,15 +565,15 @@ vi: TIỆM ĐỒ HOÁ TRANG SAO MAI · Thứ Bảy — 9:30 sáng · 1 bộ tóc
 | `teddy_bear` | teddy bear | /ˈtedi beə/ | gấu bông | The big teddy bear is the first prize. — Con gấu bông to là giải nhất. | intro | td_missing, td_q_crane |
 | `prize` | prize | /praɪz/ | giải thưởng, phần thưởng | There are small bears on the prize shelf. — Có những con gấu nhỏ trên kệ phần thưởng. | intro | td_missing, td_q_crane |
 | `ankle` | ankle | /ˈæŋkl/ | mắt cá chân | Ouch! My ankle hurts. — Ui! Mắt cá chân tớ đau quá. | intro | td_push |
-| `stall` | stall | /stɔːl/ | gian hàng, gian trò chơi | Dung’s stall is next to the bench. — Gian trò chơi của anh Dũng ở cạnh ghế đá. | dung_talk | td_q_hair |
+| `stall` | stall | /stɔːl/ | gian hàng, gian trò chơi | Dung’s stall has a big sign: THROW AND WIN! — Gian trò chơi của anh Dũng có tấm biển to: NÉM LÀ THẮNG! | dung_talk | td_q_hair |
 | `long_hair` | long hair | /ˌlɒŋ ˈheə/ | tóc dài | Vy has long hair. — Vy có mái tóc dài. | dung_talk | td_q_hair, td_q_looks |
 | `push` | push | /pʊʃ/ | xô, đẩy | Please don’t push your friends. — Đừng xô đẩy bạn nhé. (forms: pushes) | dung_talk | td_push |
 | `witness` | witness | /ˈwɪtnəs/ | nhân chứng | Mrs. Thoa is a witness. — Bà Thoa là một nhân chứng. (forms: witnesses) | thoa_talk | td_thoa_shirt, td_read_witness |
-| `tall` | tall | /tɔːl/ | cao | Minh is very tall. — Minh rất cao. | thoa_talk | td_vy_short, td_q_tshirt, td_kim_boy |
+| `tall` | tall | /tɔːl/ | cao | Minh is very tall. — Minh rất cao. | thoa_talk | td_vy_short, td_q_tshirt, td_yen_boy |
 | `cap` | cap | /kæp/ | mũ lưỡi trai | She is wearing a red cap. — Cô ấy đang đội một chiếc mũ lưỡi trai đỏ. (forms: caps) | thoa_talk | td_thoa_shirt, td_fill_is, td_w_vy, td_q_photo |
 | `t_shirt` | T-shirt | /ˈtiː ʃɜːt/ | áo phông | Chi’s T-shirt is yellow. — Áo phông của chị Chi màu vàng. (forms: T-shirts) | thoa_talk | td_thoa_shirt, td_q_tshirt |
 | `trainers` | trainers | /ˈtreɪnəz/ | giày thể thao | He is wearing blue trainers. — Anh ấy đang đi giày thể thao màu xanh. | ti_talk | td_ti_shoes, td_dat_shoes |
-| `short` | short | /ʃɔːt/ | thấp; ngắn | Vy is short, but her hair is long. — Vy thấp, nhưng tóc bạn ấy dài. | vy_talk (vocab) | td_vy_short, td_kim_boy |
+| `short` | short | /ʃɔːt/ | thấp; ngắn | Vy is short, but her hair is long. — Vy thấp, nhưng tóc bạn ấy dài. | vy_talk (vocab) | td_vy_short, td_yen_boy |
 | `shy` | shy | /ʃaɪ/ | nhút nhát | Vy is shy. She never talks in class. — Vy nhút nhát. Bạn ấy không bao giờ nói trong lớp. | vy_talk | td_q_char |
 | `kind` | kind | /kaɪnd/ | tốt bụng | Dung is kind to everybody. — Anh Dũng tốt bụng với mọi người. | dat_talk | td_dat_kind, td_w_kind |
 | `confident` | confident | /ˈkɒnfɪdənt/ | tự tin | Phong is always very confident. — Phong lúc nào cũng rất tự tin. | chi_talk | td_phong_conf |
@@ -629,19 +632,19 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 1. Hỏi anh Dũng, rồi xem quầy ném lon và kệ phần thưởng — done `beat:dung_talk`, `clue:td_hair`, `clue:td_crane`
    - Anh Dũng đứng ở bên trái gian ném lon. Sau khi hỏi anh, hãy nhìn thật kỹ quầy và kệ đựng gấu bông.
    - Bấm vào anh Dũng (đội mũ đỏ, bên trái quầy sọc đỏ trắng). Rồi bấm vào quầy ném lon ở giữa tường trên, sau đó bấm vào kệ gấu bông ngay bên phải quầy.
-2. Hỏi bà Thoa bán bóng bay, rồi nói chuyện với bạn gái ở ghế đá — done `stmt:thoa_girl`, `beat:vy_talk`
-   - Bà Thoa đứng cạnh xe bóng bay. Bạn gái tóc dài ngồi ở ghế đá phía dưới.
-   - Bấm vào bà Thoa trước xe bóng bay ở bên phải. Rồi bấm vào bạn gái ở ghế đá, góc dưới bên trái.
-3. Nói chuyện với anh trai đang mang nước cho anh Dũng — done `beat:dat_talk`
-   - Có một anh trai cao, áo xám đứng cạnh anh Dũng. Hãy hỏi anh Dũng trước đã.
-   - Bấm vào anh trai áo xám đứng trước quầy ném lon, ngay bên phải anh Dũng.
+2. Hỏi bà Thoa bán bóng bay, rồi nói chuyện với bạn nữ ở ghế đá — done `stmt:thoa_girl`, `beat:vy_talk`
+   - Bà Thoa đứng cạnh xe bóng bay. Bạn nữ tóc dài ở ghế đá phía dưới.
+   - Bấm vào bà Thoa trước xe bóng bay ở bên phải. Rồi bấm vào bạn nữ ở ghế đá, góc dưới bên trái.
+3. Nói chuyện với anh áo xám đang mang nước cho anh Dũng — done `beat:dat_talk`
+   - Có một anh cao, mặc áo xám, đứng cạnh anh Dũng. Hãy hỏi anh Dũng trước đã.
+   - Bấm vào anh áo xám đứng trước quầy ném lon, ngay bên phải anh Dũng.
 4. Sang khu đu quay: hỏi bé Ti, Minh, chị bán kem và xem ảnh của Nam — done `stmt:ti_shoes`, `stmt:minh_fast`, `clue:td_photo`
    - Khu đu quay là cửa ghi “Carousel” ở tường bên phải dãy gian trò chơi. Nhớ hỏi bà Thoa trước khi gặp chị bán kem.
    - Ở khu đu quay: bấm vào bé Ti (góc dưới bên trái, cạnh đu quay), Minh (gần lối xuống cổng ở phía dưới), chị bán kem trước quầy kem vàng (góc trên bên phải), rồi bấm vào Nam đeo kính (bên phải, phía dưới).
 
 **Cảnh cuối chương 1 (`end`):**
 1. nar: Mọi người quay về gian ném lon. Phong gãi đầu: đoán hai lần, sai cả hai.
-2. say me: **Let’s look at the three witnesses.** / Mình cùng xem lại lời ba nhân chứng nhé.
+2. say me: **Let’s look at our notes on the three witnesses.** / Mình cùng xem lại ghi chép về ba nhân chứng nhé.
 3. doc `td_witness`
 4. **read `td_read_witness`** — doc `td_witness` (words: witness, glasses)
    - `td_rw1` What do all three witnesses say?
@@ -654,7 +657,7 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
      - ✘ Minh — *Ở cột Shoes, Minh có dấu “?”. Chỉ bé Ti nói về giày (vì bé nhỏ nên nhìn xuống chân).*
    - `td_rw3` How is the girl running?
      - ✔ very fast
-     - ✘ very slowly — *Bé Ti và Minh đều nói “very fast”: rất nhanh. Minh còn không đuổi kịp.*
+     - ✘ very slowly — *Cả ba nhân chứng đều nói “very fast”: rất nhanh. Minh còn không đuổi kịp.*
      - ✘ with Minh — *Minh chạy ĐUỔI THEO cô gái, nhưng không kịp. Cô gái chạy “very fast”.*
 5. nar: Bạn lấy sợi tóc trong sổ tay ra xem lại. Tóc bóng và cứng như nhựa. “Cô gái” chạy nhanh đến mức Minh không đuổi kịp. Lại đi giày thể thao to như giày của bố bé Ti…
 6. say me: **This hair isn’t real. Maybe it’s a wig!** / Mái tóc này không phải thật. Có khi là tóc giả!
@@ -671,7 +674,7 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 13. stmt `thuha_time`
 14. say nam: **10:30? Only fifteen minutes! You’re very fast, Thu Ha.** / 10:30 á? Mới có mười lăm phút! Chị đến nhanh quá, chị Thu Hà.
 15. say thuha: **Reporters are always fast!** / Phóng viên thì lúc nào chẳng nhanh!
-16. nar: Chị Thu Hà nhìn con hạc giấy trên kệ phần thưởng rất lâu, rồi chụp liền mấy tấm ảnh.
+16. nar: Chị Thu Hà đứng nhìn con hạc giấy trên kệ phần thưởng rất lâu, rồi chụp liền mấy tấm ảnh.
 17. say phong: **How does she know about the bear? Strange…** / Sao chị ấy biết chuyện con gấu nhỉ? Lạ thật…
 18. say dung: **Detectives, please work together. Find my bear!** / Hai thám tử ơi, làm cùng nhau đi. Tìm giúp anh con gấu!
 19. say lan: **Phong, work with the detective today. Please?** / Phong, hôm nay cậu làm cùng thám tử nhé. Đi mà?
@@ -688,18 +691,18 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 2. Hỏi chị Thu Hà ở cổng — done `beat:thuha_talk`
    - Chị Thu Hà cầm máy ảnh, đứng ở bên trái khu cổng.
    - Ở cổng khu vui chơi, bấm vào chị Thu Hà đứng gần chòi bán vé ở bên trái.
-3. Vào tiệm Sao Mai: hỏi cô Kim, rồi xem kệ tóc giả — done `stmt:kim_boy`, `beat:wigs_look`
+3. Vào tiệm Sao Mai: hỏi cô Yến, rồi xem kệ tóc giả — done `stmt:yen_boy`, `beat:wigs_look`
    - Tiệm Sao Mai là cửa ghi “Sao Mai Costumes” ở tường bên phải khu cổng. Mang theo hoá đơn tìm thấy trong thùng rác.
-   - Trong tiệm: bấm vào cô Kim đứng bên trái quầy thu tiền. Rồi bấm vào kệ đầu ma-nơ-canh đội tóc giả ở tường trên, bên phải quầy.
+   - Trong tiệm: bấm vào cô Yến đứng bên trái quầy thu tiền. Rồi bấm vào kệ đầu ma-nơ-canh đội tóc giả ở tường trên, bên phải quầy.
 4. Nói chuyện lại với anh Đạt ở ghế đá gần cổng — done `clue:td_trainers`, `flag:dat_lie`
-   - Hỏi cô Kim xong, hãy quay ra cổng. Anh Đạt đang ngồi đợi ai đó.
+   - Hỏi cô Yến xong, hãy quay ra cổng. Anh Đạt đang ngồi đợi ai đó.
    - Ở cổng khu vui chơi, bấm vào anh Đạt ở ghế đá góc dưới bên phải, gần cửa tiệm Sao Mai.
 5. Cùng Phong xếp lại các việc buổi sáng — done `flag:timeline`
    - Phong muốn cùng bạn xếp các việc theo giờ. Sổ tay đã có đủ giờ giấc.
    - Ở cổng khu vui chơi, bấm vào Phong đứng cạnh thùng rác, phía trên ở giữa.
 
 **Cảnh cuối chương 2 (`end`):**
-1. nar: Bạn và Phong gọi mọi người ra cổng: Lan, Minh, Nam, anh Dũng (đi tập tễnh, bà Thoa dìu), chị Chi, cô Kim và cả chị Thu Hà. Anh Đạt vẫn ngồi trên ghế đá, mặt cúi gằm.
+1. nar: Bạn và Phong gọi mọi người ra cổng: Lan, Minh, Nam, anh Dũng (đi tập tễnh, bà Thoa dìu), chị Chi, cô Yến và cả chị Thu Hà. Anh Đạt vẫn ngồi trên ghế đá, mặt cúi gằm.
 2. say dung: **Detective, do you know the answer?** / Thám tử, em biết đáp án rồi à?
 3. nar: Trước khi trả lời, hãy mở **sổ tay** vụ án và xem lại các manh mối: sợi tóc nhựa trên quầy, con hạc giấy, ảnh của Nam lúc 10:15, áo phông vàng cỡ L, hoá đơn thuê tóc giả, đôi giày của anh Đạt. Rồi chọn người đã lấy con gấu bông và manh mối chứng minh điều đó.
 4. **accuse `td_who`**
@@ -719,7 +722,7 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
      - `td_receipt`: Hoá đơn cho biết có người thuê tóc giả dài lúc 9:30, nhưng trên đó không ghi tên.
    - why: Đúng rồi! “Cô gái” trong ảnh của Nam đi giày thể thao to màu xanh có sọc trắng, đúng như bé Ti kể. Anh Đạt đang đi đúng đôi giày ấy: tóc giả và áo thì bỏ được ngay, còn giày thì không kịp thay. Anh nói lúc đó mình ở quầy kem, nhưng trong ảnh không có anh. “Cô gái tóc dài” chính là anh Đạt đội tóc giả!
 5. say dat: **Yes… it’s me. I’m so sorry, Dung.** / Vâng… là em. Em xin lỗi anh Dũng nhiều lắm.
-6. nar: Đạt kể hết. Em gái Ngân của Đạt ốm cả tuần nay, chỉ nằm ở nhà. Ngân rất thích con gấu to ở gian ném lon. Ngày nào Đạt cũng ra chơi mà không thắng nổi. Sáng nay Đạt thuê tóc giả và mũ đỏ ở tiệm Sao Mai, mặc thêm cái áo vàng cũ, để anh Dũng không nhận ra mình. Lúc anh Dũng nắm tay giữ lại, Đạt hoảng quá, xô anh ra rồi bỏ chạy. Đạt không hề muốn anh bị đau. Chạy xuống cổng, Đạt nhét áo vào thùng rác, gửi cái túi có con gấu ở tiệm Sao Mai, rồi vội quay lại xem anh Dũng có sao không.
+6. nar: Đạt kể hết. Em gái Ngân của Đạt ốm cả tuần nay, chỉ nằm ở nhà. Ngân rất thích con gấu to ở gian ném lon. Ngày nào Đạt cũng ra chơi mà không thắng nổi. Sáng nay Đạt thuê tóc giả và mũ đỏ ở tiệm Sao Mai, mặc thêm cái áo vàng cũ ra ngoài áo xám, để anh Dũng không nhận ra mình. Lúc anh Dũng nắm tay giữ lại, Đạt hoảng quá, xô anh ra rồi bỏ chạy. Đạt không hề muốn anh bị đau. Chạy xuống cổng, Đạt nhét áo vàng vào thùng rác, cho con gấu, bộ tóc giả và cái mũ vào một cái túi to, gửi ở tiệm Sao Mai, rồi vội quay lại xem anh Dũng có sao không.
 7. say dat: **I never want to hurt you. I’m really sorry.** / Em không bao giờ muốn làm anh đau. Em thật sự xin lỗi.
 8. **mcq `td_why_wig`**
    Q: Vì sao anh Đạt phải đội tóc giả và mặc áo vàng?
@@ -727,9 +730,9 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
    - ✘ Để đi diễn kịch ở khu vui chơi. — *Đạt không đi diễn. Đạt cải trang để anh Dũng không nhận ra mình, vì ngày nào anh Dũng cũng gặp Đạt ở gian trò chơi.*
    - ✘ Vì trời nắng quá. — *Mũ thì che nắng được, nhưng tóc giả dài thì không. Đạt cải trang để anh Dũng không nhận ra mình.*
 9. say dat: **The bear is in my bag, at the costume shop.** / Con gấu ở trong túi của em, ở tiệm hoá trang ạ.
-10. say kim: **Here’s your bag, Dat. And my wig, please!** / Túi của cháu đây, Đạt. Còn bộ tóc giả thì trả cô nhé!
-11. nar: Đạt mở túi, lấy con gấu bông to ra, hai tay trao lại cho anh Dũng. Rồi Đạt lấy bộ tóc giả và cái mũ đỏ trong ba lô ra, trả cô Kim.
-12. say dung: **Dat, you can’t take things. It’s wrong. But I understand.** / Đạt, em không được lấy đồ của người khác. Như thế là sai. Nhưng anh hiểu mà.
+10. say yen: **Here’s your bag, Dat. And my wig, please!** / Túi của cháu đây, Đạt. Còn bộ tóc giả thì trả cô nhé!
+11. nar: Đạt mở túi, lấy con gấu bông to ra, hai tay trao lại cho anh Dũng. Rồi Đạt lấy bộ tóc giả và cái mũ đỏ trong túi ra, trả cô Yến.
+12. say dung: **Dat, you can’t take other people’s things. It’s wrong. But I understand.** / Đạt, em không được lấy đồ của người khác. Như thế là sai. Nhưng anh hiểu mà.
 13. say dung: **Here. This small bear is for Ngan. And when she’s well, come and play. I can teach you to win!** / Này. Con gấu nhỏ này tặng bé Ngân. Khi nào em ấy khoẻ, hai anh em ra chơi nhé. Anh sẽ dạy em cách thắng!
 14. nar: Đạt gọi video cho em gái. Trên màn hình điện thoại hiện ra một cô bé buộc tóc đuôi ngựa, má còn hơi đỏ vì sốt.
 15. say ngan: **Wow! A teddy bear for me? Thank you, Dung! Thank you, Dat!** / Oa! Gấu bông cho em ạ? Em cảm ơn anh Dũng! Em cảm ơn anh Đạt!
@@ -750,9 +753,9 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 
 ## 13. Đếm thử thách: 32 (trong khoảng 24–34)
 
-intro 1 (`td_missing`) · dung_talk 2 (`td_ask_look`, `td_push`) · stall_look 1 (`td_q_hair`) · shelf_look 1 (`td_q_crane`) · thoa_talk 2 (`td_thoa_shirt`, `td_fill_is`) · vy_talk 2 (`td_vy_short`, `td_w_vy`) · ti_talk 1 (`td_ti_shoes`) · minh_talk 1 (`td_minh_fast`) · dat_talk 1 (`td_dat_kind`) · chi_talk 1 (`td_phong_conf`) · nam_talk 2 (`td_q_photo`, `td_fill_run`) · cuối chương 1: 2 (`td_read_witness`, `td_think`) · bin_look 2 (`td_q_tshirt`, `td_read_receipt`) · thuha_talk 1 (`td_order_wig`) · kim_talk 2 (`td_ask_kim`, `td_kim_boy`) · wigs_look 1 (`td_w_wig`) · dat_shoes 2 (`td_dat_shoes`, `td_contra_dat`) · phong_time 1 (`td_time`) · cuối chương 2: 3 (`td_who`, `td_why_wig`, `td_w_kind`) · câu hỏi nhanh của bài học 3 (`td_q_looks`, `td_q_cont`, `td_q_char`).
+intro 1 (`td_missing`) · dung_talk 2 (`td_ask_look`, `td_push`) · stall_look 1 (`td_q_hair`) · shelf_look 1 (`td_q_crane`) · thoa_talk 2 (`td_thoa_shirt`, `td_fill_is`) · vy_talk 2 (`td_vy_short`, `td_w_vy`) · ti_talk 1 (`td_ti_shoes`) · minh_talk 1 (`td_minh_fast`) · dat_talk 1 (`td_dat_kind`) · chi_talk 1 (`td_phong_conf`) · nam_talk 2 (`td_q_photo`, `td_fill_run`) · cuối chương 1: 2 (`td_read_witness`, `td_think`) · bin_look 2 (`td_q_tshirt`, `td_read_receipt`) · thuha_talk 1 (`td_order_wig`) · yen_talk 2 (`td_ask_yen`, `td_yen_boy`) · wigs_look 1 (`td_w_wig`) · dat_shoes 2 (`td_dat_shoes`, `td_contra_dat`) · phong_time 1 (`td_time`) · cuối chương 2: 3 (`td_who`, `td_why_wig`, `td_w_kind`) · câu hỏi nhanh của bài học 3 (`td_q_looks`, `td_q_cont`, `td_q_char`).
 
-Các loại: mcq 17 (nghe: `td_push`, `td_thoa_shirt`, `td_ti_shoes`, `td_minh_fast`, `td_kim_boy`; nhìn ảnh: `td_q_photo`) · order 3 · fill 2 · read 2 · write 3 · contra 1 · timeline 1 · accuse 1. Không có mcq nào bắt đầu bằng “Ai đã / Ai đang”.
+Các loại: mcq 17 (nghe: `td_push`, `td_thoa_shirt`, `td_ti_shoes`, `td_minh_fast`, `td_yen_boy`; nhìn ảnh: `td_q_photo`) · order 3 · fill 2 · read 2 · write 3 · contra 1 · timeline 1 · accuse 1. Không có mcq nào bắt đầu bằng “Ai đã / Ai đang”.
 
 ---
 
@@ -792,11 +795,15 @@ fun=vui (fun park = khu vui chơi) · park=công viên · carousel=đu quay ng�
 - “Cô gái” cao (bà Thoa, Minh), tóc dài đen, mũ đỏ, áo vàng; chạy rất nhanh (Minh, bé Ti); giày thể thao rất to màu xanh sọc trắng (bé Ti, ảnh của Nam); tóc cứng như nhựa (quầy ném lon).
 - **Vy** bị loại vì: thấp (cả ba nhân chứng không ai nói thấp; hai người nói cao), không đội mũ, bà Thoa thấy Vy ngồi ở ghế đá cả buổi sáng.
 - **Chị Chi** bị loại vì: ảnh của Nam lúc 10:15 thấy chị trong quầy kem đúng lúc “cô gái” chạy; chị đi dép xăng-đan nhỏ, mũ đỏ vẫn treo trên móc.
-- **Đạt**: con trai tóc ngắn nên Phong gạt ngay (đó là cái bẫy của mẹo cải trang); nhưng Đạt cao, quay lại với áo ướt mồ hôi, có lý do muốn con gấu, nói dối là đang ở quầy kem (ảnh của Nam không có Đạt), và đi đúng đôi giày “cô gái” đi. Cô Kim tả người thuê tóc giả: cao, tóc ngắn đen, giày thể thao to màu xanh.
+- **Đạt**: con trai tóc ngắn nên Phong gạt ngay (đó là cái bẫy của mẹo cải trang); nhưng Đạt cao, quay lại với áo ướt mồ hôi, có lý do muốn con gấu, nói dối là đang ở quầy kem (ảnh của Nam không có Đạt), và đi đúng đôi giày “cô gái” đi. Cô Yến tả người thuê tóc giả: cao, tóc ngắn đen, giày thể thao to màu xanh.
 - Trẻ tinh ý có thể nghi Đạt ngay từ chương 1 (áo ướt mồ hôi, câu “I’m at the ice-cream kiosk then”, rồi ảnh của Nam). Đó là phần thưởng cho trẻ chú ý, không phá chuyện.
 - Con hạc giấy, chị Thu Hà, Vy: hạt giống cho Vụ 8, không liên quan đến con gấu, và lời giải thích khi chọn sai đã nói rõ điều đó.
 
 ## 17. Ghi chú cho người dựng (`data.js`, `story.js`, `art.js`)
+
+- Lời khai `yen_boy` viết “twelve o'clock” bằng dấu nháy thẳng (') để Bảng thời gian (`td_time`) nhận ra đó là một ghi chép có giờ.
+- Manh mối `td_photo` ghi rõ “ở quầy kem chỉ có ba người: chị Chi, Lan và Phong”, để thử thách mâu thuẫn `td_contra_dat` công bằng (không có anh Đạt ở quầy kem).
+- Cuối vụ: bộ tóc giả và cái mũ nằm trong cái túi gửi ở tiệm Sao Mai (anh Đạt không có ba lô).
 
 - Câu “Ten thousand dong” của chị Chi: thêm `dong` vào `C.dict` (hoặc `C.names`).
 - `td_dat1` (chương 1, ở `td_games`) và `td_dat2` (chương 2, ở `td_gate`) là cùng một người `dat`; tương tự `td_phong1` / `td_phong2`.

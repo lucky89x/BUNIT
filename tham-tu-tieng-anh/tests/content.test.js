@@ -11,7 +11,7 @@ const ALL = {
   teddy: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
   recipe: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
   stone: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
-  tet: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
+  tet: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34], notYet: ['tt_luc'] },
   film: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] },
   meeting: { rooms: 6, chapters: 4, suspects: 4, clues: [12, 16], words: [36, 56], lessons: [5, 8], challenges: [55, 80] },
   headline: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },

@@ -23,13 +23,13 @@ Chuyện đã xảy ra kể bằng lời dẫn tiếng Việt hoặc bằng hi�
 | culprit | `khang` |
 | focus | `Địa điểm trong phố · chỉ đường: go along, turn left/right, on your left/right, opposite, between, next to · so sánh hơn: quieter, bigger, older, more crowded than` |
 | blurb | `Trưa thứ Bảy ở nhà hàng Bếp nhà Tư. Bác đầu bếp ngã ở cầu thang kho tối om, cuốn sổ công thức gia truyền biến mất. Tai nạn, hay có người cố ý?` |
-| ranks | 0 `Thám tử tập sự` · 170 `Thám tử nhí` · 240 `Thám tử tài ba` · 290 `Thám tử lừng danh` (33 thử thách → tối đa 330) |
+| ranks | 0 `Thám tử tập sự` · 170 `Thám tử nhí` · 240 `Thám tử tài ba` · 290 `Thám tử lừng danh` (31 thử thách trong truyện + 3 câu hỏi nhanh của bài học = 34 → tối đa 340) |
 | names (tên riêng, không cần nghĩa) | `Tu, Bao, Oanh, Khang, Ba, Lien, Son, Vy, Lan, Phong, Long, Quach, Phat, Bach, Dang, Nguyen, Du, Tran, Hung, Dao, Mr, Mrs, OLD, SAVE, THE` |
 
-Tên nhà hàng: **Tu’s Kitchen** (Bếp nhà Tư), một nhà hàng **60 năm tuổi** trên phố Bạch Đằng, cách tiệm bánh nhà Lan một nhà. Món nổi tiếng: **bún cá** (tiếng Anh gọi chung là *noodle soup*).
+Tên nhà hàng: **Tu’s Kitchen** (Bếp nhà Tư), một nhà hàng **60 năm tuổi** trên phố Bạch Đằng, ngay cạnh tiệm bánh nhà Lan. Món nổi tiếng: **bún cá** (tiếng Anh gọi chung là *noodle soup*).
 
 Spec trong `tests/content.test.js` giữ nguyên: `recipe: { rooms: 4, chapters: 2, suspects: 3, clues: [5, 8], words: [14, 20], lessons: [2, 3], challenges: [24, 34] }`.
-Vụ này có: 4 phòng · 2 chương · 3 nghi phạm · **8 manh mối** · **20 từ** · **3 bài học** · **33 thử thách**.
+Vụ này có: 4 phòng · 2 chương · 3 nghi phạm · **8 manh mối** · **20 từ** · **3 bài học** · **31 thử thách** (+ 3 câu hỏi nhanh trong bài học = 34).
 
 ---
 
@@ -76,8 +76,8 @@ Phòng 20 × 9 ô, tường bao quanh; sàn đi được từ (1,1) tới (18,7)
   - `rc_wallmap` — tấm bản đồ phố đóng khung, prop mới `recipe_wallmap`, (13, 0.55, 1.8, 0.8, flat), **trên tường trên, bên trái quầy**.
   - `rc_vy` (2.0, 2.6) bên trái bàn cạnh cửa sổ; `rc_dad` (5.3, 2.6) bên phải bàn đó.
   - `rc_long` (10.6, 4.6) bên phải bàn giữa phòng.
-  - `rc_tu` (5.8, 6.0) đứng tựa cạnh bàn ở góc dưới bên trái (chân bó bột).
-  - `rc_oanh` (15.4, 3.4) đứng trước quầy, góc trên bên phải.
+  - `rc_tu` (5.6, 6.6) đứng tựa cạnh bàn ở góc dưới bên trái (chân bó bột).
+  - `rc_oanh` (15.6, 3.6) đứng trước quầy, góc trên bên phải.
   - `rc_lan` (12.6, 6.4); `rc_phong` (14.4, 6.2), `when: ['!flag:khang_ran']`.
 
 ### 3.2 `rc_kitchen` — Kitchen / Nhà bếp
@@ -93,13 +93,13 @@ Phòng 20 × 9 ô, tường bao quanh; sàn đi được từ (1,1) tới (18,7)
 ### 3.3 `rc_store` — Storeroom / Nhà kho (tầng hầm)
 - Sàn `recipe_cellar` (đá phiến sẫm, mấp mô). Tường `#7d6553`, `wallStyle: 'recipe_brick'` (gạch trần đỏ sẫm, vài mạng nhện nhỏ). Ánh sáng tối hơn các phòng khác nếu engine cho phép (không bắt buộc).
 - Cửa: `{ x: 4, y: 0, to: 'rc_kitchen', tx: 4, ty: 1, label: 'Kitchen' }`.
-- Đồ đạc: **cầu thang đá** đi xuống, prop mới `recipe_stairs` (4, 2.6, 2, 3.2, flat) từ chiếu nghỉ trên cùng (y≈1) xuống chân cầu thang (y≈4.2), có tay vịn bên trái; `shelf` (10, 1.4, 2.6, 0.9); bao gạo, túi bún `recipe_sacks` (13.6, 1.6, 2, 0.9); `box` (15, 6.6), `box` (17.5, 6.4).
+- Đồ đạc: **cầu thang đá** đi xuống, prop mới `recipe_stairs` (4.5, 2.65, 2, 3.3, flat) từ chiếu nghỉ trên cùng (y≈1) xuống chân cầu thang (y≈4.3), có tay vịn bên trái; kệ đồ khô (hũ, chai, nồi) `recipe_pantry` (10, 1.4, 2.6, 0.9); bao gạo, túi bún `recipe_sacks` (13.6, 1.6, 2, 0.9); thùng rau `recipe_crate` (15, 6.6, 1.2, 0.8); bao gạo `recipe_sacks` (17.4, 6.5, 1.8, 0.9). (Không dùng `shelf`/`box` chung vì hình có sách và chữ OLD CLOTHES, không hợp với kho nhà hàng.)
 - Vật:
-  - `rc_bulb` — đui đèn gắn tường và bóng đèn treo, prop mới `recipe_bulb` (5.8, 0.5, 0.8, 0.8, flat), **trên tường, bên phải cửa vào, ngay trên đầu cầu thang**.
-  - `rc_rug` — tấm thảm nhỏ thò ra mép bậc trên cùng, prop mới `recipe_steprug` (4, 1.5, 1.4, 0.6, flat), **ngay chỗ bạn bước vào**.
+  - `rc_bulb` — đui đèn gắn tường và bóng đèn treo, prop mới `recipe_bulb` (6.0, 0.5, 0.8, 0.8, flat), **trên tường, bên phải cửa vào, ngay trên đầu cầu thang**.
+  - `rc_rug` — tấm thảm nhỏ thò ra mép bậc trên cùng, prop mới `recipe_steprug` (4.5, 1.55, 1.4, 0.6, flat), `when: ['flag:intro']` (để phim mở đầu không vẽ sẵn tấm thảm ở mép bậc), **ngay chỗ bạn bước vào**.
   - `rc_box` — hộp gỗ đựng sổ, mở nắp, trống trơn, prop mới `recipe_bookbox` (16.4, 1.5, 1.2, 0.8), góc trên bên phải.
-  - `rc_paper` — mảnh giấy gấp đôi, prop `paper` (5.3, 1.9, 0.5, 0.4, flat), `when: ['beat:bulb_fix']`, **ở mép phải tấm thảm**.
-  - `rc_crane` — con hạc giấy, prop mới `recipe_crane` (3.5, 3.1, 0.6, 0.5, flat), `when: ['beat:bulb_fix']`, **trên bậc thứ ba, phía bên trái cầu thang**.
+  - `rc_paper` — mảnh giấy gấp đôi, prop `paper` (5.75, 1.95, 0.5, 0.4, flat), `when: ['beat:bulb_fix']`, **ở mép phải tấm thảm**.
+  - `rc_crane` — con hạc giấy, prop mới `recipe_crane` (3.9, 3.0, 0.6, 0.5, flat), `when: ['beat:bulb_fix']`, **trên bậc thứ ba, phía bên trái cầu thang**.
 
 ### 3.4 `rc_lane` — Back lane / Hẻm sau dãy phố (ngoài trời)
 - `outdoor: true`, sàn `recipe_cobble` (gạch cũ xám, rêu xanh ở kẽ), `around: 'house'` (lưng các ngôi nhà cũ). Tường `#cdbb98`.
@@ -116,8 +116,8 @@ Bản đồ mạng hẻm: hẻm sau chạy từ cửa sau nhà hàng tới lưng
 ## 4. Cảnh mở đầu (`C.opening`)
 
 - `room: 'rc_store'`, `when: ['Saturday, 11:05 am', 'Thứ Bảy, 11 giờ 05 sáng']`, `light: 0.15`.
-- `cast`: `culprit: { x: 4, y: 1.0, dir: 'down', hidden: true }` (bóng đen thường, không dùng `shadow: 'big'`); `tu: { x: 4, y: 1.0, dir: 'down', hidden: true }`.
-- `items`: `book: { prop: 'recipe_redbook', x: 16.4, y: 1.6, w: 0.5, h: 0.3, lift: 0.6 }` (trong hộp gỗ); `rug: { prop: 'rug', x: 6.2, y: 1.4, w: 1.2, h: 0.5 }` (lúc đầu nằm **cạnh cửa**, trên chiếu nghỉ).
+- `cast`: `culprit: { x: 4.5, y: 1.0, dir: 'down', hidden: true }` (bóng đen thường, không dùng `shadow: 'big'`); `tu: { x: 4.5, y: 1.0, dir: 'down', hidden: true }`.
+- `items`: `book: { prop: 'recipe_redbook', x: 16.4, y: 1.6, w: 0.5, h: 0.3, lift: 0.6 }` (trong hộp gỗ); `rug: { prop: 'recipe_flatrug', x: 6.3, y: 1.45, w: 1.2, h: 0.45 }` (lúc đầu nằm **cạnh cửa**, trên chiếu nghỉ).
 - Các bước:
   1. `['line', 'Saturday morning. Mr. Tu is in the dining room with a friend.', 'Sáng thứ Bảy. Bác Tư đang ngồi ngoài phòng ăn với một người bạn.']`
   2. `['sfx', 'click']`, `['wait', 0.4]`, `['sfx', 'click']`
@@ -138,12 +138,13 @@ Bản đồ mạng hẻm: hẻm sau chạy từ cửa sau nhà hàng tới lưng
   17. `['line', 'A doctor comes. His leg is in a cast, but he is OK.', 'Bác sĩ tới ngay. Chân bác phải bó bột, nhưng bác không sao.']`
   18. `['wait', 0.5]`, `['clear']`
 - Không câu nào có chữ “Khang”. Dài khoảng 40 giây (phải nằm trong 15–50).
+- **Khi dựng:** bản trên dài ~62 giây (quá 50). Bản đã dựng: câu ngắn hơn (`Saturday morning. Mr. Tu is in the dining room.` · `Click… click… A thin wire opens the storeroom door.` · `Then the light bulb…` · `And the rug… on the edge of the top step.` · `Half past eleven. Mr. Tu comes down.` · `His leg is in a cast, but he is OK.`), bỏ các `wait` thừa, kẻ gian đi nhanh hơn (tốc độ 4.5) theo đường `[[4.5, 3.2], [15.6, 2.4]]` rồi `[[4.5, 3.2], [5.4, 1.4]]`; tấm thảm là prop `recipe_flatrug` rồi `['put', 'rug', 4.5, 1.6]`, `['swap', 'rug', 'recipe_steprug']`. Dài ~48 giây.
 
 ---
 
 ## 5. Mở đầu (`C.intro`)
 
-1. nar: `Trưa thứ Bảy. Như mọi tuần, Lan mang bánh mì tới nhà hàng Bếp nhà Tư trên phố Bạch Đằng, cách tiệm bánh nhà Lan có một nhà. Bạn và Phong đi cùng. Vừa bước vào, cả ba đã biết có chuyện.`
+1. nar: `Trưa thứ Bảy. Như mọi tuần, Lan mang bánh mì tới nhà hàng Bếp nhà Tư trên phố Bạch Đằng, ngay cạnh tiệm bánh nhà Lan. Bạn và Phong đi cùng. Vừa bước vào, cả ba đã biết có chuyện.`
 2. say lan: `This is Tu’s Kitchen. It is my favourite restaurant!` / `Đây là Bếp nhà Tư. Đây là nhà hàng tớ thích nhất!`
 3. vocab `restaurant`
 4. nar: `Bác Tư đứng tựa vào bàn, một chân bó bột trắng toát, cái mũ đầu bếp vẫn đội lệch trên đầu.`
@@ -175,10 +176,6 @@ Ký hiệu: **ch** = thử thách; `words` ghi các từ cốt lõi luyện tron
 4. say tu: `My rug is always next to the door. But today my foot is on the rug, the rug moves, and… boom! I am at the foot of the stairs.` / `Tấm thảm của bác lúc nào cũng nằm cạnh cửa. Thế mà hôm nay chân bác giẫm lên thảm, thảm trượt, và… rầm! Bác nằm dưới chân cầu thang.`
 5. nar: `Anh Bảo nghe tiếng động chạy xuống. Bác sĩ ở phòng khám đầu phố tới ngay và bó bột cho bác. Chân bác bị gãy, nhưng sáu tuần nữa là lành.`
 6. say tu: `The doctor says: no football for six weeks. But I never play football! Ha ha!` / `Bác sĩ bảo: sáu tuần không được đá bóng. Nhưng bác có bao giờ đá bóng đâu! Ha ha!`
-7. **ch `rc_q_never`** (mcq nghe, `listen: 'But I never play football!'`, `speaker: 'tu'`) — `Bác Tư nói “I never play football”. Vì sao đó là một câu đùa?`
-   - ✔ `Vì bác không bao giờ đá bóng, nên lời dặn của bác sĩ chẳng làm bác mất gì.`
-   - ✘ `Vì bác đá bóng mỗi tuần.` — why: `“never” là không bao giờ. Mỗi tuần (every week) thì ngược hẳn.`
-   - ✘ `Vì bác rất thích xem bóng đá.` — why: `“play football” là đá bóng, không phải xem bóng đá. Và “never” là không bao giờ.`
 8. say tu: `But my real problem is my recipe book. It is not in the storeroom!` / `Nhưng chuyện lớn nhất là cuốn sổ công thức của bác. Nó không còn trong kho nữa!`
 9. vocab `recipe`, `storeroom`
 10. say tu: `It is a red book. It is my grandmother’s book. The recipe for our noodle soup is in it.` / `Đó là một cuốn sổ màu đỏ, của bà bác để lại. Công thức món bún cá của nhà bác nằm trong đó.`
@@ -220,7 +217,7 @@ idle: say phong: `I am fast, detective. Very fast!` / `Tớ nhanh lắm, thám t
 2. say long: `At eleven the restaurant is quieter. At twelve it is more crowded.` / `Lúc mười một giờ nhà hàng yên tĩnh hơn. Đến mười hai giờ thì đông hơn.`
 3. vocab `crowded`
 4. **ch `rc_w_crowded`** (write, `words: ['crowded']`) — vi: `Viết câu: “Lúc mười hai giờ, nhà hàng đông hơn.”` — model `At twelve the restaurant is more crowded.` — accepted:
-   - `{At twelve|At 12|At twelve o’clock}{|,} the restaurant{ is|’s} more crowded{| than at eleven}.`
+   - `{At twelve|At 12|At twelve o’clock|At 12:00}{|,} the restaurant{ is|’s} more crowded{| than at eleven}.`
    - `The restaurant{ is|’s} more crowded at {twelve|12|twelve o’clock}{| than at eleven}.`
    - `{At twelve|At 12}{|,} it{ is|’s} more crowded{| than at eleven}.`
    - `It{ is|’s} more crowded at {twelve|12}{| o’clock}{| than at eleven}.`
@@ -255,12 +252,12 @@ idle: say long: `The soup here is better than my soup at home.` / `Bún ở đâ
    - `rc_r_oanh1` — `Does Mrs. Oanh know the recipe?`
      - ✔ `No, she doesn’t. She has a lot of questions.`
      - ✘ `Yes, she does. It is in her notebook.` — why: `Sổ của cô toàn câu hỏi: “how much?”, “what are they?”, “WHY?”. Ai đã có cuốn công thức thì đâu cần đoán nữa.`
-     - ✘ `Yes, she does. Mr. Tu tells her.` — why: `Bác Tư không bao giờ kể bí quyết cho ai. Sổ của cô Oanh toàn những câu hỏi chưa có lời đáp.`
+     - ✘ `Yes, she does. Mr. Tu tells her.` — why: `Nếu bác Tư đã kể cho cô thì cô đâu còn phải hỏi. Sổ của cô Oanh toàn những câu hỏi chưa có lời đáp.`
    - `rc_r_oanh2` — `What does she want to know?`
      - ✔ `the name of the small green leaves`
      - ✘ `the way to the bookshop` — why: `Sổ của cô không nói gì về hiệu sách. Cô hỏi “The small green leaves: what are they?”: mấy lá xanh nhỏ là lá gì.`
      - ✘ `the price of the soup` — why: `Cô không hỏi giá. Cô muốn biết mấy lá xanh nhỏ trong bún là lá gì, và bao nhiêu nước mắm.`
-4. say me: `Phong, look. Her notebook is full of questions. With the recipe book, you don’t have questions.` / `Phong, nhìn này. Sổ của cô ấy đầy câu hỏi. Có cuốn sổ công thức rồi thì làm gì còn phải hỏi.`
+4. say me: `Phong, look. Her notebook is full of questions. A person with the recipe book doesn’t have these questions.` / `Phong, nhìn này. Sổ của cô ấy đầy câu hỏi. Ai có cuốn sổ công thức trong tay thì đâu còn phải hỏi những câu này.`
 5. say phong: `Oh… right. Sorry, Mrs. Oanh.` / `Ồ… đúng thật. Cháu xin lỗi cô Oanh.`
 6. say oanh: `Hmph. His soup is better than my soup. I want to know why, that’s all.` / `Hừ. Bún của ông ấy ngon hơn bún của cô. Cô chỉ muốn biết tại sao thôi.`
 
@@ -308,7 +305,7 @@ idle: nar `Tấm bản đồ khu phố vẽ tay: phố Bạch Đằng, phố Ngu
 5. `['stmt', 'bao_nine']`
 6. say bao: `I have the second key. Here it is, on my belt.` / `Anh giữ chiếc chìa khoá thứ hai. Nó đây, đeo ở thắt lưng anh.`
 7. say phong: `Aha! He has a key! Bao is the thief!` / `A ha! Anh ấy có chìa khoá! Anh Bảo là kẻ trộm!`
-8. say bao: `No! I’m in the dining room all morning! Ask Mr. Long.` / `Không! Cả buổi sáng anh ở ngoài phòng ăn! Em cứ hỏi bác Long.`
+8. say bao: `No! From eleven, I’m in the dining room all the time! Ask Mr. Long.` / `Không! Từ mười một giờ anh ở ngoài phòng ăn suốt! Em cứ hỏi bác Long.`
 9. say bao: `And I don’t want Mr. Tu’s book. I want to learn from Mr. Tu. I want to be a chef one day.` / `Mà anh đâu cần cuốn sổ của bác Tư. Anh muốn được bác dạy. Anh muốn một ngày nào đó thành đầu bếp.`
 
 **Beat `bao_veg`** `when: ['ch>=2']` — xem 6.5.
@@ -447,7 +444,7 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
 #### `rc_bulb` — Beat `bulb_fix` `when: ['ch>=2']`
 1. nar: `Bạn kiễng chân, vặn chặt bóng đèn. Tách! Đèn bật sáng.`
 2. **ch `rc_o_bright`** (order, `words: ['stairs']`) — vi: `Xếp thành câu: “Bây giờ cầu thang sáng hơn.”` — answer `Now the stairs are brighter.` — also `['The stairs are brighter now.']`
-3. say lan: `Look! There is a paper next to the rug. And something white on the third step!` / `Nhìn kìa! Có một mảnh giấy cạnh tấm thảm. Còn trên bậc thứ ba có cái gì trắng trắng!`
+3. say lan: `Look! There is a note next to the rug. And something white on the third step!` / `Nhìn kìa! Có một mảnh giấy cạnh tấm thảm. Còn trên bậc thứ ba có cái gì trắng trắng!`
 
 #### `rc_paper` — Mảnh giấy (prop `paper`, label `Mảnh giấy`, `when: ['beat:bulb_fix']`)
 **Beat `note_look`** `when: ['ch>=2']`
@@ -456,7 +453,7 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
 3. say me: `It is a note with directions. “Go out of the door. Turn left…”` / `Đây là một mảnh giấy chỉ đường. “Ra khỏi cửa. Rẽ trái…”`
 4. say lan: `Look at the back of the paper.` / `Xem mặt sau tờ giấy đi.`
 5. **ch `rc_q_noteback`** (mcq, `art: 'rc_note'`, `words: ['vegetables']`) — `Nhìn mặt sau mảnh giấy. Đây là giấy gì?`
-   - ✔ `A page of a delivery book: GREEN FIELD VEGETABLES.`
+   - ✔ `A delivery note from GREEN FIELD VEGETABLES.`
    - ✘ `A page of Mrs. Oanh’s notebook.` — why: `Sổ của cô Oanh màu xanh lá và toàn câu hỏi về món bún. Mặt sau tờ giấy này in chữ GREEN FIELD VEGETABLES: giấy giao rau.`
    - ✘ `A bill from Lan’s bakery.` — why: `Tiệm bánh nhà Lan không in chữ GREEN FIELD VEGETABLES. Đây là giấy giao rau.`
 6. say phong: `Vegetables! The vegetable man!` / `Rau! Người giao rau!`
@@ -467,10 +464,6 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
 **Beat `crane_look`** `when: ['ch>=2']`
 1. nar: `Trên bậc thứ ba có một con hạc gấp bằng giấy trắng. Trên cánh có một chữ in hoa viết bằng mực xanh.`
 2. say me: `A paper crane! There is a word on it: OLD.` / `Một con hạc giấy! Trên đó có một chữ: OLD.`
-3. **ch `rc_q_old`** (mcq) — `Chữ “OLD” trên cánh hạc nghĩa là gì?`
-   - ✔ `cũ, già`
-   - ✘ `mới` — why: `“mới” là new (như quán của cô Oanh: newer). OLD là cũ, già.`
-   - ✘ `to, lớn` — why: `“to, lớn” là big. OLD là cũ, già, như nhà hàng sáu mươi tuổi của bác Tư.`
 4. say lan: `SAVE… THE… OLD. Save the old… what?` / `SAVE… THE… OLD. Cứu những… cái gì cũ?`
 5. say phong: `The old restaurant? The old street? Who makes these cranes?` / `Nhà hàng cũ? Con phố cũ? Ai gấp mấy con hạc này nhỉ?`
 6. nar: `Lúc nãy cầu thang tối quá, chẳng ai nhìn thấy con hạc. Bạn cẩn thận cất nó vào sổ tay.`
@@ -480,7 +473,7 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
 1. nar: `Bạn mang mảnh giấy ra phòng ăn, đặt cạnh tấm bản đồ phố trên tường. Mảnh giấy không nói chỗ đó là đâu, chỉ có đường đi. Đây là một mật mã!`
 2. `['lesson', 'directions']`
 3. vocab `go_along`, `turn_left`, `turn_right`
-4. say me: `The note is from this restaurant. So we start here, at the red star.` / `Mảnh giấy ở nhà hàng này. Vậy mình bắt đầu từ đây, chỗ ngôi sao đỏ.`
+4. say me: `We find the note in this restaurant. So we start here, at the red star.` / `Mình tìm thấy mảnh giấy ở nhà hàng này. Vậy mình bắt đầu từ đây, chỗ ngôi sao đỏ.`
 5. say phong: `Easy! Go out of the door and turn left… this way, to Lan’s bakery!` / `Dễ ợt! Ra khỏi cửa rồi rẽ trái… lối này, về phía tiệm bánh nhà Lan!`
 6. **ch `rc_q_door`** (mcq, `art: 'rc_map'`, `words: ['turn_left', 'turn_right']`) — `Bạn bước ra khỏi cửa Bếp nhà Tư, mặt quay ra phố Bạch Đằng. “Turn left” là đi về phía nào?`
    - ✔ `Towards the café and Nguyen Du Street.`
@@ -494,13 +487,13 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
     - ✘ `the flower shop` — why: `Cửa hàng hoa ở bên PHẢI phố Nguyễn Du, giữa ngân hàng và hiệu thuốc. Mảnh giấy nói “on your left, between the post office and the café”.`
     - ✘ `the toy shop` — why: `Tới cửa hàng đồ chơi là bạn đã rẽ phải ở cửa nhà hàng. Làm lại từ đầu: ra cửa, rẽ trái, đi dọc phố Bạch Đằng.`
     - ✘ `the café` — why: `Quán cà phê là một trong hai chỗ ở hai bên. Nơi cần tìm nằm GIỮA bưu điện và quán cà phê.`
-11. **ch `rc_w_dir`** (write, `words: ['turn_left']`) — vi: `Chép lại một dòng của mật mã bằng tiếng Anh: “Rẽ trái vào phố Nguyễn Du.”` — model `Turn left into Nguyen Du Street.` — accepted: `['Turn left {into|onto|in|to|at} Nguyen Du{| Street| St}.', '{|Then }turn left {into|onto} Nguyen Du{| Street}.']`
+11. **ch `rc_w_dir`** (write, `words: ['turn_left']`) — vi: `Chép lại một dòng của mật mã bằng tiếng Anh: “Rẽ trái vào phố Nguyễn Du.”` — model `Turn left into Nguyen Du Street.` — accepted: `['Turn left {into|onto|on|in|to|at} Nguyen Du{| Street| St}.', '{|Then }turn left {into|onto} Nguyen Du{| Street}.']`
 12. say me: `It is the bookshop. “Go behind it. Look in the green box. 2 pm.”` / `Là hiệu sách. “Đi ra phía sau. Tìm trong cái thùng xanh. 2 giờ chiều.”`
 13. say lan: `It is almost two o’clock! But wait, I know this neighbourhood. Our back lane goes from the kitchen door to the back of the bookshop.` / `Gần hai giờ rồi! Nhưng khoan, tớ thuộc khu này. Con hẻm sau đi thẳng từ cửa bếp tới phía sau hiệu sách.`
 14. **ch `rc_q_shorter`** (mcq, `art: 'rc_map'`, `words: ['bookshop']`) — `Nhìn bản đồ. Đường nào ngắn hơn để tới phía sau hiệu sách?`
-    - ✔ `The back lane is shorter than Bach Dang Street and Nguyen Du Street.`
-    - ✘ `Bach Dang Street and Nguyen Du Street are shorter than the back lane.` — why: `Đi theo hai con phố là phải vòng qua góc phố. Con hẻm sau đi thẳng từ cửa sau nhà hàng tới sau hiệu sách: ngắn hơn.`
-    - ✘ `The way to Mrs. Oanh’s shop is shorter.` — why: `Quán cô Oanh ở bên kia phố Bạch Đằng, ngược hướng với hiệu sách.`
+    - ✔ `The way along the back lane is shorter.`
+    - ✘ `The way along Bach Dang Street and Nguyen Du Street is shorter.` — why: `Đi theo hai con phố là phải vòng qua góc phố. Con hẻm sau đi thẳng từ cửa sau nhà hàng tới sau hiệu sách: ngắn hơn.`
+    - ✘ `The way along Tran Hung Dao Street is shorter.` — why: `Phố Trần Hưng Đạo ở phía bên kia nhà hàng, ngược hướng với hiệu sách. Đi lối đó còn xa hơn.`
 15. say phong: `Then let’s go! Run!` / `Thế thì đi thôi! Chạy!`
 16. `['flag', 'map_done']`
 
@@ -521,10 +514,10 @@ idle: say phong: `He is faster than me… but next time, I win!` / `Hắn nhanh 
    - ✔ `at Quach Phat Company`
    - ✘ `at Green Field Vegetables` — why: `Tấm thiếp ghi QUACH PHAT COMPANY. Hắn không phải người giao rau thật: lịch giao hàng ghi người giao rau là bác Ba.`
    - ✘ `at the bookshop` — why: `Tấm thiếp không nói gì về hiệu sách. Trên đó ghi QUACH PHAT COMPANY · Khang · Assistant.`
-4. say me: `Khang! The vegetable man’s name is Khang!` / `Khang! Người giao rau tên là Khang!`
+4. say me: `Khang! So the man in the black cap is Khang, the vegetable man!` / `Khang! Vậy kẻ đội mũ đen chính là Khang, anh giao rau!`
 5. say lan: `Quach Phat… the company that wants our bakery and Mr. Tu’s restaurant!` / `Quách Phát… chính là công ty muốn mua tiệm bánh nhà tớ và nhà hàng của bác Tư!`
 6. **ch `rc_w_works`** (write) — vi: `Ghi vào sổ tay: “Khang làm việc cho Công ty Quách Phát.”` — model `Khang works for Quach Phat Company.` — accepted: `['{Khang|He} works {for|at} {|the }Quach Phat{| Company}.', '{Khang|He} is an assistant {at|for} {|the }Quach Phat{| Company}.']`
-7. say phong: `I find the card, detective! This time, I help a lot. Right?` / `Tớ nhặt được tấm thiếp đấy, thám tử! Lần này tớ giúp nhiều lắm. Đúng không?`
+7. say phong: `Look, I have the card, detective! This time I am a big help. Right?` / `Tớ nhặt được tấm thiếp đấy, thám tử! Lần này tớ giúp được nhiều lắm. Đúng không?`
 8. say me: `Right, Phong. Thank you!` / `Đúng thế, Phong. Cảm ơn cậu!`
 9. `['clue', 'rc_card']`
 
@@ -551,7 +544,7 @@ Chữ trên danh thiếp phải **đúng y**: `QUACH PHAT COMPANY · Khang · As
 |---|---|---|---|
 | `bao_nine` | bao | I clean the storeroom at nine every morning. Today at nine, the light is OK and the rug is next to the door. | Sáng nào anh cũng dọn kho lúc chín giờ. Chín giờ hôm nay đèn vẫn sáng, thảm vẫn nằm cạnh cửa. |
 | `long_tu` | long | Tu sits with me from eleven to twenty past eleven. | Ông Tư ngồi với bác từ mười một giờ đến mười một giờ hai mươi. |
-| `long_room` | long | Bao and the woman at the counter are here in the dining room all the time. | Cậu Bảo và bà ngồi ở quầy ở trong phòng ăn suốt. |
+| `long_room` | long | Bao and the woman at the counter are here in the dining room all the time. | Cậu Bảo và bà ngồi ở quầy kia lúc nào cũng ở trong phòng ăn. |
 | `oanh_counter` | oanh | I sit at the counter all morning. I drink tea and I taste the soup. | Cô ngồi ở quầy cả buổi sáng. Cô uống trà và nếm bún. |
 | `veg_saturday` | khang | I bring vegetables here every Saturday. | Thứ Bảy nào tôi cũng mang rau tới đây. |
 
@@ -714,7 +707,7 @@ Goals:
    - `Trong phòng ăn, bấm vào cô Oanh (trước quầy, góc trên bên phải). Rồi vào bếp, bấm vào anh Bảo (bên phải bàn bếp).`
 2. `Bật lại đèn cầu thang kho và xem kỹ các bậc` — done `['clue:rc_note', 'clue:rc_crane']`
    - `Lúc nãy cầu thang tối quá. Có đèn rồi, biết đâu bạn thấy điều mới.`
-   - `Vào kho, bấm vào bóng đèn trên tường bên phải cửa để vặn chặt. Rồi bấm vào mảnh giấy cạnh tấm thảm và con hạc trên bậc thứ ba, bên trái cầu thang.`
+   - `Vào kho, bấm vào bóng đèn trên tường bên phải cửa để vặn chặt. Rồi bấm vào mảnh giấy cạnh tấm thảm và con hạc ở phía trái bậc thứ ba của cầu thang.`
 3. `Giải mật mã: đi theo mảnh giấy trên bản đồ phố` — done `['beat:map_follow']`
    - `Mảnh giấy chỉ có đường đi. Bắt đầu từ nhà hàng (ngôi sao đỏ) và nhớ: trái phải tính theo hướng bạn đi.`
    - `Trong phòng ăn, bấm vào tấm bản đồ khung gỗ trên tường trên, bên trái quầy.`
@@ -750,7 +743,7 @@ Goals:
    - ✘ `Khang wants to sell vegetables to Mr. Tu.` — why: `Khang không phải người giao rau thật: người giao rau của nhà hàng là bác Ba, vào thứ Hai và thứ Năm.`
 7. nar: `Thì ra Khang giả làm người giao rau. Lúc bác Tư ra phòng ăn ngồi với bác Long, hắn dùng một sợi dây thép nhỏ mở ổ khoá kho, lấy cuốn sổ đỏ giấu vào thùng rau rỗng. Rồi hắn vặn lỏng bóng đèn và kéo tấm thảm ra mép bậc, để bác Tư ngã, nhà hàng phải đóng cửa.`
 8. nar: `Khang không quen phố này nên chép đường đi ra mặt sau một tờ phiếu giao rau. Tờ giấy rơi khỏi túi lúc hắn cúi xuống kéo tấm thảm. Hắn quay lại “tìm cái bút” mà không thấy. Hắn đem thùng giấu sau hiệu sách, đúng 2 giờ quay lại lấy, và gặp các thám tử.`
-9. say long: `I can call the police. They want to talk to this Khang.` / `Bác gọi công an ngay. Họ sẽ muốn nói chuyện với cái anh Khang này.`
+9. say long: `I’m calling the police now. They can find this Khang.` / `Bác gọi công an ngay đây. Họ sẽ tìm ra cái anh Khang này.`
 10. say long: `A thin wire, a black cap, a big company… I don’t like this, detective. Be careful.` / `Một sợi dây thép, một cái mũ đen, một công ty lớn… Bác không thích chuyện này chút nào, thám tử ạ. Cẩn thận đấy.`
 11. say oanh: `Tu, I’m sorry. I’m very nosy, but I’m not a thief.` / `Ông Tư, tôi xin lỗi. Tôi tò mò quá thật, nhưng tôi không phải kẻ trộm.`
 12. say tu: `It’s OK, Oanh. Come and cook with me on Monday. I can’t walk, but I can talk!` / `Không sao đâu, bà Oanh. Thứ Hai sang nấu với tôi. Tôi không đi được, nhưng nói thì được!`
@@ -777,43 +770,41 @@ Goals:
 
 Khang **bị chỉ mặt bằng chứng nhưng chạy thoát**; Vụ 7 mới bị bắt (không nói ai thuê). Không ai chết, không máu, không dao súng; bác Tư gãy chân, đã bó bột, sáu tuần sẽ lành.
 
-## 15. Danh sách thử thách (33)
+## 15. Danh sách thử thách (31 + 3 câu hỏi nhanh của bài học)
 
 | # | id | loại | ở đâu |
 |---|---|---|---|
 | 1 | `rc_q_cast` | mcq nghe | intro |
 | 2 | `rc_o_tell` | order | `tu_talk` |
-| 3 | `rc_q_never` | mcq nghe | `tu_talk` |
-| 4 | `rc_q_book` | mcq | `tu_talk` |
-| 5 | `rc_f_older` | fill | `tu_talk` |
-| 6 | `rc_f_quieter` | fill | `lan_talk` |
-| 7 | `rc_w_crowded` | write | `long_talk` |
-| 8 | `rc_f_opposite` | fill | `oanh_talk` |
-| 9 | `rc_q_famous` | mcq nghe | `oanh_talk` |
-| 10 | `rc_q_map1` | mcq tranh | `map_look` |
-| 11 | `rc_o_time` | order | `bao_talk` |
-| 12 | `rc_o_cap` | order | `veg_talk` |
-| 13 | `rc_r_days` | read (2 câu) | `days_look` |
-| 14 | `rc_q_oldjob` | mcq nghe | `lock_look` |
-| 15 | `rc_q_loose` | mcq | `bulb_look` |
-| 16 | `rc_w_bulb` | write | `bulb_look` |
-| 17 | `rc_q_rug` | mcq | `rug_look` |
-| 18 | `rc_q_phong1` | mcq | hết chương 1 |
-| 19 | `rc_q_accident` | mcq | hết chương 1 |
-| 20 | `rc_r_oanh` | read (2 câu) | `oanh_book` |
-| 21 | `rc_c_veg` | contra | `bao_veg` |
-| 22 | `rc_t_time` | timeline | `bao_veg` |
-| 23 | `rc_o_bright` | order | `bulb_fix` |
-| 24 | `rc_q_noteback` | mcq tranh | `note_look` |
-| 25 | `rc_q_old` | mcq | `crane_look` |
-| 26 | `rc_q_door` | mcq tranh | `map_follow` |
-| 27 | `rc_q_place` | mcq tranh | `map_follow` |
-| 28 | `rc_w_dir` | write | `map_follow` |
-| 29 | `rc_q_shorter` | mcq tranh | `map_follow` |
-| 30 | `rc_q_card` | mcq tranh | `card_look` |
-| 31 | `rc_w_works` | write | `card_look` |
-| 32 | `rc_who` | accuse | hết chương 2 |
-| 33 | `rc_q_why` | mcq | hết chương 2 |
+| 3 | `rc_q_book` | mcq | `tu_talk` |
+| 4 | `rc_f_older` | fill | `tu_talk` |
+| 5 | `rc_f_quieter` | fill | `lan_talk` |
+| 6 | `rc_w_crowded` | write | `long_talk` |
+| 7 | `rc_f_opposite` | fill | `oanh_talk` |
+| 8 | `rc_q_famous` | mcq nghe | `oanh_talk` |
+| 9 | `rc_q_map1` | mcq tranh | `map_look` |
+| 10 | `rc_o_time` | order | `bao_talk` |
+| 11 | `rc_o_cap` | order | `veg_talk` |
+| 12 | `rc_r_days` | read (2 câu) | `days_look` |
+| 13 | `rc_q_oldjob` | mcq nghe | `lock_look` |
+| 14 | `rc_q_loose` | mcq | `bulb_look` |
+| 15 | `rc_w_bulb` | write | `bulb_look` |
+| 16 | `rc_q_rug` | mcq | `rug_look` |
+| 17 | `rc_q_phong1` | mcq | hết chương 1 |
+| 18 | `rc_q_accident` | mcq | hết chương 1 |
+| 19 | `rc_r_oanh` | read (2 câu) | `oanh_book` |
+| 20 | `rc_c_veg` | contra | `bao_veg` |
+| 21 | `rc_t_time` | timeline | `bao_veg` |
+| 22 | `rc_o_bright` | order | `bulb_fix` |
+| 23 | `rc_q_noteback` | mcq tranh | `note_look` |
+| 24 | `rc_q_door` | mcq tranh | `map_follow` |
+| 25 | `rc_q_place` | mcq tranh | `map_follow` |
+| 26 | `rc_w_dir` | write | `map_follow` |
+| 27 | `rc_q_shorter` | mcq tranh | `map_follow` |
+| 28 | `rc_q_card` | mcq tranh | `card_look` |
+| 29 | `rc_w_works` | write | `card_look` |
+| 30 | `rc_who` | accuse | hết chương 2 |
+| 31 | `rc_q_why` | mcq | hết chương 2 |
 
 Không có câu mcq nào hỏi “Ai đã/Ai đang …” với đáp án đúng; việc chỉ ra thủ phạm chỉ nằm ở `rc_who`.
 
@@ -839,7 +830,7 @@ Ghi chú cho Vụ 8: vụ này **không nói ai vắng mặt** (bảng §4 của
 - headline: `The Dark Stairs and the Red Book` / headlineVi: `Cầu thang tối và cuốn sổ đỏ`
 - lines:
   - `['Mr. Tu is the chef of Tu’s Kitchen in Bach Dang Street.', 'Bác Tư là đầu bếp của nhà hàng Bếp nhà Tư trên phố Bạch Đằng.']`
-  - `['His stairs are dark, and his old recipe book is not in the storeroom.', 'Cầu thang nhà bác tối om, còn cuốn sổ công thức cũ thì không còn trong kho.']`
+  - `['One Saturday, his stairs are dark and his old recipe book is not in the storeroom.', 'Một ngày thứ Bảy, cầu thang nhà bác tối om, còn cuốn sổ công thức cũ thì không còn trong kho.']`
   - `['A young detective follows a secret note on the street map.', 'Một thám tử nhí đi theo mảnh giấy bí mật trên bản đồ phố.']`
   - `['The book is in a green box behind the bookshop!', 'Cuốn sổ nằm trong một cái thùng xanh sau hiệu sách!']`
   - `['A man in a black cap runs away. The police want to talk to him.', 'Một người đội mũ đen bỏ chạy. Công an muốn nói chuyện với anh ta.']`
@@ -849,7 +840,7 @@ Ghi chú cho Vụ 8: vụ này **không nói ai vắng mặt** (bảng §4 của
 
 ## 17. Từ cần thêm vào `C.dict` (ngoài `TT.dict`)
 
-Danh sách tham khảo (bài kiểm tra “every English word … has a meaning” sẽ báo nếu thiếu): `cast, mouth, worry, kids, noodle, noodles, rice, soup, famous, favourite, switch, foot, moves, boom, doctor, clinic, football, weeks, real, problem, grandmother, company, buy, sixty, years, cool, mean, bread, sad, lunch, eleven, twelve, twenty, past (half past / twenty past), quarter, counter, tea, notebook, little, green, cook, newer, taste, hear, young, man, psst, neighbourhood, map, star, corner, dark, belt, second, learn, excuse, pen, busy, play, cap, black, delivery, deliveries, list, anything, lines, thin, trick, job, story, broken, loose, turns, edge, top, step, whoosh, purpose, brighter, bright, paper, note, directions, back, page, field, crane, third, white, word, blue, box, catch, proof, lie, watches, empty, pays, faster, huff, drops, card, business, assistant, works, police, careful, nosy, legs, team, right, ginger, fish, sauce, leaves, price, bill, flower, shop, toy, pharmacy, bank, supermarket, lane, shorter, towards, across, almost, money, wait, sits, older, bigger, heavier, hotter, better, hotels, folds, boats, frogs, stars, secret, think, way, oops, run, runs, thief, under, behind, bag`.
+Danh sách tham khảo (bài kiểm tra “every English word … has a meaning” sẽ báo nếu thiếu): `cast, mouth, worry, kids, noodle, noodles, rice, soup, famous, favourite, switch, foot, moves, boom, doctor, clinic, football, weeks, real, problem, grandmother, company, buy, sixty, years, cool, mean, bread, sad, lunch, eleven, twelve, twenty, past (half past / twenty past), quarter, counter, tea, notebook, little, green, cook, newer, taste, hear, young, man, psst, neighbourhood, map, star, corner, dark, belt, second, learn, excuse, pen, busy, play, cap, black, delivery, deliveries, list, anything, lines, thin, trick, job, story, broken, loose, turns, edge, top, step, whoosh, purpose, brighter, bright, paper, note, directions, back, page, field, crane, third, white, word, blue, box, catch, proof, lie, watches, empty, pays, faster, huff, drops, card, business, assistant, works, police, careful, nosy, legs, team, right, ginger, fish, sauce, leaves, price, bill, flower, shop, toy, pharmacy, bank, supermarket, lane, shorter, towards, across, almost, money, wait, sits, older, bigger, heavier, hotter, better, hotels, folds, boats, frogs, stars, secret, think, way, oops, run, runs, thief, under, behind, bag, along`.
 
 ## 18. Ghi chú cho người dựng
 
@@ -859,3 +850,24 @@ Danh sách tham khảo (bài kiểm tra “every English word … has a meaning�
 - `rc_paper` và `rc_crane` có `when: ['beat:bulb_fix']`.
 - Nếu engine không cho đặt `idle` theo chương thì dùng câu idle chung, như đã ghi ở trên.
 - Không cần sửa engine.
+
+## 19. Những chỗ đã sửa khi dựng (code và kịch bản khớp nhau)
+
+- **Số thử thách:** kịch bản cũ có 33 thử thách, nhưng engine tính cả 3 câu hỏi nhanh của 3 bài học → 36, quá mức tối đa 34. Đã bỏ `rc_q_never` (câu đùa “I never play football”, lời thoại vẫn giữ) và `rc_q_old` (nghĩa chữ OLD, đã có trong bài hạc giấy và lời Lan). Còn 31 + 3 = 34, tối đa 340 sao; mốc danh hiệu giữ 0/170/240/290.
+- **Lời khai có giờ bằng số:** `bao_nine` viết “9:00”, `long_tu` viết “from 11:00 to 11:20” để sổ tay xếp được vào dòng thời gian. Thêm lời khai `tu_time` (bác Tư, sau `bao_veg`): `The vegetable man comes at 10:45. At 11:20 I pay him and he goes out of the back door. At 11:30 I go down the stairs.` / `Người giao rau tới lúc 10 giờ 45. 11 giờ 20 bác trả tiền, anh ta đi ra cửa sau. 11 giờ 30 bác xuống cầu thang.`
+- **Tên tài liệu:** `rc_days` có tiêu đề `DELIVERIES — Tu’s Kitchen` (chữ in hoa TU’S không được nhận là tên riêng).
+- **Đồ đạc mới thay đồ chung:** bàn ăn `recipe_dtable` (khăn kẻ đỏ, bát bún, lọ ớt), quầy `recipe_counter` (hộp tiền, ấm trà, chén, ống đũa) thay `table`/`counter` (hình có màn hình, sách); `recipe_pantry`, `recipe_flatrug`. `recipe_crate` rộng hơn 1.25 ô thì vẽ thành chồng thùng rỗng (hẻm sau), nhỏ hơn thì là thùng rau đầy.
+- **Bản đồ phố `rc_map`** vẽ to (470×352) nhờ một thẻ `<style>` nằm trong chính hình SVG, chỉ có hiệu lực khi bản đồ đang hiện. Engine hiện chỉ cho hình thử thách 200×150, quá nhỏ để đọc tên phố.
+- **Lời kết** nói rõ: Khang giấu sổ trong thùng xanh, định đúng 2 giờ (lúc hẻm vắng) quay lại lấy; trong lúc chờ hắn lẻn về bếp “tìm cái bút”, thật ra là tìm tờ giấy chỉ đường bị rơi.
+- Mảnh giấy `rc_note` trên hình: sáu dòng chỉ đường đọc được hết, góc giấy lật lên chỉ chiếm góc dưới bên phải.
+
+## 20. Những chỗ đã sửa sau khi soát lại (người soát độc lập)
+
+- **Mâu thuẫn tên Khang:** Khang tự giới thiệu “I’m Khang” ngay từ chương 1, nên câu cũ ở hẻm sau “The vegetable man’s name is Khang!” (như thể giờ mới biết tên) là sai. Đổi thành `Khang! So the man in the black cap is Khang, the vegetable man!` / `Khang! Vậy kẻ đội mũ đen chính là Khang, anh giao rau!`: tấm thiếp nối kẻ tới lấy thùng xanh với anh giao rau giả.
+- **Lời anh Bảo tự mâu thuẫn:** anh nói 9 giờ anh dọn kho, rồi lại nói “I’m in the dining room all morning”. Đổi thành `No! From eleven, I’m in the dining room all the time! Ask Mr. Long.` (khớp với lời khai của bác Long, người tới lúc 11 giờ).
+- **Vị trí tiệm bánh:** lời dẫn nói nhà hàng “cách tiệm bánh nhà Lan một nhà”, nhưng bản đồ và bài học ghi `Lan’s bakery is next to Tu’s Kitchen`. Đổi lời dẫn thành “ngay cạnh tiệm bánh nhà Lan”.
+- **`rc_q_shorter` có hai đáp án đúng:** “The way to Mrs. Oanh’s shop is shorter” cũng đúng theo nghĩa đen (quán cô Oanh ở ngay bên kia đường). Viết lại ba lựa chọn: `The way along the back lane is shorter.` ✔ / `The way along Bach Dang Street and Nguyen Du Street is shorter.` / `The way along Tran Hung Dao Street is shorter.`; thêm `along` vào `C.dict`.
+- **Tiếng Anh chưa tự nhiên:** `There is a paper next to the rug` → `a note`; `The note is from this restaurant` → `We find the note in this restaurant`; `With the recipe book, you don’t have questions` → `A person with the recipe book doesn’t have these questions`; `I find the card… I help a lot` → `Look, I have the card, detective! This time I am a big help.`; `I can call the police. They want to talk to this Khang` → `I’m calling the police now. They can find this Khang.`; đáp án `rc_q_noteback` → `A delivery note from GREEN FIELD VEGETABLES.`; tin báo dòng 2 → `One Saturday, his stairs are dark and his old recipe book is not in the storeroom.`
+- **Tiếng Việt:** lời khai `long_room` “Cậu Bảo và bà ngồi ở quầy ở trong phòng ăn suốt” (lủng củng) → “Cậu Bảo và bà ngồi ở quầy kia lúc nào cũng ở trong phòng ăn.”; lời giải thích sai `rc_r_oanh1` (“Bác Tư không bao giờ kể bí quyết cho ai”: truyện không nói vậy) → “Nếu bác Tư đã kể cho cô thì cô đâu còn phải hỏi…”.
+- **Câu tự viết nhận thêm cách viết đúng:** `rc_w_dir` nhận `Turn left on Nguyen Du Street`; `rc_w_crowded` nhận `At 12:00 …`.
+- **Gợi ý:** con hạc nằm ở phía trái bậc thứ ba (trên cầu thang), không phải “bên trái cầu thang”.

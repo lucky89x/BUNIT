@@ -42,8 +42,8 @@ Hai mảnh còn lại khớp vào: **bảng tên** của Bình nằm dưới gh�
 | `nam` | Nam | 6A, đeo kính, mê máy ảnh | | chính xác, “máy ảnh tớ luôn ghi giờ” (như Vụ 3); ảnh 12:10 của Nam là ảnh viên đá thật |
 | `phong` | Phong | 6B, “thám tử” tự phong | | vẫn tự tin quá mức, đoán nhanh (đổ cho ông Toàn, rồi chị Hiền), chạy trong bảo tàng nên bị nhắc nội quy; tức cười khi hoá ra chính mình là chứng cứ ngoại phạm của chị Hiền; **chính Phong phát hiện chữ trong ảnh bị ngược**; cuối vụ: “Chúng mình là một đội!” |
 | `vy` | Vy | 6B | | rất ít nói, ngồi gấp giấy trắng ở ghế dài Phòng Đồi Cát; chỉ nói một câu ngắn xác nhận cả lớp 6B ở quầy lúc 12:15 |
-| `hung` | Mr. Hung | chú bảo vệ Phòng Vịnh Hạ Long, bạn cũ của bác Long | | hiền, nghiêm, thuộc nội quy. Bị xô ngã từ phía sau lúc 12:15, **ngất một lúc rồi tỉnh, không bị thương, ngồi nghỉ là khỏi** |
-| `long` | Mr. Long | bác bảo vệ trường | | tới lúc 12:40 mang cơm hộp cho hai lớp; gặp bạn cũ bị xô ngã; kể **mình là công an đã nghỉ hưu**; từ đây dẫn dắt thám tử |
+| `hung` | Mr. Hung | chú bảo vệ Phòng Vịnh Hạ Long, bạn cũ của bác Long | | hiền lành nhưng nghiêm, thuộc nội quy. Bị xô ngã từ phía sau lúc 12:15, **ngất một lúc rồi tỉnh, không bị thương, ngồi nghỉ là khỏi** |
+| `long` | Mr. Long | bác bảo vệ trường | | 12:40 tới bảo tàng thăm ông bạn cũ là chú Hùng, tiện mang cơm hộp cho hai lớp; thấy bạn cũ vừa bị xô ngã; kể **mình là công an đã nghỉ hưu**; từ đây dẫn dắt thám tử |
 | `thuha` | Thu Ha | phóng viên | | **vắng mặt lúc tìm thấy con hạc**: cả buổi sáng ở bệnh viện phỏng vấn một bác sĩ, **12:50 mới tới**, khi con hạc đã nằm trong sổ tay của thám tử từ 12:30 |
 | `binh` | Binh | anh hướng dẫn viên bảo tàng | **có — thủ phạm** | trẻ, đeo kính, sơ mi trắng, vui tính, nói rất hay về kỳ quan Việt Nam; lúc gặp ở Phòng Đồi Cát, trên túi áo có hai lỗ kim nhỏ nhưng **không đeo bảng tên** (trái nội quy) |
 | `toan` (mới) | Mr. Toan | ông khách mê sưu tầm đá | **có** | tóc hoa râm, áo khoác nâu, đeo ba lô to, cầm kính lúp; ở nhà có hai trăm viên đá; rất muốn mua viên đá xanh; **chạm vào tủ kính và không gửi ba lô** (trái nội quy); là người đầu tiên nói “đá giả!”; vào bảo tàng lúc 12:25 |
@@ -71,10 +71,10 @@ Mỗi phòng dùng kiểu sàn/tường **do vụ này tự đăng ký** (`stone
   - `stone_rules` — bảng nội quy lớn “MUSEUM RULES” (phẳng, trên tường). **Bấm được** (`st_rules`), tường trên, bên trái cửa Phòng Đồi Cát (6.2, 0.7), 2.6 × 0.8.
   - `stone_map` — bảng sơ đồ bảo tàng, tranh 4 phòng (phẳng, trên tường) (13.2, 0.7), 1.8 × 0.8. Không đặt gì ở x 9–11 sát tường trên.
   - `lockers` (có sẵn) — tủ gửi đồ “LOCKERS”, góc trên bên phải (16.0, 1.5), 2.6 × 0.9.
-  - `stone_desk` — quầy bán vé và đồ lưu niệm: biển “TICKETS · SHOP”, giá bưu thiếp, khay **9 viên đá mô phỏng** màu xanh, cuốn sổ bán hàng. Góc dưới bên trái (4.6, 5.0), 3.4 × 0.9 (rắn).
+  - `stone_desk` — quầy bán vé và đồ lưu niệm: biển “TICKETS · SHOP”, giá bưu thiếp, khay **9 viên đá mô phỏng** màu xanh, cuốn sổ bán hàng. Phía dưới, ngay bên trái cửa trước (6.8, 5.6), 3.4 × 0.9 (rắn): ai ra vào cũng phải đi qua quầy.
   - `stone_frontdoor` — cửa kính hai cánh, biển “WAY OUT” (phẳng, sát tường dưới) (10, 7.6), 3 × 0.6, chỉ trang trí.
   - `bench` (14.6, 6.9), 2.4 × 0.7 · `plant` (1.5, 1.5) · `plant` (18.4, 7.3).
-- Người: chị Hiền (4.6, 3.9) **sau quầy** (phía trên quầy) · cô Mai (12.6, 5.6) · chị Thu Hà (8.4, 5.8, chỉ chương 2).
+- Người: chị Hiền (6.8, 4.5) **sau quầy** (phía trên quầy) · cô Mai (13.4, 3.6) · chị Thu Hà (11.4, 5.4, chỉ chương 2, ngay phía trên cửa ra vào).
 
 ### `st_bay` — Ha Long Bay Room / Phòng Vịnh Hạ Long (trong nhà, phòng bắt đầu, nơi xảy ra vụ án)
 - Sàn `stone_waves` (gạch xanh ngọc có những đường sóng trắng mảnh) · tường `stone_sea` (tranh tường biển xanh với những núi đá vôi nhô lên, thuyền buồm nâu ở xa), màu tường `#bfe0e0`.
@@ -82,7 +82,7 @@ Mỗi phòng dùng kiểu sàn/tường **do vụ này tự đăng ký** (`stone
 - Đồ đạc:
   - `stone_case` — tủ kính trên bệ gỗ: bên trong có tấm nhung đỏ, viên đá xanh lục, 6 vỏ sò, một ít cát trắng; thẻ nhỏ trên nóc tủ; **sát chân tủ bên trái có con hạc giấy trắng nhỏ** (vẽ luôn trong hình tủ). **Bấm được** (`st_case`), giữa phòng phía trên (10, 2.6), 1.6 × 1.2 (rắn, đi vòng quanh được).
   - `stone_chair` — ghế gỗ của chú bảo vệ, ngay bên phải tủ kính. **Bấm được** (`st_chair`) (12.2, 2.5), 0.8 × 0.8.
-  - `stone_model` — mô hình vịnh Hạ Long: cái bàn thấp, mặt nước xanh, **21 hòn đảo đá nhỏ** (một hòn màu xanh lục sát mép nước), biển nhỏ “20 islands”. **Bấm được** (`st_model`), giữa phía dưới (10, 6.0), 4.4 × 1.6.
+  - `stone_model` — mô hình vịnh Hạ Long: cái bàn thấp, mặt nước xanh, **20 hòn đảo đá xám nhỏ và một “hòn đảo” màu xanh lục** gần mép nước (tổng 21, đúng như hình đếm `st_islands`), biển nhỏ “20 islands”. **Bấm được** (`st_model`), giữa phía dưới (10, 6.0), 4.4 × 1.6.
   - `stone_junk` — mô hình thuyền buồm nâu trên giá, góc trên bên phải (16.6, 1.6), 1.6 × 1.0, trang trí.
   - `bench` — ghế dài, góc dưới bên trái (4.2, 6.9), 2.4 × 0.7 · `plant` (1.5, 1.5) · `plant` (18.4, 7.3).
 - Người: chú Hùng (4.2, 5.9) cạnh ghế dài · ông Toàn (8.2, 3.2) ngay bên trái tủ kính · Nam (14.4, 3.4) bên phải ghế bảo vệ · Lan (15.4, 5.8) · bác Long (6.2, 5.9, chỉ chương 2) bên phải chú Hùng.
@@ -108,7 +108,7 @@ Mỗi phòng dùng kiểu sàn/tường **do vụ này tự đăng ký** (`stone
 - Người: anh Bình (11.2, 3.6, chỉ chương 1) · Phong (14.4, 5.4, chỉ chương 1) · Vy (4.6, 6.0) ở ghế dài.
 
 ### Đồ đạc và kiểu mới vụ này tự vẽ (`art.js`)
-Đồ: `stone_rules`, `stone_map`, `stone_desk`, `stone_frontdoor`, `stone_case`, `stone_chair`, `stone_model`, `stone_junk`, `stone_mirror`, `stone_clock`, `stone_cavesign`, `stone_rocks`, `stone_sandbox`, `stone_waterfall`; đồ vật trong phim: `stone_gem` (viên đá xanh nhỏ), `stone_badge` (tấm bảng tên nhỏ).
+Đồ: `stone_rules`, `stone_map`, `stone_desk`, `stone_frontdoor`, `stone_case`, `stone_chair`, `stone_model`, `stone_junk`, `stone_mirror`, `stone_clock`, `stone_cavesign`, `stone_rocks`, `stone_sandbox`, `stone_waterfall`; đồ vật trong phim: `stone_gem` (viên đá xanh nhỏ), `stone_badge` (tấm bảng tên nhỏ), `stone_patch` (một mảng nước nhỏ che chỗ “hòn đảo” xanh của mô hình cho tới khi cái bóng đặt viên đá vào).
 Kiểu: sàn `stone_marble`, `stone_waves`, `stone_rock`, `stone_sand`; tường `stone_gallery`, `stone_sea`, `stone_cave`, `stone_falls`.
 Hình manh mối (`TT.art.clues`): `st_fake`, `st_crane`, `st_namphoto`, `st_book`, `st_selfie`, `st_badge`, `st_backwards`, `st_real`; thêm hình cho thử thách: `st_islands` (mô hình nhìn từ trên xuống, đếm được 21 hòn đảo). Chi tiết hình ở mục 17.
 
@@ -118,29 +118,29 @@ Hình manh mối (`TT.art.clues`): `st_fake`, `st_crane`, `st_namphoto`, `st_boo
 
 - room `st_bay` · when `['Friday, 12:15 p.m.', 'Thứ Sáu, 12 giờ 15 trưa']` · light 0.05.
 - cast: `hung { x: 11.6, y: 3.8, dir: 'up' }` · `culprit { x: 0.8, y: 4.4, dir: 'right', hidden: true }` (bóng đen bình thường).
-- items: `gem { prop: 'stone_gem', x: 10, y: 2.5, w: 0.4, h: 0.3, lift: 0.9 }` (viên đá thật, trong tủ) · `fake { prop: 'stone_gem', x: 10, y: 2.5, w: 0.4, h: 0.3, lift: 0.9, hidden: true }` (viên giả: trông y hệt) · `badge { prop: 'stone_badge', x: 11.4, y: 3.6, w: 0.3, h: 0.2, hidden: true }`.
+- items: `gem { prop: 'stone_gem', x: 10, y: 2.5, w: 0.4, h: 0.3, lift: 1.27 }` (viên đá thật, trong tủ; 1.27 để viên đá nằm đúng chỗ viên đá vẽ trong tủ kính) · `fake { prop: 'stone_gem', x: 10, y: 2.5, w: 0.4, h: 0.3, lift: 1.27, hidden: true }` (viên giả: trông y hệt) · `badge { prop: 'stone_badge', x: 11.4, y: 3.6, w: 0.3, h: 0.2, hidden: true }` · `patch { prop: 'stone_patch', x: 11.41, y: 6.15, w: 0.34, h: 0.34, lift: 0.75 }` (mảng nước che “hòn đảo” xanh: trước 12:15 mô hình chỉ có 20 đảo xám; nếu không che, phim sẽ cho thấy viên đá thật đã nằm trong mô hình từ trước khi bị tráo).
 
 | # | Bước | Chữ (EN / VI) |
 |---|---|---|
-| 1 | line | Friday. The museum is quiet at lunchtime. / Thứ Sáu. Giờ trưa, bảo tàng thật yên tĩnh. |
-| 2 | line | Mr. Hung, the guard, checks the green stone at 12:15 every day. / Chú Hùng, người bảo vệ, ngày nào cũng kiểm tra viên đá xanh lúc 12 giờ 15. |
-| 3 | walk hung → (10.9, 3.7), 1.0 | |
-| 4 | sfx `steps`; show culprit; walk culprit → (5.5, 4.4), (10.4, 4.3), 1.6 | |
+| 1 | line | Friday, lunchtime. The museum is quiet. / Thứ Sáu, giờ trưa. Bảo tàng thật yên tĩnh. |
+| 2 | line | Every day at 12:15, Mr. Hung checks the green stone. / Ngày nào cũng vậy, lúc 12 giờ 15, chú Hùng kiểm tra viên đá xanh. |
+| 3 | walk hung → (10.9, 3.7), 1.4 | |
+| 4 | sfx `steps`; show culprit; walk culprit → (5.5, 4.4), (10.2, 4.4), 2.6 | |
 | 5 | line | Someone is coming… from behind. / Có ai đó đang đến… từ phía sau. |
-| 6 | together: sfx `thud`, shake 0.6, fall badge (12.1, 3.1) | |
-| 7 | line | A push! Mr. Hung falls. His hand holds the person’s shirt for a moment. / Một cú xô! Chú Hùng ngã. Tay chú túm được áo người đó một chút. |
-| 8 | walk culprit → (10, 3.5), 1.0; take culprit gem; sfx `click` | |
+| 6 | together: sfx `thud`, shake 0.6, walk hung → (11.8, 4.0) nhanh (3), show badge, fall badge (12.1, 3.15); rồi face hung down | |
+| 7 | line | A push! Mr. Hung falls. His hand holds the person’s shirt. / Một cú xô! Chú Hùng ngã. Tay chú túm được áo người đó một chút. |
+| 8 | walk culprit → (10, 3.5), 1.6; take culprit gem; sfx `click` | |
 | 9 | line | Click! The glass case opens. The green stone goes out… / Cạch! Tủ kính mở ra. Viên đá xanh bị lấy ra… |
 | 10 | show fake | |
 | 11 | line | …and a green stone goes in. Is it the same stone? / …và một viên đá xanh được đặt vào. Có phải cùng một viên không? |
-| 12 | walk culprit → (10.2, 5.0), 1.2; put gem (11.4, 5.8, 0.5) | |
+| 12 | walk culprit → (9.0, 4.6), (10.6, 5.0), 2.0; together: put gem (11.41, 6.15, 0.75), hide patch | |
 | 13 | line | The figure stops next to the island model… / Cái bóng dừng lại cạnh mô hình những hòn đảo… |
-| 14 | walk culprit → (5.5, 4.4), (0.8, 4.4), 2.4; hide culprit | |
+| 14 | walk culprit → (5.5, 4.4), (0.8, 4.4), 3.2; hide culprit | |
 | 15 | sfx `tense` | |
-| 16 | line | Mr. Hung closes his eyes for a moment. Then he opens them. He is OK. / Chú Hùng ngất đi một lúc. Rồi chú mở mắt ra. Chú không sao. |
+| 16 | line | A few minutes later, Mr. Hung opens his eyes. He is OK. / Vài phút sau, chú Hùng mở mắt ra. Chú không sao. |
 | 17 | wait 0.5; clear | |
 
-Không câu nào chứa tên thủ phạm (kể cả chuỗi “binh”: kiểm tra lại từng chữ, ví dụ *behind* không chứa “binh”). Dài khoảng 40 giây.
+Không câu nào chứa tên thủ phạm (kể cả chuỗi “binh”: kiểm tra lại từng chữ, ví dụ *behind* không chứa “binh”). Dài khoảng 50 giây (bài kiểm tra cho phép 15–50 giây; khi dựng, phim 57 giây nên đã rút ngắn hai câu đầu và cho người đi nhanh hơn).
 Phim cho trẻ tinh mắt thấy hai điều công bằng: viên đá trong tủ được thay bằng một viên trông y hệt, và cái bóng dừng lại ở mô hình đảo (viên đá thật nằm lại đó, hơi xanh giữa những hòn đảo xám). Tấm bảng tên rơi xuống sàn ngay chỗ chiếc ghế.
 Lưu ý dựng: máy phim không có bước “người ngã”; giống Vụ 3, chỉ rung hình và có chữ “Mr. Hung falls”.
 
@@ -152,10 +152,10 @@ Lưu ý dựng: máy phim không có bước “người ngã”; giống Vụ 3
 2. doc `st_plan`
 3. vocab `natural_wonder`
 4. nar: Đúng 12 giờ, anh Bình cho cả đoàn nghỉ tự do. Khoảng 12 giờ 20, bạn đang đứng ở sảnh thì nghe tiếng Lan gọi thất thanh từ Phòng Vịnh Hạ Long. Bạn chạy sang.
-5. nar: Chú bảo vệ Hùng nằm cạnh tủ kính, mắt nhắm. Một lúc sau chú từ từ mở mắt, ngồi dậy. Cô Mai chạy tới đỡ chú ra ghế dài.
+5. nar: Chú bảo vệ Hùng nằm cạnh tủ kính, mắt nhắm. Một lúc sau chú từ từ mở mắt, ngồi dậy. Cô Mai chạy tới đỡ chú ra chỗ ghế dài cho chú nghỉ.
 6. say hung: **Ooh… my head. I’m OK, children. I’m OK.** / Ôi… cái đầu của chú. Chú không sao, các cháu ạ. Chú không sao.
 7. nar: Chú Hùng chỉ bị choáng, ngất đi một lúc rồi tỉnh. Cô y tá của bảo tàng xem kỹ cho chú: chú không bị thương, chỉ cần ngồi nghỉ một lát.
-8. say lan: **I want to see the stone again. And Mr. Hung is on the floor!** / Tớ quay lại để xem viên đá lần nữa. Thế mà chú Hùng nằm dưới sàn!
+8. say lan: **I come back to see the stone again, and Mr. Hung is on the floor!** / Tớ quay lại để ngắm viên đá thêm lần nữa, thế mà chú Hùng đang nằm dưới sàn!
 9. say hung: **The stone! Is it in the glass case?** / Viên đá! Nó còn trong tủ kính không?
 10. vocab `stone`, `glass_case`
 11. nar: Viên đá xanh vẫn nằm trên tấm nhung đỏ. Mọi người thở phào. Vài phút sau, một ông khách đeo ba lô to bước vào, đi thẳng tới tủ kính, dí sát chiếc kính lúp vào mặt kính. Ông bỗng kêu lên.
@@ -167,7 +167,7 @@ Lưu ý dựng: máy phim không có bước “người ngã”; giống Vụ 3
     - ✘ Viên đá đã biến mất khỏi tủ kính. — *Viên đá vẫn nằm trong tủ. Ông nói “isn’t real” (không phải thật) và “a fake” (đồ giả): đó là đá giả.*
     - ✘ Viên đá này rất đẹp và rất quý. — *“fake” là giả, không phải quý. Viên đá trong tủ là một viên đá giả.*
 15. say lan: **A fake? Then where is the real stone?** / Đá giả á? Thế viên đá thật ở đâu?
-16. say lan: **Detective, talk to Mr. Hung first. He’s on the bench.** / Thám tử, cậu hỏi chú Hùng trước đi. Chú ấy đang ngồi ở ghế dài.
+16. say lan: **Detective, talk to Mr. Hung first. He’s next to the bench.** / Thám tử, cậu hỏi chú Hùng trước đi. Chú ấy đang nghỉ cạnh ghế dài.
 17. flag `st_intro`
 
 ---
@@ -192,7 +192,7 @@ Ký hiệu: **say** người: EN / VI · **nar** lời dẫn · **vocab** · **l
    - ✘ 12:45. — *“a quarter past twelve” là 12 giờ 15 (mười hai giờ “hơn” mười lăm phút). 12:45 là “a quarter to one”.*
    - ✘ 11:45. — *11:45 là “a quarter to twelve” (kém mười lăm phút là mười hai giờ). Chú Hùng nói “a quarter PAST twelve”: 12 giờ 15.*
 8. **order `st_ask_know`** — Hỏi chú Hùng: “Chú có biết người đó không ạ?” → **Do you know the person?** (extra: `does`)
-9. say hung: **No. The person is behind me. I can’t see a face. I fall… and then I don’t know.** / Không. Người đó ở sau lưng chú. Chú không nhìn thấy mặt. Chú ngã… rồi sau đó chú không biết gì nữa.
+9. say hung: **No. The person is behind me. I can’t see a face. I fall… and then I can’t remember anything.** / Không. Người đó ở sau lưng chú. Chú không nhìn thấy mặt. Chú ngã… rồi sau đó chú không nhớ gì nữa.
 10. say hung: **My keys are on the floor, next to me. But the glass case is closed.** / Chùm chìa khoá của chú nằm dưới sàn, ngay cạnh chú. Nhưng tủ kính thì vẫn đóng.
 11. nar: Chùm chìa khoá tủ kính lúc nào cũng đeo ở thắt lưng chú Hùng. Kẻ gian đã lấy chìa, mở tủ, khoá lại rồi vứt chìa xuống sàn. Không ai phải phá khoá cả.
 
@@ -318,6 +318,8 @@ idle: nar: Chiếc ghế gỗ của chú bảo vệ, ngay cạnh tủ kính.
     accepted:
     - `The {real |green |}stone is in the {Ha Long Bay |island |bay |}model{| between the islands| between the small islands}.`
     - `The {real |green |}stone’s in the {Ha Long Bay |island |bay |}model{| between the islands}.`
+    - `{It|The real stone|The stone} is in the model of Ha Long Bay{| between the islands}.` (thêm khi dựng)
+    - `It is in the {Ha Long Bay |island |bay |}model{| between the islands}.` (thêm khi duyệt: “It’s in the Ha Long Bay model.”)
     - `The {real |green |}stone is {between|with} the {small |}islands in the {Ha Long Bay |}model.`
 
 idle: nar: Mô hình vịnh Hạ Long: mặt nước xanh và những hòn đảo đá nhỏ. Tấm biển ghi: “20 islands”.
@@ -377,7 +379,7 @@ idle: say long: **Hung and I are old friends. I must help him!** / Bác với H�
 
 idle: nar: Bảng nội quy của bảo tàng. Dòng cuối ghi to: “Staff must wear their name badges.”
 
-#### `st_hien` — npc `hien`, nhãn “Chị Hiền bán vé” (4.6, 3.9)
+#### `st_hien` — npc `hien`, nhãn “Chị Hiền bán vé” (6.8, 4.5)
 **Beat `st_hien_talk`** — when `['ch=1', 'clue:st_fake']`
 1. say hien: **Hello! I’m Hien. I sell tickets, postcards and copy stones here.** / Chào em! Chị là Hiền. Chị bán vé, bưu thiếp và đá mô phỏng ở đây.
 2. say me: **The stone in the glass case is a copy stone from your shop!** / Viên đá trong tủ kính là đá mô phỏng của cửa hàng chị!
@@ -405,10 +407,10 @@ idle: nar: Bảng nội quy của bảo tàng. Dòng cuối ghi to: “Staff mus
 
 idle: say hien: **Postcards: five thousand dong. Copy stones: fifty thousand dong!** / Bưu thiếp: năm nghìn đồng. Đá mô phỏng: năm mươi nghìn đồng!
 
-#### `st_mai` — npc `mai`, nhãn “Cô Mai” (12.6, 5.6)
+#### `st_mai` — npc `mai`, nhãn “Cô Mai” (13.4, 3.6)
 idle: say mai: **Lunch is at 12:30, children. But first, let’s help Mr. Hung.** / Các em, 12 giờ 30 mình ăn trưa. Nhưng trước hết, mình giúp chú Hùng đã.
 
-#### `st_thuha` — npc `thuha`, nhãn “Chị Thu Hà” (8.4, 5.8), thing when `['ch>=2']`
+#### `st_thuha` — npc `thuha`, nhãn “Chị Thu Hà” (11.4, 5.4), thing when `['ch>=2']`
 **Beat `st_thuha_talk`** — when `['ch>=2']`
 1. nar: 12 giờ 50. Chị Thu Hà hớt hải chạy vào sảnh, máy ảnh lủng lẳng trên cổ, tay còn cầm cuốn sổ ghi chép.
 2. say thuha: **Hello, detective! Sorry, I’m late. I’m at the hospital all morning. I’m interviewing a doctor for my story.** / Chào em, thám tử! Xin lỗi, chị đến muộn. Cả buổi sáng chị ở bệnh viện. Chị đang phỏng vấn một bác sĩ để viết bài.
@@ -440,7 +442,7 @@ idle: say thuha: **I’m writing a story about the old shops in Bach Dang Street
 9. **mcq ảnh `st_q_selfie`** — art: `st_selfie` (words: cave)
    Q: Nhìn ảnh của anh Bình. Đồng hồ phía sau anh trông như đang chỉ mấy giờ?
    - ✔ It says a quarter past twelve: 12:15.
-   - ✘ It says half past twelve: 12:30. — *Kim dài chỉ sang ngang, vào vạch thứ ba (vị trí số 3): 15 phút. Nếu là 12:30 thì kim dài phải chỉ thẳng xuống dưới.*
+   - ✘ It says half past twelve: 12:30. — *Kim dài chỉ sang ngang bên phải, đúng chỗ của số 3: 15 phút. Nếu là 12:30 thì kim dài phải chỉ thẳng xuống dưới.*
    - ✘ It says three o’clock. — *Kim ngắn ở gần vạch 12, kim dài ở vị trí số 3: đó là 12 giờ 15, không phải 3 giờ.*
    *(Không dùng 11:45 làm đáp án sai ở đây: đó là giờ thật, sẽ phát hiện ở chương 2.)*
 10. clue `st_selfie`
@@ -461,7 +463,9 @@ idle: nar: Hộp cát đỏ Mũi Né. Không ai được lấy cát mang về, d
 **Beat `st_phong_talk`** — when `['ch=1', 'beat:st_hien_talk']`
 1. nar: Phong chạy ào tới, suýt va vào mô hình thác nước.
 2. say binh: **Phong! You mustn’t run in the museum!** / Phong! Em không được chạy trong bảo tàng!
-3. say phong: **Sorry! Detective, I know the answer! The fake stone is from the shop. Ms. Hien has many copy stones. It’s her!** / Em xin lỗi! Thám tử, tớ biết đáp án rồi! Viên đá giả là của cửa hàng. Chị Hiền có rất nhiều đá mô phỏng. Chính là chị ấy!
+3. say phong: **Sorry! Detective, I know the answer! The man with the big bag loves stones. It’s him!** / Em xin lỗi! Thám tử, tớ biết đáp án rồi! Ông khách đeo ba lô to mê đá lắm. Chính là ông ấy!
+   say me: **No, Phong. Look at Ms. Hien’s book. He buys his ticket at 12:25.** / Không phải đâu, Phong. Xem sổ của chị Hiền này. Ông ấy mua vé lúc 12 giờ 25.
+   say phong: **Oh. Then… the fake stone is from the shop. Ms. Hien has many copy stones. It’s her!** / Ơ. Thế thì… viên đá giả là của cửa hàng. Chị Hiền có rất nhiều đá mô phỏng. Chính là chị ấy! (Phong đoán sai hai lần: ông Toàn, rồi chị Hiền, đúng như ghi chú `st_phong`.)
 4. say me: **Phong, where are you at 12:15?** / Phong, lúc 12 giờ 15 cậu ở đâu?
 5. say phong: **Me? I’m at the shop desk. I’m buying a postcard from… Ms. Hien. Oh.** / Tớ á? Tớ ở quầy cửa hàng. Tớ đang mua bưu thiếp của… chị Hiền. Ơ.
 6. say vy: **…We’re all at the desk. Fourteen postcards.** / …Cả lớp tớ đều ở quầy. Mười bốn tấm bưu thiếp.
@@ -476,11 +480,11 @@ idle: nar: Hộp cát đỏ Mũi Né. Không ai được lấy cát mang về, d
 11. **write `st_w_hien`** — Ghi vào sổ tay. Viết câu: “Lúc 12 giờ 15, chị Hiền đang ở quầy của chị ấy.” (words: alibi)
     model: **At 12:15, Ms. Hien is at her desk.**
     accepted:
-    - `{At 12:15|At a quarter past twelve|At twelve fifteen}{,|} {Ms. Hien|Hien|she} is at her desk{| with 6B| with the students}.`
-    - `{At 12:15|At a quarter past twelve|At twelve fifteen}{,|} {Ms. Hien|Hien}’s at her desk{| with 6B}.`
-    - `{Ms. Hien|Hien|She} is at her desk at {12:15|a quarter past twelve|twelve fifteen}.`
-    - `{Ms. Hien|Hien}’s at her desk at {12:15|a quarter past twelve}.`
-    - `{At 12:15|At a quarter past twelve}{,|} {Ms. Hien|Hien|she} is at {her|the} {shop |ticket |}desk.`
+    - `{At 12:15|At 12.15|At a quarter past twelve|At twelve fifteen}{,|} {Ms. Hien|Hien|she} is at her desk{| with 6B| with the students}.`
+    - `{At 12:15|At 12.15|At a quarter past twelve|At twelve fifteen}{,|} {Ms. Hien|Hien}’s at her desk{| with 6B}.`
+    - `{Ms. Hien|Hien|She} is at her desk at {12:15|12.15|a quarter past twelve|twelve fifteen}.`
+    - `{Ms. Hien|Hien}’s at her desk at {12:15|12.15|a quarter past twelve}.`
+    - `{At 12:15|At 12.15|At a quarter past twelve}{,|} {Ms. Hien|Hien|she} is at {her|the} {shop |ticket |}desk.`
 12. say phong: **But I’m still a fast detective!** / Nhưng tớ vẫn là một thám tử nhanh nhạy đấy nhé!
 
 idle: say phong: **A good detective is fast. I’m very fast… but sometimes I’m wrong.** / Thám tử giỏi thì phải nhanh. Tớ nhanh lắm… nhưng đôi khi tớ sai.
@@ -499,7 +503,8 @@ idle: nar: Vy cúi đầu gấp giấy. Những ngón tay nhỏ gấp thoăn tho
 idle: nar: Một bức tường gương thật lớn. Nhờ tấm gương, Phòng Động trông dài gấp đôi. Tấm biển nhỏ ghi: “MIRROR WALL: The cave looks very big!”
 
 #### `st_clock` — prop `stone_clock`, nhãn “Đồng hồ đứng” (11, 6.9, 0.9 × 1.0)
-idle: nar: Chiếc đồng hồ đứng bằng gỗ, quay mặt về phía bức tường gương. Mặt đồng hồ không có số, chỉ có những vạch nhỏ; vạch số 12 ở trên cùng to nhất.
+idle: nar: Chiếc đồng hồ đứng bằng gỗ, quay mặt về phía bức tường gương, nên từ đây bạn chỉ thấy lưng nó. Nhìn vào gương thì thấy mặt đồng hồ: không có số, chỉ có những vạch nhỏ; vạch số 12 ở trên cùng to nhất.
+*(Sửa khi dựng: đồng hồ ở mép dưới phòng quay mặt vào gương, nên người chơi thấy lưng đồng hồ; tranh `stone_clock` vẽ lưng đồng hồ, còn tranh `stone_mirror` vẽ mặt đồng hồ phản chiếu trong gương.)*
 *(Hai lời tả này là gợi ý công bằng ngay từ chương 1 cho trẻ tò mò.)*
 
 #### `st_binh2` — npc `binh`, nhãn “Anh Bình” (15.2, 5.2), thing when `['ch>=2']`
@@ -525,7 +530,7 @@ idle: say binh: **The lights in the Cave Room are OK now…** / Đèn ở Phòng
 3. say phong: **Look at his badge in the photo! H… N… I… B! The letters are backwards!** / Nhìn bảng tên của anh ấy trong ảnh kìa! H… N… I… B! Chữ bị ngược!
 4. vocab `backwards`
 5. say phong: **And the sign behind him: EVAC… It’s CAVE, backwards!** / Còn tấm biển phía sau anh ấy nữa: EVAC… Là chữ CAVE viết ngược!
-6. **mcq `st_q_backwards`** (words: backwards, mirror)
+6. **mcq `st_q_backwards`** (words: backwards, mirror; art: `st_selfie` — có ảnh để trẻ nhìn lại chữ ngược)
    Q: Mọi chữ trong ảnh đều bị ngược. Điều đó cho biết gì về bức ảnh?
    - ✔ It’s a photo in a mirror. Binh is in front of the mirror wall.
    - ✘ Binh can’t write. — *Chữ trên bảng tên được in sẵn, đâu phải anh Bình viết. Chữ ngược vì đó là ảnh chụp vào gương: trong gương, trái thành phải.*
@@ -543,7 +548,7 @@ idle: say binh: **The lights in the Cave Room are OK now…** / Đèn ở Phòng
 13. say me: **Phong, that’s brilliant! You’re a great detective!** / Phong, hay quá! Cậu là một thám tử cừ khôi!
 14. say phong: **I know! … No. WE are a great team.** / Tớ biết mà! … Không. CHÚNG MÌNH là một đội cừ khôi.
 
-idle: say phong: **Mirrors are fun. But not for Binh!** / Gương vui thật đấy. Nhưng với anh Bình thì chẳng vui chút nào!
+idle: say phong: **I’m watching Binh. A good detective watches everything!** / Tớ đang để mắt tới anh Bình. Thám tử giỏi phải quan sát mọi thứ! (câu cũ “Mirrors are fun” hiện ra cả trước khi Phong phát hiện chiếc gương nên đã đổi)
 
 ---
 
@@ -551,14 +556,14 @@ idle: say phong: **Mirrors are fun. But not for Binh!** / Gương vui thật đ�
 
 | Mã | Ai | EN | VI |
 |---|---|---|---|
-| `hung_time` | hung | At a quarter past twelve, I’m looking at the stone. Then someone pushes me from behind. | Lúc 12 giờ 15, chú đang nhìn viên đá. Rồi có người xô chú từ phía sau. |
+| `hung_time` | hung | At 12:15, a quarter past twelve, I’m looking at the stone. Then someone pushes me from behind. | Lúc 12 giờ 15, chú đang nhìn viên đá. Rồi có người xô chú từ phía sau. |
 | `toan_time` | toan | At 12:15 I’m in the café opposite the museum. I come in at 12:25. | Lúc 12:15 tôi ở quán cà phê đối diện bảo tàng. 12:25 tôi mới vào. |
 | `hien_desk` | hien | At 12:15 I’m at my desk. Many students from 6B are buying postcards. | Lúc 12:15 chị ở quầy của chị. Rất nhiều học sinh lớp 6B đang mua bưu thiếp. |
 | `phong_desk` | phong | At 12:15 I’m at the shop desk with my class. I’m buying a postcard from Ms. Hien. | Lúc 12:15 tớ ở quầy cửa hàng với cả lớp. Tớ đang mua bưu thiếp của chị Hiền. |
 | `binh_cave` | binh | At 12:15 I’m in the Cave Room. I’m checking the lights. Look at the clock in my photo. | Lúc 12:15 anh ở Phòng Động. Anh đang kiểm tra đèn. Cứ nhìn đồng hồ trong ảnh của anh. |
 | `binh_badge` | binh | I lose my badge at eleven o’clock, on the tour. We’re all in the Ha Long Bay Room at eleven. | Anh đánh rơi bảng tên lúc 11 giờ, lúc dẫn đoàn. Lúc 11 giờ cả đoàn ở Phòng Vịnh Hạ Long. |
 | `thuha_hosp` | thuha | I’m at the hospital all morning. I’m interviewing a doctor for my story. | Cả buổi sáng chị ở bệnh viện. Chị phỏng vấn một bác sĩ để viết bài. |
-| `lan_1145` | lan | At a quarter to twelve, Binh says: “Go to the Sand Dunes Room with Ms. Mai. I’m coming in five minutes.” | Lúc 11:45, anh Bình bảo: “Các em sang Phòng Đồi Cát với cô Mai nhé. Năm phút nữa anh sang.” |
+| `lan_1145` | lan | At 11:45, a quarter to twelve, Binh says: “Go to the Sand Dunes Room with Ms. Mai. I’m coming in five minutes.” | Lúc 11:45, anh Bình bảo: “Các em sang Phòng Đồi Cát với cô Mai nhé. Năm phút nữa anh sang.” |
 
 ---
 
@@ -705,22 +710,22 @@ Ví dụ: How many islands are there? — Có bao nhiêu hòn đảo? · How muc
 
 **Mục tiêu (mỗi mục 2 gợi ý, gợi ý 2 chỉ chỗ bấm):**
 1. Hỏi chú Hùng, rồi xem tủ kính — done `beat:st_hung_talk`, `clue:st_fake`, `clue:st_crane`
-   - Chú Hùng đang ngồi nghỉ ở ghế dài. Hỏi chú xong, hãy nhìn thật kỹ cái tủ kính giữa phòng.
+   - Chú Hùng đang nghỉ cạnh ghế dài. Hỏi chú xong, hãy nhìn thật kỹ cái tủ kính giữa phòng.
    - Ở Phòng Vịnh Hạ Long, bấm vào chú Hùng đứng cạnh ghế dài ở góc dưới bên trái. Rồi bấm vào tủ kính ở giữa phòng, phía trên.
 2. Hỏi ông khách đeo ba lô, và hỏi Nam — done `stmt:toan_time`, `clue:st_namphoto`
    - Ông khách đeo ba lô to đứng ngay cạnh tủ kính. Nam đeo kính, cầm máy ảnh. Nhớ xem tủ kính trước khi gặp Nam.
    - Ở Phòng Vịnh Hạ Long, bấm vào ông khách đứng ngay bên trái tủ kính. Rồi bấm vào Nam đứng bên phải chiếc ghế của chú bảo vệ.
 3. Ra sảnh: đọc nội quy và hỏi chị bán vé — done `beat:st_rules_look`, `clue:st_book`
    - Sảnh là cửa ghi “Hall” ở tường bên trái Phòng Vịnh Hạ Long. Hãy hỏi ông khách đeo ba lô trước khi đọc nội quy.
-   - Ở sảnh, bấm vào tấm bảng nội quy trên tường phía trên, bên trái cửa “Sand Dunes Room”. Rồi bấm vào chị Hiền đứng sau quầy bán vé ở bên trái.
+   - Ở sảnh, bấm vào tấm bảng nội quy trên tường phía trên, bên trái cửa “Sand Dunes Room”. Rồi bấm vào chị Hiền đứng sau quầy bán vé, ở phía dưới, ngay bên trái cửa ra vào.
 4. Sang Phòng Đồi Cát: hỏi anh hướng dẫn viên, xem hộp cát, nói chuyện với Phong — done `clue:st_selfie`, `beat:st_sand_look`, `stmt:phong_desk`
    - Phòng Đồi Cát là cửa ghi “Sand Dunes Room” ở tường trên của sảnh. Hỏi chị Hiền trước khi gặp Phong.
    - Ở Phòng Đồi Cát, bấm vào anh Bình đeo kính, áo trắng, đứng giữa phòng; rồi bấm vào hộp cát đỏ ở phía trên bên trái; cuối cùng bấm vào Phong ở phía dưới bên phải.
 
 **Cảnh cuối chương 1 (`end`):**
-1. nar: 12 giờ 40. Cô Mai gọi mọi người ra sảnh. Đúng lúc ấy, cửa kính mở ra: bác Long, bác bảo vệ trường, khệ nệ bê một thùng cơm hộp vào cho hai lớp.
-2. say long: **Lunch is here, children! … Hung? Hung! Are you OK?** / Cơm trưa tới rồi các cháu! … Hùng? Hùng! Cậu có sao không?
-3. say hung: **Long! My old friend! I’m OK. Don’t worry.** / Anh Long! Ông bạn cũ của tôi! Tôi không sao. Đừng lo.
+1. nar: 12 giờ 40. Cô Mai gọi mọi người ra sảnh. Đúng lúc ấy, cửa kính mở ra: bác Long, bác bảo vệ trường, bước vào. Hôm nay bác tới thăm ông bạn cũ là chú Hùng, tiện tay bê luôn một thùng cơm hộp cho hai lớp.
+2. say long: **Lunch for the children! And Hung, I’m here to see you, my old friend… Hung? Are you OK?** / Cơm trưa cho các cháu đây! Còn Hùng, tôi tới thăm cậu đây, ông bạn cũ… Hùng? Cậu có sao không?
+3. say hung: **Long! I’m OK. Don’t worry.** / Anh Long! Tôi không sao. Anh đừng lo.
 4. nar: Bác Long kể: hơn hai mươi năm trước, bác và chú Hùng cùng làm công an ở thành phố này. Rồi cả hai nghỉ hưu: bác Long về làm bảo vệ trường, chú Hùng về làm bảo vệ bảo tàng. Hai ông bạn già vẫn hay ngồi uống trà với nhau.
 5. say long: **Detective, I have a secret. I’m a retired police officer. Hung and I are old friends.** / Thám tử, bác có một bí mật. Bác là công an đã nghỉ hưu. Bác và chú Hùng là bạn cũ.
 6. vocab `police_officer`
@@ -746,7 +751,7 @@ Ví dụ: How many islands are there? — Có bao nhiêu hòn đảo? · How muc
 **Mục tiêu:**
 1. Gặp chị Thu Hà vừa tới sảnh — done `beat:st_thuha_talk`
    - Chị Thu Hà vừa tới, đang đứng giữa sảnh với chiếc máy ảnh.
-   - Ở sảnh, bấm vào chị Thu Hà đứng phía dưới, giữa phòng, bên phải quầy bán vé.
+   - Ở sảnh, bấm vào chị Thu Hà đứng ở nửa dưới của sảnh, ngay phía trên cửa ra vào, bên phải quầy bán vé.
 2. Hỏi bác Long, rồi xem quanh chiếc ghế của chú Hùng — done `beat:st_long_badge`, `clue:st_badge`
    - Bác Long đang đứng cạnh chú Hùng ở Phòng Vịnh Hạ Long. Bác muốn nhắc lại một dòng trong nội quy.
    - Ở Phòng Vịnh Hạ Long, bấm vào bác Long đứng bên phải chú Hùng (góc dưới bên trái). Rồi bấm vào chiếc ghế gỗ của chú bảo vệ, ngay bên phải tủ kính.
@@ -755,7 +760,7 @@ Ví dụ: How many islands are there? — Có bao nhiêu hòn đảo? · How muc
    - Phòng Động là cửa ghi “Phong Nha Cave Room” ở tường trái của sảnh. Ở đó, bấm vào anh Bình đứng phía bên phải phòng.
 4. Cùng Phong xem lại tấm ảnh của anh Bình — done `clue:st_backwards`
    - Phong cũng ở Phòng Động, ngay trước bức tường gương. Phong muốn xem lại tấm ảnh.
-   - Ở Phòng Động, bấm vào Phong đứng phía trên bên trái, trước bức tường gương.
+   - Ở Phòng Động, bấm vào Phong đứng ở nửa trên của phòng, trước đầu bên trái của bức tường gương.
 5. Tìm viên đá thật — done `clue:st_real`
    - Kẻ gian không mang viên đá ra ngoài được. Nhớ lại phim mở đầu: cái bóng dừng lại ở đâu? Giấu một viên đá ở đâu thì khó tìm nhất?
    - Ở Phòng Vịnh Hạ Long, bấm vào mô hình vịnh Hạ Long (cái bàn có nước xanh và những hòn đảo nhỏ) ở giữa phía dưới phòng.
@@ -795,7 +800,7 @@ Ví dụ: How many islands are there? — Có bao nhiêu hòn đảo? · How muc
    - ✘ Vì Phòng Động quá tối, không chụp thẳng được. — *Anh vẫn chụp được, ảnh rất rõ. Anh chọn gương vì trong gương, đồng hồ không số chỉ 11:45 sẽ trông như 12:15.*
 9. say hung: **Binh, you mustn’t take things from the museum. It’s wrong. Now you must tell the police everything.** / Bình, cháu không được lấy đồ của bảo tàng. Như thế là sai. Bây giờ cháu phải kể hết với công an.
 10. nar: Bác Long gọi điện cho công an phường. Bình cúi đầu đi theo hai chú công an. Chú Hùng tự tay đặt viên đá thật trở lại tủ kính, trên tấm nhung đỏ, cạnh sáu vỏ sò. Đường trắng hình chiếc thuyền nhỏ lại sáng lên dưới ánh đèn.
-11. **write `st_w_truth`** — Viết vào sổ tay lời bác Long dặn: “Chúng ta phải nói sự thật.”
+11. **write `st_w_truth`** — Viết vào sổ tay bài học hôm nay: “Chúng ta phải nói sự thật.” (không ghi “lời bác Long dặn” vì bác Long không nói câu này)
     model: **We must tell the truth.**
     accepted:
     - `{We|You|Everybody|Everyone|People} must {always |}tell the truth{|, Binh}.`
@@ -876,10 +881,12 @@ museum=bảo tàng · room / rooms=phòng · hall=sảnh · dunes=đồi cát (s
 - **Hình `st_badge`**: bảng tên chữ nhật trắng viền xanh mòng két, chữ “BINH — GUIDE”, kim cài gãy, nằm trên sàn gạch sóng xanh dưới chân ghế gỗ.
 - **Hình `st_real`**: viên đá xanh có đường trắng hình chiếc thuyền, giữa những hòn đảo đá xám trên mặt nước xanh.
 - **Hình `st_islands`** (chỉ cho thử thách `st_q_islands`): mô hình nhìn từ trên xuống, **đúng 21 hòn đảo** tách rời nhau, dễ đếm (ví dụ 3 hàng × 7, xếp hơi lệch cho tự nhiên); 20 hòn xám, 1 hòn xanh lục sát mép nước; tấm biển nhỏ “20 islands”. Đếm lại kỹ số hòn trong SVG.
-- Prop `stone_model` trong phòng cũng vẽ những hòn đảo nhỏ, một hòn hơi xanh (không cần đúng 21 ở hình phòng).
+- Prop `stone_model` trong phòng vẽ đúng 20 đảo xám và một “hòn đảo” hơi xanh (21, khớp hình `st_islands`); trong phim, item `patch` che hòn xanh cho tới khi cái bóng đặt viên đá vào.
 - `st_binh1` (chương 1, Phòng Đồi Cát) và `st_binh2` (chương 2, Phòng Động) là cùng một người `binh`; tương tự `st_phong1` / `st_phong2`. Hai `thing` dùng `when` theo chương.
 - Trong phim mở đầu: không có bước “người ngã”; tấm bảng tên (`badge`) dùng `fall` ngay khi rung hình; viên đá thật `gem` được `take` rồi `put` ở mô hình; viên giả `fake` là `show`. Không chữ nào trong phim chứa “binh”.
 - Tiền tố: mọi manh mối, phòng, nhịp (beat), cờ (flag), thử thách đều bắt đầu bằng `st_`. Mã lời khai (`hung_time`, `binh_badge`…) giữ như Vụ 3, không cần tiền tố; chú ý `st_binh_badge` là nhịp, còn `binh_badge` là lời khai.
 - Câu “Ten / five thousand dong”: `dong` vào `C.dict`. Các chuỗi ngược `HNIB`, `EVAC` và `STAFF`, `BINH` (chữ in hoa trong lời thoại) vào `C.names` để không bị bắt nghĩa.
 - Ms. Mai không cần có beat riêng; cô chỉ có câu idle ở sảnh và lời dẫn.
 - Toạ độ ở mục 3 và 6 đã đặt để người không đứng trong đồ đạc: chị Hiền đứng phía trên quầy; ông Toàn bên trái tủ kính (tủ trải x 9.2–10.8); Nam bên phải ghế bảo vệ; Phong (chương 2) trước gương nhưng cách gương một khoảng (y 3.4). Chạy `node tools/choi-thu.js stone …` và xem ảnh để chỉnh.
+- Sửa khi dựng: lời khai `hung_time` và `lan_1145` có thêm giờ bằng số (12:15, 11:45) để Bảng điều tra tự xếp chúng vào dòng thời gian (máy chỉ nhận giờ dạng `12:15` hoặc `o'clock`).
+- Sửa khi dựng: trước các thử thách `read` không cần bước `doc` riêng (thử thách read đã hiện tài liệu). `C.names` có thêm `H`, `N`, `B` (các chữ cái lẻ trong lời đánh vần tên ngược).
