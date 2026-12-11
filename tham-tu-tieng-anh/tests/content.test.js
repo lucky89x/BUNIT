@@ -16,7 +16,7 @@ const ALL = {
   meeting: { rooms: 6, chapters: 4, suspects: 4, clues: [12, 16], words: [36, 56], lessons: [5, 8], challenges: [55, 80] },
   headline: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
   riddle: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
-  review: { side: true, rooms: 1, chapters: 1, suspects: 3, clues: [2, 4], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
+  review: { side: true, rooms: 2, chapters: 1, suspects: 3, clues: [2, 4], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
   oldbook: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
   lostcat: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
 };

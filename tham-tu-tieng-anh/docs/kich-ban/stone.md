@@ -272,7 +272,7 @@ idle: say toan: **This museum has many beautiful stones. But the green one is my
    - ✘ At 12:10, Mr. Hung is on the floor. — *Trong ảnh, chú Hùng đang đứng cạnh tủ kính. Chú bị xô ngã lúc 12:15, sau khi Nam chụp ảnh.*
 5. clue `st_namphoto`
 6. say me: **At 12:10 the stone is real. At 12:15 someone pushes Mr. Hung.** / Lúc 12:10 viên đá còn là đá thật. Lúc 12:15 có người xô chú Hùng.
-7. say nam: **So the thief changes the stone after 12:10!** / Vậy kẻ gian tráo viên đá sau 12 giờ 10!
+7. say nam: **Then the thief changes the stone after 12:10!** / Vậy là kẻ gian tráo viên đá sau 12 giờ 10!
 
 idle: say nam: **I have many photos of the museum. But I can’t take photos in the dark Cave Room.** / Tớ chụp được nhiều ảnh bảo tàng lắm. Nhưng trong Phòng Động tối om thì tớ không chụp được.
 
@@ -280,7 +280,7 @@ idle: say nam: **I have many photos of the museum. But I can’t take photos in 
 **Beat `st_lan_quarter`** — when `['ch>=2', 'clue:st_backwards']`
 1. say lan: **11:45? Wait… yes! At a quarter to twelve, we’re in the Cave Room. Binh says: “Go to the Sand Dunes Room with Ms. Mai. I’m coming in five minutes.”** / 11:45 á? Khoan… đúng rồi! Lúc mười hai giờ kém mười lăm, lớp mình đang ở Phòng Động. Anh Bình bảo: “Các em sang Phòng Đồi Cát với cô Mai nhé. Năm phút nữa anh sang.”
 2. stmt `lan_1145`
-3. say lan: **So at 11:45, Binh is alone in the Cave Room. In front of the mirror!** / Vậy lúc 11:45, anh Bình ở một mình trong Phòng Động. Ngay trước bức tường gương!
+3. say lan: **At 11:45, Binh is alone in the Cave Room. In front of the mirror!** / Vậy lúc 11:45, anh Bình ở một mình trong Phòng Động. Ngay trước bức tường gương!
 
 idle: say lan: **I want a postcard of Ha Long Bay for Grandma. Our bakery is very quiet these days, and Grandma is sad.** / Tớ muốn mua một tấm bưu thiếp vịnh Hạ Long tặng bà. Dạo này tiệm bánh nhà tớ vắng lắm, bà buồn.
 
@@ -298,21 +298,22 @@ idle: nar: Chiếc ghế gỗ của chú bảo vệ, ngay cạnh tủ kính.
 
 #### `st_model` — prop `stone_model`, nhãn “Mô hình vịnh Hạ Long” (10, 6.0, 4.4 × 1.6)
 **Beat `st_model_count`** — when `['ch>=2', 'clue:st_backwards']`
-1. say long: **Good work, detective. But where is the real stone? The thief can’t go out with it: Ms. Hien’s desk is next to the only door.** / Giỏi lắm, thám tử. Nhưng viên đá thật ở đâu? Kẻ gian không mang nó ra ngoài được: quầy của chị Hiền ở ngay cạnh cửa ra vào duy nhất.
-2. say phong: **Where can you hide a stone? Between many stones!** / Giấu một viên đá ở đâu? Giữa thật nhiều viên đá!
-3. nar: Mô hình vịnh Hạ Long: mặt nước xanh, những hòn đảo đá xám nhỏ nhô lên. Tấm biển nhỏ ghi: “Ha Long Bay has about 2,000 islands. In this model, there are 20 islands.”
-4. say long: **Count them, detective. How many islands are there?** / Cháu đếm đi, thám tử. Có bao nhiêu hòn đảo?
-5. **mcq ảnh `st_q_islands`** — art: `st_islands` (words: island)
+1. nar: Phong chạy theo bạn sang Phòng Vịnh Hạ Long, mắt vẫn sáng rỡ vì phát hiện chiếc gương.
+2. say long: **Good work, detective. But where is the real stone? The thief can’t go out with it: Ms. Hien’s desk is next to the only door.** / Giỏi lắm, thám tử. Nhưng viên đá thật ở đâu? Kẻ gian không mang nó ra ngoài được: quầy của chị Hiền ở ngay cạnh cửa ra vào duy nhất.
+3. say phong: **Where can you hide a stone? Between many stones!** / Giấu một viên đá ở đâu? Giữa thật nhiều viên đá!
+4. nar: Mô hình vịnh Hạ Long: mặt nước xanh, những hòn đảo đá xám nhỏ nhô lên. Tấm biển nhỏ ghi: “Ha Long Bay has about 2,000 islands. In this model, there are 20 islands.”
+5. say long: **Count them, detective. How many islands are there?** / Cháu đếm đi, thám tử. Có bao nhiêu hòn đảo?
+6. **mcq ảnh `st_q_islands`** — art: `st_islands` (words: island)
    Q: Đếm các hòn đảo trong mô hình. How many islands are there?
    - ✔ There are twenty-one.
    - ✘ There are twenty. — *Tấm biển ghi 20, nhưng đếm lại thì có 21 hòn: thừa một hòn!*
    - ✘ There is much islands. — *“islands” đếm được, phải dùng “many” và “are”. Mà đếm thì có 21 hòn: There are twenty-one.*
-6. nar: Có một “hòn đảo” màu xanh lục, nằm sát mép nước. Bạn nhấc nó lên: nặng trịch. Trên đó có một đường trắng như hình chiếc thuyền nhỏ.
-7. say me: **The real stone! It’s heavy, and it has a white line like a little boat!** / Viên đá thật đây rồi! Nó nặng, và có một đường trắng như chiếc thuyền nhỏ!
-8. clue `st_real`
-9. say hung: **My stone! Thank you, detective!** / Viên đá của chú! Cảm ơn cháu, thám tử!
-10. say long: **The thief hides it here. Later, after work, he can come back for it. Only a staff member can do that.** / Kẻ gian giấu nó ở đây. Lát nữa, hết giờ làm, hắn có thể quay lại lấy. Chỉ nhân viên bảo tàng mới làm được thế.
-11. **write `st_w_real`** — Ghi vào sổ tay. Viết câu: “Viên đá thật ở trong mô hình vịnh Hạ Long.” (words: stone, bay)
+7. nar: Có một “hòn đảo” màu xanh lục, nằm sát mép nước. Bạn nhấc nó lên: nặng trịch. Trên đó có một đường trắng như hình chiếc thuyền nhỏ.
+8. say me: **The real stone! It’s heavy, and it has a white line like a little boat!** / Viên đá thật đây rồi! Nó nặng, và có một đường trắng như chiếc thuyền nhỏ!
+9. clue `st_real`
+10. say hung: **My stone! Thank you, detective!** / Viên đá của chú! Cảm ơn cháu, thám tử!
+11. say long: **The thief hides it here. Later, after work, the thief can come back for it. Only a staff member can do that.** / Kẻ gian giấu nó ở đây. Lát nữa, hết giờ làm, kẻ gian có thể quay lại lấy. Chỉ nhân viên bảo tàng mới làm được thế.
+12. **write `st_w_real`** — Ghi vào sổ tay. Viết câu: “Viên đá thật ở trong mô hình vịnh Hạ Long.” (words: stone, bay)
     model: **The real stone is in the Ha Long Bay model.**
     accepted:
     - `The {real |green |}stone is in the {Ha Long Bay |island |bay |}model{| between the islands| between the small islands}.`
@@ -345,7 +346,7 @@ idle: nar: Mô hình vịnh Hạ Long: mặt nước xanh và những hòn đả
 3. say long: **Now everything is clear. Call everybody to this room, detective.** / Giờ thì mọi chuyện đã rõ. Cháu gọi mọi người tới phòng này đi, thám tử.
 4. flag `st_timeline`
 
-idle: say long: **Hung and I are old friends. Nobody can hurt my friend and go home!** / Bác với Hùng là bạn cũ. Không ai được làm hại bạn bác rồi cứ thế về nhà đâu!
+idle: say long: **Hung and I are old friends. I must help him!** / Bác với Hùng là bạn cũ. Bác phải giúp cậu ấy!
 
 ### 6.2. `st_hall` — Sảnh bảo tàng
 
@@ -418,7 +419,7 @@ idle: say mai: **Lunch is at 12:30, children. But first, let’s help Mr. Hung.*
    - ✘ Ở bảo tàng, chụp ảnh viên đá. — *Chị nói “at the hospital”: ở bệnh viện. Chị vừa mới tới bảo tàng.*
    - ✘ Ở tiệm bánh nhà Lan. — *Chị không nhắc gì tới tiệm bánh. Chị nói “at the hospital… interviewing a doctor”: ở bệnh viện, phỏng vấn một bác sĩ.*
 5. say thuha: **What’s happening here?** / Ở đây có chuyện gì thế?
-6. **order `st_order_stone`** — Kể với chị Thu Hà: “Viên đá thật không ở trong tủ kính.” → **The real stone isn’t in the glass case.** (also: `The real stone is not in the glass case.` không cần: thẻ từ dùng `isn’t`) (words: stone, glass_case)
+6. **order `st_order_stone`** — Kể với chị Thu Hà: “Viên đá thật không ở trong tủ kính.” → **The real stone isn’t in the glass case.** (words: stone, glass_case)
 7. say thuha: **Oh no! A precious stone from Ha Long Bay… Can I see your notebook, detective?** / Ôi không! Một viên đá quý từ vịnh Hạ Long… Chị xem sổ tay của em được không, thám tử?
 8. nar: Chị Thu Hà nhìn con hạc giấy SHOPS trong sổ tay của bạn rất lâu. Con hạc được tìm thấy lúc 12 giờ 30, khi chị còn đang ở bệnh viện. Lần này, chị không thể là người đặt nó.
 
@@ -480,7 +481,7 @@ idle: nar: Hộp cát đỏ Mũi Né. Không ai được lấy cát mang về, d
     - `{Ms. Hien|Hien|She} is at her desk at {12:15|a quarter past twelve|twelve fifteen}.`
     - `{Ms. Hien|Hien}’s at her desk at {12:15|a quarter past twelve}.`
     - `{At 12:15|At a quarter past twelve}{,|} {Ms. Hien|Hien|she} is at {her|the} {shop |ticket |}desk.`
-12. say phong: **But I’m still a fast detective!** / Nhưng tớ vẫn là thám tử nhanh nhất đấy nhé!
+12. say phong: **But I’m still a fast detective!** / Nhưng tớ vẫn là một thám tử nhanh nhạy đấy nhé!
 
 idle: say phong: **A good detective is fast. I’m very fast… but sometimes I’m wrong.** / Thám tử giỏi thì phải nhanh. Tớ nhanh lắm… nhưng đôi khi tớ sai.
 
@@ -538,7 +539,7 @@ idle: say binh: **The lights in the Cave Room are OK now…** / Đèn ở Phòng
     - ✘ It’s a quarter past twelve: 12:15. — *12:15 là giờ “trông thấy” trong ảnh bị ngược. Soi vào gương thì kim dài chỉ sang trái (vị trí số 9): 45 phút; kim ngắn ở gần vạch 12 nhưng chưa tới. Đó là 11 giờ 45.*
     - ✘ It’s half past eleven: 11:30. — *Nếu là 11:30 thì kim dài phải chỉ thẳng xuống dưới. Ở đây kim dài chỉ sang trái, vị trí số 9: 11 giờ 45.*
 11. clue `st_backwards`
-12. say phong: **So the photo is from 11:45, not 12:15! At 12:15, Binh has no alibi!** / Vậy tấm ảnh chụp lúc 11:45, không phải 12:15! Lúc 12:15, anh Bình không có chứng cứ ngoại phạm nào cả!
+12. say phong: **The photo is from 11:45, not 12:15! At 12:15, Binh has no alibi!** / Vậy tấm ảnh chụp lúc 11:45, không phải 12:15! Lúc 12:15, anh Bình không có chứng cứ ngoại phạm nào cả!
 13. say me: **Phong, that’s brilliant! You’re a great detective!** / Phong, hay quá! Cậu là một thám tử cừ khôi!
 14. say phong: **I know! … No. WE are a great team.** / Tớ biết mà! … Không. CHÚNG MÌNH là một đội cừ khôi.
 
@@ -799,11 +800,11 @@ Ví dụ: How many islands are there? — Có bao nhiêu hòn đảo? · How muc
     accepted:
     - `{We|You|Everybody|Everyone|People} must {always |}tell the truth{|, Binh}.`
     - `{Binh, |}{we|you} must {always |}tell the truth.`
-    - `{We|You} {must|mustn’t} … ` — *(không thêm: chỉ nhận câu khẳng định với must; “say the truth” không được nhận, giống Vụ 1)*
+    *(Không nhận “say the truth”, giống Vụ 1.)*
 12. say phong: **Detective… the mirror is MY idea, right?** / Thám tử… vụ cái gương là ý của TỚ, đúng không?
 13. say me: **Yes, Phong. It’s your idea. You’re a good detective.** / Đúng rồi, Phong. Là ý của cậu. Cậu là một thám tử giỏi.
 14. say phong: **No. We’re good detectives. Together!** / Không. Chúng mình là những thám tử giỏi. Cùng nhau!
-15. say lan: **And the paper crane… SAVE THE OLD SHOPS. Who is it? And who wants to save the old shops?** / Còn con hạc giấy… SAVE THE OLD SHOPS (Hãy cứu những cửa hàng cũ). Là ai nhỉ? Và ai muốn cứu những cửa hàng cũ?
+15. say lan: **And the paper crane… SAVE THE OLD SHOPS. Who folds these cranes? And who wants to save the old shops?** / Còn con hạc giấy… SAVE THE OLD SHOPS (Hãy cứu những cửa hàng cũ). Ai gấp những con hạc này nhỉ? Và ai muốn cứu những cửa hàng cũ?
 16. say thuha: **I’m writing a story about the old shops in Bach Dang Street. Can I write about the museum too?** / Chị đang viết bài về những cửa hàng cũ trên phố Bạch Đằng. Chị viết thêm về chuyện ở bảo tàng được không?
 17. say me: **Yes, please!** / Dạ, chị viết đi ạ!
 18. say long: **Well done, detective. An old police officer has many stories. Come and see me after school.** / Giỏi lắm, thám tử. Một ông công an già có rất nhiều chuyện để kể. Tan học thì ghé chỗ bác nhé.
@@ -850,7 +851,7 @@ Các loại: mcq 18 (nghe: `st_hung_time`, `st_toan_time`, `st_thuha_hosp`; nhì
 
 ## 15. Từ cho `C.dict` (dự kiến; chạy bài kiểm tra để bổ sung từ còn thiếu)
 
-museum=bảo tàng · natural=thuộc về thiên nhiên · wonder / wonders=kỳ quan · real=thật · copy=bản sao (copy stone = đá mô phỏng) · shop=cửa hàng · shops=những cửa hàng · sticker=nhãn dán · light=nhẹ; ánh đèn · lights=đèn (số nhiều) · heavy=nặng · kilos=cân, ki-lô-gam · line=đường kẻ · boat=con thuyền · cloth=tấm vải · special=đặc biệt · beach=bãi biển · white=màu trắng · keys=chùm chìa khoá · floor=sàn nhà · closed=đóng · push / pushes=xô, đẩy · behind=phía sau (from behind = từ phía sau) · fall=ngã · head=cái đầu · bench=ghế dài · quarter=một phần tư (a quarter past twelve = 12 giờ 15; a quarter to twelve = 11 giờ 45) · past=hơn (giờ) · lunchtime=giờ ăn trưa · quiet=yên tĩnh · check=kiểm tra · hold / holds=cầm, túm · shirt=áo sơ mi · moment=khoảnh khắc (for a moment = một lúc) · figure=hình người, cái bóng · model=mô hình · thief=kẻ gian, kẻ trộm · changes=thay, tráo · collection=bộ sưu tập · pay=trả tiền · money=tiền · café=quán cà phê · opposite=đối diện · bag=túi, ba lô · bread=bánh mì · bottle=cái chai · favourite=yêu thích nhất · visitors=khách tham quan · leave=để lại; rời đi · lockers=tủ gửi đồ · touch=chạm vào · eat / drink=ăn / uống · run=chạy · flash=đèn flash · staff=nhân viên · member / members=thành viên (staff member = nhân viên) · wear=đeo, mặc · front=phía trước (front door = cửa trước) · only=chỉ, duy nhất · postcard / postcards=bưu thiếp · desk=quầy, bàn · note=mẩu giấy ghi chú · busy=bận · sixty=sáu mươi · fourteen=mười bốn · twenty=hai mươi · thousand=nghìn · hundred=trăm · dong=đồng (tiền Việt) · students=học sinh · guide=hướng dẫn viên · tour=chuyến tham quan có người dẫn · boss=sếp · groups=đoàn khách · afternoon=buổi chiều · photo=bức ảnh · himself=chính anh ấy · says=nói; (đồng hồ) chỉ · clock=đồng hồ · letters=chữ cái · sign=tấm biển · left / right=trái / phải · idea=ý tưởng · brilliant=tuyệt vời · team=đội · together=cùng nhau · hide / hides=giấu · later=lát nữa, sau này · after=sau · work=công việc · count=đếm · clear=rõ ràng · retired=đã nghỉ hưu · secret=bí mật · remember=nhớ · thin=mỏng, nhỏ · wire=sợi dây thép · trick=mẹo · job=công việc · old=cũ; già · friend=bạn · cool=tuyệt · first=trước hết · hospital=bệnh viện · interviewing=đang phỏng vấn · doctor=bác sĩ · story=câu chuyện, bài báo · late=muộn · happening=đang xảy ra · notebook=sổ tay · need=cần · hurt=làm đau · wrong=sai · police=công an · truth=sự thật · everything=mọi thứ · pin=kim cài · broken=bị gãy · alone=một mình · minutes=phút · sand=cát (có trong vocab) · red / yellow / green=đỏ / vàng / xanh lá · dark=tối · beautiful=đẹp · visit=thăm · country=đất nước · fun=vui · write=viết · twenty-one=hai mươi mốt · two=hai.
+museum=bảo tàng · room / rooms=phòng · hall=sảnh · dunes=đồi cát (số nhiều) · glass=kính · case / cases=tủ trưng bày · folds=gấp · cranes=những con hạc · classes=các lớp · children=các cháu, các em · everybody=mọi người · buy / buys=mua · takes / puts=lấy / đặt · natural=thuộc về thiên nhiên · wonder / wonders=kỳ quan · real=thật · copy=bản sao (copy stone = đá mô phỏng) · shop=cửa hàng · shops=những cửa hàng · sticker=nhãn dán · light=nhẹ; ánh đèn · lights=đèn (số nhiều) · heavy=nặng · kilos=cân, ki-lô-gam · line=đường kẻ · boat=con thuyền · cloth=tấm vải · special=đặc biệt · beach=bãi biển · white=màu trắng · keys=chùm chìa khoá · floor=sàn nhà · closed=đóng · push / pushes=xô, đẩy · behind=phía sau (from behind = từ phía sau) · fall=ngã · head=cái đầu · bench=ghế dài · quarter=một phần tư (a quarter past twelve = 12 giờ 15; a quarter to twelve = 11 giờ 45) · past=hơn (giờ) · lunchtime=giờ ăn trưa · quiet=yên tĩnh · check=kiểm tra · hold / holds=cầm, túm · shirt=áo sơ mi · moment=khoảnh khắc (for a moment = một lúc) · figure=hình người, cái bóng · model=mô hình · thief=kẻ gian, kẻ trộm · changes=thay, tráo · collection=bộ sưu tập · pay=trả tiền · money=tiền · café=quán cà phê · opposite=đối diện · bag=túi, ba lô · bread=bánh mì · bottle=cái chai · favourite=yêu thích nhất · visitors=khách tham quan · leave=để lại; rời đi · lockers=tủ gửi đồ · touch=chạm vào · eat / drink=ăn / uống · run=chạy · flash=đèn flash · staff=nhân viên · member / members=thành viên (staff member = nhân viên) · wear=đeo, mặc · front=phía trước (front door = cửa trước) · only=chỉ, duy nhất · postcard / postcards=bưu thiếp · desk=quầy, bàn · note=mẩu giấy ghi chú · busy=bận · sixty=sáu mươi · fourteen=mười bốn · twenty=hai mươi · thousand=nghìn · hundred=trăm · dong=đồng (tiền Việt) · students=học sinh · guide=hướng dẫn viên · tour=chuyến tham quan có người dẫn · boss=sếp · groups=đoàn khách · afternoon=buổi chiều · photo=bức ảnh · himself=chính anh ấy · says=nói; (đồng hồ) chỉ · clock=đồng hồ · letters=chữ cái · sign=tấm biển · left / right=trái / phải · idea=ý tưởng · brilliant=tuyệt vời · team=đội · together=cùng nhau · hide / hides=giấu · later=lát nữa, sau này · after=sau · work=công việc · count=đếm · clear=rõ ràng · retired=đã nghỉ hưu · secret=bí mật · remember=nhớ · thin=mỏng, nhỏ · wire=sợi dây thép · trick=mẹo · job=công việc · old=cũ; già · friend=bạn · cool=tuyệt · first=trước hết · hospital=bệnh viện · interviewing=đang phỏng vấn · doctor=bác sĩ · story=câu chuyện, bài báo · late=muộn · happening=đang xảy ra · notebook=sổ tay · need=cần · hurt=làm đau · wrong=sai · police=công an · truth=sự thật · everything=mọi thứ · pin=kim cài · broken=bị gãy · alone=một mình · minutes=phút · sand=cát (có trong vocab) · red / yellow / green=đỏ / vàng / xanh lá · dark=tối · beautiful=đẹp · visit=thăm · country=đất nước · fun=vui · write=viết · twenty-one=hai mươi mốt · two=hai.
 
 ---
 
@@ -878,9 +879,7 @@ museum=bảo tàng · natural=thuộc về thiên nhiên · wonder / wonders=k�
 - Prop `stone_model` trong phòng cũng vẽ những hòn đảo nhỏ, một hòn hơi xanh (không cần đúng 21 ở hình phòng).
 - `st_binh1` (chương 1, Phòng Đồi Cát) và `st_binh2` (chương 2, Phòng Động) là cùng một người `binh`; tương tự `st_phong1` / `st_phong2`. Hai `thing` dùng `when` theo chương.
 - Trong phim mở đầu: không có bước “người ngã”; tấm bảng tên (`badge`) dùng `fall` ngay khi rung hình; viên đá thật `gem` được `take` rồi `put` ở mô hình; viên giả `fake` là `show`. Không chữ nào trong phim chứa “binh”.
-- Tiền tố: mọi manh mối, phòng, nhịp, thử thách bắt đầu bằng `st_` (beat id như `st_hung_talk` nằm trong vụ này; nếu cần chắc chắn không trùng giữa các vụ thì đặt `st_hung_talk`… — bài kiểm tra chỉ đòi duy nhất trong vụ, nhưng 00-chung.md muốn tiền tố cho beat: **khi dựng, thêm `st_` vào đầu mọi beat id**, ví dụ `st_hung_talk`, và sửa các điều kiện `beat:` theo).
+- Tiền tố: mọi manh mối, phòng, nhịp (beat), cờ (flag), thử thách đều bắt đầu bằng `st_`. Mã lời khai (`hung_time`, `binh_badge`…) giữ như Vụ 3, không cần tiền tố; chú ý `st_binh_badge` là nhịp, còn `binh_badge` là lời khai.
 - Câu “Ten / five thousand dong”: `dong` vào `C.dict`. Các chuỗi ngược `HNIB`, `EVAC` và `STAFF`, `BINH` (chữ in hoa trong lời thoại) vào `C.names` để không bị bắt nghĩa.
-- `st_order_stone`: thẻ từ là `The real stone isn’t in the glass case.`; trong `also` có thể thêm câu có `not` nếu muốn tách “is not” thành hai thẻ — không bắt buộc.
-- `st_w_truth`: bỏ dòng “…” trong danh sách mẫu ở mục 12 (chỉ là lời nhắc); chỉ dùng hai mẫu đầu.
 - Ms. Mai không cần có beat riêng; cô chỉ có câu idle ở sảnh và lời dẫn.
 - Toạ độ ở mục 3 và 6 đã đặt để người không đứng trong đồ đạc: chị Hiền đứng phía trên quầy; ông Toàn bên trái tủ kính (tủ trải x 9.2–10.8); Nam bên phải ghế bảo vệ; Phong (chương 2) trước gương nhưng cách gương một khoảng (y 3.4). Chạy `node tools/choi-thu.js stone …` và xem ảnh để chỉnh.
