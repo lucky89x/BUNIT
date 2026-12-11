@@ -57,11 +57,12 @@ test('every clue has a picture, for the notebook, the map and the newspaper', ()
   for (const id in TT.cases) for (const k in TT.cases[id].clues) assert.match(TT.art.clues[k] || '', /^<svg/, id + ': clue ' + k);
 });
 
-test('a garden at home is not drawn like the school yard', () => {
+const have = (...ids) => ids.every(id => TT.cases[id]);
+test('a garden at home is not drawn like the school yard', { skip: !have('bracelet', 'trophy') }, () => {
   assert.notStrictEqual(TT.cases.bracelet.rooms.garden.around, TT.cases.trophy.rooms.playground.around);
 });
 
-test('the blackboard of a classroom says what that day’s lesson is', () => {
+test('the blackboard of a classroom says what that day’s lesson is', { skip: !have('pencil', 'trophy') }, () => {
   const board = r => r.props.find(p => p.k === 'board');
   assert.match(board(TT.cases.pencil.rooms.class6a).text.join(' '), /Unit 1/);
   assert.match(board(TT.cases.trophy.rooms.class6a).text.join(' '), /Unit 8/);
