@@ -42,6 +42,8 @@ test('a case can bring furniture and room styles of its own, but never replace o
   assert.ok(A.styles.floors.includes('zz_test_floor') && A.styles.walls.includes('zz_test_wall') && A.styles.around.includes('zz_test_around'));
   assert.throws(() => A.addProps({ desk() {} }), /desk/);
   assert.throws(() => A.addStyles({ floors: { wood() {} } }), /wood/);
+  assert.throws(() => A.addProps({ zz_test_prop2() {} }, { table: 90 }), /table/, 'nor how high another piece rises');
+  assert.strictEqual(A.tall.table, 20);
 });
 
 test('every piece of furniture a room or a film names can be drawn', () => {
@@ -66,4 +68,18 @@ test('the blackboard of a classroom says what that day’s lesson is', { skip: !
   const board = r => r.props.find(p => p.k === 'board');
   assert.match(board(TT.cases.pencil.rooms.class6a).text.join(' '), /Unit 1/);
   assert.match(board(TT.cases.trophy.rooms.class6a).text.join(' '), /Unit 8/);
+});
+
+test('a piece of furniture drawn with other options (alt: other colours) is not taken from the picture of the plain one', () => {
+  const A = TT.art, drawn = [];
+  A.addProps({ zz_cache_prop(c, x, y, w, h, p) { drawn.push(!!(p && p.alt)); } });
+  const ctx = { drawImage() {} };
+  const had = 'document' in globalThis, was = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
+  try {
+    A.prop(ctx, { k: 'zz_cache_prop', x: 3, y: 3, w: 1.4, h: 1 }, 64);
+    A.prop(ctx, { k: 'zz_cache_prop', x: 8, y: 5, w: 1.4, h: 1, alt: true }, 64);
+    A.prop(ctx, { k: 'zz_cache_prop', x: 9, y: 2, w: 1.4, h: 1, alt: true }, 64);
+  } finally { if (had) globalThis.document = was; else delete globalThis.document; }
+  assert.deepStrictEqual(drawn, [false, true], 'drawn once plain and once with alt, then reused');
 });

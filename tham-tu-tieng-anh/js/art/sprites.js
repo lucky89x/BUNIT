@@ -441,7 +441,10 @@ TT.art = TT.art || {};
   A.styles = { get floors() { return Object.keys(FLOORS); }, get walls() { return Object.keys(WALLS); }, get around() { return Object.keys(AROUND); } };
   // A case may bring room styles of its own (in its art.js): { floors: { name(c, T) }, walls: { name(c, room, W, T) },
   // around: { name(c, room, W, H, T) } }. A name that exists already is refused, so no case changes another's rooms.
-  const addTo = (into, more, what) => { for (const k in more || {}) { if (into[k]) throw new Error(what + ' ' + k + ' exists already'); into[k] = more[k]; } };
+  const addTo = (into, more, what) => {
+    for (const k in more || {}) if (k in into) throw new Error(what + ' ' + k + ' exists already');
+    Object.assign(into, more || {});
+  };
   A.addStyles = function (s) { addTo(FLOORS, s.floors, 'floor'); addTo(WALLS, s.walls, 'wall'); addTo(AROUND, s.around, 'around'); };
 
   // Door signs and bobbing arrows, drawn over everything else.
@@ -1005,11 +1008,19 @@ TT.art = TT.art || {};
   // Furniture is drawn once into its own small picture and reused every frame.
   const PAD = { l: 56, r: 76, t: 150, b: 16 };
   const cache = {};
+  // The picture of a piece of furniture depends on its kind, its size and every option it is given (text,
+  // alt: other colours, ...), but not on where it stands.
+  const NOT_IN_KEY = { k: 1, x: 1, y: 1, w: 1, h: 1, rise: 1 };
+  const keyOf = (p, w, h) => {
+    let key = p.k + '|' + w + '|' + h;
+    for (const f of Object.keys(p).sort()) if (!NOT_IN_KEY[f] && p[f] !== undefined) key += '|' + f + '=' + JSON.stringify(p[f]);
+    return key;
+  };
   A.prop = function (c, p, T) {
     const w = p.w * T, h = p.h * T, fn = PROPS[p.k], x = p.x * T - w / 2, y = p.y * T - h / 2;
     if (!fn) { rr(c, x, y, w, h, 4, '#f0f', '#000'); return; }   // an unknown kind shows up loudly
     if (typeof document === 'undefined') { fn(c, x, y, w, h, p); return; }
-    const key = p.k + '|' + w + '|' + h + (p.text ? '|' + p.text.join('|') : '');
+    const key = keyOf(p, w, h);
     let pic = cache[key];
     if (!pic) {
       pic = cache[key] = document.createElement('canvas');
@@ -1047,8 +1058,11 @@ TT.art = TT.art || {};
   A.tall = { wardrobe: 92, fridge: 84, cupboard: 70, drawers: 34, sofa: 44, lamp: 96, vasetable: 80, kcounter: 26, ktable: 20, cabinet: 62, shelf: 46, cshelf: 30, lockers: 52, paints: 36, gdesk: 56, box: 28, rack: 36, table: 20, phototable: 20, arttable: 18 };
   // A case may bring furniture of its own (in its art.js): { name(c, x, y, w, h, p) } drawn in the box
   // (x, y, w, h) in pixels, and how far each rises above its floor space. Names that exist are refused.
-  A.addProps = function (more, tall) { addTo(PROPS, more, 'prop'); Object.assign(A.tall, tall || {}); };
-  A.hasProp = k => typeof PROPS[k] === 'function';
+  A.addProps = function (more, tall) {
+    for (const k in tall || {}) if (k in A.tall) throw new Error('height of ' + k + ' exists already');
+    addTo(PROPS, more, 'prop'); addTo(A.tall, tall, 'height of');
+  };
+  A.hasProp = k => Object.prototype.hasOwnProperty.call(PROPS, k) && typeof PROPS[k] === 'function';
   A.shade = shade;
   A.draw = { shade, grad, rr, circle, ell, line, poly, star, text, shadow };
 })();

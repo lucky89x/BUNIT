@@ -32,3 +32,12 @@ test('a person who is in several cases has the same name in each', () => {
     else names[who] = { id: C.id, name: p.name };
   }
 });
+
+test('a person who is in several cases is drawn the same way in each', () => {
+  const looks = {};
+  for (const C of Object.values(TT.cases)) for (const [who, p] of Object.entries(C.people || {})) {
+    if (who === 'me') continue;
+    if (looks[who]) assert.deepStrictEqual(p.look, looks[who].look, '“' + who + '” looks different in ' + looks[who].id + ' and ' + C.id);
+    else looks[who] = { id: C.id, look: p.look };
+  }
+});

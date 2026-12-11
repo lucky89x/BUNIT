@@ -22,6 +22,10 @@ if (!html.includes('cases/' + id + '/data.js')) {
   fs.writeFileSync(temp, html.replace('<script src="js/art/pics.js"></script>', lines + '\n<script src="js/art/pics.js"></script>'));
   page_ = temp;
 }
+// The copy goes however the run ends: finished, failed, the browser not starting, or Ctrl+C.
+const removeTemp = () => { if (temp) { try { fs.unlinkSync(temp); } catch (e) { /* already gone */ } temp = null; } };
+process.on('exit', removeTemp);
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(130));
 
 function autoplayer() {
   window.__auto = async function (stop) {
@@ -62,15 +66,15 @@ function autoplayer() {
 }
 
 (async () => {
-  const browser = await chromium.launch();
   const errors = [];
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-  await ctx.addInitScript(autoplayer);
-  const page = await ctx.newPage();
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('pageerror', e => errors.push('PAGE ERROR: ' + e.message));
-  let ok = false;
+  let ok = false, browser = null;
   try {
+    browser = await chromium.launch();
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx.addInitScript(autoplayer);
+    const page = await ctx.newPage();
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', e => errors.push('PAGE ERROR: ' + e.message));
     await page.goto('file://' + page_);
     await page.waitForSelector('#new-profile');
     await page.click('#new-profile');
@@ -129,8 +133,8 @@ function autoplayer() {
   } catch (e) {
     errors.push('TEST: ' + e.message);
   } finally {
-    await browser.close();
-    if (temp) fs.unlinkSync(temp);
+    if (browser) await browser.close().catch(() => {});
+    removeTemp();
   }
   console.log('errors', JSON.stringify(errors));
   console.log('screenshots in', shots);

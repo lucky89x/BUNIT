@@ -264,5 +264,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { title: RANKS[i][1], level: i + 1, next: up ? up[0] - earned : null, nextTitle: up ? up[1] : null };
   }
 
-  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, before, rank, nearStreet, walkable, slide, doorAt };
+  // Where to send the detective next: a case being played, else a new case of the season, else a new side story.
+  function next(profile) {
+    const all = cases(), is = s => C => status(profile, C) === s;
+    return all.find(is('going')) || all.find(C => !C.side && is('new')(C)) || all.find(is('new')) || null;
+  }
+
+  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, before, next, rank, nearStreet, walkable, slide, doorAt };
 })();

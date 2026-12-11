@@ -32,6 +32,9 @@ const st = TT.state, g = TT.grader;
 
 test('every case in the game has its rules checked here', () => {
   assert.deepStrictEqual(Object.keys(TT.cases).sort(), Object.keys(SPECS).sort());
+  // a case folder with a story.js is in the game: it must have its spec above, or none of its rules are checked
+  const dirs = require('fs').readdirSync(require('path').join(__dirname, '..', 'cases'), { withFileTypes: true }).filter(d => d.isDirectory() && written(d.name)).map(d => d.name);
+  for (const id of dirs) assert.ok(ALL[id], id + ' has no spec in tests/content.test.js, so its rules are never checked');
 });
 test('clue ids are different in every case: their pictures share one table', () => {
   const ids = Object.values(TT.cases).flatMap(C => Object.keys(C.clues));

@@ -375,3 +375,16 @@ test('a detective a little off the pavement is never stuck: some key brings them
     assert.ok(moved, 'stuck at ' + JSON.stringify(P));
   }
 });
+
+test('the case to go to next: one being played first, then a new case of the season before a new side story', () => {
+  const side = { id: 'zz_side', side: true, place: 'post', order: 2.5, unit: 2, size: 'mini', after: ['pencil'] };
+  TT.cases.zz_side = side;
+  try {
+    const done = (...ids) => ({ cases: Object.fromEntries(ids.map(id => [id, { caseId: id, finished: true }])), solved: Object.fromEntries(ids.map(id => [id, true])) });
+    assert.strictEqual(city.next(done('pencil')).id, 'bracelet', 'the next case of the season, though the side story opened too');
+    assert.strictEqual(city.next(done('pencil', 'bracelet', 'trophy')).id, 'zz_side');
+    const playing = done('pencil'); playing.cases.zz_side = { caseId: 'zz_side', stars: 10 };
+    assert.strictEqual(city.next(playing).id, 'zz_side', 'a case being played comes first');
+    assert.strictEqual(city.next(done('pencil', 'bracelet', 'trophy', 'zz_side')), null);
+  } finally { delete TT.cases.zz_side; }
+});

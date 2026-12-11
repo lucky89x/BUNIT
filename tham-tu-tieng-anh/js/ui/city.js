@@ -677,11 +677,10 @@ TT.ui = TT.ui || {};
     if (m.target) return 'Đang đi tới ' + city.places[m.target].nameVi + '…';
     if (m.dest) return 'Đang đi…';
     if (!m.at && m.door) return '🚪 Bạn đang đứng trước ' + city.places[m.door].nameVi + '. Bấm Enter (hoặc bấm vào ngôi nhà) để vào.';
-    const all = city.cases(), by = s => all.find(C => city.status(m.profile, C) === s);
-    const going = by('going'), fresh = by('new');
+    const go = city.next(m.profile), going = go && city.status(m.profile, go) === 'going' ? go : null, fresh = going ? null : go;
     if (going) return '🔎 Bạn đang điều tra dở vụ “' + going.title + '” ở ' + city.places[going.place].nameVi + '. Bấm vào đó để điều tra tiếp.';
     const unread = TT.story.fresh(m.profile), home = unread ? ' 📌 Ở nhà có ' + unread + ' điều mới trên Bảng điều tra và báo.' : '';
-    if (fresh) return '❗ Có vụ án mới ở ' + city.places[fresh.place].nameVi + '! Bấm vào nơi đó, thám tử sẽ tự đi tới.' + home;
+    if (fresh) return '❗ Có ' + (fresh.side ? 'chuyện nhỏ' : 'vụ án') + ' mới ở ' + city.places[fresh.place].nameVi + '! Bấm vào nơi đó, thám tử sẽ tự đi tới.' + home;
     return '🎉 Bạn đã phá hết các vụ án hiện có. Vụ án mới sẽ sớm xuất hiện trong thành phố!' + home;
   }
 
