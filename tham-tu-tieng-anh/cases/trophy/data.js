@@ -309,7 +309,7 @@ TT.cases = TT.cases || {};
   // Everyday words: the dictionary shared by every case (cases/tu-dien.js). Clicking a word shows its meaning.
   // The long story (cases/mua-1.js): a small thing in Nam's last photo, for the paper crane thread.
   C.notes = [
-    { id: 'tr_crane_girl', thread: 'cranes', text: 'Ảnh lúc 4:47 trong máy ảnh của lớp: ở góc phòng truyền thống có một bạn gái tóc dài đang ngồi gấp hạc giấy. Bạn ấy là ai?' },
+    { id: 'tr_crane_girl', thread: 'cranes', text: 'Ảnh lúc 4:47 trong máy ảnh của lớp: ở góc phòng truyền thống có một bạn gái tóc dài đang ngồi gấp hạc giấy. Đây chính là tấm ảnh Nam đưa ra hôm họp ở Uỷ ban: bạn gái ấy là Vy, người gấp những con hạc.' },
   ];
   C.dict = Object.assign({}, TT.dict, TT.state.parseDict(`
 corner=góc

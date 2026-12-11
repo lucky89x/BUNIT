@@ -66,10 +66,10 @@ TT.cases = TT.cases || {};
         'The bookshop is between the bakery and the tea shop.',
         'There are two big trees in front of the shops.',
         'The old clock is on the wall of the tea shop.',
-        'Grandma Hanh’s bakery opens at six every morning.',
+        'Grandma Hanh’s bakery opens at six, from Tuesday to Sunday.',
         'Quach Phat Company wants to buy the street. What do the people say?',
       ],
-      vi: ['BÁO PHỐ BẠCH ĐẰNG', 'NHỮNG CỬA HÀNG CŨ TRÊN PHỐ BẠCH ĐẰNG', 'Phố mình có sáu cửa hàng cũ.', 'Hiệu sách ở giữa tiệm bánh và tiệm trà.', 'Có hai cây to ở trước các cửa hàng.', 'Chiếc đồng hồ cũ ở trên tường của tiệm trà.', 'Tiệm bánh của bà Hạnh mở cửa lúc sáu giờ mỗi sáng.', 'Công ty Quách Phát muốn mua cả con phố. Người dân nói gì?'],
+      vi: ['BÁO PHỐ BẠCH ĐẰNG', 'NHỮNG CỬA HÀNG CŨ TRÊN PHỐ BẠCH ĐẰNG', 'Phố mình có sáu cửa hàng cũ.', 'Hiệu sách ở giữa tiệm bánh và tiệm trà.', 'Có hai cây to ở trước các cửa hàng.', 'Chiếc đồng hồ cũ ở trên tường của tiệm trà.', 'Tiệm bánh của bà Hạnh mở cửa lúc sáu giờ sáng, từ thứ Ba đến Chủ nhật.', 'Công ty Quách Phát muốn mua cả con phố. Người dân nói gì?'],
     },
   };
 
@@ -119,6 +119,7 @@ shop=cửa hàng
 shops=các cửa hàng
 street=con phố
 six=sáu
+tuesday=thứ Ba
 trees=cây (số nhiều)
 tree=cái cây
 clock=đồng hồ (treo tường)

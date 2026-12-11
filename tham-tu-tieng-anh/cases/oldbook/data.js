@@ -1,6 +1,6 @@
 // Side story "Mr. Long's Old Notebook" — a "chuyện nhỏ" of about 5 minutes after the stone case, Global Success 6, Unit 5.
 // Present simple, there is / there are, countable and uncountable nouns (some, many, much, how much), must / mustn't.
-// No past tense. Mr. Long takes the detective to the police station to meet Mrs. Thoa, his old colleague, and shows
+// No past tense. Mr. Long takes the detective to the police station to meet Mrs. Nga, his old colleague, and shows
 // his old notebook. One old page: a young man in a black cap opens a lock with a thin wire, the same trick as the
 // restaurant storeroom of case 4. Nobody is hurt; there is no culprit to find.
 // World data here; the story is in story.js, the pictures and the room's own looks in art.js.
@@ -17,7 +17,7 @@ TT.cases = TT.cases || {};
     focus: 'Ôn Unit 5 · must / mustn’t · danh từ đếm được và không đếm được · some, many, much, How much…?',
     blurb: 'Bác Long đưa bạn tới đồn công an gặp một người bạn cũ, và mở cuốn sổ ghi chép thời còn làm công an. Một trang sổ cũ làm bạn giật mình…',
     start: { room: 'ob_station', x: 5, y: 5 },
-    names: ['Long', 'Thoa', 'Tam', 'Ba', 'Khang', 'Quach', 'Phat', 'Mr', 'Mrs'],
+    names: ['Long', 'Nga', 'Tam', 'Ba', 'Khang', 'Quach', 'Phat', 'Mr', 'Mrs'],
     ranks: [
       { min: 0, title: 'Người nghe chuyện' },
       { min: 60, title: 'Trợ lý của bác Long' },
@@ -26,18 +26,18 @@ TT.cases = TT.cases || {};
   };
 
   const LOOK = TT.cast.looks;
-  // Mrs. Thoa: only this story has her. A police officer in her olive uniform and cap.
-  LOOK.thoa = LOOK.thoa || { sex: 'f', skin: '#eec29a', hair: '#2a1d16', style: 'bun', hat: '#55663a', shirt: '#7a8c4c', pants: '#4a5532', adult: true };
+  // Mrs. Nga: only this story has her. A police officer in her olive uniform and cap.
+  LOOK.nga = LOOK.nga || { sex: 'f', skin: '#eec29a', hair: '#2a1d16', style: 'bun', hat: '#55663a', shirt: '#7a8c4c', pants: '#4a5532', adult: true };
   C.people = {
     long: { name: 'Mr. Long', role: 'Bác bảo vệ trường, ngày trước là công an', about: 'Bác Long từng làm công an nhiều năm trước khi về làm bảo vệ trường. Bác có một cuốn sổ ghi chép các vụ án cũ, viết toàn bằng tiếng Anh.', look: LOOK.long },
-    thoa: { name: 'Mrs. Thoa', role: 'Công an phường, đồng nghiệp cũ của bác Long', about: 'Bác Thoa và bác Long làm chung một phòng ở đồn công an suốt mười năm. Bác Thoa rất hay cười, và rất ghét cà phê bác Long pha.', look: LOOK.thoa },
+    nga: { name: 'Mrs. Nga', role: 'Công an phường, đồng nghiệp cũ của bác Long', about: 'Bác Nga và bác Long làm chung một phòng ở đồn công an suốt mười năm. Bác Nga rất hay cười, và rất ghét cà phê bác Long pha.', look: LOOK.nga },
   };
   C.playerLooks = TT.cast.detectives;
   C.statements = {};
 
   // One room, 20 x 9 tiles with a wall all round: the office of the ward police station. Its floor (grey terrazzo)
   // and wall (pale green with the red-and-gold emblem) are this story's own (art.js). Nobody walks out: no door.
-  // Up: a window and the reception counter on the left, Mrs. Thoa's desk in the middle, the grey file cabinet to its
+  // Up: a window and the reception counter on the left, Mrs. Nga's desk in the middle, the grey file cabinet to its
   // right, the notice board on the right. Down: a bench for visitors on the left, the low tea table on the right.
   const P = (k, x, y, w, h, extra) => Object.assign({ k, x, y, w: w || 1, h: h || 1 }, extra);
   C.rooms = {
@@ -85,7 +85,7 @@ TT.cases = TT.cases || {};
   const V = (en, ipa, vi, ex, exVi, forms) => ({ en, ipa, vi, ex, exVi, forms });
   C.vocab = {
     police_station: V('police station', '/pəˈliːs ˌsteɪʃn/', 'đồn công an', 'The police station is always open.', 'Đồn công an lúc nào cũng mở cửa.', ['police stations']),
-    police_officer: V('police officer', '/pəˈliːs ˌɒfɪsə/', 'công an, cảnh sát', 'Mrs. Thoa is a police officer.', 'Bác Thoa là công an.', ['police officers']),
+    police_officer: V('police officer', '/pəˈliːs ˌɒfɪsə/', 'công an, cảnh sát', 'Mrs. Nga is a police officer.', 'Bác Nga là công an.', ['police officers']),
     notebook: V('notebook', '/ˈnəʊtbʊk/', 'cuốn sổ ghi chép', 'I write my clues in my notebook.', 'Tớ ghi các manh mối vào sổ tay.', ['notebooks']),
     lock: V('lock', '/lɒk/', 'ổ khoá; khoá lại', 'There is a big lock on the door.', 'Trên cửa có một cái ổ khoá to.', ['locks']),
     wire: V('wire', '/ˈwaɪə/', 'sợi dây thép, dây kim loại', 'He opens the lock with a thin wire.', 'Hắn mở ổ khoá bằng một sợi dây thép mỏng.', ['wires']),
@@ -114,7 +114,7 @@ TT.cases = TT.cases || {};
 
   // ---- this story's part of the long story (cases/mua-1.js): notes for the board and a red thread, no crane, no news ----
   C.notes = [
-    { id: 'ob_long', thread: 'long', text: 'Đồn công an phường: bác Long đưa em tới gặp bác Thoa, đồng nghiệp cũ (hai bác làm chung mười năm), và cho em xem cuốn sổ ghi chép thời còn làm công an, viết toàn bằng tiếng Anh. Trước khi về, bác dặn rất nghiêm: “You must be careful. You mustn’t go alone.” (Cháu phải cẩn thận. Cháu không được đi một mình.)' },
+    { id: 'ob_long', thread: 'long', text: 'Đồn công an phường: bác Long đưa em tới gặp bác Nga, đồng nghiệp cũ (hai bác làm chung mười năm), và cho em xem cuốn sổ ghi chép thời còn làm công an, viết toàn bằng tiếng Anh. Trước khi về, bác dặn rất nghiêm: “You must be careful. You mustn’t go alone.” (Cháu phải cẩn thận. Cháu không được đi một mình.)' },
     { id: 'ob_wire', thread: 'quach', text: 'Một vụ cũ trong sổ của bác Long, chưa ai giải được: ban đêm, một thanh niên đội mũ lưỡi trai đen mở khoá tiệm xe đạp bằng một sợi dây thép mỏng rồi chạy mất. Không ai biết tên hắn; ảnh trong hồ sơ không rõ mặt. Đúng mẹo mở khoá kho nhà hàng! Người đội mũ đen chạy thoát ở nhà hàng là Khang, người đánh rơi danh thiếp của Công ty Quách Phát. Có phải cùng một người?' },
   ];
   C.links = [['long', 'quach']];

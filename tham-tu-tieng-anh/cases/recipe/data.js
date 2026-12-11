@@ -245,7 +245,7 @@ TT.cases = TT.cases || {};
       ['The book is in a green box behind the bookshop!', 'Cuốn sổ nằm trong một cái thùng xanh sau hiệu sách!'],
       ['A man in a black cap runs away. The police want to talk to him.', 'Một người đội mũ đen bỏ chạy. Công an muốn nói chuyện với anh ta.'],
     ],
-    next: 'Số sau: Triển lãm “Kỳ quan Việt Nam” mở cửa ở Bảo tàng tỉnh. Học sinh lớp 6A và 6B sắp đi tham quan!',
+    next: 'Số sau: Triển lãm “Kỳ quan thiên nhiên Việt Nam” mở cửa ở bảo tàng thành phố. Học sinh lớp 6A và 6B sắp đi tham quan!',
   };
 
   // Words of this case on top of the shared dictionary.

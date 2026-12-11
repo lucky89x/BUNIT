@@ -50,7 +50,7 @@ Bài ôn: `hl_rev` — Ôn nhanh: There is / There are (câu hỏi nhanh `hl_q_r
 - Bài ôn `hl_rev` + **[3] câu hỏi nhanh `hl_q_rev`**: một chiếc đồng hồ cũ trên tường → ✔ *There is an old clock on the wall.* · ✘ *There are an old clock…* · ✘ *…under the wall.*
 - **[4] fill `hl_there`** — *There ___ two big trees in front of the shops.* (are / is / am) → **are** (hai cây là số nhiều; Mướp gõ thành “There is”).
 - Thu Hà: *Now listen to this headline. Can you say it in Vietnamese?* — Giờ em nghe tiêu đề này nhé. Em nói được bằng tiếng Việt không?
-- **[5] mcq nghe `hl_bakery`** — nghe *Grandma Hanh’s bakery opens at six every morning.* → ✔ Tiệm bánh của bà Hạnh mở cửa lúc sáu giờ mỗi sáng · ✘ …đóng cửa lúc sáu giờ mỗi tối · ✘ Bà Hạnh ăn sáng ở tiệm bánh lúc sáu giờ.
+- **[5] mcq nghe `hl_bakery`** — nghe *Grandma Hanh’s bakery opens at six, from Tuesday to Sunday.* → ✔ Tiệm bánh của bà Hạnh mở cửa lúc sáu giờ sáng, từ thứ Ba đến Chủ nhật · ✘ …mở cửa lúc sáu giờ sáng, ngày nào cũng mở (thứ Hai tiệm nghỉ) · ✘ …đóng cửa lúc sáu giờ, từ thứ Ba đến Chủ nhật · ✘ Bà Hạnh ăn sáng ở tiệm bánh lúc sáu giờ.
 - Thu Hà: *Great! This page is OK now.* — Tuyệt! Trang này ổn rồi. → manh mối **hl_draft**
 - Thu Hà: *There is one more page on my table. It has my photo of the old shops.* — Trên bàn chị còn một trang nữa. Trang đó có bức ảnh các cửa hàng cũ chị chụp. → **photo**
 
@@ -78,7 +78,7 @@ Bài ôn: `hl_rev` — Ôn nhanh: There is / There are (câu hỏi nhanh `hl_q_r
 ### Kết
 - (dẫn) Chị Thu Hà sửa xong mọi tiêu đề và in lại trang báo.
 - Thu Hà: *My page is ready! Read it, detective. Is it OK now?* — Trang báo của chị xong rồi! Em đọc thử đi, thám tử. Giờ ổn chưa?
-- **[10] read `hl_page`** — trang báo `hl_page` (BACH DANG STREET NEWS: THE OLD SHOPS OF BACH DANG STREET · There are six old shops in our street. · The bookshop is between the bakery and the tea shop. · There are two big trees in front of the shops. · The old clock is on the wall of the tea shop. · Grandma Hanh’s bakery opens at six every morning. · Quach Phat Company wants to buy the street. What do the people say?)
+- **[10] read `hl_page`** — trang báo `hl_page` (BACH DANG STREET NEWS: THE OLD SHOPS OF BACH DANG STREET · There are six old shops in our street. · The bookshop is between the bakery and the tea shop. · There are two big trees in front of the shops. · The old clock is on the wall of the tea shop. · Grandma Hanh’s bakery opens at six, from Tuesday to Sunday. · Quach Phat Company wants to buy the street. What do the people say?)
   - *Where is the old clock?* ✔ on the wall of the tea shop · ✘ in the bookshop · ✘ under the big trees
   - *What does Quach Phat Company want?* ✔ It wants to buy the street. · ✘ It wants to save the old shops. · ✘ It wants a new library.
 - Thu Hà: *Thank you, detective! You are a great helper!* — Cảm ơn em, thám tử! Em giúp chị nhiều lắm!

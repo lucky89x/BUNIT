@@ -225,7 +225,7 @@ idle: nar: Quầy ném lon của anh Dũng. Tháp lon vẫn đứng nguyên, ch�
     - ✔ It’s on the prize shelf, between the small teddy bears.
     - ✘ It’s under the counter. — *Con hạc không ở dưới quầy (under the counter). Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.*
     - ✘ It’s in Dung’s hand. — *Anh Dũng không cầm con hạc. Nó nằm trên kệ phần thưởng, giữa các con gấu nhỏ.*
-6. nar: SAVE… rồi THE… Ai đã đặt con hạc ở đây, và từ lúc nào? Không ai để ý cả. Bạn vẽ con hạc vào sổ tay, rồi để nó nằm yên trên kệ. (Con hạc đã nằm trên kệ từ trước, phim mở đầu cũng thấy nó.)
+6. nar: SAVE… rồi THE… Ai đã đặt con hạc ở đây, và từ lúc nào? Không ai để ý cả. Bạn ghi vào sổ tay chỗ con hạc nằm, và để nó yên trên kệ cho tới khi xem xét xong gian hàng. (Con hạc đã nằm trên kệ từ trước, phim mở đầu cũng thấy nó.)
 7. clue `td_crane`
 
 idle: nar: Kệ phần thưởng. Tầng trên cùng vẫn trống trơn.
@@ -746,7 +746,7 @@ Ví dụ: Dung is kind. — Anh Dũng tốt bụng. · Vy is very shy. — Vy r�
 21. say thuha: **Can I write a story about this? I don’t want to write Dat’s name.** / Chị viết bài về chuyện này được không? Chị sẽ không viết tên Đạt đâu.
 22. say me: **Yes, please!** / Dạ, chị viết đi ạ!
 23. say phong: **And the paper crane? Who puts it on the shelf?** / Còn con hạc giấy? Ai đặt nó lên kệ nhỉ?
-24. nar: Bạn nhìn về phía ghế đá cạnh gian ném lon. Vy đã về từ lúc nào. SAVE… THE… Câu ấy còn dài. Hãy xem Bảng điều tra ở nhà bạn.
+24. nar: Bạn nhìn về phía ghế đá cạnh gian ném lon. Vy đã về từ lúc nào. Bạn cẩn thận lấy con hạc THE trên kệ, kẹp vào sổ tay cạnh con hạc SAVE. SAVE… THE… Câu ấy còn dài. Hãy xem Bảng điều tra ở nhà bạn.
 25. finish
 
 ---

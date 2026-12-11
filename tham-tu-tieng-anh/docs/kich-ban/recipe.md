@@ -834,7 +834,7 @@ Ghi chú cho Vụ 8: vụ này **không nói ai vắng mặt** (bảng §4 của
   - `['A young detective follows a secret note on the street map.', 'Một thám tử nhí đi theo mảnh giấy bí mật trên bản đồ phố.']`
   - `['The book is in a green box behind the bookshop!', 'Cuốn sổ nằm trong một cái thùng xanh sau hiệu sách!']`
   - `['A man in a black cap runs away. The police want to talk to him.', 'Một người đội mũ đen bỏ chạy. Công an muốn nói chuyện với anh ta.']`
-- next: `Số sau: Triển lãm “Kỳ quan Việt Nam” mở cửa ở Bảo tàng tỉnh. Học sinh lớp 6A và 6B sắp đi tham quan!`
+- next: `Số sau: Triển lãm “Kỳ quan thiên nhiên Việt Nam” mở cửa ở bảo tàng thành phố. Học sinh lớp 6A và 6B sắp đi tham quan!`
 
 ---
 

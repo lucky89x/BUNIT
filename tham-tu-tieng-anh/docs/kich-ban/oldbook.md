@@ -5,21 +5,21 @@ Ngữ pháp: hiện tại đơn, there is / there are, danh từ đếm được
 Không có phim mở đầu, không có thủ phạm, không có bước kết luận.
 
 ## Ý chính
-Sau vụ viên đá ở bảo tàng (bác Long kể mình từng là công an), bác Long đưa thám tử tới đồn công an phường gặp **bác Thoa**, đồng nghiệp cũ (hai bác làm chung một phòng mười năm). Bác Long mở **cuốn sổ ghi chép các vụ án cũ**, viết bằng tiếng Anh đơn giản: vụ tiệm gạo (kẻ trộm là con chuột to), vụ chợ cá (kẻ trộm là con mèo của bà Ba). Một trang cũ rách thành năm mảnh: một đêm ở tiệm xe đạp của ông Tâm, **một thanh niên đội mũ lưỡi trai đen mở ổ khoá bằng một sợi dây thép mỏng** rồi chạy mất, không ai biết tên. Đúng mẹo mở khoá kho nhà hàng ở Vụ 4! Hồ sơ cũ chỉ có một tấm ảnh tối, không rõ mặt. Cuối chuyện, bác Long dặn: *“You must be careful. You mustn’t go alone.”*
+Sau vụ viên đá ở bảo tàng (bác Long kể mình từng là công an), bác Long đưa thám tử tới đồn công an phường gặp **bác Nga**, đồng nghiệp cũ (hai bác làm chung một phòng mười năm). Bác Long mở **cuốn sổ ghi chép các vụ án cũ**, viết bằng tiếng Anh đơn giản: vụ tiệm gạo (kẻ trộm là con chuột to), vụ chợ cá (kẻ trộm là con mèo của bà Ba). Một trang cũ rách thành năm mảnh: một đêm ở tiệm xe đạp của ông Tâm, **một thanh niên đội mũ lưỡi trai đen mở ổ khoá bằng một sợi dây thép mỏng** rồi chạy mất, không ai biết tên. Đúng mẹo mở khoá kho nhà hàng ở Vụ 4! Hồ sơ cũ chỉ có một tấm ảnh tối, không rõ mặt. Cuối chuyện, bác Long dặn: *“You must be careful. You mustn’t go alone.”*
 Tuyến truyện: ghi chú `long` + ghi chú `quach` (có phải cùng một người với Khang?), sợi chỉ đỏ `long – quach`. Không có hạc, không có báo.
 
 ## Phòng (1)
 `ob_station` — Phòng làm việc của đồn công an phường. Sàn `oldbook_terrazzo` (đá mài xám, lốm đốm), tường `oldbook_emblem` (xanh nhạt, chân tường xanh đậm, huy hiệu đỏ sao vàng, biển đỏ “CÔNG AN PHƯỜNG”, đồng hồ tròn): hai kiểu do chuyện này tự đăng ký trong `art.js`. Không có cửa đi ra.
-- Tường trên, từ trái sang phải: cửa sổ · biển CÔNG AN PHƯỜNG · huy hiệu (ngay trên bàn bác Thoa) · đồng hồ · bảng tin (bên phải).
+- Tường trên, từ trái sang phải: cửa sổ · biển CÔNG AN PHƯỜNG · huy hiệu (ngay trên bàn bác Nga) · đồng hồ · bảng tin (bên phải).
 - Góc trên bên trái: quầy tiếp dân có máy tính.
-- Phía trên, giữa: **bàn làm việc của bác Thoa** `oldbook_desk` (chồng hồ sơ, điện thoại, biển tên, cốc trà); bác Thoa đứng ngay trước bàn.
+- Phía trên, giữa: **bàn làm việc của bác Nga** `oldbook_desk` (chồng hồ sơ, điện thoại, biển tên, cốc trà); bác Nga đứng ngay trước bàn.
 - Ngay bên phải bàn, sát tường: **tủ hồ sơ bằng sắt màu xám** `oldbook_files` (ngăn dưới cùng hé mở: các vụ chưa giải được).
 - Phía dưới bên phải: **bàn trà thấp** `oldbook_table` (ấm trà, năm chén con, cuốn sổ mở, năm mảnh giấy), một ghế đẩu bên trái bàn; bác Long đứng bên phải bàn. Tường phải: một giá sách.
 - Phía dưới bên trái: ghế dài cho người đến làm việc; hai chậu cây ở góc trên phải và góc dưới trái.
 
 ## Nhân vật
 - `long` — Mr. Long, bác bảo vệ trường, ngày trước là công an.
-- `thoa` — Mrs. Thoa (mới, chỉ có trong chuyện này; hình tạm khai trong `data.js`): công an phường, quân phục xanh rêu, đội mũ, tóc búi. Hay cười, chê cà phê bác Long pha.
+- `nga` — Mrs. Nga (mới, chỉ có trong chuyện này; hình tạm khai trong `data.js`): công an phường, quân phục xanh rêu, đội mũ, tóc búi. Hay cười, chê cà phê bác Long pha.
 
 ## Manh mối (3)
 - `ob_book` — cuốn sổ cũ bìa nâu của bác Long (ảnh bìa trên bản đồ).
@@ -36,18 +36,18 @@ Bài ôn: `ob_must` — Ôn nhanh: must / mustn’t (nhắc thêm much / many); 
 - (dẫn) Chiều Chủ nhật, mấy hôm sau vụ viên đá ở bảo tàng. Bác Long rủ bạn đi cùng tới đồn công an phường. Bác bảo: “Bác muốn cháu gặp một người bạn cũ.”
 - Bác Long: *This is the police station. I know every room here!* — Đây là đồn công an. Bác thuộc từng căn phòng ở đây! → từ **police station**
 - (dẫn) Cạnh cái bàn chất đầy hồ sơ là một bác công an đội mũ, tóc búi gọn gàng. Vừa thấy bác Long, bác ấy bật dậy, cười tươi rói.
-- Bác Thoa: *Long! Is that you? Come in, come in!* — Anh Long! Anh đấy à? Vào đi, vào đi!
+- Bác Nga: *Long! Is that you? Come in, come in!* — Anh Long! Anh đấy à? Vào đi, vào đi!
 
-### Việc 1 — Bác Thoa (`ob_hello`)
-- Bác Long: *Detective, this is Mrs. Thoa. She is a police officer. We are old friends.* — Thám tử, đây là bác Thoa. Bác ấy là công an. Hai bác là bạn cũ. → **police officer**
-- Bác Thoa: *Nice to meet you, detective! Long talks about you a lot.* — Rất vui được gặp cháu, thám tử! Anh Long kể về cháu suốt.
+### Việc 1 — Bác Nga (`ob_hello`)
+- Bác Long: *Detective, this is Mrs. Nga. She is a police officer. We are old friends.* — Thám tử, đây là bác Nga. Bác ấy là công an. Hai bác là bạn cũ. → **police officer**
+- Bác Nga: *Nice to meet you, detective! Long talks about you a lot.* — Rất vui được gặp cháu, thám tử! Anh Long kể về cháu suốt.
 - (dẫn) Ngày trước hai bác làm chung một phòng mười năm. Sáng nào bác Long cũng pha một ấm cà phê thật đặc, đặc đến mức cả phòng không ai buồn ngủ nổi.
-- Bác Thoa: *Long, do you drink much coffee now?* — Anh Long, giờ anh còn uống nhiều cà phê không?
+- Bác Nga: *Long, do you drink much coffee now?* — Anh Long, giờ anh còn uống nhiều cà phê không?
 - Bác Long: *No, not much. I drink a lot of tea now. Tea is good for old police officers!* — Không, không nhiều đâu. Giờ anh uống nhiều trà. Trà tốt cho mấy ông công an già!
 - **[1] fill `ob_much`** — *How ___ tea do you drink every day, Mr. Long?* (much / many / a) → **much** (trà không đếm được; How many đi với thứ đếm được như cups).
 - Bác Long: *Five cups! Small cups…* — Năm chén! Chén nhỏ thôi…
-- Bác Thoa: *Five cups is a lot, Long! Now show the detective your old notebook.* — Năm chén là nhiều đấy, anh Long! Giờ anh cho thám tử xem cuốn sổ cũ của anh đi.
-- (nói lại) Bác Thoa: *Long is a good police officer. But his coffee is terrible!* — Anh Long là công an giỏi. Nhưng cà phê anh ấy pha thì dở tệ!
+- Bác Nga: *Five cups is a lot, Long! Now show the detective your old notebook.* — Năm chén là nhiều đấy, anh Long! Giờ anh cho thám tử xem cuốn sổ cũ của anh đi.
+- (nói lại) Bác Nga: *Long is a good police officer. But his coffee is terrible!* — Anh Long là công an giỏi. Nhưng cà phê anh ấy pha thì dở tệ!
 
 ### Việc 2 — Bác Long và cuốn sổ (`ob_book`, sau việc 1)
 - (dẫn) Bác Long đứng cạnh bàn trà, rút từ túi áo ra một cuốn sổ nhỏ bìa nâu, mép giấy ngả vàng.
@@ -74,18 +74,18 @@ Bài ôn: `ob_must` — Ôn nhanh: must / mustn’t (nhắc thêm much / many); 
 - **[5] mcq `ob_same`** — Mẹo này giống vụ nào? ✔ Vụ cầu thang tối: cửa kho của nhà hàng · ✘ Vụ viên đá (đá bị tráo, không mở khoá bằng dây thép) · ✘ Vụ chiếc vòng (Mướp làm vòng rơi vào lọ hoa).
 - Thám tử: *Mr. Long! The storeroom of the restaurant! It is the same trick!* — Bác Long! Cái kho của nhà hàng! Cùng một mẹo!
 - Bác Long: *Yes. A thin wire and a black cap. I remember this young man.* — Đúng thế. Một sợi dây thép mỏng và một cái mũ lưỡi trai đen. Bác vẫn nhớ gã thanh niên này.
-- Bác Long: *Thoa has an old file about this case. It is in the grey cabinet.* — Bác Thoa có một tập hồ sơ cũ về vụ này. Nó ở trong cái tủ màu xám.
+- Bác Long: *Nga has an old file about this case. It is in the grey cabinet.* — Bác Nga có một tập hồ sơ cũ về vụ này. Nó ở trong cái tủ màu xám.
 
 ### Việc 4 — Tủ hồ sơ (`ob_file`, sau khi có `ob_page`)
-- (dẫn) Bác Thoa kéo ngăn dưới cùng (các vụ chưa giải được), lôi ra một tập giấy cũ phủ bụi.
-- Bác Thoa: *Here it is: the bike shop case. But there isn’t much information in it.* — Đây rồi: vụ tiệm xe đạp. Nhưng trong này không có nhiều thông tin lắm.
+- (dẫn) Bác Nga kéo ngăn dưới cùng (các vụ chưa giải được), lôi ra một tập giấy cũ phủ bụi.
+- Bác Nga: *Here it is: the bike shop case. But there isn’t much information in it.* — Đây rồi: vụ tiệm xe đạp. Nhưng trong này không có nhiều thông tin lắm.
 - **[6] fill `ob_info`** — *There isn’t ___ information about the young man.* (much / many / a) → **much** (information không đếm được).
-- Bác Thoa: *There is no name and no address. There is only one photo.* — Không có tên, không có địa chỉ. Chỉ có đúng một tấm ảnh. → manh mối **ob_photo**
+- Bác Nga: *There is no name and no address. There is only one photo.* — Không có tên, không có địa chỉ. Chỉ có đúng một tấm ảnh. → manh mối **ob_photo**
 - (dẫn) Ảnh đen trắng, tối, nhoè; thanh niên đội mũ đen kéo sụp, tay cầm sợi dây thép mỏng.
 - Thám tử: *I can’t see his face. But I can see his black cap and the wire.* — Cháu không nhìn rõ mặt hắn. Nhưng cháu thấy cái mũ lưỡi trai đen và sợi dây thép.
 - **[7] write `ob_w_wire`** — “Người thanh niên mở ổ khoá bằng một sợi dây thép mỏng.” → *The young man opens the lock with a thin wire.* (nhận: The/A young man, có thể thêm “in a black cap”; opens/picks; the lock / a lock / the door lock / the shop lock / the shop’s lock / the lock of the shop; thin/small/little/metal hoặc bỏ; đảo “With a thin wire, …”. Không nhận “opens the door” vì đề nói ổ khoá, không nhận thiếu “a”, không nhận động từ sai dạng.)
-- Bác Thoa: *Long, is it the same man?* — Anh Long, có phải cùng một người không?
-- Bác Long: *Maybe, Thoa. Maybe.* — Có thể lắm, Thoa ạ. Có thể lắm.
+- Bác Nga: *Long, is it the same man?* — Anh Long, có phải cùng một người không?
+- Bác Long: *Maybe, Nga. Maybe.* — Có thể lắm, Nga ạ. Có thể lắm.
 
 ### Kết chương (khi xong 4 việc)
 - (dẫn) Trời đã về chiều. Bác Long cất cuốn sổ vào túi áo, giọng nghiêm hơn mọi ngày.
@@ -93,20 +93,20 @@ Bài ôn: `ob_must` — Ôn nhanh: must / mustn’t (nhắc thêm much / many); 
 - Bác Long: *You must be careful. You mustn’t go alone.* — Cháu phải cẩn thận. Cháu không được đi một mình. → **careful, alone**
 - Bài ôn `ob_must` + **[8] câu hỏi nhanh `ob_q_must`**: biển KHÔNG ĐƯỢC chạy → ✔ *You mustn’t run here.* · ✘ *You must run here.* · ✘ *You mustn’t to run here.*
 - **[9] mcq nghe `ob_mean`** — nghe *You must be careful. You mustn’t go alone.* → ✔ Cháu phải cẩn thận và không được đi một mình · ✘ Cháu không cần cẩn thận, cứ đi một mình · ✘ Cháu phải đi một mình cho nhanh.
-- Bác Thoa: *Long is right. Call us, detective. The police station is always open.* — Anh Long nói đúng đấy. Có chuyện gì cứ gọi cho các bác nhé, thám tử. Đồn công an lúc nào cũng mở cửa.
+- Bác Nga: *Long is right. Call us, detective. The police station is always open.* — Anh Long nói đúng đấy. Có chuyện gì cứ gọi cho các bác nhé, thám tử. Đồn công an lúc nào cũng mở cửa.
 - **[10] order `ob_careful`** — “Mình phải cẩn thận với người đàn ông đội mũ lưỡi trai đen.” → *I must be careful with the man in the black cap.*
 - Thám tử: *OK, Mr. Long. I promise.* — Vâng, bác Long. Cháu hứa ạ.
 - Bác Long: *Good. Remember, detective: you must be careful. You mustn’t go alone.* — Tốt lắm. Nhớ nhé, thám tử: cháu phải cẩn thận. Cháu không được đi một mình.
 - (dẫn) Trên đường về, bác Long đi chậm hơn mọi ngày, tay cứ đặt lên túi áo có cuốn sổ. Bạn ghim lên Bảng điều tra: sợi dây thép mỏng, mũ lưỡi trai đen, và cái tên trên tấm danh thiếp rơi ở nhà hàng: Khang. Có phải cùng một người không nhỉ?
 
 ## Mục tiêu (mỗi mục hai gợi ý)
-1. Chào bác Thoa, bạn cũ của bác Long — bấm bác Thoa (đội mũ xanh rêu, đứng trước bàn làm việc phía trên, giữa phòng).
+1. Chào bác Nga, bạn cũ của bác Long — bấm bác Nga (đội mũ xanh rêu, đứng trước bàn làm việc phía trên, giữa phòng).
 2. Xem cuốn sổ cũ của bác Long — bấm bác Long (bên phải bàn trà, phía dưới bên phải).
 3. Xếp lại trang sổ cũ bị rách — bấm bàn trà (ngay bên trái bác Long).
-4. Xem tập hồ sơ cũ về vụ tiệm xe đạp — bấm tủ hồ sơ xám (sát tường trên, ngay bên phải bàn bác Thoa).
+4. Xem tập hồ sơ cũ về vụ tiệm xe đạp — bấm tủ hồ sơ xám (sát tường trên, ngay bên phải bàn bác Nga).
 
 ## Bảng điều tra
-- `ob_long` (tuyến `long`): bác Long đưa em tới gặp bác Thoa, cho xem sổ ghi chép thời làm công an, dặn “You must be careful. You mustn’t go alone.”
+- `ob_long` (tuyến `long`): bác Long đưa em tới gặp bác Nga, cho xem sổ ghi chép thời làm công an, dặn “You must be careful. You mustn’t go alone.”
 - `ob_wire` (tuyến `quach`): vụ cũ chưa giải ở tiệm xe đạp, đúng mẹo mở khoá kho nhà hàng; người đội mũ đen chạy thoát ở nhà hàng là Khang (danh thiếp Quách Phát). Cùng một người?
 - Sợi chỉ đỏ: `long – quach`.
 

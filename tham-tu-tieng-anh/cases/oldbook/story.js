@@ -24,7 +24,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     say('long', 'This is the police station. I know every room here!', 'Đây là đồn công an. Bác thuộc từng căn phòng ở đây!'),
     vocab('police_station'),
     nar('Cạnh cái bàn chất đầy hồ sơ là một bác công an đội mũ, tóc búi gọn gàng. Vừa thấy bác Long, bác ấy bật dậy, cười tươi rói.'),
-    say('thoa', 'Long! Is that you? Come in, come in!', 'Anh Long! Anh đấy à? Vào đi, vào đi!'),
+    say('nga', 'Long! Is that you? Come in, come in!', 'Anh Long! Anh đấy à? Vào đi, vào đi!'),
     ['flag', 'ob_intro'],
   ];
 
@@ -32,22 +32,22 @@ var TT = globalThis.TT = globalThis.TT || {};
   const T = C.things = {};
 
   T.ob_thoa = {
-    room: 'ob_station', x: 8.6, y: 3.4, npc: 'thoa', label: 'Bác Thoa',
+    room: 'ob_station', x: 8.6, y: 3.4, npc: 'nga', label: 'Bác Nga',
     beats: [
       { id: 'ob_hello', when: ['ch=1'], steps: [
-        say('long', 'Detective, this is Mrs. Thoa. She is a police officer. We are old friends.', 'Thám tử, đây là bác Thoa. Bác ấy là công an. Hai bác là bạn cũ.'),
+        say('long', 'Detective, this is Mrs. Nga. She is a police officer. We are old friends.', 'Thám tử, đây là bác Nga. Bác ấy là công an. Hai bác là bạn cũ.'),
         vocab('police_officer'),
-        say('thoa', 'Nice to meet you, detective! Long talks about you a lot.', 'Rất vui được gặp cháu, thám tử! Anh Long kể về cháu suốt.'),
-        nar('Bác Thoa kể: ngày trước hai bác làm chung một phòng ở đây suốt mười năm. Sáng nào bác Long cũng pha một ấm cà phê thật đặc, đặc đến mức cả phòng không ai buồn ngủ nổi.'),
-        say('thoa', 'Long, do you drink much coffee now?', 'Anh Long, giờ anh còn uống nhiều cà phê không?'),
+        say('nga', 'Nice to meet you, detective! Long talks about you a lot.', 'Rất vui được gặp cháu, thám tử! Anh Long kể về cháu suốt.'),
+        nar('Bác Nga kể: ngày trước hai bác làm chung một phòng ở đây suốt mười năm. Sáng nào bác Long cũng pha một ấm cà phê thật đặc, đặc đến mức cả phòng không ai buồn ngủ nổi.'),
+        say('nga', 'Long, do you drink much coffee now?', 'Anh Long, giờ anh còn uống nhiều cà phê không?'),
         say('long', 'No, not much. I drink a lot of tea now. Tea is good for old police officers!', 'Không, không nhiều đâu. Giờ anh uống nhiều trà. Trà tốt cho mấy ông công an già!'),
         fill('ob_much', 'How ___ tea do you drink every day, Mr. Long?', ['much'], ['much', 'many', 'a'],
           '“tea” (trà) là danh từ không đếm được, nên hỏi “How much…?”. “How many” chỉ đi với thứ đếm được, ví dụ “How many cups…?”; còn “a” thì không đứng sau “How”.'),
         say('long', 'Five cups! Small cups…', 'Năm chén! Chén nhỏ thôi…'),
-        say('thoa', 'Five cups is a lot, Long! Now show the detective your old notebook.', 'Năm chén là nhiều đấy, anh Long! Giờ anh cho thám tử xem cuốn sổ cũ của anh đi.'),
+        say('nga', 'Five cups is a lot, Long! Now show the detective your old notebook.', 'Năm chén là nhiều đấy, anh Long! Giờ anh cho thám tử xem cuốn sổ cũ của anh đi.'),
       ] },
     ],
-    idle: [say('thoa', 'Long is a good police officer. But his coffee is terrible!', 'Anh Long là công an giỏi. Nhưng cà phê anh ấy pha thì dở tệ!')],
+    idle: [say('nga', 'Long is a good police officer. But his coffee is terrible!', 'Anh Long là công an giỏi. Nhưng cà phê anh ấy pha thì dở tệ!')],
   };
 
   T.ob_long = {
@@ -114,7 +114,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         ], { words: ['lock', 'wire'] }),
         say('me', 'Mr. Long! The storeroom of the restaurant! It is the same trick!', 'Bác Long! Cái kho của nhà hàng! Cùng một mẹo!'),
         say('long', 'Yes. A thin wire and a black cap. I remember this young man.', 'Đúng thế. Một sợi dây thép mỏng và một cái mũ lưỡi trai đen. Bác vẫn nhớ gã thanh niên này.'),
-        say('long', 'Thoa has an old file about this case. It is in the grey cabinet.', 'Bác Thoa có một tập hồ sơ cũ về vụ này. Nó ở trong cái tủ màu xám.'),
+        say('long', 'Nga has an old file about this case. It is in the grey cabinet.', 'Bác Nga có một tập hồ sơ cũ về vụ này. Nó ở trong cái tủ màu xám.'),
       ] },
     ],
     idle: [nar('Bàn trà thấp: một ấm trà nóng, năm cái chén con (đúng năm chén của bác Long) và cuốn sổ cũ bìa nâu.')],
@@ -124,11 +124,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     room: 'ob_station', x: 12.4, y: 1.6, prop: 'oldbook_files', w: 2.2, h: 0.9, label: 'Tủ hồ sơ',
     beats: [
       { id: 'ob_file', when: ['clue:ob_page'], steps: [
-        nar('Bác Thoa kéo ngăn dưới cùng của cái tủ sắt, lục một lúc rồi lôi ra một tập giấy cũ phủ đầy bụi. Ngăn này là của những vụ chưa giải được.'),
-        say('thoa', 'Here it is: the bike shop case. But there isn’t much information in it.', 'Đây rồi: vụ tiệm xe đạp. Nhưng trong này không có nhiều thông tin lắm.'),
+        nar('Bác Nga kéo ngăn dưới cùng của cái tủ sắt, lục một lúc rồi lôi ra một tập giấy cũ phủ đầy bụi. Ngăn này là của những vụ chưa giải được.'),
+        say('nga', 'Here it is: the bike shop case. But there isn’t much information in it.', 'Đây rồi: vụ tiệm xe đạp. Nhưng trong này không có nhiều thông tin lắm.'),
         fill('ob_info', 'There isn’t ___ information about the young man.', ['much'], ['much', 'many', 'a'],
           '“information” (thông tin) là danh từ không đếm được, nên dùng “much”. “many” đi với thứ đếm được số nhiều; “a” chỉ đi với MỘT vật đếm được.'),
-        say('thoa', 'There is no name and no address. There is only one photo.', 'Không có tên, không có địa chỉ. Chỉ có đúng một tấm ảnh.'),
+        say('nga', 'There is no name and no address. There is only one photo.', 'Không có tên, không có địa chỉ. Chỉ có đúng một tấm ảnh.'),
         ['clue', 'ob_photo'],
         nar('Tấm ảnh đen trắng, vừa tối vừa nhoè. Một thanh niên đứng trước tiệm xe đạp, mũ lưỡi trai đen kéo sụp xuống. Trên tay hắn là một sợi dây thép mỏng.'),
         say('me', 'I can’t see his face. But I can see his black cap and the wire.', 'Cháu không nhìn rõ mặt hắn. Nhưng cháu thấy cái mũ lưỡi trai đen và sợi dây thép.'),
@@ -138,8 +138,8 @@ var TT = globalThis.TT = globalThis.TT || {};
           'With a {|thin |small |little }{|metal }wire{|,} {the|a} young man {|in a black cap }{opens|picks} the lock.',
           '{The|A} young man {|in a black cap }{opens|picks} a lock with a {|thin |small |little }{|metal }wire.',
         ], { words: ['lock', 'wire'] }),
-        say('thoa', 'Long, is it the same man?', 'Anh Long, có phải cùng một người không?'),
-        say('long', 'Maybe, Thoa. Maybe.', 'Có thể lắm, Thoa ạ. Có thể lắm.'),
+        say('nga', 'Long, is it the same man?', 'Anh Long, có phải cùng một người không?'),
+        say('long', 'Maybe, Nga. Maybe.', 'Có thể lắm, Nga ạ. Có thể lắm.'),
       ] },
     ],
     idle: [nar('Tủ hồ sơ bằng sắt màu xám, mỗi ngăn dán một tấm thẻ nhỏ. Ngăn dưới cùng là của những vụ chưa giải được.')],
@@ -149,16 +149,16 @@ var TT = globalThis.TT = globalThis.TT || {};
   C.chapters = [
     {
       title: 'The Old Notebook', titleVi: 'Cuốn sổ cũ',
-      recap: 'Chiều Chủ nhật, bác Long đưa bạn tới đồn công an phường gặp bác Thoa, đồng nghiệp cũ của bác. Bác Long mang theo cuốn sổ ghi chép các vụ án ngày bác còn làm công an.',
+      recap: 'Chiều Chủ nhật, bác Long đưa bạn tới đồn công an phường gặp bác Nga, đồng nghiệp cũ của bác. Bác Long mang theo cuốn sổ ghi chép các vụ án ngày bác còn làm công an.',
       goals: [
-        { text: 'Chào bác Thoa, bạn cũ của bác Long', done: ['beat:ob_hello'],
-          hints: ['Bác Thoa là bác công an đội mũ, đứng cạnh cái bàn chất đầy hồ sơ.', 'Bấm vào bác Thoa, người đội mũ xanh rêu đứng ngay trước cái bàn làm việc ở giữa phòng, phía trên.'] },
+        { text: 'Chào bác Nga, bạn cũ của bác Long', done: ['beat:ob_hello'],
+          hints: ['Bác Nga là bác công an đội mũ, đứng cạnh cái bàn chất đầy hồ sơ.', 'Bấm vào bác Nga, người đội mũ xanh rêu đứng ngay trước cái bàn làm việc ở giữa phòng, phía trên.'] },
         { text: 'Xem cuốn sổ cũ của bác Long', done: ['clue:ob_book'],
           hints: ['Bác Long đang đứng cạnh bàn trà, tay cầm cuốn sổ.', 'Bấm vào bác Long, người đội mũ xanh đứng bên phải cái bàn trà, ở phía dưới bên phải căn phòng.'] },
         { text: 'Xếp lại trang sổ cũ bị rách', done: ['clue:ob_page'],
           hints: ['Năm mảnh giấy rơi trên bàn trà, cạnh ấm trà.', 'Bấm vào cái bàn trà thấp có ấm trà và các mảnh giấy, ở phía dưới bên phải, ngay bên trái bác Long.'] },
         { text: 'Xem tập hồ sơ cũ về vụ tiệm xe đạp', done: ['clue:ob_photo'],
-          hints: ['Bác Long nói tập hồ sơ cũ ở trong cái tủ màu xám.', 'Bấm vào cái tủ hồ sơ bằng sắt màu xám sát tường trên, ngay bên phải bàn làm việc của bác Thoa.'] },
+          hints: ['Bác Long nói tập hồ sơ cũ ở trong cái tủ màu xám.', 'Bấm vào cái tủ hồ sơ bằng sắt màu xám sát tường trên, ngay bên phải bàn làm việc của bác Nga.'] },
       ],
       end: [
         nar('Trời đã về chiều. Bác Long gấp cuốn sổ cũ lại, cất vào túi áo. Bác nhìn bạn, giọng nghiêm hơn mọi ngày.'),
@@ -171,7 +171,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           ['Cháu không cần cẩn thận, cứ đi một mình.', '“must” là PHẢI, “mustn’t” là KHÔNG ĐƯỢC. Bác dặn phải cẩn thận và không được đi một mình.'],
           ['Cháu phải đi một mình cho nhanh.', '“mustn’t go alone” là KHÔNG ĐƯỢC đi một mình. Bác lo cho cháu đấy!'],
         ], { listen: 'You must be careful. You mustn’t go alone.', speaker: 'long', words: ['careful', 'alone'] }),
-        say('thoa', 'Long is right. Call us, detective. The police station is always open.', 'Anh Long nói đúng đấy. Có chuyện gì cứ gọi cho các bác nhé, thám tử. Đồn công an lúc nào cũng mở cửa.'),
+        say('nga', 'Long is right. Call us, detective. The police station is always open.', 'Anh Long nói đúng đấy. Có chuyện gì cứ gọi cho các bác nhé, thám tử. Đồn công an lúc nào cũng mở cửa.'),
         order('ob_careful', 'Ghi vào sổ tay điều bạn phải nhớ. Xếp thành câu: “Mình phải cẩn thận với người đàn ông đội mũ lưỡi trai đen.”', 'I must be careful with the man in the black cap.', { words: ['careful'] }),
         say('me', 'OK, Mr. Long. I promise.', 'Vâng, bác Long. Cháu hứa ạ.'),
         say('long', 'Good. Remember, detective: you must be careful. You mustn’t go alone.', 'Tốt lắm. Nhớ nhé, thám tử: cháu phải cẩn thận. Cháu không được đi một mình.'),
