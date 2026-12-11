@@ -118,10 +118,15 @@ Khi chưa có hình, game tự vẽ tạm.
 
 ## 7. Thứ tự làm
 
-1. ✅ **Đã xong:** phần khung (tuyến truyện, Báo Phố Bạch Đằng, Bảng điều tra, vụ nối vụ) và cảnh cuối mới cho Vụ 1.
-2. Vụ 2 → 5 (con đã học tới Unit 5). ✅ **Đã xong Vụ 2** (`cases/bracelet/`). Tiếp theo: Vụ 3, 4, 5.
-3. Vụ 6, 7 khi con học tới Unit 6–7.
-4. Vụ 8 cuối mùa; chi tiết thêm cho vụ chiếc cúp.
+✅ **Đã xong cả Mùa 1** (tháng 12/2026):
+
+1. Phần khung: tuyến truyện, Báo Phố Bạch Đằng, Bảng điều tra, vụ nối vụ, cảnh cuối mới cho Vụ 1.
+2. Vụ 2 → Vụ 7: `cases/bracelet`, `teddy`, `recipe`, `stone`, `tet`, `film`.
+3. Vụ 8 cuối mùa: `cases/meeting` (6 phòng, 4 chương, ôn Unit 1–7, khép mọi tuyến truyện, có lời mời sang Mùa 2).
+4. Chi tiết thêm cho vụ chiếc cúp: ảnh lúc 4:47 có một bạn gái tóc dài đang gấp hạc ở góc phòng.
+5. Năm chuyện nhỏ: `headline` (sau Vụ 2), `riddle` (sau Vụ 3), `review` và `oldbook` (sau Vụ 5), `lostcat` (sau Vụ 6).
+
+Kịch bản chi tiết từng vụ (có tiết lộ thủ phạm) ở `docs/kich-ban/`. Các dữ kiện chung cả mùa (tên, nơi, chữ trên hạc, ai có mặt lúc nào) ở `docs/kich-ban/00-chung.md`.
 
 ## 8. Cách phần khung hoạt động (để sau này thêm vụ)
 
@@ -132,6 +137,8 @@ Khi chưa có hình, game tự vẽ tạm.
 - Mỗi vụ có **cảnh mở đầu** `C.opening` trong `story.js` (cách viết ở đầu tệp `js/core/opening.js`): phòng, giờ, người, đồ vật và các bước (đi, cầm, đặt, rơi, chớp đèn máy ảnh, rung, âm thanh, chữ). Thủ phạm luôn là vai `culprit`, hiện thành bóng đen; `shadow: 'big'` thì chỉ thấy một cái bóng dài trên sàn. Bài kiểm tra bắt buộc vụ nào cũng có cảnh này, không được lộ tên thủ phạm.
 - **Cửa hàng** (`js/core/shop.js`): thêm món mới = thêm một dòng vào `items` (ô, tên tiếng Anh, phiên âm, nghĩa, giá; xe có thêm `speed`), dựng ảnh bằng `tools/blender/phu-kien.py` (trừ màu áo). Bài kiểm tra bắt món nào cũng phải có ảnh.
 - Mỗi phòng có vẻ riêng: `floor` (sàn), `wallStyle` (tường) hoặc, ngoài trời, `around` (xung quanh: `school`, `house`). Bài kiểm tra không cho hai nơi khác nhau trông giống hệt nhau. Các kiểu có sẵn ở `A.styles` trong `js/art/sprites.js`.
-- Thêm vụ mới = thêm một thư mục vụ án + 3 dòng trong `index.html` + một dòng `SPECS` trong `tests/content.test.js`.
+- Thêm vụ mới = thêm một thư mục vụ án + 3 dòng trong `index.html` (bài kiểm tra `tests/page.test.js` nhắc nếu quên) + một dòng trong bảng `ALL` của `tests/content.test.js`.
+- Chơi thử một vụ trong trình duyệt thật: `node tools/choi-thu.js <vụ> <thư mục ảnh>` (chụp phim, mọi phòng ở mọi chương, màn kết). Chơi thử cả mùa: `npm run e2e:mua1`.
+- Đồ đạc và kiểu sàn/tường riêng của một vụ đăng ký trong `cases/<vụ>/art.js` bằng `TT.art.addProps` / `TT.art.addStyles` (tên bắt đầu bằng mã vụ).
 - Mọi thứ được nhớ theo **id**. Không đổi id của vụ án, ghi chú, tuyến truyện đã phát hành thì tiến độ cũ của người chơi luôn dùng được.
 - Vụ 2 đã làm khác dàn ý một chút: nghi phạm là anh Tuấn, chị Thu Hà (người lạ ngoài vườn) và… mèo Mướp; chị Thu Hà có bức ảnh chụp con mèo chui qua song cửa sổ.

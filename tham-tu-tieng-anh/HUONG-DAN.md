@@ -1,7 +1,21 @@
 # Thám Tử Tiếng Anh — Hướng dẫn sử dụng
 
 Game học tiếng Anh kiểu thám tử phá án cho học sinh THCS (lớp 6–9, bám chương trình Global Success).
-Bản này có **3 vụ án lớp 6**: *The Red Pencil Case* (Hộp bút màu đỏ, Unit 1, khoảng 20 phút), *The Bracelet in the Locked Room* (Chiếc vòng trong phòng khoá kín, Unit 2, khoảng 30 phút) và vụ lớn *The Missing Trophy* (Chiếc cúp biến mất, Unit 8, khoảng 75 phút). Các vụ nối với nhau thành một câu chuyện dài: **Mùa 1 — Người Gấp Hạc Giấy**.
+Bản này có **trọn Mùa 1 — Người Gấp Hạc Giấy** cho lớp 6: **9 vụ án** và **5 chuyện nhỏ**, nối với nhau thành một câu chuyện dài.
+
+| Vụ | Tên tiếng Anh | Tên tiếng Việt | Bài học | Nơi | Thời gian |
+|---|---|---|---|---|---|
+| 1 | The Red Pencil Case | Hộp bút màu đỏ | Unit 1 | Trường học | ~20 phút |
+| 2 | The Bracelet in the Locked Room | Chiếc vòng trong phòng khoá kín | Unit 2 | Tiệm bánh | ~30 phút |
+| 3 | The Girl in the Red Cap | Cô gái đội mũ đỏ | Unit 3 | Khu vui chơi | ~30 phút |
+| 4 | The Dark Stairs | Cầu thang tối trong kho | Unit 4 | Nhà hàng | ~30 phút |
+| 5 | The Stone in the Glass Case | Viên đá trong tủ kính | Unit 5 | Bảo tàng | ~30 phút |
+| 6 | Footprints in the Rice Flour | Dấu chân trong bột | Unit 6 | Chợ Tết | ~30 phút |
+| 7 | The Match That Never Was | Trận bóng không có thật | Unit 7 | Rạp chiếu phim | ~30 phút |
+| 8 | The Meeting at the Town Hall | Phiên họp ở Uỷ ban (vụ cuối mùa, ôn Unit 1–7) | Unit 1–7 | Uỷ ban | ~60 phút |
+| 9 | The Missing Trophy | Chiếc cúp biến mất (vụ lớn, thì quá khứ) | Unit 8 | Trường học | ~75 phút |
+
+**Chuyện nhỏ** (khoảng 5 phút, không bắt buộc, được thêm sao): *Chị Thu Hà nhờ dịch tiêu đề* (Thư viện, sau Vụ 2) · *Phong đố mẹo* (Trường học, sau Vụ 3) · *Lời chê bịa đặt* (Tiệm bánh, sau Vụ 5) · *Cuốn sổ cũ của bác Long* (Đồn công an, sau Vụ 5) · *Mướp đi lạc ra hồ* (Hồ công viên, sau Vụ 6).
 
 ## 1. Cách mở game
 
@@ -29,7 +43,7 @@ Vào game là thấy **thành phố**, dựng theo **bản đồ thật của c�
 - **Giữ chuột rồi kéo** để xem chỗ khác; bấm **📍 Thám tử** để bản đồ quay về chỗ thám tử. Bản đồ nhỏ ở góc dưới bên trái vẽ **cả thành phố** (chữ **B** chỉ hướng Bắc), chấm vàng là thám tử, khung trắng là phần đang nhìn; bấm vào đó để nhìn sang khu khác.
 - Nút **🗺 Địa điểm** mở danh sách tất cả các nơi; bấm một dòng là thám tử đi tới nơi đó (tiện khi chưa thuộc đường).
 - Nơi có **dấu ! đỏ** là có vụ án mới. Nếu nơi đó nằm ngoài màn hình, ở mép màn hình có thẻ chỉ hướng, bấm vào thẻ cũng được.
-- **Các vụ án mở lần lượt theo bài học**: vụ Unit 1 mở sẵn; phá xong mới mở vụ Unit 2; phá xong cả hai mới mở vụ Unit 8. Vụ chưa mở có dòng nhắc 🔒 phải phá vụ nào trước. Như vậy con học từ bài dễ tới bài khó, không nhảy cóc.
+- **Các vụ án mở lần lượt theo bài học**: vụ Unit 1 mở sẵn; phá xong mới mở vụ Unit 2, rồi Unit 3… cho tới vụ cuối mùa (Vụ 8) và vụ lớn Unit 8. Chuyện nhỏ mở ngay sau vụ nó đi kèm và không chặn vụ nào. Vụ chưa mở có dòng nhắc 🔒 phải phá vụ nào trước. Như vậy con học từ bài dễ tới bài khó, không nhảy cóc.
 - **Cuối mỗi vụ, thám tử tự kết luận**: chọn **ai là người lấy đồ** và **manh mối nào chứng minh**. Chưa chắc thì bấm **📓 Sổ tay** để xem lại manh mối và lời khai rồi mới chọn. Chọn sai, game giải thích vì sao chưa đúng để con nghĩ lại.
 
 ### Cửa hàng và tủ đồ (đổi sao lấy đồ)
@@ -83,7 +97,7 @@ Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ 
 
 ### Học sinh chưa học thì quá khứ (trước Unit 8 lớp 6)
 
-Vụ án 1 dùng nhiều thì quá khứ đơn (was / were, saw, took, didn't…), là phần Unit 8 sách Tiếng Anh 6 mới dạy. Game có dạy lại trong “Góc học tập”, nhưng nếu con mới học đến Unit 5–7, hãy bật **Chế độ hỗ trợ** trong **Cài đặt**:
+Vụ 1 đến Vụ 8 và các chuyện nhỏ **không dùng thì quá khứ** trong câu tiếng Anh (chỉ dùng ngữ pháp tới bài của vụ đó). Riêng vụ lớn *The Missing Trophy* (Unit 8) dùng nhiều thì quá khứ đơn (was / were, saw, took, didn't…), là phần Unit 8 sách Tiếng Anh 6 mới dạy. Game có dạy lại trong “Góc học tập”, nhưng nếu con mới học đến Unit 5–7, hãy bật **Chế độ hỗ trợ** trong **Cài đặt**:
 
 - Nghĩa tiếng Việt hiện sẵn dưới mỗi câu thoại, không cần bấm “Dịch”.
 - Cạnh mỗi động từ quá khứ có chữ nhỏ màu xanh ghi động từ gốc: *saw* (see), *took* (take), *borrowed* (borrow). Nhờ vậy con vừa hiểu câu, vừa làm quen dần với thì quá khứ.
@@ -121,7 +135,7 @@ Một số thử thách yêu cầu gõ từ hoặc câu tiếng Anh. Nếu Unike
 
 Game **tự chấm toàn bộ ngay trên máy**, không dùng AI, không cần mạng, không cần khoá hay tài khoản nào, và không gửi dữ liệu đi đâu.
 
-Trong vụ án có 5 thử thách “Tự viết câu”. Mỗi thử thách cho sẵn một câu tiếng Việt để học sinh viết sang tiếng Anh. Game so câu học sinh gõ với **tất cả các cách viết đúng** của câu đó:
+Mỗi vụ án có vài thử thách “Tự viết câu”. Mỗi thử thách cho sẵn một câu tiếng Việt để học sinh viết sang tiếng Anh. Game so câu học sinh gõ với **tất cả các cách viết đúng** của câu đó:
 
 - Không phân biệt chữ hoa/thường, không bắt buộc dấu chấm hay dấu hỏi cuối câu.
 - Chấp nhận các cách viết tương đương: `wasn't` = `was not`, `this isn't` = `this is not`, `let's` = `let us`, `cannot` = `can not`, `5` = `five` = `5:00`, `anybody` = `anyone`, `sport` = `sports`…
@@ -141,14 +155,15 @@ Khi câu chưa đúng, game **chỉ ra loại lỗi** bằng tiếng Việt ch�
 
 Mỗi lần sai bị giảm sao như các thử thách khác (10 → 6 → 3); sai ba lần game hiện câu đúng để học sinh đọc và nghe lại.
 
-Thầy cô muốn thêm một cách viết đúng khác: mở `cases/case1/story.js`, tìm dòng bắt đầu bằng `write(` của câu đó và thêm vào danh sách. Ký hiệu `{a|b}` nghĩa là “a hoặc b”.
+Thầy cô muốn thêm một cách viết đúng khác: mở `cases/<tên-vụ>/story.js` của vụ đó, tìm dòng bắt đầu bằng `write(` của câu đó và thêm vào danh sách. Ký hiệu `{a|b}` nghĩa là “a hoặc b”.
 
 ## 7. Dành cho giáo viên
 
-- Tệp **`tu-vung-vu-an-1.md`** liệt kê toàn bộ 60 từ khoá, 8 mẫu câu và số lượng thử thách của vụ án, để thầy cô rà soát và đối chiếu với sách giáo khoa. Lưu ý: các từ được chọn theo chủ đề lớp 6 nhưng **chưa được đối chiếu từng từ với sách Global Success**, nên thầy cô cần xem lại trước khi dùng trên lớp.
-- Nội dung vụ án nằm trong hai tệp văn bản, sửa được bằng Notepad:
-  - `cases/case1/data.js`: phòng, nhân vật, manh mối, tài liệu, từ vựng, bài học, từ điển.
-  - `cases/case1/story.js`: lời thoại, thử thách, mục tiêu từng chương.
+- Tệp **`tu-vung-mua-1.md`** liệt kê, theo từng vụ của Mùa 1, toàn bộ từ khoá (có phiên âm, câu ví dụ), mẫu câu và số lượng thử thách, để thầy cô rà soát và đối chiếu với sách giáo khoa. Lưu ý: các từ được chọn theo chủ đề lớp 6 nhưng **chưa được đối chiếu từng từ với sách Global Success**, nên thầy cô cần xem lại trước khi dùng trên lớp.
+- Mỗi vụ án nằm trong một thư mục `cases/<tên-vụ>/` (ví dụ `cases/teddy/`), gồm ba tệp văn bản sửa được bằng Notepad:
+  - `data.js`: phòng, nhân vật, manh mối, tài liệu, từ vựng, bài học, từ điển.
+  - `story.js`: cảnh mở đầu, lời thoại, thử thách, mục tiêu từng chương.
+  - `art.js`: hình vẽ các manh mối và đồ đạc riêng của vụ.
 - Muốn thay hình nhân vật, đồ vật bằng ảnh tự vẽ (ví dụ vẽ bằng ChatGPT): xem `hinh-anh/HUONG-DAN-VE.md`.
 - Sau khi sửa nội dung, nếu máy có cài Node.js thì chạy `npm test` trong thư mục game để kiểm tra (ví dụ: từ tiếng Anh nào chưa có nghĩa, thử thách nào thiếu lời giải thích). Chạy `node tools/wordlist.js` để tạo lại danh sách từ vựng.
 
