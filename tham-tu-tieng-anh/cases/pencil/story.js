@@ -269,6 +269,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           whyE: {
             pc_minh: 'Hộp bút dưới gầm bàn là của chính Minh: nó không có hình dán. Hộp bút của Lan là chiếc có hình mèo.',
             pc_sticker: 'Hình dán con mèo cho biết hộp bút nào là của Lan, nhưng chưa cho biết nó đang ở chỗ ai.',
+            pc_timetable: 'Thời khoá biểu cho biết các bạn học môn gì, ở đâu, nhưng không cho biết hộp bút của Lan đang ở chỗ ai.',
           },
           why: 'Đúng rồi! Hộp bút màu đỏ có hình dán con mèo nằm trong cặp của Minh (red pencil case, in Minh’s school bag). Đó là hộp bút của Lan.' }],
         vocab('mistake'),

@@ -346,11 +346,21 @@ var TT = globalThis.TT = globalThis.TT || {};
       end: [
         nar('Bạn mang chiếc vòng ra phòng khách. Bà ôm chiếc vòng vào lòng, mắt rưng rưng.'),
         say('hanh', 'My bracelet! Thank you, detective! But the door is locked. Who…?', 'Chiếc vòng của bà! Cảm ơn cháu, thám tử! Nhưng cửa khoá cơ mà. Ai…?'),
-        mcq('b_who', 'Ai đã làm chiếc vòng rơi vào lọ hoa?', [
-          ['Mướp, con mèo của Lan.', 1],
-          ['Anh Tuấn.', 'Chiếc chìa khoá thứ hai phủ đầy bụi: không ai dùng nó. Anh Tuấn không vào phòng bà.'],
-          ['Chị Thu Hà.', 'Cửa sổ có song sắt, người không chui qua được. Chị Thu Hà chỉ đứng ngoài vườn chụp ảnh.'],
-        ]),
+        nar('Trước khi trả lời bà, hãy mở sổ tay vụ án và xem lại các manh mối: cửa sổ có song sắt, chiếc chìa khoá phủ bụi, bức ảnh của chị Thu Hà, bột mì trong bếp, dấu chân trắng cạnh lọ hoa. Rồi chọn ai đã làm chiếc vòng rơi và manh mối chứng minh điều đó.'),
+        ['ch', { id: 'b_who', type: 'accuse', q: 'Ai đã làm chiếc vòng rơi vào lọ hoa? Manh mối nào chứng minh?',
+          who: ['tuan', 'thuha', 'muop'], culprit: 'muop',
+          evid: ['br_window', 'br_key', 'br_photo', 'br_crane', 'br_flour', 'br_bracelet'], ev: ['br_photo', 'br_bracelet', 'br_flour'],
+          whyWho: {
+            tuan: 'Chiếc chìa khoá thứ hai phủ đầy bụi: không ai dùng nó. Anh Tuấn không vào được phòng bà.',
+            thuha: 'Cửa sổ có song sắt, người không chui qua được. Chị Thu Hà chỉ đứng ngoài vườn chụp ảnh.',
+          },
+          whyEv: 'Manh mối này chưa cho biết ai đã vào phòng bà. Hãy tìm manh mối cho thấy ai chui qua cửa sổ, hoặc để lại dấu chân cạnh lọ hoa.',
+          whyE: {
+            br_window: 'Song cửa sổ cho biết NGƯỜI không chui qua được, nhưng chưa cho biết ai (hay con gì) đã vào phòng.',
+            br_key: 'Chìa khoá phủ bụi cho biết không ai dùng nó, nên anh Tuấn vô can. Nhưng nó chưa chỉ ra ai đã vào phòng.',
+            br_crane: 'Con hạc giấy là một bí ẩn khác của phố Bạch Đằng, không liên quan đến chiếc vòng rơi.',
+          },
+          why: 'Đúng rồi! Ảnh của chị Thu Hà có một con mèo màu cam giữa các song cửa sổ (an orange cat between the bars), và cạnh lọ hoa có dấu chân nhỏ màu trắng: dấu chân mèo dính bột mì. Đó là Mướp!' }],
         mcq('b_how', 'Cửa khoá. Vậy Mướp vào phòng bằng cách nào?', [
           ['Muop goes between the bars of the window.', 1],
           ['Muop has the second key.', 'Mèo thì không dùng chìa khoá được. Chiếc chìa khoá thứ hai vẫn nằm trong tủ bếp, phủ đầy bụi.'],

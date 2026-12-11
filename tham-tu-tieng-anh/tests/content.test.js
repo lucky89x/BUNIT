@@ -356,18 +356,23 @@ test('bracelet: the flour is on the floor from the start, so its picture and its
   assert.doesNotMatch(idle, /dựng/, 'the bag is not standing');
   assert.match(idle, /đổ/);
 });
-test('case 1 ends with the detective deciding who took the pencil case, from the clues in the notebook', () => {
-  const C = TT.cases.pencil;
-  const chs = st.challenges(C);
-  const ch = chs.find(c => c.type === 'accuse');
+// Every case ends with the detective deciding: who did it, and which clue of the notebook proves it.
+for (const [id, notYet] of [['pencil', []], ['bracelet', []], ['trophy', ['trophy']]]) test('case ' + id + ' ends with the detective deciding who did it, from the clues in the notebook', () => {
+  const C = TT.cases[id];
+  const ch = st.challenges(C).find(c => c.type === 'accuse');
   assert.ok(ch, 'there is a step where the detective decides');
   assert.strictEqual(ch.culprit, C.culprit);
-  assert.ok(ch.who.length >= 3 && ch.who.every(id => C.people[id]), 'at least three people to choose from');
-  assert.ok(ch.who.filter(id => id !== ch.culprit).every(id => ch.whyWho[id]), 'each wrong person says why not');
-  assert.deepStrictEqual(ch.evid.slice().sort(), Object.keys(C.clues).sort(), 'every clue of the notebook is on the table');
+  assert.ok(ch.who.length >= 3 && ch.who.every(p => C.people[p]), 'at least three people to choose from');
+  assert.ok(ch.who.filter(p => p !== ch.culprit).every(p => ch.whyWho[p]), 'each wrong person says why not');
+  assert.deepStrictEqual(ch.evid.slice().sort(), Object.keys(C.clues).filter(k => !notYet.includes(k)).sort(), 'every clue of the notebook found by then is on the table');
   assert.ok(ch.ev.length && ch.ev.every(e => ch.evid.includes(e)) && ch.whyEv);
-  const last = C.chapters[C.chapters.length - 1].end;
-  const at = last.findIndex(s => s[0] === 'ch' && s[1] === ch);
-  assert.ok(at >= 0 && at < last.findIndex(s => s[0] === 'finish'), 'it is in the final scene, before the case closes');
-  assert.ok(last.slice(0, at).some(s => s[0] === 'nar' && /sổ tay/.test(s[1])), 'the detective is told to look through the notebook first');
+  assert.ok(ch.evid.filter(e => !ch.ev.includes(e)).every(e => ch.whyE[e]), 'each clue that does not prove it says why');
+  // the steps it is in: the final scene, or the talk where everybody waits for the answer
+  const lists = C.chapters.map(c => c.end).concat(Object.values(C.things || {}).flatMap(t => (t.beats || []).map(b => b.steps)));
+  const steps = lists.find(l => l.some(s => s[0] === 'ch' && s[1] === ch));
+  assert.ok(steps, 'it is in a scene');
+  const at = steps.findIndex(s => s[0] === 'ch' && s[1] === ch);
+  assert.ok(steps.slice(0, at).some(s => s[0] === 'nar' && /sổ tay/.test(s[1])), 'the detective is told to look through the notebook first');
+  assert.ok(!st.challenges(C).some(c => c.type === 'mcq' && /^Ai (đã|đang)/.test(c.q) && c.opts.some(o => o.ok)) , 'no plain question asks the same any more');
 });
+
