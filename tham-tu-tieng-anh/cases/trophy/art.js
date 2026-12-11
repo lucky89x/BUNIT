@@ -63,7 +63,9 @@ TT.art.clues = TT.art.clues || {};
       <circle cx="60" cy="66" r="24" fill="#555a66" stroke="#000" stroke-width="3"/><circle cx="60" cy="66" r="14" fill="#9fd0ea" stroke="#234" stroke-width="2"/><circle cx="54" cy="60" r="4" fill="#fff"/>
       <circle cx="92" cy="46" r="4" fill="#d9534f"/>
       <g transform="rotate(8 126 70)">${paper(108, 44, 44, 52)}<rect x="113" y="49" width="34" height="30" fill="#bfe0f0"/><rect x="124" y="60" width="12" height="12" rx="3" fill="#e6b422"/><rect x="118" y="72" width="24" height="5" fill="#8a623f"/>
-      <text x="130" y="91" font-size="9" text-anchor="middle" fill="#333" font-weight="700" font-family="Arial">4:47</text></g>`),
+      <text x="130" y="91" font-size="9" text-anchor="middle" fill="#333" font-weight="700" font-family="Arial">4:47</text>
+      <circle cx="117" cy="56" r="3" fill="#3a2a22"/><rect x="114.2" y="56" width="5.6" height="9" rx="2" fill="#3a2a22"/><rect x="114.8" y="59" width="4.4" height="9" rx="2" fill="#7ec8c0"/>
+      <path d="M118 66 L123 62 L121 67 Z" fill="#fff" stroke="#8a8f98" stroke-width=".6"/></g>`),
     receipt: svg(`<path d="M44 8 H116 V104 L107 98 L98 104 L89 98 L80 104 L71 98 L62 104 L53 98 L44 104 Z" fill="#fffdf2" stroke="#8a8a80" stroke-width="2"/>
       <text x="80" y="26" font-size="10" text-anchor="middle" fill="#333" font-weight="700" font-family="Arial">XU DONG CANTEEN</text>
       <path d="M52 34 H108" stroke="#aaa" stroke-dasharray="3 3"/><text x="80" y="52" font-size="15" text-anchor="middle" fill="#8a2a27" font-weight="700" font-family="Arial">4:55 p.m.</text>

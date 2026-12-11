@@ -21,8 +21,10 @@ const ALL = {
   lostcat: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
 };
 // ONLY=a,b checks just those cases (used while a case is being written; the full run checks all of them).
+// A case still being written (no story.js yet) waits until it has one.
 const SPECS = {};
-for (const id in ALL) if (!process.env.ONLY || process.env.ONLY.split(',').includes(id)) SPECS[id] = ALL[id];
+const written = id => require('fs').existsSync(require('path').join(__dirname, '..', 'cases', id, 'story.js'));
+for (const id in ALL) if ((!process.env.ONLY || process.env.ONLY.split(',').includes(id)) && written(id)) SPECS[id] = ALL[id];
 const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/core/opening.js', 'js/core/audio.js', 'js/world/world.js', 'cases/tu-dien.js', 'cases/chung.js',
   ...Object.keys(SPECS).flatMap(id => ['cases/' + id + '/data.js', 'cases/' + id + '/story.js']));
 const st = TT.state, g = TT.grader;

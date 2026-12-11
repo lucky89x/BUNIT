@@ -137,7 +137,7 @@ TT.cases = TT.cases || {};
     glue: { en: 'tube of glue', vi: 'tuýp keo dán', desc: 'An open tube of strong glue. There is gold paint on it.', descVi: 'Một tuýp keo dán sắt đang mở. Trên tuýp dính sơn vàng.', where: 'Art Room' },
     gold_paint: { en: 'gold paint', vi: 'sơn màu vàng kim', desc: 'A pot of gold paint. Lan is using it for the banner.', descVi: 'Một lọ sơn vàng kim. Lan đang dùng nó để vẽ băng rôn.', where: 'Art Room' },
     star_shoes: { en: "Nam's trainers", vi: 'giày thể thao của Nam', desc: 'Nam is wearing small blue trainers. There are stars on the bottom, and mud too.', descVi: 'Nam đi đôi giày thể thao xanh cỡ nhỏ. Đế giày có hình ngôi sao và dính bùn.', where: 'Classroom 6A' },
-    camera: { en: 'class camera', vi: 'máy ảnh của lớp', desc: 'Nam borrowed the camera at 4:40. The last photo, at 4:47, shows the trophy on the table. The lens cap is missing.', descVi: 'Nam mượn máy ảnh lúc 4:40. Ảnh cuối, lúc 4:47, chụp chiếc cúp trên bàn. Nắp ống kính bị mất.', where: 'Classroom 6A', doc: 'camera_card' },
+    camera: { en: 'class camera', vi: 'máy ảnh của lớp', desc: 'Nam borrowed the camera at 4:40. The last photo, at 4:47, shows the trophy on the table. The lens cap is missing. In a corner of the photo, a girl with long hair is folding a paper crane.', descVi: 'Nam mượn máy ảnh lúc 4:40. Ảnh cuối, lúc 4:47, chụp chiếc cúp trên bàn. Nắp ống kính bị mất. Ở góc ảnh có một bạn gái tóc dài đang gấp hạc giấy.', where: 'Classroom 6A', doc: 'camera_card' },
     receipt: { en: 'canteen receipt', vi: 'hoá đơn căng tin', desc: 'Lan bought a milk tea at the canteen at 4:55 p.m.', descVi: 'Lan mua một ly trà sữa ở căng tin lúc 4:55 chiều.', where: 'Art Room', doc: 'receipt' },
     trophy: { en: 'the trophy', vi: 'chiếc cúp', desc: 'The gold trophy was in a big box in the art room. The handle is broken.', descVi: 'Chiếc cúp vàng nằm trong một chiếc hộp lớn ở phòng mỹ thuật. Quai cúp bị gãy.', where: 'Art Room' },
   };
@@ -307,5 +307,13 @@ TT.cases = TT.cases || {};
   };
 
   // Everyday words: the dictionary shared by every case (cases/tu-dien.js). Clicking a word shows its meaning.
-  C.dict = TT.dict;
+  // The long story (cases/mua-1.js): a small thing in Nam's last photo, for the paper crane thread.
+  C.notes = [
+    { id: 'tr_crane_girl', thread: 'cranes', text: 'Ảnh lúc 4:47 trong máy ảnh của lớp: ở góc phòng truyền thống có một bạn gái tóc dài đang ngồi gấp hạc giấy. Bạn ấy là ai?' },
+  ];
+  C.dict = Object.assign({}, TT.dict, TT.state.parseDict(`
+corner=góc
+folding=đang gấp (giấy)
+crane=con hạc
+`));
 })();
