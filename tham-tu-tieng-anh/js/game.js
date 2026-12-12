@@ -15,6 +15,15 @@ var TT = globalThis.TT = globalThis.TT || {};
   let busy = false;        // a conversation, card or menu is open: the detective stands still
   let keys = {}, last = 0, sinceSave = 0, shownTime = -1;
 
+  // The level this case is played at, read each time: the parent may change it in the middle of a case.
+  const lvl = () => TT.level(profile, C);
+
+  // Enters a room and remembers it was visited (doors to rooms not visited get a mark from level 1).
+  function enterRoom(room, x, y, dir) {
+    world.enter(room, x, y, dir);
+    st.visit(S, room);
+  }
+
   // ---- saving ---------------------------------------------------------------------------------------
   function save() {
     if (!S || !profile) return;
@@ -52,7 +61,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (S.chDone[ch.id]) return;
     // Wrong answers are written into the save at once, so closing the game cannot wipe them.
     const purse = { has: () => profile.wallet, pay: n => { const ok = store.spend(profile.id, n); hud(); return ok; } };
-    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong: n => { if (S.cur) { S.cur.wrong = n; save(); } }, purse });
+    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong: n => { if (S.cur) { S.cur.wrong = n; save(); } }, purse, level: lvl() });
     const gained = st.score(S, ch, res.wrong, res.revealed);
     if (gained) store.earnCase(profile.id, C.id, S.stars);   // into the purse and onto the record, once: a case played again pays only above its best score
     save(); hud();
@@ -162,6 +171,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   async function interact(id) {
     if (busy || mode !== 'play') return;
     id = id || world.near();
+    if (id && id[0] === '~') return lookAtProp(id);
     const thing = id && C.things[id];
     if (!thing) return;
     TT.audio.sfx('click');
@@ -176,6 +186,14 @@ var TT = globalThis.TT = globalThis.TT || {};
     }
     if (beat) await runSeq(id, beat.id, beat.steps, 0);
     else await runSeq(id, null, thing.idle || [], 0);
+  }
+
+  // From level 1 every piece of furniture can be looked at: one plain sentence of what is seen. Free.
+  async function lookAtProp(id) {
+    const hit = world.prop(id), text = hit && st.propText(C, hit.p.k);
+    if (!text) return;
+    TT.audio.sfx('click');
+    await runSeq(id, null, [['say', 'me', text.en, text.vi]], 0);
   }
 
   // ---- buttons at the bottom -----------------------------------------------------------------------
@@ -308,10 +326,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     mode = 'play'; busy = true; keys = {}; shownTime = -1;
     world = TT.world.create($('world'), C, {
       visible: thing => st.check(S, thing.when),
-      marker: id => st.beatsFor(S, C, id).length > 0,
+      marker: id => st.marker(S, C, id, lvl()),
+      door: d => st.doorMark(S, d, lvl()),
+      propLabel: p => (lvl() >= 1 ? st.propLabel(C, p) : null),
     });
     world.setLook(ui.ctx.look);
-    world.enter(S.room, S.x, S.y, S.dir);
+    enterRoom(S.room, S.x, S.y, S.dir);
     hud();
     const steps = S.cur && stepsOf(S.cur);
     if (steps) return runSeq(S.cur.thing, S.cur.beat, steps, Math.min(S.cur.i, steps.length));
@@ -340,7 +360,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     const arrived = world.takeArrival();
     if (arrived && !still) interact(arrived);
     if (door) {
-      world.enter(door.to, door.tx + 0.5, door.ty + 0.5);
+      enterRoom(door.to, door.tx + 0.5, door.ty + 0.5);
       TT.audio.sfx('door');
       save(); hud();
     }
@@ -398,7 +418,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       const x = (e.clientX - r.left) / r.width * TT.world.COLS, y = (e.clientY - r.top) / r.height * TT.world.ROWS;
       const id = world.at(x, y);
       if (id && world.inReach(id)) return interact(id);
-      if (!world.walkTo(x, y, id) && id) ui.toast('Chưa tìm được đường tới “' + C.things[id].label + '”. Thử đi bằng phím mũi tên nhé.', '');
+      if (!world.walkTo(x, y, id) && id) ui.toast('Chưa tìm được đường tới “' + (C.things[id] ? C.things[id].label : (world.prop(id) || {}).label) + '”. Thử đi bằng phím mũi tên nhé.', '');
     });
 
     $('btn-notebook').addEventListener('click', e => { e.currentTarget.blur(); notebook(); });
@@ -416,7 +436,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     test: {
       state: () => S, busy: () => busy, near: () => (world ? world.near() : null), pos: () => (world ? world.pos() : null),
       use: id => interact(id),
-      warp(room, x, y) { world.enter(room, x, y); hud(); },
+      warp(room, x, y) { enterRoom(room, x, y); hud(); },
+      // The marks over the things of this room and the doors that have one: {things: {id: 'bang'|'talk'|null}, doors: [room ids]}.
+      marks: () => (world ? world.marks() : null),
+      // Where a piece of furniture of this room is, on the screen: for clicking it like a player.
+      propAt: k => { const room = C.rooms[world.pos().room], i = (room.props || []).findIndex(p => p.k === k); return i < 0 ? null : { i, x: room.props[i].x, y: room.props[i].y }; },
       walking: () => (world ? world.walking() : false),
     },
   };

@@ -28,6 +28,19 @@ var TT = globalThis.TT = globalThis.TT || {};
     return best ? best.id : null;
   }
 
+  // The furniture of a room that can be clicked ("Tự điều tra", from level 1): ids "~<index in room.props>".
+  // labelOf(prop) gives its name, or null when it is not clicked (a floor one walks on, or level 0).
+  function propTargets(room, labelOf) {
+    const out = [];
+    (room.props || []).forEach((p, i) => {
+      const label = labelOf(p);
+      if (label) out.push({ id: '~' + i, x: p.x, y: p.y, w: p.w, h: p.h, up: p.flat ? 0 : 0.9, label });
+    });
+    return out;
+  }
+  // A click: a person or a thing always wins over the furniture under or behind it.
+  const pickAt = (things, props, x, y) => thingAt(things, x, y) || thingAt(props, x, y);
+
   function solids(room, things) {
     const out = [];
     for (const p of room.props || []) if (!p.flat) out.push(rectOf(p));
@@ -50,6 +63,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     }
     return best;
   }
+
+  // The E key: the thing in reach first, then the furniture.
+  const nearOf = (things, props, x, y) => nearest(things, x, y) || nearest(props, x, y);
 
   // The door the player walks through when pushing (dx, dy) against a wall at (x, y), if any.
   function doorAt(room, x, y, dx, dy) {
@@ -167,6 +183,10 @@ var TT = globalThis.TT = globalThis.TT || {};
     // A walk to a clicked place: {pts, id (a thing to use on arrival), door, push (seconds left pushing into it), stuck}.
     let route = null, arrived = null;
 
+    // The furniture that can be clicked right now: read each time, as the level may change mid-case.
+    const props = () => (hooks.propLabel && room ? propTargets(room, hooks.propLabel) : []);
+    const every = () => list.concat(props());
+
     function refresh() {
       things = Object.keys(C.things).filter(id => C.things[id].room === roomId && hooks.visible(C.things[id]))
         .map(id => Object.assign({ id }, C.things[id]));
@@ -220,7 +240,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     // Walks to a clicked point; id: the thing clicked, used on arrival. False when there is no way there.
     function walkTo(x, y, id) {
       const door = id ? null : doorNear(x, y);
-      const t = id ? list.find(o => o.id === id) : null;
+      const t = id ? every().find(o => o.id === id) : null;
       const pts = findPath(rects, me, door || { x, y }, t);
       if (!pts) { route = null; return false; }
       route = { pts, id: id || null, door, push: 0.5, stuck: 0, goal: door || (t ? { x: t.x, y: t.y + t.h / 2 } : { x, y }) };
@@ -268,6 +288,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       ctx.drawImage(bg, 0, 0);
       const near = nearest(list, me.x, me.y);
       const items = [];
+      const markAt = (kind, x, y) => { if (kind === 'talk') art.talk(ctx, x, y, time); else art.mark(ctx, x, y, time); };
       for (const p of room.props || []) if (!p.flat) items.push({ y: p.y + p.h / 2, draw: () => art.prop(ctx, p, TILE) });
       for (const t of things) {
         const mark = hooks.marker(t.id), bang = mark && t.id !== near;   // the [E] label replaces the ! when close
@@ -276,7 +297,7 @@ var TT = globalThis.TT = globalThis.TT || {};
             // People turn to look at the detective when the detective comes close.
             const close = Math.hypot(me.x - t.x, me.y - t.y) < 2.6;
             art.char(ctx, C.people[t.npc].look, t.x * TILE, t.y * TILE, (close && dirOf(me.x - t.x, me.y - t.y)) || 'down', 0, time);
-            if (bang) art.mark(ctx, t.x * TILE, t.y * TILE - 104, time);
+            if (bang) markAt(mark, t.x * TILE, t.y * TILE - 104);
           } });
         } else if (t.spot) {
           items.push({ y: 0.5, draw: () => { art.prop(ctx, { k: t.spot, x: t.x, y: t.y, w: 0.6, h: 0.5 }, TILE); if (mark) art.sparkle(ctx, t.x * TILE, t.y * TILE, time); } });
@@ -288,7 +309,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       items.push({ y: me.y, draw: () => art.char(ctx, me.look, me.x * TILE, me.y * TILE, me.dir, me.moving ? me.walk : 0, time) });
       items.sort((a, b) => a.y - b.y);
       for (const it of items) it.draw();
-      art.doors(ctx, room, TILE, time);
+      art.doors(ctx, room, TILE, time, hooks.door);
       if (route && !route.id) {      // where the detective is walking to
         const g = route.goal, r = 9 + 3 * Math.sin(time / 120);
         ctx.save(); ctx.strokeStyle = 'rgba(255, 214, 92, .9)'; ctx.lineWidth = 3;
@@ -298,15 +319,28 @@ var TT = globalThis.TT = globalThis.TT || {};
         const t = things.find(x => x.id === near);
         const top = t.npc ? t.y * TILE - 128 : t.flat ? (t.y + t.h / 2) * TILE + 58 : t.spot ? t.y * TILE - 50 : (t.y - t.h / 2) * TILE - riseOf(t) - 52;
         art.prompt(ctx, t.x * TILE, Math.max(26, top), t.label);
+      } else {
+        // No thing in reach: the furniture in reach, if it can be looked at (from level 1).
+        const pl = props(), pid = nearest(pl, me.x, me.y);
+        if (pid) {
+          const t = pl.find(x => x.id === pid), p = room.props[+pid.slice(1)];
+          const top = p.flat ? (p.y + p.h / 2) * TILE + 58 : (p.y - p.h / 2) * TILE - (art.tall[p.k] || 20) - 52;
+          art.prompt(ctx, t.x * TILE, Math.max(26, top), t.label);
+        }
       }
     }
 
     return {
       enter, update, draw, refresh,
-      near: () => nearest(list, me.x, me.y),
-      // For the mouse: the thing drawn at a point of the room (in tiles), and whether the detective can reach it.
-      at: (x, y) => thingAt(list, x, y),
-      inReach: id => nearest(list.filter(t => t.id === id), me.x, me.y) === id,
+      near: () => nearOf(list, props(), me.x, me.y),
+      // For the mouse: the thing (or, from level 1, the furniture) drawn at a point of the room (in tiles),
+      // and whether the detective can reach it.
+      at: (x, y) => pickAt(list, props(), x, y),
+      inReach: id => nearest(every().filter(t => t.id === id), me.x, me.y) === id,
+      // A piece of furniture by its id "~<index>": {p, label}, or null.
+      prop: id => { const t = props().find(o => o.id === id); return t ? { p: room.props[+id.slice(1)], label: t.label } : null; },
+      // The marks over the things of this room and the doors, for the end-to-end test.
+      marks: () => ({ things: Object.fromEntries(things.map(t => [t.id, hooks.marker(t.id) || null])), doors: room.doors.filter(d => hooks.door && hooks.door(d)).map(d => d.to) }),
       pos: () => ({ room: roomId, x: me.x, y: me.y, dir: me.dir }),
       // Feet that landed since the last call, for the sound of footsteps.
       takeSteps() { const n = me.feet; me.feet = 0; return n; },
@@ -321,5 +355,5 @@ var TT = globalThis.TT = globalThis.TT || {};
   // How many feet land between two moments of a stride: one each half turn, when the picture changes feet.
   const footfalls = (from, to) => Math.max(0, Math.floor(to / Math.PI) - Math.floor(from / Math.PI));
 
-  TT.world = { TILE, COLS, ROWS, REACH, footfalls, findPath, targets, solids, blocked, nearest, doorAt, thingAt, dirOf, moveVec, create };
+  TT.world = { TILE, COLS, ROWS, REACH, footfalls, findPath, targets, propTargets, pickAt, nearOf, solids, blocked, nearest, doorAt, thingAt, dirOf, moveVec, create };
 })();

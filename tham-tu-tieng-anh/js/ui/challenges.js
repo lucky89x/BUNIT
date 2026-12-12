@@ -11,8 +11,10 @@ TT.ui = TT.ui || {};
   const MAX_WRONG = 3;
 
   // opts.wrong: wrong answers already given before the game was closed; opts.onWrong(n): told after each one.
+  // opts.level: the "Tự điều tra" level of the case (TT.level); 0 when not given.
   function run(ch, opts) {
     opts = opts || {};
+    const lvl = opts.level || 0;
     return new Promise(resolve => {
       ui.clear();
       let wrong = Math.min(opts.wrong || 0, MAX_WRONG), over = false, off = () => {};
@@ -72,7 +74,22 @@ TT.ui = TT.ui || {};
         },
         onClose(fn) { off = fn; },
         // fn(level 1 | 2) gives the help and returns what to tell the player, or null when there is none to give.
-        setHelp(fn) { helper = fn; },
+        // From level 1 of "Tự điều tra" the glass stays out of thinking (st.lensHelps): it is hidden there.
+        setHelp(fn, think) {
+          const helps = TT.state.lensHelps(ch.type, !!think, lvl);
+          helper = helps ? fn : null;
+          lens.classList.toggle('hidden', !opts.purse || !helps);
+        },
+        level: lvl,
+        // A thinking question (flagged deduce) from level 1: no explanation and no answer shown, just try again.
+        thinks: q => TT.state.thinking(ch, q, lvl),
+        retry() {
+          wrong++;
+          if (opts.onWrong) opts.onWrong(wrong);
+          TT.audio.sfx('bad');
+          stars.textContent = '⭐ +' + REWARD[Math.min(wrong, 3)];
+          api.note('bad', el('span', {}, el('b', {}, '✘ Chưa đúng, nghĩ thêm nhé.')));
+        },
       };
       BUILD[ch.type](ch, api);
     });
@@ -85,6 +102,7 @@ TT.ui = TT.ui || {};
   // One multiple-choice question. done(firstWrongCount) is called when the right option is picked.
   function question(q, api, host, done) {
     host.innerHTML = '';
+    const think = api.thinks(q);
     if (q.listen) {
       // No voice, or the sound is off: the sentence is shown. Otherwise it can still be asked for (speakers off, headphones missing).
       const can = TT.audio.canHear(), who = q.speaker ? ui.voiceOf(ui.ctx.C.people[q.speaker].look) : null;
@@ -108,6 +126,8 @@ TT.ui = TT.ui || {};
       b.addEventListener('click', () => {
         if (api.over || b.disabled) return;
         if (o.ok) { b.classList.add('right'); lock(); done(); }
+        // A thinking question: the option is not taken away and nothing is explained, so the child thinks again.
+        else if (think) { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 700); api.retry(); }
         else { b.classList.add('wrong'); b.disabled = true; if (api.bad(o.why, right.t)) { mark(); lock(); } }
       });
       list.appendChild(b);
@@ -115,7 +135,7 @@ TT.ui = TT.ui || {};
     const lock = () => list.querySelectorAll('button').forEach(b => { b.disabled = true; });
     const mark = () => list.querySelector('[data-ok]').classList.add('right');
     host.appendChild(list);
-    api.setHelp(() => dropWrong(list));
+    api.setHelp(() => dropWrong(list), think);
     return e => { const b = list.querySelector('[data-n="' + e.key + '"]'); if (b) b.click(); };
   }
 
@@ -216,18 +236,26 @@ TT.ui = TT.ui || {};
     },
 
     timeline(ch, api) {
-      api.body.appendChild(el('div', { class: 'ch-q' }, 'Đặt mỗi sự kiện vào đúng giờ của nó. Bấm một sự kiện để đặt vào ô trống đầu tiên; bấm lại để lấy ra.'));
+      // From level 1 the notes start closed, and ch.noTimes takes the times off the slots (st.timelineView).
+      const view = TT.state.timelineView(ch, api.level);
+      api.body.appendChild(el('div', { class: 'ch-q' }, view.noTimes
+        ? 'Xếp các sự kiện theo đúng thứ tự xảy ra, việc sớm nhất đứng đầu. Bấm một sự kiện để đặt vào ô trống đầu tiên; bấm lại để lấy ra.'
+        : 'Đặt mỗi sự kiện vào đúng giờ của nó. Bấm một sự kiện để đặt vào ô trống đầu tiên; bấm lại để lấy ra.'));
       // What the notebook says about times, right here: the player needs it to put things in order.
       const notes = TT.state.timedNotes(ui.ctx.S, ui.ctx.C);
       if (notes.length) {
-        const box = el('div', { class: 'tl-notes' }, el('div', { class: 'tl-notes-head' }, '📓 Ghi chép trong sổ tay có giờ giấc'),
+        const box = el('div', { class: 'tl-notes' + (view.notesOpen ? '' : ' hidden') }, el('div', { class: 'tl-notes-head' }, '📓 Ghi chép trong sổ tay có giờ giấc'),
           notes.map(n => el('div', { class: 'tl-note' }, el('b', {}, n.who + ': '), ui.english(n.en), el('div', { class: 'muted' }, n.vi))));
-        const toggle = el('button', { class: 'btn small', 'data-notes': '1', onclick: () => { box.classList.toggle('hidden'); toggle.textContent = box.classList.contains('hidden') ? '📓 Xem ghi chép' : '📓 Ẩn ghi chép'; } }, '📓 Ẩn ghi chép');
+        const label = () => (box.classList.contains('hidden') ? '📓 Xem ghi chép' : '📓 Ẩn ghi chép');
+        const toggle = el('button', { class: 'btn small', 'data-notes': '1', onclick: () => { box.classList.toggle('hidden'); toggle.textContent = label(); } }, label());
         api.body.appendChild(el('div', { class: 'tl-notes-wrap' }, toggle, box));
       }
-      arrange(ch.items.map(i => ({ t: i.en, slot: i.t })), api, api.body, {
+      arrange(ch.items.map((i, k) => ({ t: i.en, slot: view.slots[k] })), api, api.body, {
         slots: true, long: true, answer: 'xem thứ tự ở trên',
-        hint: keep => (keep ? 'Mấy ô đầu đã đúng, mình giữ lại. Xếp tiếp các ô còn lại.' : 'Việc xảy ra sớm nhất (lúc ' + ch.items[0].t + ') là: “' + ch.items[0].en + '”'),
+        // From level 1 a wrong order does not give away the first event.
+        hint: keep => (keep ? 'Mấy ô đầu đã đúng, mình giữ lại. Xếp tiếp các ô còn lại.'
+          : api.level >= 1 ? 'Chưa đúng thứ tự. Xem lại giờ giấc trong sổ tay rồi xếp lại nhé.'
+            : 'Việc xảy ra sớm nhất (lúc ' + ch.items[0].t + ') là: “' + ch.items[0].en + '”'),
       }, () => api.ok('Dòng thời gian đã rõ ràng.'));
     },
 

@@ -447,8 +447,9 @@ TT.art = TT.art || {};
   };
   A.addStyles = function (s) { addTo(FLOORS, s.floors, 'floor'); addTo(WALLS, s.walls, 'wall'); addTo(AROUND, s.around, 'around'); };
 
-  // Door signs and bobbing arrows, drawn over everything else.
-  A.doors = function (c, room, T, time) {
+  // Door signs and bobbing arrows, drawn over everything else. marked(door): from level 1 of "Tự điều tra",
+  // a door to a room not visited yet gets a yellow "!" at the end of its sign.
+  A.doors = function (c, room, T, time, marked) {
     const bob = Math.sin(time / 260) * 4;
     for (const d of room.doors) {
       const cx = d.x * T + T / 2, cy = d.y * T + T / 2;
@@ -462,6 +463,10 @@ TT.art = TT.art || {};
       sx = Math.max(w / 2 + 4, Math.min(20 * T - w / 2 - 4, sx));
       rr(c, sx - w / 2, sy - 12, w, 24, 7, '#fffaf0', '#5b4630');
       text(c, d.name, sx, sy + 1, 15, '#3a2a1a', 'center', true);
+      if (marked && marked(d)) {
+        const mx = sx + w / 2 + 14 > 20 * T - 14 ? sx - w / 2 - 14 : sx + w / 2 + 14;
+        A.mark(c, mx, sy, time);
+      }
       c.save(); c.translate(ax, ay); c.rotate(rot);
       poly(c, [0, -9, 9, 5, -9, 5], 'rgba(255,214,90,.95)', '#7a5a10', 2);
       c.restore();
@@ -1037,6 +1042,17 @@ TT.art = TT.art || {};
     ell(c, x, y + b + 15, 8, 2.5, 'rgba(0,0,0,.15)');
     circle(c, x, y + b, 13, '#ffd84a', '#7a5a10'); circle(c, x - 4, y + b - 5, 3.5, 'rgba(255,255,255,.6)');
     text(c, '!', x, y + b + 1, 19, '#5b4310', 'center', true);
+  };
+  // A small white speech bubble with three dots: a person already met has something new to say.
+  A.talk = function (c, x, y, time) {
+    const b = Math.sin(time / 300) * 2;
+    y = Math.max(y, 20);
+    c.save();
+    c.beginPath(); c.moveTo(x - 4, y + b + 9); c.lineTo(x - 9, y + b + 17); c.lineTo(x + 3, y + b + 9); c.closePath();
+    c.fillStyle = '#fffdf5'; c.fill(); c.strokeStyle = '#5b4630'; c.lineWidth = 1.5; c.stroke();
+    c.restore();
+    rr(c, x - 17, y + b - 11, 34, 22, 10, '#fffdf5', '#5b4630', 1.5);
+    for (let i = -1; i <= 1; i++) circle(c, x + i * 8, y + b, 2.6, '#5b4630');
   };
   A.sparkle = function (c, x, y, time) {
     const k = (Math.sin(time / 180) + 1) / 2;

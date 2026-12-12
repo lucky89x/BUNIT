@@ -110,8 +110,8 @@ Khi con đã học Unit 8, tắt chế độ này để luyện đọc thật.
 Những vụ đã được viết lại theo cách chơi mới có nhãn xanh **“Kiểu mới: tự điều tra”** trên thẻ vụ. Ở các vụ này con tự tìm, tự suy ra; game không ghi sẵn việc cần làm. Bố mẹ chọn mức cho từng hồ sơ:
 
 - **Tập sự:** như các vụ cũ, trên đầu màn hình ghi việc cần làm.
-- **Thám tử** (mặc định, nên chọn): trên đầu màn hình chỉ ghi **câu hỏi của chương**; sổ tay có trang “Điều mình đã biết” thay cho danh sách việc.
-- **Thám tử giỏi:** trên đầu màn hình không ghi gì; câu hỏi chỉ có ở đầu chương và trong sổ tay.
+- **Thám tử** (mặc định, nên chọn): trên đầu màn hình chỉ ghi **câu hỏi của chương**; sổ tay có trang “Điều mình đã biết” thay cho danh sách việc. Dấu “!” vàng chỉ còn trên **người con chưa gặp** và **cửa phòng chưa vào**; người đã gặp mà có chuyện mới để kể thì có bong bóng nói nhỏ “…”. Đồ vật và dấu vết không có dấu, không lấp lánh: đồ đạc nào cũng bấm được (miễn phí) và thám tử nói một câu tiếng Anh ngắn về điều nhìn thấy. Câu hỏi suy luận không giải thích, không bao giờ hiện đáp án: sai thì “Chưa đúng, nghĩ thêm nhé” và con thử lại. Kính lúp vẫn giúp phần tiếng Anh nhưng không chọn hộ thủ phạm hay lời khai sai. Sổ tay không gắn nhãn “nghi phạm” cho ai.
+- **Thám tử giỏi:** trên đầu màn hình không ghi gì; câu hỏi chỉ có ở đầu chương và trong sổ tay. Dấu “!” chỉ còn trên cửa phòng chưa vào.
 
 Cách đổi: vào **⚙ Cài đặt** (ở màn hình chính, trên bản đồ hoặc trong menu khi đang chơi), mục **“Mức độ điều tra”**, bấm **🔒 Đổi (bố mẹ)**. Lần đầu, game nhờ bố mẹ **đặt một mã 4 chữ số** (nhập hai lần). Mã dùng chung cho cả máy, không theo hồ sơ, nên con không tự tạo hồ sơ mới để đặt mã riêng được. Những lần sau phải nhập đúng mã mới đổi được mức. Mức lưu riêng cho từng hồ sơ (hai anh em chơi chung máy vẫn mỗi người một mức), đổi lúc nào cũng được, kể cả giữa vụ, không mất gì. Hồ sơ mới luôn bắt đầu ở mức Thám tử. Mở Cài đặt từ màn hình chính thì thấy và đổi được mức của mọi hồ sơ trên máy. Muốn đổi mã: sau khi nhập mã, bấm **“Đổi mã bố mẹ”**.
 

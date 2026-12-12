@@ -11,6 +11,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       vocab: {}, lessons: [], stars: 0, tries: 0, firstTry: 0, hints: 0, hintAt: {},
       time: 0, cur: null, finished: false,
       rev: C.rev || 0,     // the content revision this save was made with
+      visited: [],         // rooms the detective has been in (doors to the others get a mark from level 1)
     };
   }
 
@@ -66,6 +67,46 @@ var TT = globalThis.TT = globalThis.TT || {};
     return (C.things[thingId].beats || []).filter(b => !S.beats[b.id] && check(S, b.when));
   }
   function finishBeat(S, beat) { S.beats[beat.id] = true; }
+
+  // ---- marks in the rooms ("Tự điều tra", searching) -----------------------------------------------
+  // The mark over a thing: 'bang' (the yellow "!"), 'talk' (a small speech bubble) or null.
+  // Level 0: a "!" over whatever has something to give, as Season 1 always did. Level 1: a "!" only over
+  // people not met yet, a bubble over a person met who has something new to say, nothing on objects or
+  // traces. Level 2: nothing at all.
+  function marker(S, C, id, lvl) {
+    const t = C.things[id], open = beatsFor(S, C, id).length > 0;
+    if (!lvl) return open ? 'bang' : null;
+    if (lvl >= 2 || !t.npc) return null;
+    if (!S.met[t.npc]) return 'bang';
+    return open ? 'talk' : null;
+  }
+  function visit(S, room) {
+    if (!Array.isArray(S.visited)) S.visited = [];
+    if (!S.visited.includes(room)) S.visited.push(room);
+  }
+  // From level 1 a door to a room not visited yet has a mark (level 2 has no other mark at all).
+  const doorMark = (S, door, lvl) => lvl >= 1 && !(Array.isArray(S.visited) && S.visited.includes(door.to));
+
+  // ---- furniture: a short description for every kind (cases/chung.js, TT.props) --------------------
+  // A case may give its own words for a kind in C.propText.
+  const propText = (C, k) => (C && C.propText && C.propText[k]) || (TT.props && TT.props[k]) || null;
+  // The name a piece of furniture is clicked by, or null when it is not clicked: a floor one walks on
+  // (rug, path) or a kind with no description.
+  const propLabel = (C, p) => { const d = propText(C, p.k); return d && !d.floor ? d.name : null; };
+
+  // ---- thinking questions ---------------------------------------------------------------------------
+  // A question flagged deduce (on the challenge, or on one question of a reading task) is the child's own
+  // thinking from level 1: no explanation, the answer never shown, try again.
+  const thinking = (ch, q, lvl) => lvl >= 1 && !!((q && q.deduce) || ch.deduce);
+  // Whether the magnifying glass may help. From level 1 it never picks the culprit or the false statement,
+  // and it stays out of thinking questions; English questions keep their help.
+  const lensHelps = (type, think, lvl) => lvl < 1 || (!think && type !== 'accuse' && type !== 'contra');
+  // The timeline: its notes open at level 0, closed from level 1. ch.noTimes hides the times of the
+  // slots from level 1 (the child puts the events in order only).
+  function timelineView(ch, lvl) {
+    const noTimes = !!ch.noTimes && lvl >= 1;
+    return { notesOpen: lvl < 1, slots: ch.items.map((it, i) => (noTimes ? 'Thứ ' + (i + 1) : it.t)), noTimes };
+  }
 
   // "Find the contradiction": ch.stmt is the false statement, or a list when more than one is false.
   const contraOk = (ch, stmt, ev) => [].concat(ch.stmt).includes(stmt) && ch.ev.includes(ev);
@@ -276,6 +317,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (S.cur && Number.isInteger(cur.wrong) && cur.wrong > 0) S.cur.wrong = Math.min(cur.wrong, 3);
     S.finished = !!S.finished;
     S.rev = Number.isInteger(S.rev) && S.rev >= 0 ? S.rev : 0;
+    S.visited = ids(S.visited, C.rooms);
     return S;
   }
 
@@ -314,6 +356,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     R.hintAt = Object.assign({}, S.hintAt);
     R.vocab = Object.assign({}, R.vocab, S.vocab);
     R.lessons = S.lessons.concat(R.lessons.filter(id => !S.lessons.includes(id)));
+    R.visited = (S.visited || []).slice();
     if (S.flags.opening) R.flags.opening = true;
     if (n > 1) { R.room = S.room; R.x = S.x; R.y = S.y; R.dir = S.dir; }
     R.cur = null;
@@ -347,7 +390,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   TT.level = level;
   TT.state = {
-    level, profileLevel, question, goalLine, revChanged, replayTo, restartChapter,
+    level, profileLevel, question, marker, visit, doorMark, propText, propLabel, thinking, lensHelps, timelineView, goalLine, revChanged, replayTo, restartChapter,
     timedNotes, pastBase, lensCost, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk, accuse,
   };

@@ -8,7 +8,7 @@ TT.ui = TT.ui || {};
 
   const PAGES = {
     clues(C, S) {
-      if (!S.clues.length) return el('p', { class: 'empty' }, 'Chưa có manh mối nào. Hãy đi quanh và soi các đồ vật có dấu chấm than.');
+      if (!S.clues.length) return el('p', { class: 'empty' }, level() >= 1 ? 'Chưa có manh mối nào. Hãy đi khắp các phòng, bấm vào đồ vật và hỏi mọi người.' : 'Chưa có manh mối nào. Hãy đi quanh và soi các đồ vật có dấu chấm than.');
       return el('div', { class: 'grid' }, S.clues.map(id => {
         const c = C.clues[id];
         const more = c.doc ? el('div', { class: 'hidden' }, ui.docView(c.doc)) : null;
@@ -21,11 +21,13 @@ TT.ui = TT.ui || {};
     people(C, S) {
       const ids = Object.keys(C.people).filter(id => S.met[id]);
       if (!ids.length) return el('p', { class: 'empty' }, 'Bạn chưa gặp ai.');
+      // From level 1 nobody is marked as a suspect: who is suspicious is the detective's own idea.
+      const tagged = id => C.people[id].suspect && level() < 1;
       return el('div', { class: 'people' }, ids.map(id => {
         const p = C.people[id], said = S.stmts.filter(s => C.statements[s].who === id);
-        return el('div', { class: 'nb-card person' + (p.suspect ? ' suspect' : '') },
+        return el('div', { class: 'nb-card person' + (tagged(id) ? ' suspect' : ''), 'data-person': id },
           el('div', { class: 'nb-face', html: TT.art.portrait(p.look, 'neutral') }),
-          el('div', { class: 'nb-info' }, el('div', { class: 'nb-en' }, p.name, p.suspect ? el('span', { class: 'tag' }, 'suspect') : null),
+          el('div', { class: 'nb-info' }, el('div', { class: 'nb-en' }, p.name, tagged(id) ? el('span', { class: 'tag' }, 'suspect') : null),
             el('div', { class: 'nb-vi' }, p.role), el('p', { class: 'muted' }, p.about),
             said.length ? el('div', { class: 'said' }, el('b', {}, 'Lời khai:'), said.map(s => el('div', { class: 'stmt' }, ui.english('“' + C.statements[s].en + '”'), el('div', { class: 'muted' }, C.statements[s].vi)))) : null));
       }));
@@ -100,7 +102,9 @@ TT.ui = TT.ui || {};
         tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
         body.innerHTML = ''; body.appendChild(PAGES[id](C, S)); body.scrollTop = 0;
       };
-      for (const [id, label] of TABS) tabs.appendChild(el('button', { class: 'tab', 'data-tab': id, onclick: () => show(id) }, id === 'recap' && level() >= 1 ? '📝 Điều mình đã biết' : label));
+      // From level 1: the people tab does not say "suspects", and the recap is what the detective knows.
+      const NEW = { recap: '📝 Điều mình đã biết', people: '👥 Mọi người' };
+      for (const [id, label] of TABS) tabs.appendChild(el('button', { class: 'tab', 'data-tab': id, onclick: () => show(id) }, level() >= 1 && NEW[id] ? NEW[id] : label));
       const close = () => { off(); layer.remove(); openNow = null; resolve(); };
       layer.appendChild(el('div', { class: 'notebook' }, el('div', { class: 'nb-head' }, el('h2', {}, '📓 Sổ tay thám tử'), tabs, el('button', { class: 'btn ghost', 'data-close': '1', onclick: close }, '✕ Đóng')), body));
       const off = ui.onKey(e => { if (e.key === 'Escape' || e.key.toLowerCase() === 'n') close(); });

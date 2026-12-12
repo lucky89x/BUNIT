@@ -985,6 +985,97 @@ function autoplayer() {
     await pg.click('[data-close]');
     step('level 1 (Thám tử) in a case of the new kind: the card label, the chapter question on the chapter card, in the top bar and in the notebook');
 
+    // searching at level 1: marks only over people not met yet (a bubble over people met with something new),
+    // nothing on objects, a mark on doors to rooms not visited yet; every piece of furniture can be looked at
+    const marksNow = () => pg.evaluate(() => {
+      const T = TT.game.test, S = T.state(), C = TT.cases.pencil, room = T.pos().room, marks = T.marks(), byRule = {}, byBeats = {};
+      for (const id in marks.things) {
+        const t = C.things[id], open = TT.state.beatsFor(S, C, id).length > 0;
+        byRule[id] = t.npc ? (!S.met[t.npc] ? 'bang' : open ? 'talk' : null) : null;
+        byBeats[id] = open ? 'bang' : null;
+      }
+      return { marks, byRule, byBeats, room, visited: S.visited.slice(), unvisited: C.rooms[room].doors.filter(d => !S.visited.includes(d.to)).map(d => d.to), npc: Object.fromEntries(Object.keys(marks.things).map(id => [id, !!C.things[id].npc])) };
+    });
+    let m = await marksNow();
+    assert.deepStrictEqual(m.marks.things, m.byRule, 'level 1: "!" only over people not met, a bubble over people met who have something new');
+    assert.ok(Object.keys(m.marks.things).every(id => m.npc[id] || !m.marks.things[id]), 'no mark on any object');
+    assert.ok(m.visited.includes(m.room), 'the room the detective is in counts as visited');
+    assert.ok(m.unvisited.length > 0);
+    assert.deepStrictEqual(m.marks.doors, m.unvisited, 'doors to rooms not visited yet have a mark');
+    const back = await pg.evaluate(() => TT.game.test.pos());
+    await pg.evaluate(to => { const C = TT.cases.pencil, d = C.rooms[TT.game.test.pos().room].doors.find(x => x.to === to); TT.game.test.warp(to, d.tx + 0.5, d.ty + 0.5); }, m.unvisited[0]);
+    await pg.evaluate(b => TT.game.test.warp(b.room, b.x, b.y), back);
+    const went = m.unvisited[0];
+    m = await marksNow();
+    assert.ok(m.visited.includes(went) && !m.marks.doors.includes(went), 'once visited, its door has no mark any more');
+    // a click on a piece of furniture: the detective walks there and says what is seen, for free
+    const furniture = await pg.evaluate(() => {
+      const T = TT.game.test, S = T.state(), C = TT.cases.pencil, roomId = T.pos().room, room = C.rooms[roomId];
+      const things = TT.world.targets(Object.keys(C.things).filter(id => C.things[id].room === roomId && TT.state.check(S, C.things[id].when)).map(id => Object.assign({ id }, C.things[id])));
+      const p = room.props.find(q => !q.flat && TT.state.propLabel(C, q) && !TT.world.thingAt(things, q.x, q.y - 0.2));
+      return { x: p.x, y: p.y - 0.2, en: TT.state.propText(C, p.k).en, stars: S.stars, done: Object.keys(S.chDone).length };
+    });
+    const box = await pg.locator('#world').boundingBox();
+    await pg.mouse.click(box.x + furniture.x / 20 * box.width, box.y + furniture.y / 9 * box.height);
+    await pg.waitForFunction(en => { const t = document.querySelector('#overlay .dlg-text'); return t && t.textContent.replace(/\s+/g, ' ').trim() === en; }, furniture.en, { timeout: 15000 });
+    await snap(pg, 'tdt-furniture');
+    await pg.click('#overlay [data-next]');
+    await pg.waitForFunction(() => !TT.game.test.busy());
+    const afterLook = await state(pg);
+    assert.deepStrictEqual([afterLook.stars, Object.keys(afterLook.chDone).length], [furniture.stars, furniture.done], 'looking at furniture costs nothing and pays nothing');
+    // the notebook names nobody a suspect at level 1
+    await pg.click('#btn-notebook');
+    await pg.click('[data-tab="people"]');
+    assert.strictEqual(await text('[data-tab="people"]'), '👥 Mọi người');
+    assert.strictEqual(await pg.locator('.nb-body .tag').count(), 0, 'no "suspect" tag');
+    assert.strictEqual(await pg.locator('.nb-body .person.suspect').count(), 0);
+    await pg.click('[data-close]');
+    step('searching at level 1: "!" only over people not met, no mark on objects, a mark on doors to rooms not visited; furniture can be looked at for free; nobody tagged a suspect');
+
+    // thinking questions at level 1: no explanation, no answer shown, try again; the magnifying glass stays out
+    const runCh = (ch, level) => pg.evaluate(([c, l]) => { window.__res = null; TT.ui.challenge.run(c, { level: l, purse: { has: () => 999, pay: () => true } }).then(r => { window.__res = r; }); }, [ch, level]);
+    const deduce = { id: 'tdt_deduce', type: 'mcq', deduce: true, q: 'Vậy hộp bút đang ở đâu?', opts: [{ t: 'Trong cặp của Minh', ok: true }, { t: 'Trên bàn của Lan', why: 'GIẢI THÍCH MỘT' }, { t: 'Ở thư viện', why: 'GIẢI THÍCH HAI' }] };
+    await runCh(deduce, 1);
+    await pg.waitForSelector('[data-ch="tdt_deduce"]');
+    assert.ok(await pg.evaluate(() => document.querySelector('[data-ch="tdt_deduce"] [data-lens]').classList.contains('hidden')), 'no magnifying glass on a thinking question');
+    for (let k = 0; k < 4; k++) {
+      await pg.click('[data-ch="tdt_deduce"] .opt:not([data-ok]) >> nth=' + (k % 2));
+      assert.match(await text('.ch-fb'), /Chưa đúng, nghĩ thêm nhé/);
+      assert.doesNotMatch(await text('.ch-fb'), /GIẢI THÍCH/, 'no explanation');
+      assert.strictEqual(await pg.locator('[data-ch="tdt_deduce"] [data-next]').count(), 0, 'the answer is never shown');
+    }
+    assert.strictEqual(await pg.locator('[data-ch="tdt_deduce"] .opt:disabled').count(), 0, 'no option is taken away');
+    await pg.click('[data-ch="tdt_deduce"] .opt[data-ok]');
+    await pg.click('[data-ch="tdt_deduce"] [data-next]');
+    assert.deepStrictEqual(await pg.evaluate(() => window.__res), { wrong: 4, revealed: false });
+    await runCh(Object.assign({}, deduce, { id: 'tdt_deduce0' }), 0);
+    await pg.click('[data-ch="tdt_deduce0"] .opt:not([data-ok]) >> nth=0');
+    assert.match(await text('.ch-fb'), /GIẢI THÍCH/, 'level 0 explains as before');
+    assert.ok(!(await pg.evaluate(() => document.querySelector('[data-ch="tdt_deduce0"] [data-lens]').classList.contains('hidden'))));
+    await pg.click('[data-ch="tdt_deduce0"] .opt[data-ok]'); await pg.click('[data-ch="tdt_deduce0"] [data-next]');
+    // the final decision: the glass never picks the culprit at level 1
+    await runCh(await pg.evaluate(() => TT.state.challenges(TT.cases.pencil).find(c => c.type === 'accuse')), 1);
+    await pg.waitForSelector('.ch-accuse');
+    assert.ok(await pg.evaluate(() => document.querySelector('.ch-accuse [data-lens]').classList.contains('hidden')), 'no magnifying glass on the final decision');
+    assert.strictEqual(await pg.locator('.ch-accuse .pick.on').count(), 0, 'nobody is chosen for the child');
+    await pg.evaluate(() => { document.querySelectorAll('.ch-accuse .pick[data-ok]').forEach(b => b.click()); document.querySelector('.ch-accuse [data-check]').click(); });
+    await pg.click('.ch-accuse [data-next]');
+    // the timeline: notes closed at the start, and with noTimes the slots have no times
+    await pg.evaluate(() => { const S = TT.game.test.state(); window.__hadTimetable = S.clues.includes('pc_timetable'); if (!window.__hadTimetable) S.clues.push('pc_timetable'); });
+    await runCh({ id: 'tdt_tl', type: 'timeline', noTimes: true, items: [{ t: '7:00', en: 'Lan comes to school.' }, { t: '9:05', en: 'It is break time.' }, { t: '9:30', en: 'Class 6A has PE.' }, { t: '10:15', en: 'Lan looks for her pencil case.' }] }, 1);
+    await pg.waitForSelector('.ch-timeline');
+    assert.ok(await pg.evaluate(() => document.querySelector('.ch-timeline .tl-notes').classList.contains('hidden')), 'the notes start closed');
+    assert.strictEqual(await text('.ch-timeline [data-notes]'), '📓 Xem ghi chép');
+    assert.deepStrictEqual(await pg.$$eval('.ch-timeline .slot-t', els => els.map(e => e.textContent)), ['Thứ 1', 'Thứ 2', 'Thứ 3', 'Thứ 4'], 'no times on the slots');
+    await snap(pg, 'tdt-timeline');
+    await pg.click('.ch-timeline [data-notes]');
+    assert.ok(!(await pg.evaluate(() => document.querySelector('.ch-timeline .tl-notes').classList.contains('hidden'))));
+    for (let k = 0; k < 4; k++) await pg.click('.ch-timeline .arr-pool [data-ord="' + k + '"]');
+    await pg.click('.ch-timeline [data-check]');
+    await pg.click('.ch-timeline [data-next]');
+    await pg.evaluate(() => { const S = TT.game.test.state(); if (!window.__hadTimetable) S.clues.splice(S.clues.indexOf('pc_timetable'), 1); });
+    step('thinking at level 1: a deduce question explains nothing and never shows the answer; the glass never picks the culprit; the timeline notes start closed and noTimes hides the times');
+
     // the parent sets a PIN the first time, then changes the level in the middle of the case
     await settingsInGame();
     await pg.waitForSelector('#pin-new');
@@ -996,6 +1087,9 @@ function autoplayer() {
     await pickLevel(2);
     assert.strictEqual(await pg.evaluate(() => TT.store.setting('pin')), '2468');
     assert.ok(await pg.evaluate(() => document.getElementById('hud-mid').classList.contains('hidden-goal')), 'level 2: nothing in the top bar');
+    m = await marksNow();
+    assert.ok(Object.values(m.marks.things).every(k => k === null), 'level 2: no mark over anybody or anything');
+    assert.deepStrictEqual(m.marks.doors, m.unvisited, 'level 2: only the doors to rooms not visited');
     await settingsInGame();
     await pg.waitForSelector('#pin');
     await pg.fill('#pin', '1111'); await pg.click('#pin-ok');
@@ -1004,6 +1098,9 @@ function autoplayer() {
     await pg.fill('#pin', '2468'); await pg.click('#pin-ok');
     await pickLevel(0);
     assert.strictEqual(await text('#hud-goal-label'), '🎯 Việc cần làm', 'level 0: the to-do line as before');
+    m = await marksNow();
+    assert.deepStrictEqual(m.marks.things, m.byBeats, 'level 0: a "!" over whatever has something to give, as before');
+    assert.deepStrictEqual(m.marks.doors, [], 'level 0: no marks on doors');
     assert.match(await text('#hud-goal-n'), /^\d+\/\d+$/);
     await settingsInGame();
     await pg.fill('#pin', '2468'); await pg.keyboard.press('Enter');
