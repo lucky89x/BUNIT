@@ -14,6 +14,9 @@ TT.ui = TT.ui || {};
   // opts.level: the "Tự điều tra" level of the case (TT.level); 0 when not given.
   // opts.afterWrong(): asked after each wrong answer; may return a node (the safety net's free help) to show
   // under the feedback line.
+  // Accuse v2 (ch.groups) from level 1: opts.missed(wrong) charges a wrong decision and returns {cost, until};
+  // opts.lockUntil (ms) is a wait still running from before; opts.canLeave lets the child go and search more,
+  // which resolves {wrong, revealed: false, left: true}.
   function run(ch, opts) {
     opts = opts || {};
     const lvl = opts.level || 0;
@@ -85,6 +88,22 @@ TT.ui = TT.ui || {};
           lens.classList.toggle('hidden', !opts.purse || !helps);
         },
         level: lvl,
+        canLeave: !!opts.canLeave,
+        lockUntil: opts.lockUntil || 0,
+        // The child goes to search more: the challenge closes unanswered.
+        leave() { over = true; off(); ui.clear(); resolve({ wrong, revealed: false, left: true }); },
+        // A wrong final decision from level 1: case stars and a wait (opts.missed), never the answer.
+        // line: the node to show. Returns {cost, until}.
+        miss(line) {
+          wrong++;
+          if (opts.onWrong) opts.onWrong(wrong);
+          TT.audio.sfx('bad');
+          stars.textContent = '⭐ +' + REWARD[Math.min(wrong, 3)];
+          const r = (opts.missed && opts.missed(wrong)) || { cost: lvl >= 2 ? 10 : 5, until: Date.now() + TT.state.WAIT_MS };
+          api.note('bad', el('span', {}, el('b', {}, '✘ '), line, el('span', { class: 'muted' }, ' (−' + r.cost + ' ⭐ của vụ)')));
+          helpAfterWrong();
+          return r;
+        },
         // A thinking question (flagged deduce) from level 1: no explanation and no answer shown, just try again.
         thinks: q => TT.state.thinking(ch, q, lvl),
         retry() {
@@ -344,7 +363,9 @@ TT.ui = TT.ui || {};
     },
 
     // The detective decides: one person, and one clue from the notebook that proves it.
+    // A step with groups is the new kind (accuse2 below).
     accuse(ch, api) {
+      if (ch.groups) return accuse2(ch, api);
       const C = ui.ctx.C;
       let who = null, ev = null;
       const check = el('button', { class: 'btn primary', 'data-check': '1', disabled: true }, 'Kết luận');
@@ -417,6 +438,112 @@ TT.ui = TT.ui || {};
       setTimeout(() => input.focus(), 50);
     },
   };
+
+  // ---- accuse v2: a person and cards of different kinds (⏰ 📍 🔧 👤), the rules in state.js (accuse2) ------
+  // Only the cards the child holds are on the table. Level 0 explains a wrong answer and shows the answer
+  // after three, as Season 1 did. From level 1 a wrong answer costs case stars and a minute's wait (with a
+  // countdown and a light line; the notebook still opens), and the answer is never shown.
+  const LIGHT = [
+    n => n + ' đi pha một ấm trà. Trong lúc chờ, cháu mở sổ tay đọc lại nhé.',
+    () => 'Thám tử giỏi nào cũng có lúc đoán vội. Hít một hơi thật sâu nào!',
+    () => 'Uống một ngụm nước mát, rồi xem lại từng thẻ một.',
+  ];
+  function accuse2(ch, api) {
+    const C = ui.ctx.C, S = ui.ctx.S, st = TT.state, need = ch.need || 2;
+    const held = ch.evid.filter(id => S.clues.includes(id));
+    const key = st.proofKey(ch, held);          // marks the right picks (data-ok) for the end-to-end test
+    let who = null, timer = null, waiting = false;
+    const picks = [];
+    const check = el('button', { class: 'btn primary', 'data-check': '1', disabled: true }, 'Kết luận');
+    const refresh = () => { check.disabled = waiting || !(who && picks.length >= need); };
+    const people = el('div', { class: 'contra-col accuse-who' }, el('h4', {}, ch.whoQ || '1. Ai là người đó?'), ch.who.map(id => {
+      const p = C.people[id];
+      const b = el('button', { class: 'btn pick', 'data-who': id, 'data-ok': id === ch.culprit ? '1' : null },
+        el('span', { class: 'pick-face-s', html: TT.art.portrait(p.look, 'neutral') }), el('span', {}, el('b', {}, p.name), el('br'), el('span', { class: 'muted' }, p.role)));
+      b.addEventListener('click', () => {
+        if (api.over) return;
+        people.querySelectorAll('.pick').forEach(x => x.classList.remove('on', 'wrong'));
+        b.classList.add('on'); who = id; refresh();
+      });
+      return b;
+    }));
+    const cards = el('div', { class: 'contra-col accuse-ev' }, el('h4', {}, '2. Chọn ' + need + ' thẻ chứng cứ trong sổ tay'),
+      held.length ? held.map(id => {
+        const c = C.clues[id], g = st.groupOf(ch, id), G = st.GROUPS[g] || { icon: '', vi: '' };
+        const b = el('button', { class: 'btn pick acc-card', 'data-ev': id, 'data-group': g, 'data-ok': key && key.ev.includes(id) ? '1' : null },
+          el('span', { class: 'grp', title: G.vi }, G.icon), el('span', { class: 'pick-art', html: TT.art.clue(id) }),
+          el('span', {}, el('b', {}, ui.english(c.en)), ' · ', c.vi, el('br'), ui.english(c.desc)));
+        b.addEventListener('click', () => {
+          if (api.over) return;
+          cards.querySelectorAll('.pick').forEach(x => x.classList.remove('wrong'));
+          const at = picks.indexOf(id);
+          if (at >= 0) { picks.splice(at, 1); b.classList.remove('on'); } else { picks.push(id); b.classList.add('on'); }
+          refresh();
+        });
+        return b;
+      }) : el('p', { class: 'muted' }, 'Sổ tay chưa có thẻ nào. Hãy đi tìm thêm.'));
+    // The rule, said once: cards of different kinds.
+    const rule = el('div', { class: 'acc-rule' }, el('b', {}, 'Chọn ' + need + ' thẻ có hình khác nhau.'), ' Hai thẻ cùng hình chỉ tính là một.',
+      el('div', { class: 'acc-legend' }, Object.values(st.GROUPS).map(G => el('span', {}, G.icon + ' ' + G.vi))));
+    api.setHelp(level => {
+      if (level === 1) { const b = people.querySelector('.pick[data-ok]'); if (b) b.click(); return 'Người cần chọn đã được chọn sẵn. Giờ hãy chọn thẻ chứng minh.'; }
+      const wrongs = [...cards.querySelectorAll('.pick:not([data-ok]):not(:disabled)')];
+      if (wrongs.length < 2) return null;
+      wrongs.slice(0, Math.ceil(wrongs.length / 2)).forEach(b => { b.disabled = true; b.classList.add('gone'); b.classList.remove('on'); if (picks.includes(b.dataset.ev)) picks.splice(picks.indexOf(b.dataset.ev), 1); });
+      refresh();
+      return 'Đã bỏ bớt mấy thẻ không chứng minh được.';
+    });
+    api.body.appendChild(el('div', { class: 'ch-q' }, ch.q));
+    api.body.appendChild(rule);
+    api.body.appendChild(el('div', { class: 'accuse-tip muted' }, '📓 Chưa chắc? Bấm nút Sổ tay để đọc lại, rồi quay lại kết luận.'));
+    api.body.appendChild(el('div', { class: 'contra acc2' }, people, cards));
+    // The wait sits in the bottom row, next to the button it holds back, so it is always in view.
+    const waitBox = el('div', { class: 'acc-wait hidden' });
+    api.foot.appendChild(waitBox);
+    if (api.canLeave && api.level >= 1) api.foot.appendChild(el('button', { class: 'btn ghost', 'data-leave': '1', onclick: () => { stop(); api.leave(); } }, '🔎 Đi tìm thêm'));
+    api.foot.appendChild(check);
+    const stop = () => { if (timer) clearInterval(timer); timer = null; };
+    // The grown-up of the case ("Bác Long", "Cô Aoki"), written at the start of a sentence.
+    const grownUp = () => { const n = ui.hints ? ui.hints.name(C) : 'bác Long'; return n.charAt(0).toUpperCase() + n.slice(1); };
+    api.onClose(stop);
+    // The wait after a wrong decision: a countdown and a light line; the notebook can still be opened.
+    function wait(until) {
+      waiting = true; refresh();
+      const light = LIGHT[Math.floor(Math.random() * LIGHT.length)](grownUp());
+      waitBox.innerHTML = '';
+      const secs = el('b', { 'data-wait': '1' });
+      waitBox.appendChild(el('div', {}, '⏳ Chờ ', secs, ' giây rồi kết luận lại.'));
+      waitBox.appendChild(el('div', { class: 'muted' }, light));
+      waitBox.classList.remove('hidden');
+      const tick = () => {
+        const left = Math.max(0, Math.min(TT.state.WAIT_MS / 1000, Math.ceil((until - Date.now()) / 1000)));
+        secs.textContent = String(left);
+        if (!left) { stop(); waiting = false; waitBox.classList.add('hidden'); refresh(); }
+      };
+      stop(); tick();
+      if (waiting) timer = setInterval(tick, 250);
+    }
+    if (api.level >= 1 && api.lockUntil > Date.now()) wait(api.lockUntil);
+    check.addEventListener('click', () => {
+      if (api.over || waiting || !who || picks.length < need) return;
+      const r = st.accuse2(ch, who, picks);
+      if (r.ok) return api.ok(ch.why);
+      const said = st.accuseLine(ch, who, r, api.level);
+      if (api.level >= 1) {
+        const by = said.en ? el('span', {}, el('b', {}, grownUp() + ': '), el('span', { class: 'acc-why-en' }, ui.english(said.en)), ' ', el('span', { class: 'muted' }, said.vi)) : el('span', {}, said.vi);
+        const m = api.miss(by);
+        wait(m.until);
+        return;
+      }
+      (r.who ? cards : people).querySelectorAll('.pick.on').forEach(x => x.classList.add('wrong'));
+      api.bad(said.en ? said.en + ' ' + said.vi : said.vi, el('span', {}, 'xem bên dưới.'));
+      if (api.over) {
+        const right = key || st.proofKey(ch, ch.evid);
+        api.body.querySelectorAll('.pick').forEach(x => { x.classList.toggle('on', x.dataset.who ? x.dataset.who === ch.culprit : !!right && right.ev.includes(x.dataset.ev)); x.classList.remove('wrong'); });
+        api.note('reveal', ch.why);
+      }
+    });
+  }
 
   ui.challenge = { run };
 })();

@@ -114,7 +114,7 @@ TT.ui = TT.ui || {};
     show('ending', el('div', { class: 'stamp' }, 'CASE CLOSED'), el('h2', {}, 'Vụ án đã được phá!'),
       el('div', { class: 'rank' }, face(profile.avatar), el('div', {}, el('div', { class: 'muted' }, 'Thám tử ' + profile.name + ' đạt danh hiệu'), el('div', { class: 'rank-title', id: 'rank-title' }, rank.title))),
       el('div', { class: 'stats' },
-        el('div', { class: 'stat' }, el('b', {}, '⭐ ' + rank.stars), 'trên ' + rank.max + ' sao' + (S.hintCost ? ' (đã trừ ' + S.hintCost + ' sao gợi ý)' : '')),
+        el('div', { class: 'stat' }, el('b', {}, '⭐ ' + rank.stars), 'trên ' + rank.max + ' sao' + TT.state.deducted(S)),
         el('div', { class: 'stat' }, el('b', {}, pct + '%'), 'đúng ngay lần đầu'),
         el('div', { class: 'stat' }, el('b', {}, TT.util.fmtTime(S.time)), 'thời gian phá án'),
         el('div', { class: 'stat' }, el('b', {}, ids.length), 'từ vựng đã học'),

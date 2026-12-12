@@ -74,12 +74,89 @@ test('hintIssues notices broken hints2 and a rung that names the culprit', () =>
   assert.deepStrictEqual(hintIssues(C), ['goal "x": where needs a line', 'goal "x": compare names an unknown card zz', 'goal "x": reveal names the culprit', 'goal "x": each rung has exactly one of where / compare / reveal']);
 });
 
+// Accuse v2 (a person and cards of different kinds, ch.groups). Returns what is wrong with one such step.
+// The excludes tags are the author's: each clue lists the people it rules out, so every person who did not
+// do it must be ruled out by some card. The machine checks the tags, not the reasoning.
+function accuseIssues(C, ch) {
+  const out = [], KINDS = Object.keys(st.GROUPS), others = ch.who.filter(p => p !== ch.culprit);
+  if (!Number.isInteger(ch.need) || ch.need < 2) out.push('need must be 2 or more');
+  for (const g in ch.groups) {
+    if (!KINDS.includes(g)) out.push('unknown kind ' + g);
+    for (const id of ch.groups[g] || []) if (!ch.evid.includes(id)) out.push(id + ' has a kind but is not on the table');
+  }
+  for (const id of ch.evid) {
+    const n = KINDS.filter(g => (ch.groups[g] || []).includes(id)).length;
+    if (n !== 1) out.push(id + ' must have exactly one kind (has ' + n + ')');
+  }
+  for (const id of ch.ev) if (!ch.evid.includes(id)) out.push('proving card ' + id + ' is not on the table');
+  for (const id of ch.weak || []) if (!ch.evid.includes(id) || ch.ev.includes(id)) out.push('weak card ' + id + ' must be on the table and not proving');
+  const key = st.proofKey(ch, ch.evid);
+  if (!key) out.push('the proving cards do not cover ' + (ch.need || 2) + ' different kinds');
+  else {
+    if (!st.accuse2(ch, ch.culprit, key.ev).ok) out.push('the right answer is refused');
+    for (const p of others) if (st.accuse2(ch, p, key.ev).ok) out.push('accusing ' + p + ' is accepted');
+  }
+  const ex = ch.excludes || {};
+  for (const id in ex) {
+    if (!ch.evid.includes(id)) out.push('excludes: ' + id + ' is not on the table');
+    for (const p of ex[id]) {
+      if (p === ch.culprit) out.push('excludes: ' + id + ' rules out the culprit');
+      else if (!ch.who.includes(p)) out.push('excludes: ' + p + ' is not someone to choose');
+    }
+  }
+  for (const p of others) if (!Object.values(ex).some(l => l.includes(p))) out.push(p + ' is ruled out by no card (excludes)');
+  const name = C.people[ch.culprit] ? C.people[ch.culprit].name.replace(/^(Mr|Mrs|Ms|Miss)\.? /, '') : null;
+  for (const p in ch.whyWho || {}) {
+    if (!others.includes(p)) out.push('whyWho: ' + p + ' is not a wrong person to choose');
+    const parts = [].concat(ch.whyWho[p]);
+    if (parts.some(t => typeof t !== 'string' || !t.trim() || t.length > 90)) out.push('whyWho: the line for ' + p + ' must be short');
+    if (name && parts.some(t => String(t).includes(name))) out.push('whyWho: the line for ' + p + ' names the culprit');
+  }
+  if (!ch.why) out.push('why: the line said when it is right');
+  return out;
+}
+test('accuseIssues notices a decision of the new kind that cannot be solved, or that lets a wrong person go free', () => {
+  const C = { people: { binh: { name: 'Mr. Binh' }, toan: { name: 'Mr. Toan' }, hien: { name: 'Ms. Hien' } } };
+  const good = () => ({ id: 'a', type: 'accuse', q: '?', who: ['binh', 'toan', 'hien'], culprit: 'binh', evid: ['m', 'b', 'l', 'c'],
+    groups: { time: ['m', 'l'], place: ['b'], object: ['c'] }, ev: ['m', 'b'], weak: ['l'], need: 2,
+    excludes: { l: ['toan'], c: ['hien'] }, whyWho: { toan: ['Look at the shop book again.', 'Xem lại sổ bán hàng đi.'] }, why: 'Đúng!' });
+  assert.deepStrictEqual(accuseIssues(C, good()), []);
+  let ch = good(); ch.ev = ['m', 'l']; ch.weak = [];
+  assert.deepStrictEqual(accuseIssues(C, ch), ['the proving cards do not cover 2 different kinds']);
+  ch = good(); ch.excludes = { l: ['toan', 'binh'] };
+  assert.deepStrictEqual(accuseIssues(C, ch), ['excludes: l rules out the culprit', 'hien is ruled out by no card (excludes)']);
+  ch = good(); ch.groups = { time: ['m', 'l', 'b'], place: ['b'], smell: ['c'] }; ch.need = 1;
+  assert.deepStrictEqual(accuseIssues(C, ch), ['need must be 2 or more', 'unknown kind smell', 'b must have exactly one kind (has 2)', 'c must have exactly one kind (has 0)']);
+  ch = good(); ch.whyWho = { binh: 'Không phải Binh.', toan: 'It is Mr. Binh!' };
+  assert.deepStrictEqual(accuseIssues(C, ch), ['whyWho: binh is not a wrong person to choose', 'whyWho: the line for binh names the culprit', 'whyWho: the line for toan names the culprit']);
+});
+
+// "Đưa ra…": thing.show = { clueId: steps or {when, steps}, '*': steps }. Returns what is wrong.
+function showIssues(C) {
+  const out = [];
+  for (const id in C.things) for (const card in C.things[id].show || {}) {
+    const v = C.things[id].show[card];
+    if (card !== '*' && !C.clues[card]) out.push(id + ': show of an unknown card ' + card);
+    const steps = Array.isArray(v) ? v : v && v.steps;
+    if (!Array.isArray(steps) || !steps.length) out.push(id + ': show ' + card + ' needs steps');
+    if (card === '*' && v && v.when) out.push(id + ': the "*" lines have no when');
+  }
+  return out;
+}
+test('showIssues notices a show of a card that does not exist, or with no lines', () => {
+  const C = { clues: { photo: {} }, things: { t: { show: { photo: [['flag', 'x']], '*': [['flag', 'y']] } } } };
+  assert.deepStrictEqual(showIssues(C), []);
+  C.things.t.show.nope = [['flag', 'z']]; C.things.t.show.photo = { when: ['ch>=2'], steps: [] };
+  assert.deepStrictEqual(showIssues(C), ['t: show photo needs steps', 't: show of an unknown card nope']);
+});
+
 function rules(C, spec) {
   const allSteps = [];
   const stepLists = [['@intro', C.intro]];
   for (const id in C.things) {
     for (const b of C.things[id].beats || []) stepLists.push([id + '/' + b.id, b.steps]);
     if (C.things[id].idle) stepLists.push([id + '/idle', C.things[id].idle]);
+    for (const card in C.things[id].show || {}) { const v = C.things[id].show[card]; stepLists.push([id + '/show ' + card, (Array.isArray(v) ? v : v && v.steps) || []]); }
   }
   C.chapters.forEach((ch, i) => stepLists.push(['@end' + (i + 1), ch.end]));
   for (const [where, steps] of stepLists) for (const s of steps) allSteps.push({ where, s });
@@ -92,6 +169,11 @@ function rules(C, spec) {
       const t = tok.replace(/^!/, '');
       if (/^ch(>=|=)\d+$/.test(t)) continue;
       const [kind, id] = t.split(':');
+      if (kind === 'shown') {
+        const [card, thing] = id.split('@');
+        assert.ok(C.clues[card] && (C.things[thing] || /^~\d+$/.test(thing)), `${where}: unknown ${tok}`);
+        continue;
+      }
       const known = { clue: C.clues, stmt: C.statements, met: C.people }[kind];
       if (known) assert.ok(known[id], `${where}: unknown ${tok}`);
       else if (kind === 'flag') assert.ok(flagsSet.has(id), `${where}: flag ${id} is never set`);
@@ -118,7 +200,9 @@ function rules(C, spec) {
     for (const id in C.things) {
       condOk(C.things[id].when, id);
       for (const b of C.things[id].beats || []) condOk(b.when, id + '/' + b.id);
+      for (const card in C.things[id].show || {}) { const v = C.things[id].show[card]; if (v && !Array.isArray(v)) condOk(v.when, id + '/show ' + card); }
     }
+    assert.deepStrictEqual(showIssues(C), []);
     C.chapters.forEach((ch, i) => ch.goals.forEach(gl => { condOk(gl.done, 'chapter ' + (i + 1)); assert.ok(gl.hints && gl.hints.length === 2, 'goal needs two hints: ' + gl.text); }));
   });
 
@@ -216,6 +300,7 @@ function rules(C, spec) {
         for (const e of c.ev) assert.ok(c.evid.includes(e), `${c.id}: ${e}`);
       } else if (c.type === 'accuse') {
         assert.ok(c.q && c.who.includes(c.culprit) && c.who.every(id => C.people[id]), c.id + ': people');
+        if (c.groups) { assert.ok(c.evid.every(e => C.clues[e]), c.id + ': clues'); assert.deepStrictEqual(accuseIssues(C, c), [], c.id); continue; }
         assert.ok(c.evid.every(e => C.clues[e]) && c.ev.length && c.ev.every(e => c.evid.includes(e)) && c.whyEv && c.why, c.id + ': clues');
         for (const id of c.who) if (id !== c.culprit) assert.ok(c.whyWho[id], `${c.id}: why not ${id}`);
       } else if (c.type === 'timeline') assert.ok(c.items.length >= 4 && c.items.every(i => i.t && i.en), c.id);
@@ -247,6 +332,8 @@ function rules(C, spec) {
       if (c.type === 'timeline') c.items.forEach(i => add(c.id, i.en));
       if (c.type === 'write') { add(c.id, c.model); c.accepted.flatMap(g.expand).forEach(a => add(c.id, a)); }
     }
+    // the lines anyone says to a card shown to them that means nothing there ("Đưa ra…")
+    add('shrug', st.SHRUG.npc[0]); add('shrug', st.SHRUG.thing[0]);
     const missing = {};
     for (const [where, s] of texts) for (const w of st.unknownWords(C, s)) (missing[w.toLowerCase()] = missing[w.toLowerCase()] || where);
     assert.deepStrictEqual(missing, {});
@@ -305,6 +392,7 @@ function rules(C, spec) {
       for (const id in C.things) {
         if (!st.check(S, C.things[id].when)) continue;
         for (const b of st.beatsFor(S, C, id)) { run(b.steps); st.finishBeat(S, b); moved = true; }
+        for (const x of st.showsFor(S, C, id)) { run(x.steps); st.markShown(S, x.key); moved = true; }
       }
       assert.ok(moved, 'stuck in chapter ' + S.chapter + ': ' + st.goals(S, C).filter(x => !x.done).map(x => x.text).join('; '));
     }
@@ -423,15 +511,20 @@ test('bracelet: the flour is on the floor from the start, so its picture and its
   assert.match(idle, /đổ/);
 });
 // Every case ends with the detective deciding: who did it, and which clue of the notebook proves it.
+// A side story checks the same when it has such a step (an add-on case always has one).
 }
-for (const [id, notYet] of Object.keys(SPECS).filter(id => !SPECS[id].side).map(id => [id, SPECS[id].notYet || []])) test('case ' + id + ' ends with the detective deciding who did it, from the clues in the notebook', () => {
+const decides = id => !SPECS[id].side || st.challenges(TT.cases[id]).some(c => c.type === 'accuse');
+for (const [id, notYet] of Object.keys(SPECS).filter(decides).map(id => [id, SPECS[id].notYet || []])) test('case ' + id + ' ends with the detective deciding who did it, from the clues in the notebook', () => {
   const C = TT.cases[id];
   const ch = st.challenges(C).find(c => c.type === 'accuse');
   assert.ok(ch, 'there is a step where the detective decides');
   assert.strictEqual(ch.culprit, C.culprit);
   assert.ok(ch.who.length >= 3 && ch.who.every(p => C.people[p]), 'at least three people to choose from');
-  assert.ok(ch.who.filter(p => p !== ch.culprit).every(p => ch.whyWho[p]), 'each wrong person says why not');
   assert.deepStrictEqual(ch.evid.slice().sort(), Object.keys(C.clues).filter(k => !notYet.includes(k)).sort(), 'every clue of the notebook found by then is on the table');
+  // The new kind (ch.groups): two cards of different kinds, each wrong person ruled out by some card, and
+  // no narration that lists the clues for the child (the rule is on the screen).
+  if (ch.groups) { assert.deepStrictEqual(accuseIssues(C, ch), []); return; }
+  assert.ok(ch.who.filter(p => p !== ch.culprit).every(p => ch.whyWho[p]), 'each wrong person says why not');
   assert.ok(ch.ev.length && ch.ev.every(e => ch.evid.includes(e)) && ch.whyEv);
   assert.ok(ch.evid.filter(e => !ch.ev.includes(e)).every(e => ch.whyE[e]), 'each clue that does not prove it says why');
   // the steps it is in: the final scene, or the talk where everybody waits for the answer

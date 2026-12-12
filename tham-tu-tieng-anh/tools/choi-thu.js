@@ -1,6 +1,7 @@
 // Plays one case from start to end in a real browser, answering everything right, and saves screenshots
 // of its film, each of its rooms in every chapter and its ending. For writing a new case before it is added to index.html.
 // Run:  node tools/choi-thu.js <case id> [folder for screenshots]
+// LEVEL=0|1|2 plays at that "Tự điều tra" level (it matters only for a case with tuDieuTra; default 1).
 // It prints the errors of the page (none expected), the stars, and "OK" when the case could be finished.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
@@ -27,43 +28,8 @@ const removeTemp = () => { if (temp) { try { fs.unlinkSync(temp); } catch (e) { 
 process.on('exit', removeTemp);
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(130));
 
-function autoplayer() {
-  window.__auto = async function (stop) {
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const T = TT.game.test;
-    for (let n = 0; n < 20000; n++) {
-      await sleep(0);
-      if (document.querySelector('#screen.ending')) return 'ending';
-      const ch = document.querySelector('#overlay [data-ch]');
-      if (ch) {
-        const next = ch.querySelector('[data-next]');
-        if (next) { next.click(); continue; }
-        const tiles = [...ch.querySelectorAll('.arr-pool [data-ord]')];
-        const input = ch.querySelector('input[data-answer]:not(:disabled)');
-        if (ch.querySelector('.pick')) { ch.querySelectorAll('.pick[data-ok]').forEach(b => b.click()); ch.querySelector('[data-check]').click(); continue; }
-        const opt = [...ch.querySelectorAll('.opt[data-ok]')].find(b => !b.disabled);
-        if (opt) { opt.click(); continue; }
-        if (tiles.length) { tiles.sort((a, b) => a.dataset.ord - b.dataset.ord)[0].click(); continue; }
-        const check = ch.querySelector('[data-check]');
-        if (input) { input.value = input.dataset.answer; check.click(); continue; }
-        if (check && !check.disabled) { check.click(); continue; }
-        continue;
-      }
-      const S = T.state(), C = TT.cases[S.caseId];
-      const next = document.querySelector('#overlay [data-next]');
-      if (next) { next.click(); continue; }
-      const beat = document.querySelector('#overlay [data-beat]');
-      if (beat) { beat.click(); continue; }
-      if (T.busy()) continue;
-      const t = Object.keys(C.things).find(k => TT.state.check(S, C.things[k].when) && TT.state.beatsFor(S, C, k).length);
-      if (!t) return 'stuck';
-      if (stop === 'idle') return 'idle';
-      if (typeof stop === 'number' && S.chapter >= stop) return 'chapter';
-      T.use(t);
-    }
-    return 'timeout';
-  };
-}
+// Runs inside the page: answers and clicks through the game (tests/autoplay.js, shared with the browser test).
+const { autoplayer } = require('../tests/autoplay');
 
 (async () => {
   const errors = [];
@@ -83,11 +49,12 @@ function autoplayer() {
     await page.click('#profile-ok');
     await page.waitForSelector('#city-map');
     // every case that must be solved first counts as solved
-    const place = await page.evaluate(id => {
+    const place = await page.evaluate(([id, level]) => {
       const C = TT.cases[id], p = TT.store.profiles()[0];
       for (const X of Object.values(TT.cases)) if (X.id !== id && (X.order < C.order && !X.side || (C.after || []).includes(X.id))) TT.store.solve(p.id, X.id);
+      if (level !== null) TT.store.setLevel(p.id, level);
       return C.place;
-    }, id);
+    }, [id, process.env.LEVEL ? +process.env.LEVEL : null]);
     await page.reload();
     await page.click('[data-play]');
     await page.waitForSelector('#city-map');

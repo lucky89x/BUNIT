@@ -11,45 +11,8 @@ const SHOTS = process.env.SHOTS || null;
 const NAME = 'Zorba';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
 
-// Runs inside the page: answers and clicks through the game using the data-* hooks, until `stop`.
-function autoplayer() {
-  window.__auto = async function (stop) {
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const T = TT.game.test;
-    for (let n = 0; n < 20000; n++) {
-      await sleep(0);
-      if (document.querySelector('#screen.ending')) return 'ending';
-      const ch = document.querySelector('#overlay [data-ch]');
-      if (ch) {
-        const next = ch.querySelector('[data-next]');
-        if (next) { next.click(); continue; }
-        const tiles = [...ch.querySelectorAll('.arr-pool [data-ord]')];
-        const input = ch.querySelector('input[data-answer]:not(:disabled)');
-        if (ch.classList.contains('ch-write') && input && !tiles.length && stop === 'write') return 'write';
-        if (ch.querySelector('.pick')) { ch.querySelectorAll('.pick[data-ok]').forEach(b => b.click()); ch.querySelector('[data-check]').click(); continue; }
-        const opt = [...ch.querySelectorAll('.opt[data-ok]')].find(b => !b.disabled);
-        if (opt) { opt.click(); continue; }
-        if (tiles.length) { tiles.sort((a, b) => a.dataset.ord - b.dataset.ord)[0].click(); continue; }
-        const check = ch.querySelector('[data-check]');
-        if (input) { input.value = input.dataset.answer; check.click(); continue; }
-        if (check && !check.disabled) { check.click(); continue; }
-        continue;   // waiting (for example for the AI)
-      }
-      const S = T.state(), C = TT.cases[S.caseId];
-      if (stop === 'midbeat' && S.cur && S.cur.thing[0] !== '@' && S.cur.i >= 2 && document.querySelector('#overlay .dlg-text')) return 'midbeat';
-      const next = document.querySelector('#overlay [data-next]');
-      if (next) { next.click(); continue; }
-      const beat = document.querySelector('#overlay [data-beat]');
-      if (beat) { beat.click(); continue; }
-      if (T.busy()) continue;
-      const id = Object.keys(C.things).find(t => TT.state.check(S, C.things[t].when) && TT.state.beatsFor(S, C, t).length);
-      if (!id) return 'stuck';
-      if (stop === 'idle') return 'idle';
-      T.use(id);
-    }
-    return 'timeout';
-  };
-}
+// Runs inside the page: answers and clicks through the game until `stop` (tests/autoplay.js).
+const { autoplayer } = require('./autoplay');
 
 (async () => {
   const browser = await chromium.launch();
@@ -1256,6 +1219,223 @@ function autoplayer() {
     await pg.click('#level-done'); await pg.click('#settings-close');
     step('from the title screen the parent sets the level of each detective on this computer');
     await ctx3.close();
+  }
+
+  // ---- 10. "Đưa ra…" and the final decision of the new kind (two cards of different kinds) ----------
+  {
+    const ctx4 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx4.addInitScript(autoplayer);
+    const pg = await ctx4.newPage();
+    watch(pg);
+    const text = sel => pg.textContent(sel);
+    // runs a test hook without waiting for what it starts (a conversation waits for clicks)
+    const T = (fn, ...a) => pg.evaluate(([f, x]) => { TT.game.test[f](...x); }, [fn, a]);
+    // pencil, switched on in memory after every load: Lan reacts when shown her cat sticker (and the
+    // timetable waits for that), and the final decision is of the new kind (a person and two cards)
+    const patch = () => pg.evaluate(() => {
+      const C = TT.cases.pencil, things = C.things;
+      C.tuDieuTra = true; C.rev = 0;
+      C.chapters.forEach((ch, i) => { ch.q = 'Question ' + (i + 1) + '?'; ch.qVi = 'Câu hỏi ' + (i + 1) + '?'; });
+      things.p_lan.show = { pc_sticker: [['say', 'lan', 'Yes! That is my cat sticker.', 'Đúng rồi! Đó là hình dán con mèo của tớ.'], ['flag', 'tdt_sticker']] };
+      things.p_timetable.beats[0].when = ['ch=1', 'shown:pc_sticker@p_lan'];
+      const acc = TT.state.challenges(C).find(c => c.id === 'p_accuse');
+      Object.assign(acc, { groups: { place: ['pc_found', 'pc_minh'], look: ['pc_sticker'], time: ['pc_timetable'] }, ev: ['pc_found', 'pc_sticker'], need: 2,
+        excludes: { pc_timetable: ['nam'], pc_minh: ['lan'] }, whyWho: { nam: ['Look at the stickers again.', 'Xem lại hình dán đi.'] } });
+      window.__v2 = JSON.parse(JSON.stringify(acc));
+    });
+    const S = () => state(pg);
+    // stands the detective next to a thing of the room it is in; returns who "Đưa ra…" would show to
+    const near = id => pg.evaluate(id => {
+      const t = TT.cases.pencil.things[id];
+      for (const [dx, dy] of [[0, 1.1], [1.1, 0], [-1.1, 0], [0, -1.1], [0, 0.8], [0.8, 0.8]]) {
+        TT.game.test.warp(t.room, t.x + dx, t.y + dy);
+        const g = TT.game.test.target();
+        if (g && g.id === id) return g;
+      }
+      return TT.game.test.target();
+    }, id);
+    const idle = async () => { await pg.waitForFunction(() => !TT.game.test.busy() && !document.querySelector('#overlay > *')); };
+    await pg.goto(URL);
+    await patch();
+    await pg.click('#new-profile');
+    await pg.fill('#profile-name', 'Tú');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('#city-map');
+    await pg.evaluate(() => TT.ui.city.test.hurry(8));
+    await walk(pg, 'school');
+    await pg.waitForSelector('[data-open="pencil"]', { timeout: 15000 });
+    await pg.click('[data-open="pencil"]');
+    await skipFilm(pg);
+    await pg.waitForSelector('.chapter-card');
+    await pg.click('.chapter-card [data-next]');
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle');
+    assert.ok(await pg.isVisible('#btn-show'), 'a case with show lines has the "Đưa ra…" button');
+    assert.strictEqual(await text('#btn-show'), '📤 Đưa ra… (F)');
+    assert.deepStrictEqual(await near('p_lan'), { id: 'p_lan', name: 'Lan' });
+    if (!(await S()).clues.length) {
+      await pg.keyboard.press('f');
+      await pg.waitForSelector('#toasts .toast:has-text("chưa có thẻ nào")');
+    }
+    await T('use', 'p_lan');
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle');
+    await T('use', 'p_desk');
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle', 'the autoplayer sees that a card can still be shown');
+    let s = await S();
+    assert.ok(s.clues.includes('pc_sticker'));
+    assert.strictEqual(await pg.evaluate(() => TT.state.beatsFor(TT.game.test.state(), TT.cases.pencil, 'p_timetable').length), 0, 'the timetable waits for the sticker to be shown to Lan');
+    // a card that means nothing to Ms. Mai: she shrugs, and nothing is remembered
+    assert.strictEqual((await near('p_mai')).id, 'p_mai');
+    await pg.click('#btn-show');
+    await pg.waitForSelector('.show-card');
+    assert.match(await text('.show-card h2'), /Ms\. Mai/);
+    assert.strictEqual(await pg.locator('.show-card [data-show]').count(), s.clues.length, 'every card of the notebook can be shown');
+    await snap(pg, 'show-pick');
+    await pg.click('[data-show="pc_sticker"]');
+    await pg.waitForFunction(() => { const t = document.querySelector('#overlay .dlg-text'); return t && /Sorry, I don.t know\./.test(t.textContent); });
+    await pg.click('#overlay [data-next]');
+    await idle();
+    assert.deepStrictEqual((await S()).shown, [], 'a shrug is not remembered');
+    // the same card to Lan: her lines run, and the story moves on
+    assert.strictEqual((await near('p_lan')).id, 'p_lan');
+    await pg.keyboard.press('f');
+    await pg.click('[data-show="pc_sticker"]');
+    await pg.waitForFunction(() => { const t = document.querySelector('#overlay .dlg-text'); return t && /Yes! That is my cat sticker\./.test(t.textContent); });
+    await snap(pg, 'show-lan');
+    await pg.click('#overlay [data-next]');
+    await idle();
+    s = await S();
+    assert.deepStrictEqual(s.shown, ['pc_sticker@p_lan']);
+    assert.strictEqual(s.flags.tdt_sticker, true);
+    assert.strictEqual(await pg.evaluate(() => TT.state.beatsFor(TT.game.test.state(), TT.cases.pencil, 'p_timetable').length), 1, 'shown:pc_sticker@p_lan opens the timetable');
+    // from the notebook: each card can be shown to the person the detective stands at
+    await pg.keyboard.press('n');
+    await pg.waitForSelector('[data-give="pc_sticker"]');
+    assert.strictEqual(await text('[data-give="pc_sticker"]'), '📤 Đưa cho Lan');
+    await pg.click('[data-give="pc_sticker"]');
+    await pg.waitForFunction(() => { const t = document.querySelector('#overlay .dlg-text'); return t && /Yes! That is my cat sticker\./.test(t.textContent); });
+    await pg.click('#overlay [data-next]');
+    await idle();
+    assert.deepStrictEqual((await S()).shown, ['pc_sticker@p_lan'], 'shown again: the lines again, nothing counted twice');
+    // a case without show lines has no button
+    await pg.evaluate(() => { window.__show = TT.cases.pencil.things.p_lan.show; delete TT.cases.pencil.things.p_lan.show; TT.game.test.warp('class6a', 10, 6); });
+    assert.ok(!(await pg.isVisible('#btn-show')), 'no "Đưa ra…" in a case that does not use it');
+    await pg.evaluate(() => { TT.cases.pencil.things.p_lan.show = window.__show; TT.game.test.warp('class6a', 10, 6); });
+    step('"Đưa ra…": a card shown to the wrong person gets a shrug; shown to Lan it runs her lines and opens the timetable (shown:card@thing); the notebook can show cards too');
+
+    // the final decision of the new kind at level 1 (run the way the story runs it)
+    const held = await pg.evaluate(() => { const S = TT.game.test.state(), add = ['pc_found', 'pc_minh'].filter(id => !S.clues.includes(id)); S.clues.push(...add); return add; });
+    const before = await S();
+    await pg.evaluate(() => { window.__done = false; TT.game.test.challenge(Object.assign({}, window.__v2, { id: 'tdt_v2' })).then(() => { window.__done = true; }); });
+    await pg.waitForSelector('.acc2');
+    assert.match(await text('.acc-rule'), /Chọn 2 thẻ có hình khác nhau\./);
+    assert.match(await text('.acc-rule'), /⏰ Lúc nào\?.*📍 Ở đâu\?.*🔧 Đồ vật gì\?.*👤 Trông thế nào\?/);
+    const onTable = await pg.$$eval('.acc2 [data-ev]', els => els.map(e => [e.dataset.ev, e.querySelector('.grp').textContent]));
+    assert.deepStrictEqual(onTable, [['pc_sticker', '👤'], ['pc_found', '📍'], ['pc_minh', '📍']], 'only the cards held, each with the icon of its kind');
+    assert.ok(await pg.evaluate(() => document.querySelector('.ch-accuse [data-lens]').classList.contains('hidden')), 'no magnifying glass');
+    assert.strictEqual(await pg.locator('.ch-accuse [data-leave]').count(), 0, 'outside a conversation there is nowhere to leave to');
+    await snap(pg, 'accuse2');
+    await pg.click('[data-who="nam"]'); await pg.click('[data-ev="pc_found"]'); await pg.click('[data-ev="pc_sticker"]');
+    await pg.click('.ch-accuse [data-check]');
+    await pg.waitForSelector('.ch-fb.bad');
+    assert.match(await text('.ch-fb'), /Look at the stickers again\./, 'the short line the author wrote for Nam');
+    assert.match(await text('.ch-fb'), /−5 ⭐ của vụ/);
+    assert.ok(await pg.isVisible('.acc-wait'), 'a wait with a countdown');
+    const left = +(await text('[data-wait]'));
+    assert.ok(left >= 55 && left <= 60, 'about a minute: ' + left);
+    assert.ok(await pg.isDisabled('.ch-accuse [data-check]'));
+    assert.strictEqual(await pg.locator('.ch-accuse [data-next]').count(), 0, 'the answer is never shown');
+    s = await S();
+    assert.deepStrictEqual([s.penalty, s.lock.at, s.stars], [5, 'tdt_v2', before.stars]);
+    assert.strictEqual(await text('#hud-stars'), '⭐ ' + (before.stars - 5), 'the case stars lose 5');
+    await snap(pg, 'accuse2-wait');
+    await pg.click('.ch-accuse [data-notebook]');
+    await pg.waitForSelector('#notebook-layer');
+    await pg.click('#notebook-layer [data-close]');
+    // the clock jumps a minute; right person, but a card that proves nothing: not enough proof
+    const jump = () => pg.evaluate(() => { const real = window.__realNow || (window.__realNow = Date.now.bind(Date)); window.__skip = (window.__skip || 0) + 61000; Date.now = () => real() + window.__skip; });
+    await jump();
+    await pg.waitForSelector('.acc-wait.hidden', { state: 'attached' });
+    await pg.click('[data-who="minh"]'); await pg.click('[data-ev="pc_sticker"]'); await pg.click('[data-ev="pc_minh"]');
+    assert.ok(!(await pg.isDisabled('.ch-accuse [data-check]')));
+    await pg.click('.ch-accuse [data-check]');
+    await pg.waitForSelector('.acc-wait:not(.hidden)');
+    assert.match(await text('.ch-fb'), /Chưa đủ chứng cứ, cháu tìm thêm đi\./);
+    assert.doesNotMatch(await text('.ch-fb'), /pencil case|hộp bút|Minh/, 'never says what is missing');
+    assert.strictEqual((await S()).penalty, 10);
+    await jump();
+    await pg.waitForSelector('.acc-wait.hidden', { state: 'attached' });
+    await pg.click('[data-ev="pc_minh"]'); await pg.click('[data-ev="pc_sticker"]');
+    await pg.click('.ch-accuse [data-check]');
+    await pg.waitForSelector('.ch-accuse .ch-fb.good');
+    await pg.click('.ch-accuse [data-next]');
+    await pg.waitForFunction(() => window.__done);
+    s = await S();
+    assert.deepStrictEqual([s.lock, s.penalty, s.chDone.tdt_v2, s.stars - before.stars], [null, 10, true, 3], 'solved after two wrong tries: 3 stars, 10 case stars lost');
+    assert.strictEqual(await text('#hud-stars'), '⭐ ' + (s.stars - 10));
+    await pg.evaluate(() => { Date.now = window.__realNow; });
+    // level 0 explains, and shows the answer after three wrong tries, with no wait
+    await pg.evaluate(() => { window.__res = null; TT.ui.challenge.run(Object.assign({}, window.__v2, { id: 'tdt_v2_0' }), { level: 0, purse: { has: () => 999, pay: () => true } }).then(r => { window.__res = r; }); });
+    await pg.waitForSelector('.acc2');
+    assert.ok(!(await pg.evaluate(() => document.querySelector('.ch-accuse [data-lens]').classList.contains('hidden'))), 'level 0 keeps the magnifying glass');
+    await pg.click('[data-who="lan"]'); await pg.click('[data-ev="pc_found"]'); await pg.click('[data-ev="pc_sticker"]');
+    for (let k = 0; k < 3; k++) await pg.click('.ch-accuse [data-check]');
+    await pg.waitForSelector('.ch-accuse .ch-fb.reveal');
+    assert.ok(!(await pg.isVisible('.acc-wait')), 'no wait at level 0');
+    assert.deepStrictEqual(await pg.$$eval('.acc2 .pick.on', els => els.map(e => e.dataset.who || e.dataset.ev)), ['minh', 'pc_sticker', 'pc_found'], 'the answer is shown after three');
+    await pg.click('.ch-accuse [data-next]');
+    assert.deepStrictEqual(await pg.evaluate(() => window.__res), { wrong: 3, revealed: true });
+    step('the final decision of the new kind at level 1: the rule said once, icons on the cards held, a wrong decision costs 5 case stars and a minute (notebook still open), never the answer; level 0 explains as before');
+
+    // inside a conversation the child may leave the decision and come back to it
+    await pg.evaluate(() => { TT.cases.pencil.things.p_mai.beats = [{ id: 'tdt_mai_acc', steps: [['say', 'mai', 'Who is it, detective?', 'Là ai vậy, thám tử?'], ['ch', Object.assign({}, window.__v2, { id: 'tdt_v2_b' })]] }]; });
+    await T('use', 'p_mai');
+    await pg.click('#overlay [data-next]');
+    await pg.waitForSelector('.ch-accuse [data-leave]');
+    await pg.click('.ch-accuse [data-leave]');
+    await idle();
+    s = await S();
+    assert.deepStrictEqual([s.cur, !!s.beats.tdt_mai_acc, !!s.chDone.tdt_v2_b], [null, false, false], 'left: nothing decided, the conversation still to do');
+    await T('use', 'p_mai');
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle', 'the autoplayer decides from the answer key');
+    s = await S();
+    assert.deepStrictEqual([!!s.beats.tdt_mai_acc, !!s.chDone.tdt_v2_b], [true, true]);
+    await pg.evaluate(add => { const S = TT.game.test.state(); for (const id of add) S.clues.splice(S.clues.indexOf(id), 1); delete TT.cases.pencil.things.p_mai.beats; }, held);
+    step('a decision inside a conversation can be left to search more, and taken again later');
+
+    // the autoplayer plays the rest, and plays the case again from the start (showing the card itself)
+    assert.strictEqual(await pg.evaluate(() => window.__auto()), 'ending');
+    assert.match(await text('#screen .stats'), /đã trừ 10 sao kết luận sai/);
+    assert.strictEqual(await pg.locator('[data-badge="motPhat"].on').count(), 0, 'no "Một phát ăn ngay" after wrong decisions');
+    await pg.click('button:has-text("↺ Chơi lại")');
+    await pg.click('.card button.primary');
+    await skipFilm(pg);
+    assert.strictEqual(await pg.evaluate(() => window.__auto('decide')), 'decide');
+    s = await S();
+    assert.deepStrictEqual(s.shown, ['pc_sticker@p_lan'], 'the autoplayer showed the card itself');
+    // a wrong decision, then the game is closed during the wait: it is still there when the case opens again
+    await pg.click('[data-who="lan"]'); await pg.click('[data-ev="pc_found"]'); await pg.click('[data-ev="pc_sticker"]');
+    await pg.click('.ch-accuse [data-check]');
+    await pg.waitForSelector('.acc-wait:not(.hidden)');
+    await pg.reload();
+    await patch();
+    await pg.click('[data-play]');
+    await pg.waitForSelector('#city-map');
+    await walk(pg, 'school');
+    await pg.click('[data-open="pencil"]');
+    await pg.waitForSelector('#continue');
+    await pg.click('#continue');
+    await pg.waitForSelector('.acc-wait:not(.hidden)');
+    const still = +(await text('[data-wait]'));
+    assert.ok(still > 0 && still <= 60, 'the wait goes on after the game is opened again: ' + still);
+    assert.ok(await pg.isDisabled('.ch-accuse [data-check]'));
+    assert.strictEqual((await S()).penalty, 5, 'the 5 case stars stay lost');
+    await pg.evaluate(() => { const real = Date.now.bind(Date); Date.now = () => real() + 61000; });
+    await pg.waitForSelector('.acc-wait.hidden', { state: 'attached' });
+    assert.strictEqual(await pg.evaluate(() => window.__auto()), 'ending');
+    s = await pg.evaluate(() => JSON.parse(JSON.stringify(TT.store.getCase(TT.store.profiles()[0].id, 'pencil'))));
+    assert.deepStrictEqual([s.chDone.p_accuse, s.penalty, s.lock], [true, 5, null], 'the autoplayer proved the decision');
+    step('the autoplayer plays show lines and decisions of the new kind from the answer key; the wait after a wrong decision survives closing the game');
+    await ctx4.close();
   }
 
   await browser.close();

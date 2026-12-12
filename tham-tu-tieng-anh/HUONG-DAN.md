@@ -86,6 +86,7 @@ Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ 
 | Sang câu tiếp theo | Enter, phím cách, hoặc bấm nút “Tiếp” |
 | Mở sổ tay thám tử | N. Khi đang nói chuyện hoặc đang làm thử thách, bấm nút **📓 Sổ tay** ngay trong khung đó để xem lại manh mối, lời khai |
 | Xin gợi ý: “Chỉ đường” (miễn phí) ở vụ cũ, “Hỏi bác Long” (trừ sao của vụ) ở vụ kiểu mới | H |
+| **Đưa ra…** một thẻ trong sổ tay cho người hoặc đồ vật đang đứng cạnh (chỉ ở vụ có dùng cách này) | F, nút **📤 Đưa ra…**, hoặc nút “📤 Đưa cho …” dưới mỗi thẻ trong sổ tay |
 | Tạm dừng / menu | Esc |
 
 - Dấu **!** màu vàng trên đầu người hoặc đồ vật nghĩa là ở đó đang có việc để làm.
@@ -128,6 +129,15 @@ Mỗi bậc chỉ trả một lần, xem lại thì miễn phí. Sao bị trừ 
 - Ở mức Thám tử giỏi lưới an toàn chậm hơn: bậc 1 sau khoảng **10 phút**, lời hỏi “giúp một mảnh” sau khoảng **25 phút** (hoặc sai 6 lần ở cùng một câu).
 
 Gợi ý của lưới an toàn đã mở thì xem lại miễn phí trong “Hỏi bác Long”, và không tính là đã hỏi.
+
+**“Đưa ra…”** (ở mọi mức, chỉ trong vụ có dùng cách này). Đứng cạnh một người hoặc một đồ vật, bấm **📤 Đưa ra…** (phím F) rồi chọn một thẻ trong sổ tay; trong sổ tay, mỗi thẻ cũng có nút “📤 Đưa cho …”. Thẻ có liên quan thì có chuyện mới (người đó kể thêm, lộ ra manh mối mới, mở ra chỗ mới). Thẻ không liên quan thì người đó nhún vai (*“Sorry, I don't know.”*), đồ vật thì không có gì xảy ra (*“Nothing happens.”*). Ai và cái gì cũng nhận thẻ được, nên nút này không chỉ chỗ. Đưa lại một thẻ đã đưa thì chỉ nghe lại lời cũ. Từ mức Thám tử, đưa sai 3 lần ở cùng một chỗ cũng tính như trả lời sai 3 lần (lưới an toàn cho xem bậc 2).
+
+**Kết luận kiểu mới: một người và 2 thẻ có hình khác nhau.** Ở vụ đã viết lại phần kết luận, con chọn người, rồi chọn **ít nhất 2 thẻ** trong số thẻ đã có trong sổ tay. Mỗi thẻ có một hình nhỏ cho biết nó trả lời câu hỏi nào: ⏰ **Lúc nào?** · 📍 **Ở đâu?** · 🔧 **Đồ vật gì?** · 👤 **Trông thế nào?** Màn hình nói luật một lần: “Chọn 2 thẻ có hình khác nhau”; hai thẻ cùng hình chỉ tính là một, và chọn kèm một thẻ không chứng minh được gì cũng làm hỏng lời kết luận (nên chọn hết mọi thẻ không ăn thua).
+- **Tập sự:** chọn sai thì game giải thích như các vụ cũ; sai ba lần thì game cho xem đáp án.
+- **Thám tử:** chọn sai thì chỉ nghe “Chưa đủ chứng cứ, cháu tìm thêm đi” hoặc một câu rất ngắn của bác Long chỉ về sổ tay (ví dụ *“Look at the shop book again.”*). Game **trừ 5 sao của vụ** và **chờ 1 phút** mới được kết luận lại: có đồng hồ đếm ngược và một câu vui, con vẫn mở sổ tay đọc lại được. Không bao giờ hiện đáp án. Tắt game rồi mở lại cũng không bỏ qua được lúc chờ.
+- **Thám tử giỏi:** như Thám tử nhưng trừ **10 sao** mỗi lần sai.
+- Nếu bước kết luận nằm trong một cuộc nói chuyện, có nút **🔎 Đi tìm thêm**: con rời bước kết luận để đi tìm thêm thẻ, lúc nào sẵn sàng thì nói chuyện lại với người đó để kết luận tiếp (sao đã trừ vẫn giữ).
+- Sao bị trừ vì kết luận sai cũng là sao của vụ (không đụng sao trong ví); cuối vụ ghi rõ “đã trừ … sao gợi ý, … sao kết luận sai”.
 
 **Cuối vụ** (mức Thám tử và Thám tử giỏi) ghi **số lần hỏi bác Long** và hai huy hiệu, lưu trong hồ sơ (có trong tệp lưu): **“Tự phá án”** (không hỏi bác Long lần nào) và **“Một phát ăn ngay”** (kết luận đúng ngay lần đầu).
 

@@ -16,6 +16,9 @@ var TT = globalThis.TT = globalThis.TT || {};
       // stars, the time really played, wrong answers in the place the child is at, the safety net's memory.
       hintLog: [], hintCost: 0, activeMs: 0, wrong: null, net: null,
       accWrong: 0,         // wrong answers in the final decision ("Một phát ăn ngay")
+      shown: [],           // "Đưa ra…": the cards shown, as 'clueId@thingId'
+      penalty: 0,          // case stars lost to wrong final decisions (from level 1), taken off like hintCost
+      lock: null,          // the wait after a wrong final decision: {at: challenge id, until: ms, n: wrong so far}
     };
   }
 
@@ -42,6 +45,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         else if (kind === 'flag') ok = !!S.flags[id];
         else if (kind === 'beat') ok = !!S.beats[id];
         else if (kind === 'met') ok = !!S.met[id];
+        else if (kind === 'shown') ok = Array.isArray(S.shown) && S.shown.includes(id);
         else throw new Error('Unknown condition: ' + tok);
       }
       return neg ? !ok : ok;
@@ -91,6 +95,39 @@ var TT = globalThis.TT = globalThis.TT || {};
   // From level 1 a door to a room not visited yet has a mark (level 2 has no other mark at all).
   const doorMark = (S, door, lvl) => lvl >= 1 && !(Array.isArray(S.visited) && S.visited.includes(door.to));
 
+  // ---- "Đưa ra…": showing a clue card to a person or a thing (every level) ---------------------------
+  // thing.show = { [clueId]: steps or {when, steps}, '*': steps }. The matching lines run when that card is
+  // shown there; any other card runs the '*' lines, or a shrug. Once a card has been shown, showing it again
+  // replays its lines but never moves the story on twice (no 'chapter', no 'finish').
+  const SHRUG = { npc: ["Sorry, I don't know.", 'Xin lỗi, tôi không biết.'], thing: ['Nothing happens.', 'Không có gì xảy ra.'] };
+  const showable = C => Object.values(C.things || {}).some(t => t.show && Object.keys(t.show).some(k => k !== '*'));
+  const showList = S => (Array.isArray(S.shown) ? S.shown : (S.shown = []));
+  function markShown(S, key) { const l = showList(S); if (!l.includes(key)) l.push(key); }
+  // The lines a show entry runs and its condition, from either form.
+  const showEntry = v => (Array.isArray(v) ? { when: null, steps: v } : v && Array.isArray(v.steps) ? { when: v.when || null, steps: v.steps } : null);
+  // -> {key, match, first, steps} for showing card to thing (a thing id, or '~n' for furniture).
+  function showFor(S, C, thingId, card) {
+    const t = C.things[thingId], key = card + '@' + thingId, map = (t && t.show) || {};
+    const e = card !== '*' ? showEntry(map[card]) : null;
+    if (e && check(S, e.when)) {
+      const first = !showList(S).includes(key);
+      return { key, match: true, first, steps: first ? e.steps : e.steps.filter(s => s[0] !== 'chapter' && s[0] !== 'finish') };
+    }
+    const any = showEntry(map['*']);
+    const shrug = t && t.npc ? [['say', t.npc, SHRUG.npc[0], SHRUG.npc[1]]] : [['say', 'me', SHRUG.thing[0], SHRUG.thing[1]]];
+    return { key, match: false, first: false, steps: any ? any.steps : shrug };
+  }
+  // The shows a player can still do at a thing: the card is held, not shown there yet, and its when holds.
+  function showsFor(S, C, thingId) {
+    const map = (C.things[thingId] && C.things[thingId].show) || {}, out = [];
+    for (const card in map) {
+      if (card === '*' || !S.clues.includes(card) || showList(S).includes(card + '@' + thingId)) continue;
+      const e = showEntry(map[card]);
+      if (e && check(S, e.when)) out.push({ card, thing: thingId, key: card + '@' + thingId, steps: e.steps });
+    }
+    return out;
+  }
+
   // ---- furniture: a short description for every kind (cases/chung.js, TT.props) --------------------
   // A case may give its own words for a kind in C.propText.
   const propText = (C, k) => (C && C.propText && C.propText[k]) || (TT.props && TT.props[k]) || null;
@@ -121,6 +158,77 @@ var TT = globalThis.TT = globalThis.TT || {};
     const rightWho = who === ch.culprit, rightEv = ch.ev.includes(ev);
     const why = !rightWho ? (ch.whyWho && ch.whyWho[who]) || '' : !rightEv ? ((ch.whyE && ch.whyE[ev]) || ch.whyEv || '') : '';
     return { ok: rightWho && rightEv, who: rightWho, ev: rightEv, why };
+  }
+
+  // ---- accuse v2: a person and cards of different kinds (only when the accuse step has groups) --------
+  // ch = { who, culprit, evid, groups: {time: [ids], place, object, look}, ev: [proving ids], weak?: [ids],
+  //        need: 2, excludes: {clueId: [people it rules out]}, whyWho?: {person: 'vi' | [en, vi]}, why }
+  // Each card shows the icon of its kind. Two proving cards of the same kind count once. A card that proves
+  // nothing spoils the proof (so picking every card does not work); a weak card (true, but proving nothing
+  // alone, like the STAFF line) neither counts nor spoils.
+  const GROUPS = {
+    time: { icon: '⏰', vi: 'Lúc nào?' }, place: { icon: '📍', vi: 'Ở đâu?' },
+    object: { icon: '🔧', vi: 'Đồ vật gì?' }, look: { icon: '👤', vi: 'Trông thế nào?' },
+  };
+  function groupOf(ch, id) {
+    for (const g in ch.groups || {}) if ((ch.groups[g] || []).includes(id)) return g;
+    return null;
+  }
+  const needOf = ch => ch.need || 2;
+  function accuse2(ch, who, picks) {
+    const valid = picks.filter(id => ch.ev.includes(id));
+    const bad = picks.filter(id => !ch.ev.includes(id) && !(ch.weak || []).includes(id));
+    const groups = new Set(valid.map(id => groupOf(ch, id)).filter(Boolean)).size;
+    const rightWho = who === ch.culprit, proof = !bad.length && groups >= needOf(ch);
+    return { ok: rightWho && proof, who: rightWho, proof, groups, need: needOf(ch), bad };
+  }
+  const NOT_ENOUGH = 'Chưa đủ chứng cứ, cháu tìm thêm đi.';
+  // What a wrong decision is told: {en?, vi}. From level 1 only "not enough proof" or the short whyWho line
+  // the author wrote for that person (a pointer back to the notebook), never why or who. Level 0 explains.
+  function accuseLine(ch, who, r, lvl) {
+    const line = v => (Array.isArray(v) ? { en: v[0], vi: v[1] } : { vi: v });
+    const own = !r.who && ch.whyWho && ch.whyWho[who];
+    if (own) return line(own);
+    if (lvl >= 1) return { vi: NOT_ENOUGH };
+    if (!r.who) return { vi: 'Chưa đúng người. Đọc lại sổ tay rồi thử lại nhé.' };
+    if (r.bad.length) return { vi: (ch.whyE && ch.whyE[r.bad[0]]) || ch.whyEv || 'Có một thẻ chưa chứng minh được gì. Bỏ nó ra và chọn thẻ khác.' };
+    return { vi: 'Chưa đủ chứng cứ: cần ' + needOf(ch) + ' thẻ có hình khác nhau, thẻ nào cũng phải chứng minh được. Hai thẻ cùng hình chỉ tính là một.' };
+  }
+  // A right answer from the cards held: the culprit and one proving card of each kind until enough, or null.
+  function proofKey(ch, held) {
+    const ev = [], seen = new Set();
+    for (const id of ch.ev) {
+      const g = groupOf(ch, id);
+      if (!held.includes(id) || !g || seen.has(g)) continue;
+      seen.add(g); ev.push(id);
+      if (ev.length >= needOf(ch)) return { who: ch.culprit, ev };
+    }
+    return null;
+  }
+  // What the autoplayers need to play a case of the new kind: the shows that move the story and the proof
+  // of each decision of the new kind (read from the content itself).
+  function answerKey(C) {
+    const shows = [];
+    for (const id in C.things) for (const card in C.things[id].show || {}) {
+      const e = card !== '*' && showEntry(C.things[id].show[card]);
+      if (e) shows.push({ thing: id, card, when: e.when });
+    }
+    const accuse = {};
+    for (const ch of challenges(C)) if (ch.type === 'accuse' && ch.groups) accuse[ch.id] = proofKey(ch, ch.evid);
+    return { shows, accuse };
+  }
+  // A wrong final decision from level 1: 5 case stars (level 2: 10) and a minute to wait.
+  const WAIT_MS = 60 * 1000;
+  function missAccuse(S, ch, lvl, now, wrong) {
+    const cost = lvl >= 2 ? 10 : 5, until = now + WAIT_MS;
+    S.penalty = (S.penalty || 0) + cost;
+    S.lock = { at: ch.id, until, n: wrong || 0 };
+    return { cost, until };
+  }
+  // Seconds still to wait before deciding again (never more than a minute, even with the clock turned back).
+  function lockLeft(S, chId, now) {
+    if (!S.lock || S.lock.at !== chId) return 0;
+    return Math.max(0, Math.min(WAIT_MS / 1000, Math.ceil((S.lock.until - now) / 1000)));
   }
 
   // Stars for a challenge. A challenge id scores once, so replaying a conversation gives nothing.
@@ -219,10 +327,18 @@ var TT = globalThis.TT = globalThis.TT || {};
     S.hintCost = (S.hintCost || 0) + r.price;
     return r;
   }
+  // What was taken off the case score, for the end screen and the top bar: '' or ' (đã trừ …)'.
+  function deducted(S) {
+    const parts = [];
+    if (S.hintCost) parts.push(S.hintCost + ' sao gợi ý');
+    if (S.penalty) parts.push(S.penalty + ' sao kết luận sai');
+    return parts.length ? ' (đã trừ ' + parts.join(', ') + ')' : '';
+  }
   // How many rungs were paid for (free help from the safety net does not count).
   const asked = S => log(S).filter(e => !e.free).length;
   // The case score: stars won minus what the hints cost, never below 0.
-  const caseStars = S => Math.max(0, (S.stars || 0) - (S.hintCost || 0));
+  // Wrong final decisions (S.penalty) are taken off the same way.
+  const caseStars = S => Math.max(0, (S.stars || 0) - (S.hintCost || 0) - (S.penalty || 0));
   // The two cards the notebook lights up while rung 2 of the current goal is open, or null.
   function compareNow(S, C) {
     const L = ladder(S, C);
@@ -245,12 +361,16 @@ var TT = globalThis.TT = globalThis.TT || {};
   // detectives, and the hint button is gone there too). Level 0 has no net: its hints are free anyway.
   const NET = { 1: { min: [4, 8, 15], wrong: [null, 3, 6] }, 2: { min: [10, null, 25], wrong: [null, null, 6] } };
   // Progress = a new clue, a beat done or a new chapter.
-  const progressSig = S => S.chapter + '|' + S.clues.length + '|' + Object.keys(S.beats).length;
+  // A card shown ("Đưa ra…") counts too.
+  const progressSig = S => S.chapter + '|' + S.clues.length + '|' + Object.keys(S.beats).length + (Array.isArray(S.shown) && S.shown.length ? '|' + S.shown.length : '');
   function wrongAt(S, place) {
     if (!S.wrong || S.wrong.at !== place) S.wrong = { at: place, n: 0 };
     return ++S.wrong.n;
   }
   const wrongDone = S => { S.wrong = null; };
+  // A card shown where it means nothing ("Đưa ra…") is a wrong answer at that place too.
+  const SHOW_AT = 'show@';
+  const showMissed = (S, thingId) => wrongAt(S, SHOW_AT + thingId);
   // The help the safety net gives now, or null: {n, kind, text, ids?, by, offer, key}. Notices progress
   // as it goes (the game asks about every second), which starts the waiting again.
   function netDue(S, C, lvl) {
@@ -258,7 +378,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (!rule) return null;
     const sig = progressSig(S);
     if (!S.net || typeof S.net !== 'object') S.net = { sig, at: 0, given: 0 };
-    if (S.net.sig !== sig) S.net = { sig, at: S.activeMs || 0, given: 0 };
+    if (S.net.sig !== sig) {
+      S.net = { sig, at: S.activeMs || 0, given: 0 };
+      // progress forgets wrong cards shown (a challenge keeps its own count until it closes)
+      if (S.wrong && S.wrong.at.startsWith(SHOW_AT)) S.wrong = null;
+    }
     const mins = ((S.activeMs || 0) - S.net.at) / 60000, wrong = S.wrong ? S.wrong.n : 0;
     let want = 0;
     for (let r = 1; r <= 3; r++) if ((rule.min[r - 1] !== null && mins >= rule.min[r - 1]) || (rule.wrong[r - 1] !== null && wrong >= rule.wrong[r - 1])) want = r;
@@ -316,6 +440,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     for (const id in C.things) {
       for (const b of C.things[id].beats || []) walk(b.steps);
       walk(C.things[id].idle);
+      for (const card in C.things[id].show || {}) { const e = showEntry(C.things[id].show[card]); if (e) walk(e.steps); }
     }
     walk(C.intro);
     for (const ch of C.chapters) walk(ch.end);
@@ -454,6 +579,15 @@ var TT = globalThis.TT = globalThis.TT || {};
     S.wrong = w && typeof w === 'object' && typeof w.at === 'string' && Number.isInteger(w.n) && w.n > 0 ? { at: w.at, n: w.n } : null;
     const nt = S.net;
     S.net = nt && typeof nt === 'object' && typeof nt.sig === 'string' && num(nt.at) === nt.at && [0, 1, 2, 3].includes(nt.given) ? { sig: nt.sig, at: nt.at, given: nt.given } : null;
+    // "Đưa ra…" and the wait after a wrong final decision (optional too).
+    S.shown = (Array.isArray(S.shown) ? S.shown : []).filter((k, i, l) => {
+      if (typeof k !== 'string' || l.indexOf(k) !== i) return false;
+      const at = k.indexOf('@'), card = k.slice(0, at), thing = k.slice(at + 1);
+      return at > 0 && !!C.clues[card] && (!!C.things[thing] || /^~\d+$/.test(thing));
+    });
+    S.penalty = num(S.penalty);
+    const lk = S.lock;
+    S.lock = lk && typeof lk === 'object' && typeof lk.at === 'string' && num(lk.until) === lk.until ? { at: lk.at, until: lk.until, n: Number.isInteger(lk.n) && lk.n > 0 ? lk.n : 0 } : null;
     return S;
   }
 
@@ -473,6 +607,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       for (const id in C.things) {
         if (!check(S, C.things[id].when)) continue;
         for (const b of beatsFor(S, C, id)) { run(b.steps); finishBeat(S, b); moved = true; }
+        for (const x of showsFor(S, C, id)) { run(x.steps); markShown(S, x.key); moved = true; }
       }
       if (!moved) return null;
     }
@@ -494,7 +629,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     R.lessons = S.lessons.concat(R.lessons.filter(id => !S.lessons.includes(id)));
     R.visited = (S.visited || []).slice();
     R.hintLog = (S.hintLog || []).slice();
-    for (const k of ['hintCost', 'activeMs', 'accWrong']) R[k] = S[k] || 0;
+    for (const k of ['hintCost', 'activeMs', 'accWrong', 'penalty']) R[k] = S[k] || 0;
     R.net = { sig: progressSig(R), at: R.activeMs, given: 0 };
     if (S.flags.opening) R.flags.opening = true;
     if (n > 1) { R.room = S.room; R.x = S.x; R.y = S.y; R.dir = S.dir; }
@@ -529,6 +664,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   TT.level = level;
   TT.state = {
+    deducted, showMissed, showable, showFor, showsFor, markShown, SHRUG, GROUPS, groupOf, accuse2, accuseLine, proofKey, answerKey, missAccuse, lockLeft, WAIT_MS,
     ladder, opened, ask, asked, caseStars, compareNow, hintBy, friend, tick, netDue, netGive, wrongAt, wrongDone, accused, badges, BADGES, HINT_PRICE,
     level, profileLevel, question, marker, visit, doorMark, propText, propLabel, thinking, lensHelps, timelineView, goalLine, revChanged, replayTo, restartChapter,
     timedNotes, pastBase, lensCost, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,

@@ -6,7 +6,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const $ = id => document.getElementById(id);
   const MOVE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
   // The same keys by their place on the keyboard: a Vietnamese typing tool (Unikey) can turn the letter W into "ư".
-  const CODE = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyE: 'e', KeyN: 'n', KeyH: 'h' };
+  const CODE = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyE: 'e', KeyN: 'n', KeyH: 'h', KeyF: 'f' };
   const keyOf = e => CODE[e.code] || (e.key.length === 1 ? e.key.toLowerCase() : e.key);
   let unikeyTold = false;
 
@@ -49,13 +49,15 @@ var TT = globalThis.TT = globalThis.TT || {};
     $('hud-room').textContent = '📍 ' + room.nameVi + ' · ' + room.name;
     // The case stars after what "Hỏi bác Long" cost (at level 0 nothing is ever charged).
     $('hud-stars').textContent = '⭐ ' + st.caseStars(S);
-    $('hud-stars').title = S.hintCost ? 'Sao của vụ án này (đã trừ ' + S.hintCost + ' sao hỏi gợi ý)' : 'Sao của vụ án này';
+    $('hud-stars').title = 'Sao của vụ án này' + st.deducted(S);
     $('hud-wallet').textContent = '👛 ' + profile.wallet;
     $('btn-mute').textContent = TT.audio.muted() ? '🔇 Đang tắt tiếng' : '🔊 Âm thanh';
     // The hint button: "Chỉ đường" at level 0, "Hỏi bác Long" at level 1, none at level 2.
     const lv = lvl();
     $('btn-hint').textContent = lv >= 1 ? '🔍 Hỏi ' + ui.hints.name(C) + ' (H)' : '🧭 Chỉ đường (H)';
     $('btn-hint').classList.toggle('hidden', lv >= 2);
+    // "Đưa ra…" only in a case that has show lines (every level); other cases look as before.
+    $('btn-show').classList.toggle('hidden', !st.showable(C));
     clock();
   }
   function clock() {
@@ -70,8 +72,16 @@ var TT = globalThis.TT = globalThis.TT || {};
     const purse = { has: () => profile.wallet, pay: n => { const ok = store.spend(profile.id, n); hud(); return ok; } };
     // Wrong answers in this one place also feed the safety net (from level 1), which may help under the feedback.
     const onWrong = n => { if (S.cur) S.cur.wrong = n; S.wrong = { at: ch.id, n }; save(); };
-    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong, afterWrong: netInline, purse, level: lvl() });
+    // Accuse v2 from level 1: a wrong decision costs case stars and a minute's wait, both kept in the save
+    // (S.penalty, S.lock), so leaving or closing the game does not skip them. Inside a conversation the child
+    // may leave the decision and search more; the conversation can be started again later.
+    const lock = S.lock && S.lock.at === ch.id ? S.lock : null;
+    const missed = n => { const r = st.missAccuse(S, ch, lvl(), Date.now(), n); save(); hud(); return r; };
+    const res = await ui.challenge.run(ch, { wrong: Math.max((S.cur && S.cur.wrong) || 0, lock ? lock.n : 0), onWrong, afterWrong: netInline, purse, level: lvl(),
+      missed, lockUntil: lock ? lock.until : 0, canLeave: !!(S.cur && S.cur.thing[0] !== '@') });
     st.wrongDone(S);
+    if (res.left) { save(); return 'left'; }
+    if (S.lock && S.lock.at === ch.id) S.lock = null;   // decided: no wait is left over
     if (ch.type === 'accuse') st.accused(S, res.wrong);
     const gained = st.score(S, ch, res.wrong, res.revealed);
     if (gained) store.earnCase(profile.id, C.id, S.stars);   // into the purse and onto the record, once: a case played again pays only above its best score
@@ -153,7 +163,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     else if (kind === 'flag') st.apply(S, C, step);
     else if (kind === 'vocab') { if (st.apply(S, C, step) || resumed) await ui.dialogue.words(step.slice(1)); }
     else if (kind === 'doc') await ui.dialogue.doc(step[1]);
-    else if (kind === 'ch') await challenge(step[1]);
+    else if (kind === 'ch') { if (await challenge(step[1]) === 'left') return 'left'; }
     else if (kind === 'lesson') {
       const quick = C.lessons[step[1]].quick, fresh = st.apply(S, C, step);
       if (quick ? !S.chDone[quick.id] : (fresh || resumed)) {
@@ -185,15 +195,27 @@ var TT = globalThis.TT = globalThis.TT || {};
       if (beat) S.cur = { thing, beat, i };
       if (beat && i === from && was) S.cur.wrong = was;
       save();
-      if (await runStep(steps[i], i === from && from > 0) === 'stop') return;
+      const r = await runStep(steps[i], i === from && from > 0);
+      if (r === 'stop') return;
+      if (r === 'left') return leaveSeq();
       hud();
     }
-    if (beat && thing[0] !== '@') st.finishBeat(S, { id: beat });
+    // A card shown for the first time is remembered (shown:clue@thing); a beat is done.
+    if (beat && thing[0] !== '@') { if (beat.startsWith('show:')) st.markShown(S, beat.slice(5) + '@' + thing); else st.finishBeat(S, { id: beat }); }
     S.cur = null;
     save();
     ui.clear(); busy = false;
     world.refresh(); hud();
     await afterSeq();
+  }
+
+  // The child left a final decision to search more: the conversation is not done and can be started again.
+  function leaveSeq() {
+    S.cur = null;
+    save();
+    ui.clear(); busy = false;
+    world.refresh(); hud();
+    ui.toast('Cứ đi tìm thêm. Khi sẵn sàng, quay lại nói chuyện để kết luận.', '');
   }
 
   // When every goal of the chapter is done, the chapter's closing scene starts by itself.
@@ -204,6 +226,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   function stepsOf(cur) {
     if (cur.thing === '@intro') return C.intro;
     if (cur.thing === '@end') return cur.beat === 'end' + S.chapter ? C.chapters[S.chapter - 1].end : null;
+    if (cur.beat.startsWith('show:')) { const f = st.showFor(S, C, cur.thing, cur.beat.slice(5)); return f.match && f.first ? f.steps : null; }
     const thing = C.things[cur.thing], beat = thing && (thing.beats || []).find(b => b.id === cur.beat);
     return beat && !S.beats[beat.id] ? beat.steps : null;
   }
@@ -236,12 +259,46 @@ var TT = globalThis.TT = globalThis.TT || {};
     await runSeq(id, null, [['say', 'me', text.en, text.vi]], 0);
   }
 
+  // ---- "Đưa ra…": show a clue card to the person or thing the detective stands at (every level) -------
+  // Only in a case that has show lines; there every person, thing and piece of furniture accepts a card
+  // (most shrug), so the button itself never points at the right place.
+  function showTarget() {
+    const id = world && world.near();
+    if (!id) return null;
+    if (id[0] === '~') { const hit = world.prop(id); return hit && hit.label ? { id, name: hit.label } : null; }
+    const t = C.things[id];
+    return t ? { id, name: t.npc ? C.people[t.npc].name : t.label } : null;
+  }
+  async function showCard(id, card) {
+    if (busy || mode !== 'play' || !card) return;
+    TT.audio.sfx('click');
+    const f = st.showFor(S, C, id, card);
+    // From level 1 a card that means nothing there counts as a wrong answer for the safety net.
+    if (!f.match && lvl() >= 1) { st.showMissed(S, id); save(); }
+    // The first time a card means something there it runs like a beat (saved line by line, then remembered).
+    if (f.match && f.first) await runSeq(id, 'show:' + card, f.steps, 0);
+    else await runSeq(id, null, f.steps, 0);
+  }
+  async function pickShow() {
+    if (busy || mode !== 'play' || !st.showable(C)) return;
+    const target = showTarget();
+    if (!target) return ui.toast('Hãy đứng cạnh một người hoặc một đồ vật rồi bấm “Đưa ra…”.', '');
+    if (!S.clues.length) return ui.toast('Sổ tay chưa có thẻ nào để đưa ra.', '');
+    busy = true;
+    const card = await ui.show.pick(C, S, target);
+    busy = false;
+    if (card) await showCard(target.id, card);
+  }
+
   // ---- buttons at the bottom -----------------------------------------------------------------------
   async function notebook(page) {
     if (busy || mode !== 'play') return;
     busy = true;
-    await ui.notebook.open(page);
+    // Next to a person or a thing, each card of the notebook can be shown to them from here too.
+    const target = st.showable(C) ? showTarget() : null;
+    const r = await ui.notebook.open(page, target ? { showTo: target } : null);
     busy = false; save();
+    if (r && r.show && target) await showCard(target.id, r.show);
   }
 
   async function hint() {
@@ -460,6 +517,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       if (busy || e.repeat) return;
       if (k === 'e' || k === ' ' || k === 'Enter') { e.preventDefault(); interact(); }
       else if (k === 'n') notebook();
+      else if (k === 'f') pickShow();
       else if (k === 'h') hint();
       else if (k === 'Escape') menu();
     });
@@ -481,6 +539,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
     $('btn-notebook').addEventListener('click', e => { e.currentTarget.blur(); notebook(); });
     $('btn-hint').addEventListener('click', e => { e.currentTarget.blur(); hint(); });
+    $('btn-show').addEventListener('click', e => { e.currentTarget.blur(); pickShow(); });
     $('btn-mute').addEventListener('click', e => { e.currentTarget.blur(); toggleMute(); });
     $('btn-menu').addEventListener('click', e => { e.currentTarget.blur(); menu(); });
 
@@ -504,6 +563,8 @@ var TT = globalThis.TT = globalThis.TT || {};
       net: () => netCheck(), touch: () => { lastInput = performance.now(); },
       // Runs a challenge the way the story does (scored, wrong answers fed to the safety net).
       challenge: ch => challenge(ch),
+      // "Đưa ra…": shows a card to a thing without walking there (the autoplayers), and who the detective stands at.
+      show: (id, card) => showCard(id, card), target: () => showTarget(),
     },
   };
 

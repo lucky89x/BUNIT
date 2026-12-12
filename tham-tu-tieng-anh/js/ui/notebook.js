@@ -17,7 +17,9 @@ TT.ui = TT.ui || {};
         return el('div', { class: 'nb-card' + (hl.includes(id) ? ' hl' : ''), 'data-clue': id }, el('div', { class: 'nb-art', html: TT.art.clue(id) }),
           el('div', { class: 'nb-info' }, el('div', { class: 'nb-en' }, ui.english(c.en), ui.speakBtn(c.en)), el('div', { class: 'nb-vi' }, c.vi),
             el('p', {}, ui.english(c.desc)), el('p', { class: 'muted' }, c.descVi), el('p', { class: 'where' }, '📍 ', ui.english(c.where)),
-            more ? el('button', { class: 'btn small ghost', onclick: () => more.classList.toggle('hidden') }, 'Xem tài liệu') : null, more));
+            more ? el('button', { class: 'btn small ghost', onclick: () => more.classList.toggle('hidden') }, 'Xem tài liệu') : null, more,
+            // "Đưa ra…": opened in free play next to a person or a thing, each card can be shown to them.
+            giveTo ? el('div', { class: 'nb-give' }, el('button', { class: 'btn small', 'data-give': id, onclick: () => give(id) }, '📤 Đưa cho ' + giveTo.name)) : null));
       }));
       return hl.length ? el('div', {}, el('p', { class: 'nb-compare' }, '💡 ' + ui.hints.name(C) + ': Đặt hai thứ này cạnh nhau xem.' + (hl.some(id => !C.clues[id]) ? ' (Một thứ là lời khai, ở trang “Mọi người”.)' : '')), grid) : grid;
     },
@@ -57,6 +59,8 @@ TT.ui = TT.ui || {};
     },
     recap(C, S) { return recapView(C, S, level()); },
   };
+  // "Đưa ra…" from the notebook: who the cards can be shown to while it is open ({id, name}), and what to do.
+  let giveTo = null, give = () => {};
   // The level the case is played at (TT.level); 0 outside a case.
   const level = () => (ui.ctx && ui.ctx.level ? ui.ctx.level() : 0);
   // The two cards to compare ("Hỏi bác Long", rung 2), or none.
@@ -93,10 +97,12 @@ TT.ui = TT.ui || {};
   }
 
   // The notebook has a layer of its own above the conversation layer: opening it never closes what is underneath.
+  // opts.showTo {id, name}: each clue card gets a button to show it there; the notebook then resolves {show: id}.
   let openNow = null;
-  function open(page) {
+  function open(page, opts) {
     if (openNow) return openNow;
     return openNow = new Promise(resolve => {
+      giveTo = (opts && opts.showTo) || null;
       const { C, S } = ui.ctx;
       const layer = el('div', { id: 'notebook-layer' });
       document.getElementById('stage').appendChild(layer);
@@ -110,8 +116,9 @@ TT.ui = TT.ui || {};
       // From level 1: the people tab does not say "suspects", and the recap is what the detective knows.
       const NEW = { recap: '📝 Điều mình đã biết', people: '👥 Mọi người' };
       for (const [id, label] of TABS) tabs.appendChild(el('button', { class: 'tab', 'data-tab': id, onclick: () => show(id) }, level() >= 1 && NEW[id] ? NEW[id] : label));
-      const close = () => { off(); layer.remove(); openNow = null; resolve(); };
-      layer.appendChild(el('div', { class: 'notebook' }, el('div', { class: 'nb-head' }, el('h2', {}, '📓 Sổ tay thám tử'), tabs, el('button', { class: 'btn ghost', 'data-close': '1', onclick: close }, '✕ Đóng')), body));
+      const close = v => { off(); layer.remove(); openNow = null; giveTo = null; resolve(v); };
+      give = id => close({ show: id });
+      layer.appendChild(el('div', { class: 'notebook' }, el('div', { class: 'nb-head' }, el('h2', {}, '📓 Sổ tay thám tử'), tabs, el('button', { class: 'btn ghost', 'data-close': '1', onclick: () => close() }, '✕ Đóng')), body));
       const off = ui.onKey(e => { if (e.key === 'Escape' || e.key.toLowerCase() === 'n') close(); });
       show(page || 'clues');
     });

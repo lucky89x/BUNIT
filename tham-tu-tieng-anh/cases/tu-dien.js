@@ -154,6 +154,8 @@ is=là, ở (đi với he / she / it)
 it=nó
 kit=bộ dụng cụ, bộ lắp ráp
 know=biết
+nothing=không có gì
+happen=xảy ra (happens = xảy ra, đi với he / she / it)
 last=cuối cùng; vừa qua
 learn=học
 let's=chúng ta hãy
