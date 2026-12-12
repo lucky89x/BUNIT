@@ -14,11 +14,10 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-// TODO: stone, review and oldbook are being rewritten for the "Tự điều tra" release. They are skipped
+// TODO: review and oldbook are being rewritten for the "Tự điều tra" release. They are skipped
 // here so that their own work is not blocked; take each id out of SKIP when its rewrite is done.
 // Problems found in them before the rewrite are listed in SKIP so the rewrite can fix them.
 const SKIP = {
-  stone: [],
   review: [],
   oldbook: [],
 };

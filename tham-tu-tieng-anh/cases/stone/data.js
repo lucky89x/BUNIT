@@ -16,6 +16,9 @@ TT.cases = TT.cases || {};
     titleVi: 'Viên đá trong tủ kính',
     grade: 6, unit: 5, order: 5, size: 'short', place: 'museum', minutes: 30, cover: 'st_fake',
     after: ['recipe'],
+    // "Tự điều tra" (docs/cach-choi-tu-dieu-tra.md §2): the first case rewritten for it. rev 1 = this rewrite;
+    // bump it on a later rewrite so saves made with older lines are offered "Chơi lại chương này?".
+    tuDieuTra: true, rev: 1,
     focus: 'Kỳ quan thiên nhiên Việt Nam · must / mustn’t: You mustn’t touch the glass · Danh từ đếm được và không đếm được: a, some, many, much, How many…? How much…?',
     blurb: 'Thứ Sáu, hai lớp 6A và 6B đi tham quan bảo tàng. Chú bảo vệ Hùng bị xô ngã, viên đá quý từ vịnh Hạ Long trong tủ kính bị tráo bằng đá giả. Ai cũng có chứng cứ ngoại phạm, có người còn có cả một tấm ảnh chụp đồng hồ. Nhưng chiếc đồng hồ ấy có nói thật không?',
     start: { room: 'st_bay', x: 2.6, y: 4.4 },
@@ -54,6 +57,7 @@ TT.cases = TT.cases || {};
   // (TT.state.timedNotes), so Mr. Hung's time is also written with numbers.
   C.statements = {
     hung_time: { who: 'hung', en: 'At 12:15, a quarter past twelve, I’m looking at the stone. Then someone pushes me from behind.', vi: 'Lúc 12 giờ 15, chú đang nhìn viên đá. Rồi có người xô chú từ phía sau.' },
+    hung_shirt: { who: 'hung', en: 'When I fall, my hand holds a shirt. A white shirt!', vi: 'Lúc chú ngã, tay chú túm được một cái áo. Một cái áo sơ mi trắng!' },
     toan_time: { who: 'toan', en: 'At 12:15 I’m in the café opposite the museum. I come in at 12:25.', vi: 'Lúc 12:15 tôi ở quán cà phê đối diện bảo tàng. 12:25 tôi mới vào.' },
     hien_desk: { who: 'hien', en: 'At 12:15 I’m at my desk. Many students from 6B are buying postcards.', vi: 'Lúc 12:15 chị ở quầy của chị. Rất nhiều học sinh lớp 6B đang mua bưu thiếp.' },
     phong_desk: { who: 'phong', en: 'At 12:15 I’m at the shop desk with my class. I’m buying a postcard from Ms. Hien.', vi: 'Lúc 12:15 tớ ở quầy cửa hàng với cả lớp. Tớ đang mua bưu thiếp của chị Hiền.' },
@@ -124,12 +128,12 @@ TT.cases = TT.cases || {};
   C.clues = {
     st_fake: { en: 'fake stone', vi: 'viên đá giả', desc: 'The stone in the glass case is very light. There isn’t a white line on it. Under it, there is a small sticker: MUSEUM SHOP.', descVi: 'Viên đá trong tủ kính rất nhẹ, không có đường trắng. Dưới đáy có một mẩu giấy dán nhỏ: MUSEUM SHOP (cửa hàng bảo tàng).', where: 'Ha Long Bay Room' },
     st_crane: { en: 'paper crane', vi: 'con hạc giấy', desc: 'A white paper crane next to the glass case. There is a word on it in blue: SHOPS.', descVi: 'Một con hạc giấy trắng cạnh tủ kính. Trên đó có một chữ viết bằng mực xanh: SHOPS (những cửa hàng).', where: 'Ha Long Bay Room' },
-    st_namphoto: { en: 'Nam’s photo', vi: 'bức ảnh của Nam', desc: 'Nam’s photo, 12:10 p.m. The green stone is in the glass case. It has a white line like a little boat: it is the real stone. Mr. Hung is next to the case.', descVi: 'Ảnh của Nam, 12 giờ 10. Viên đá xanh ở trong tủ kính, có đường trắng như chiếc thuyền nhỏ: đó là đá thật. Chú Hùng đứng cạnh tủ.', where: 'Ha Long Bay Room' },
+    st_namphoto: { en: 'Nam’s photo', vi: 'bức ảnh của Nam', desc: 'Nam’s photo, 12:10 p.m. The green stone is in the glass case. It has a white line like a little boat. Mr. Hung is next to the case.', descVi: 'Ảnh của Nam, 12 giờ 10. Viên đá xanh ở trong tủ kính, có một đường trắng như chiếc thuyền nhỏ. Chú Hùng đứng cạnh tủ.', where: 'Ha Long Bay Room' },
     st_book: { en: 'Ms. Hien’s shop book', vi: 'sổ bán hàng của chị Hiền', desc: '10:50: somebody takes a copy stone and leaves the money with a note: STAFF. 12:12–12:18: fourteen postcards for students of 6B. 12:25: one ticket for a man with a big bag.', descVi: '10:50: có người lấy một viên đá mô phỏng, để tiền lại kèm tờ giấy ghi STAFF (nhân viên). 12:12–12:18: lớp 6B mua mười bốn tấm bưu thiếp. 12:25: một vé cho người đàn ông đeo ba lô to.', where: 'Museum Hall' },
     st_selfie: { en: 'Binh’s photo', vi: 'bức ảnh của anh Bình', desc: 'Binh’s photo of himself in the Phong Nha Cave Room. He is wearing his name badge. Behind him, the clock says 12:15.', descVi: 'Ảnh anh Bình tự chụp trong Phòng Động Phong Nha. Anh đang đeo bảng tên. Phía sau anh, đồng hồ chỉ 12 giờ 15.', where: 'Sand Dunes and Waterfall Room' },
     st_badge: { en: 'Binh’s name badge', vi: 'bảng tên của anh Bình', desc: 'A name badge under Mr. Hung’s chair, next to the glass case: BINH — GUIDE. Its pin is broken.', descVi: 'Một tấm bảng tên dưới ghế của chú Hùng, cạnh tủ kính: BINH — GUIDE. Cái kim cài bị gãy.', where: 'Ha Long Bay Room' },
-    st_backwards: { en: 'backwards letters', vi: 'chữ bị ngược', desc: 'Phong’s idea: the letters in Binh’s photo are backwards. It is a photo in a mirror! In the mirror wall, the photo looks right again: the clock says 11:45, not 12:15.', descVi: 'Phát hiện của Phong: chữ trong ảnh của anh Bình bị ngược. Đó là ảnh chụp vào gương! Soi lại vào bức tường gương, ảnh trở về đúng chiều: đồng hồ chỉ 11:45, không phải 12:15.', where: 'Phong Nha Cave Room' },
-    st_real: { en: 'the real stone', vi: 'viên đá thật', desc: 'The real stone is in the Ha Long Bay model, between the small islands. It is heavy, and it has a white line like a little boat.', descVi: 'Viên đá thật nằm trong mô hình vịnh Hạ Long, giữa những hòn đảo nhỏ. Nó nặng và có đường trắng như chiếc thuyền nhỏ.', where: 'Ha Long Bay Room' },
+    st_backwards: { en: 'the photo in the mirror', vi: 'tấm ảnh soi gương', desc: 'In Binh’s photo the letters are backwards: HNIB, EVAC. In the mirror wall, the photo looks right again: BINH, PHONG NHA CAVE. The clock says 11:45.', descVi: 'Trong ảnh của anh Bình, chữ bị ngược: HNIB, EVAC. Soi vào bức tường gương, ảnh trở về đúng chiều: BINH, PHONG NHA CAVE. Đồng hồ chỉ 11:45.', where: 'Phong Nha Cave Room' },
+    st_real: { en: 'the real stone', vi: 'viên đá thật', desc: 'A green island in the Ha Long Bay model, between the small grey islands. It is heavy, and it has a white line like a little boat.', descVi: 'Một hòn đảo màu xanh lục trong mô hình vịnh Hạ Long, giữa những hòn đảo xám nhỏ. Nó nặng và có một đường trắng như chiếc thuyền nhỏ.', where: 'Ha Long Bay Room' },
   };
 
   C.docs = {
@@ -187,11 +191,11 @@ TT.cases = TT.cases || {};
       title: 'WHERE ARE THEY AT 12:15?', kind: 'table',
       head: ['Person', 'Where?', 'Who or what says so?'],
       rows: [
-        ['Mr. Toan', 'in the café opposite the museum', 'Ms. Hien’s book: his ticket is from 12:25'],
-        ['Ms. Hien', 'at her desk, with 6B', 'Phong, Vy and her book'],
-        ['Binh', 'in the Phong Nha Cave Room', 'his photo: the clock says 12:15'],
+        ['Mr. Toan', 'in the café opposite the museum', '?'],
+        ['Ms. Hien', 'at her desk, with 6B', '?'],
+        ['Binh', 'in the Phong Nha Cave Room', '?'],
       ],
-      vi: ['HỌ Ở ĐÂU LÚC 12:15?', 'Cột: Người · Ở đâu? · Ai hoặc cái gì chứng minh?', 'Ông Toàn — ở quán cà phê đối diện bảo tàng — sổ của chị Hiền: vé của ông mua lúc 12:25', 'Chị Hiền — ở quầy, cùng lớp 6B — Phong, Vy và sổ bán hàng', 'Anh Bình — ở Phòng Động Phong Nha — ảnh của anh: đồng hồ chỉ 12:15'],
+      vi: ['HỌ Ở ĐÂU LÚC 12:15?', 'Cột: Người · Ở đâu? · Ai hoặc cái gì chứng minh?', 'Ông Toàn — ở quán cà phê đối diện bảo tàng — ?', 'Chị Hiền — ở quầy, cùng lớp 6B — ?', 'Anh Bình — ở Phòng Động Phong Nha — ?'],
     },
   };
 
@@ -265,12 +269,20 @@ TT.cases = TT.cases || {};
   // Vy are at the museum; Thu Ha is at the hospital all morning and comes only at 12:50, twenty minutes after
   // the crane is found (12:30). The stone has nothing to do with the Quach Phat company: Binh needs money.
   C.crane = { n: 4, word: 'SHOPS' };
+  // Furniture this case words for itself (TT.props has the general line). The shop desk is one of the two small
+  // misleading traces: a careless reader sees the copy stones and blames Ms. Hien; nine is what her book says.
+  C.propText = {
+    stone_desk: { name: 'Quầy bán vé', en: 'It is the desk for tickets. There are some postcards and nine green copy stones on a shelf.', vi: 'Đó là quầy bán vé. Trên kệ có ít bưu thiếp và chín viên đá mô phỏng màu xanh.' },
+    stone_frontdoor: { name: 'Cửa kính', en: 'It is the glass front door, next to the ticket desk.', vi: 'Đó là cửa kính phía trước, ngay cạnh quầy bán vé.' },
+    stone_cavesign: { name: 'Biển tên hang động', en: 'It is a sign: PHONG NHA CAVE.', vi: 'Đó là tấm biển: PHONG NHA CAVE (động Phong Nha).' },
+  };
+
   C.notes = [
     { id: 'st_crane4', thread: 'cranes', text: 'Con hạc giấy thứ tư: cạnh tủ kính trưng bày viên đá ở Phòng Vịnh Hạ Long, bảo tàng thành phố, tìm thấy lúc 12 giờ 30. Giấy trắng, chữ SHOPS in hoa bằng mực xanh. Hôm ấy cả lớp 6A và 6B đi tham quan: Lan, Nam, Phong, Vy đều có mặt ở bảo tàng. SAVE THE OLD SHOPS: hãy cứu những cửa hàng cũ! Nhưng cửa hàng nào, ở đâu?' },
     { id: 'st_thuha', thread: 'cranes', text: 'Chị Thu Hà KHÔNG có mặt khi con hạc SHOPS được tìm thấy. Cả buổi sáng chị ở bệnh viện phỏng vấn một bác sĩ; 12 giờ 50 chị mới tới bảo tàng, hai mươi phút sau khi con hạc đã nằm trong sổ tay của em. Vậy chị không thể đặt con hạc SHOPS.' },
     { id: 'st_vy', thread: 'cranes', text: 'Vy (6B) cũng đi tham quan cùng lớp. Giờ nghỉ tự do, Vy đứng một mình bên chiếc ghế dài ở Phòng Đồi Cát, gấp giấy trắng. Vy nói: “Tớ thích những thứ cũ.”' },
     { id: 'st_long', thread: 'long', text: 'Bác Long kể bí mật: bác là công an đã nghỉ hưu. Chú Hùng, bảo vệ bảo tàng, là bạn cũ cùng làm công an với bác hơn hai mươi năm trước. Mẹo mở khoá bằng sợi dây thép nhỏ ở nhà hàng là bác biết từ hồi đó. Từ nay bác Long giúp em phá án: “Thám tử phải kiểm tra mọi chứng cứ ngoại phạm.”' },
-    { id: 'st_phong', thread: 'phong', text: 'Vụ viên đá: Phong đoán sai hai lần (ông Toàn, rồi chị Hiền: hoá ra chính Phong là chứng cứ ngoại phạm của chị Hiền!). Nhưng chính Phong phát hiện chữ trong ảnh của anh Bình bị ngược: đó là ảnh chụp vào gương. Không có Phong thì không phá được chứng cứ ngoại phạm giả. Phong nói: “Chúng mình là những thám tử giỏi. Cùng nhau!”' },
+    { id: 'st_phong', thread: 'phong', text: 'Vụ viên đá: Phong đoán sai hai lần (ông Toàn, rồi chị Hiền: hoá ra chính Phong là chứng cứ ngoại phạm của chị Hiền!). Nhưng chính Phong là người kêu lên chữ trong ảnh của anh Bình bị ngược, và em mang tấm ảnh tới bức tường gương để đọc giờ thật. Phong nói: “Chúng mình là những thám tử giỏi. Cùng nhau!”' },
     { id: 'st_bakery', thread: 'bakery', text: 'Lan muốn mua bưu thiếp vịnh Hạ Long tặng bà vì dạo này tiệm bánh vắng khách, bà buồn. Đọc chữ trên các con hạc, Lan nói: “Hãy cứu những cửa hàng cũ! Tiệm bánh nhà tớ cũng là một cửa hàng cũ!” Chị Thu Hà đang viết bài về những cửa hàng cũ trên phố Bạch Đằng.' },
   ];
   C.links = [['cranes', 'bakery'], ['long', 'quach']];
@@ -307,6 +319,7 @@ wonders=những kỳ quan
 real=thật
 copy=bản sao (copy stone = đá mô phỏng)
 sticker=nhãn dán
+card=tấm thẻ
 light=nhẹ; ánh đèn
 lights=đèn (số nhiều)
 heavy=nặng

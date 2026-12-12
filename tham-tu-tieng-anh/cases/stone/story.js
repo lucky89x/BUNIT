@@ -1,6 +1,9 @@
 // Case "The Stone in the Glass Case" — the story: who stands where, what they say, the challenges, the two chapters.
 // Grammar up to Unit 5: countable / uncountable nouns, must / mustn't. No past tense. Mr. Hung is pushed and
 // faints for a moment; he wakes up at once and he is OK.
+// Rewritten for "Tự điều tra" (rev 1, docs/cach-choi-tu-dieu-tra.md §2): nobody says where to go, the narrator
+// says only what the eye sees, thinking questions (deduce) have no lead-in, the child shows cards ("Đưa ra…") to
+// Binh and to the mirror wall, and the final decision takes two cards of different kinds.
 var TT = globalThis.TT = globalThis.TT || {};
 
 (function () {
@@ -13,6 +16,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   const opts = list => list.map(o => (o[1] === 1 ? { t: o[0], ok: true } : { t: o[0], why: o[1] }));
   const q = (id, question, list, extra) => Object.assign({ id, type: 'mcq', q: question, opts: opts(list) }, extra);
   const mcq = (id, question, list, extra) => ['ch', q(id, question, list, extra)];
+  // A thinking question: from level 1 no explanation and no answer shown (state.thinking).
+  const think = (id, question, list, extra) => mcq(id, question, list, Object.assign({ deduce: true }, extra));
   const order = (id, vi, answer, extra) => ['ch', Object.assign({ id, type: 'order', vi, answer }, extra)];
   const fill = (id, text, answer, options, why, extra) => ['ch', Object.assign({ id, type: 'fill', text, answer: [].concat(answer), opts: options, why }, extra)];
   const read = (id, doc, qs, extra) => ['ch', Object.assign({ id, type: 'read', doc, qs }, extra)];
@@ -82,11 +87,12 @@ var TT = globalThis.TT = globalThis.TT || {};
       ['Viên đá này rất đẹp và rất quý.', '“fake” là giả, không phải quý. Viên đá trong tủ là một viên đá giả.'],
     ], { words: ['stone', 'fake'] }),
     say('lan', 'A fake? Then where is the real stone?', 'Đá giả á? Thế viên đá thật ở đâu?'),
-    say('lan', 'Detective, talk to Mr. Hung first. He’s next to the bench.', 'Thám tử, cậu hỏi chú Hùng trước đi. Chú ấy đang nghỉ cạnh ghế dài.'),
     ['flag', 'st_intro'],
   ];
 
   // ---- things in the world ------------------------------------------------------------------------
+  // Traces that are there from the start can be found from chapter 1 (the badge under the chair, the
+  // crane, the stone in the model). Only what people say waits for its moment.
   const T = C.things = {};
 
   // Ha Long Bay Room
@@ -108,15 +114,22 @@ var TT = globalThis.TT = globalThis.TT || {};
         order('st_ask_know', 'Hỏi chú Hùng: “Chú có biết người đó không ạ?”', 'Do you know the person?', { extra: ['does'] }),
         say('hung', 'No. The person is behind me. I can’t see a face. I fall… and then I can’t remember anything.', 'Không. Người đó ở sau lưng chú. Chú không nhìn thấy mặt. Chú ngã… rồi sau đó chú không nhớ gì nữa.'),
         say('hung', 'My keys are on the floor, next to me. But the glass case is closed.', 'Chùm chìa khoá của chú nằm dưới sàn, ngay cạnh chú. Nhưng tủ kính thì vẫn đóng.'),
-        nar('Chùm chìa khoá tủ kính lúc nào cũng đeo ở thắt lưng chú Hùng. Kẻ gian đã lấy chìa, mở tủ, khoá lại rồi vứt chìa xuống sàn. Không ai phải phá khoá cả.'),
       ] },
     ],
+    // "Đưa ra…": the badge from under his chair brings back what his hand holds when he falls.
+    show: {
+      st_badge: [
+        say('hung', 'BINH — GUIDE… It’s Binh’s badge. Under my chair?', 'BINH — GUIDE… Bảng tên của Bình. Dưới ghế của chú à?'),
+        say('hung', 'Wait… now I remember! When I fall, my hand holds a shirt. A white shirt!', 'Khoan… giờ thì chú nhớ ra rồi! Lúc chú ngã, tay chú túm được một cái áo. Một cái áo sơ mi trắng!'),
+        ['stmt', 'hung_shirt'],
+      ],
+    },
     idle: [say('hung', 'My head is OK now. Thank you, detective.', 'Đầu chú đỡ rồi. Cảm ơn cháu, thám tử.')],
   };
   T.st_case = {
     room: 'st_bay', x: 10, y: 2.6, prop: 'stone_case', w: 1.6, h: 1.2, label: 'Tủ kính',
     beats: [
-      { id: 'st_case_look', when: ['ch=1', 'beat:st_hung_talk'], steps: [
+      { id: 'st_case_look', when: ['ch=1'], steps: [
         nar('Tủ kính đứng trên một cái bệ gỗ. Bên trong, trên tấm nhung đỏ: một viên đá xanh, mấy cái vỏ sò và một ít cát trắng. Trên nóc tủ có một tấm thẻ nhỏ.'),
         vocab('shell', 'sand'),
         read('st_read_label', 'st_label', [
@@ -137,24 +150,25 @@ var TT = globalThis.TT = globalThis.TT || {};
           ]),
         ], { words: ['shell', 'sand', 'stone'] }),
         ['lesson', 'count'],
-        nar('Bạn nhìn lại viên đá trong tủ. Màu xanh thì đúng rồi, nhưng… không có đường trắng nào cả! Chú Hùng lấy chìa mở tủ. Bạn cầm viên đá lên: nó nhẹ bẫng, bên trong có mấy bọt khí nhỏ như thuỷ tinh. Dưới đáy dán một mẩu giấy nhỏ: MUSEUM SHOP.'),
-        say('me', 'This stone is very light. And there isn’t a white line on it.', 'Viên đá này rất nhẹ. Và trên đó không có đường trắng nào.'),
-        mcq('st_q_fake', 'Viên đá nhẹ bẫng, không có đường trắng, dưới đáy dán chữ MUSEUM SHOP. Điều đó cho biết gì?', [
-          ['It’s a copy stone from the museum shop.', 1],
-          ['It’s the real stone from Ha Long Bay.', 'Viên đá thật rất nặng (2 kilos) và có đường trắng như chiếc thuyền nhỏ. Viên này nhẹ và không có đường trắng.'],
+        nar('Chú Hùng nhặt chùm chìa khoá lên, mở tủ cho bạn xem. Bạn cầm viên đá xanh lên tay.'),
+        say('me', 'This stone is very light. There is a small sticker under it: MUSEUM SHOP.', 'Viên đá này rất nhẹ. Dưới đáy có một mẩu giấy dán nhỏ: MUSEUM SHOP.'),
+        think('st_q_fake', 'Đặt tấm thẻ trên nóc tủ cạnh viên đá bạn đang cầm. Câu nào đúng?', [
+          ['It isn’t the stone on the card. It’s a copy stone from the museum shop.', 1],
+          ['It’s the stone on the card: the real stone from Ha Long Bay.', 'Tấm thẻ ghi viên đá thật rất nặng (2 kilos) và có đường trắng như chiếc thuyền nhỏ. Viên này nhẹ, không có đường trắng, dưới đáy dán chữ MUSEUM SHOP.'],
           ['It’s a stone from Mr. Toan’s house.', 'Dưới đáy viên đá dán chữ MUSEUM SHOP: đó là đá mô phỏng bán ở cửa hàng của bảo tàng.'],
         ], { words: ['fake', 'stone'] }),
         ['clue', 'st_fake'],
-        nar('Bạn đặt viên đá giả về chỗ cũ. Ơ, sát chân tủ bên trái, trên sàn, có một vật nhỏ màu trắng…'),
+        // A small misleading trace: the marks are Mr. Toan's, from 12:25, when everybody sees him at the glass.
+        nar('Bạn đặt viên đá về chỗ cũ. Trên mặt kính phía trước có mấy vết tay to và một vết tròn nhỏ.'),
       ] },
     ],
-    idle: [nar('Tủ kính của viên đá vịnh Hạ Long. Viên đá giả vẫn nằm trên tấm nhung đỏ, cạnh sáu vỏ sò.')],
+    idle: [nar('Tủ kính của viên đá vịnh Hạ Long. Viên đá giả nằm trên tấm nhung đỏ, cạnh sáu vỏ sò. Trên mặt kính có mấy vết tay to và một vết tròn nhỏ.')],
   };
   // The paper crane on the floor at the left foot of the glass case. It goes from the room once it is in the notebook.
   T.st_cranething = {
     room: 'st_bay', x: 9.0, y: 3.15, prop: 'stone_crane', w: 0.45, h: 0.3, label: 'Con hạc giấy', when: ['!clue:st_crane'],
     beats: [
-      { id: 'st_crane_look', when: ['ch=1', 'beat:st_case_look'], steps: [
+      { id: 'st_crane_look', steps: [
         nar('Bạn cúi xuống nhìn kỹ. Sát chân tủ bên trái là một con hạc gấp bằng giấy trắng. Trên cánh hạc có một chữ viết bằng mực xanh.'),
         say('me', 'A paper crane! There is a word on it: SHOPS.', 'Một con hạc giấy! Trên đó có một chữ: SHOPS.'),
         say('lan', 'SAVE… THE… OLD… and now SHOPS. Save the old shops! Our bakery is an old shop!', 'SAVE… THE… OLD… giờ là SHOPS. Hãy cứu những cửa hàng cũ! Tiệm bánh nhà tớ cũng là một cửa hàng cũ!'),
@@ -167,7 +181,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Bây giờ là 12 giờ 30. Ai đã đặt con hạc ở đây? Hôm nay cả lớp 6A và 6B đều ở bảo tàng: Lan, Nam, Phong, Vy… Bạn cẩn thận kẹp con hạc vào sổ tay.'),
       ] },
     ],
-    idle: [nar('Một vật nhỏ màu trắng nằm trên sàn, sát chân tủ kính. Hỏi chú Hùng và xem tủ kính trước đã, rồi hãy nhìn kỹ nó.')],
+    idle: [nar('Một con hạc gấp bằng giấy trắng nằm trên sàn, sát chân tủ kính.')],
   };
   T.st_toan = {
     room: 'st_bay', x: 8.2, y: 3.2, npc: 'toan', label: 'Ông khách đeo ba lô',
@@ -196,18 +210,17 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.st_nam = {
     room: 'st_bay', x: 14.4, y: 3.4, npc: 'nam', label: 'Nam',
     beats: [
-      { id: 'st_nam_talk', when: ['ch=1', 'beat:st_case_look'], steps: [
+      { id: 'st_nam_talk', when: ['ch=1', 'clue:st_fake'], steps: [
         say('nam', 'Detective! My camera always shows the time. I have a photo of the stone!', 'Thám tử! Máy ảnh của tớ luôn ghi giờ. Tớ có ảnh chụp viên đá đấy!'),
         say('nam', 'Ha Long Bay has about two thousand islands. I love it!', 'Vịnh Hạ Long có khoảng hai nghìn hòn đảo. Tớ thích vịnh lắm!'),
         vocab('island'),
-        mcq('st_q_namphoto', 'Nhìn kỹ ảnh Nam chụp lúc 12:10. Câu nào đúng?', [
-          ['At 12:10, the stone has a white line. It’s the real stone.', 1],
-          ['At 12:10, the glass case is open.', 'Trong ảnh, tủ kính vẫn đóng, viên đá xanh nằm trên tấm nhung đỏ.'],
+        think('st_q_namphoto', 'Nhìn kỹ ảnh Nam chụp lúc 12:10, rồi nhớ lời chú Hùng. Câu nào đúng?', [
+          ['At 12:10, the stone has a white line. Someone changes it after 12:10.', 1],
+          ['At 12:10, the stone in the case is the copy stone.', 'Trong ảnh, viên đá có đường trắng như chiếc thuyền nhỏ, giống tấm thẻ trên nóc tủ: lúc 12:10 vẫn là đá thật. Nó bị tráo sau 12:10.'],
           ['At 12:10, Mr. Hung is on the floor.', 'Trong ảnh, chú Hùng đang đứng cạnh tủ kính. Chú bị xô ngã lúc 12:15, sau khi Nam chụp ảnh.'],
         ], { art: 'st_namphoto', words: ['stone', 'glass_case'] }),
         ['clue', 'st_namphoto'],
-        say('me', 'At 12:10 the stone is real. At 12:15 someone pushes Mr. Hung.', 'Lúc 12:10 viên đá còn là đá thật. Lúc 12:15 có người xô chú Hùng.'),
-        say('nam', 'Then the thief changes the stone after 12:10!', 'Vậy là kẻ gian tráo viên đá sau 12 giờ 10!'),
+        say('nam', 'My camera is always right!', 'Máy ảnh của tớ không bao giờ sai!'),
       ] },
     ],
     idle: [say('nam', 'I have many photos of the museum. But I can’t take photos in the dark Cave Room.', 'Tớ chụp được nhiều ảnh bảo tàng lắm. Nhưng trong Phòng Động tối om thì tớ không chụp được.')],
@@ -215,48 +228,48 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.st_lan = {
     room: 'st_bay', x: 15.4, y: 5.8, npc: 'lan', label: 'Lan',
     beats: [
-      { id: 'st_lan_quarter', when: ['ch>=2', 'clue:st_backwards'], steps: [
+      { id: 'st_lan_quarter', when: ['clue:st_backwards'], steps: [
         say('lan', '11:45? Wait… yes! At a quarter to twelve, we’re in the Cave Room. Binh says: “Go to the Sand Dunes Room with Ms. Mai. I’m coming in five minutes.”', '11:45 á? Khoan… đúng rồi! Lúc mười hai giờ kém mười lăm, lớp mình đang ở Phòng Động. Anh Bình bảo: “Các em sang Phòng Đồi Cát với cô Mai nhé. Năm phút nữa anh sang.”'),
         ['stmt', 'lan_1145'],
-        say('lan', 'At 11:45, Binh is alone in the Cave Room. In front of the mirror!', 'Vậy lúc 11:45, anh Bình ở một mình trong Phòng Động. Ngay trước bức tường gương!'),
       ] },
     ],
     idle: [say('lan', 'I want a postcard of Ha Long Bay for Grandma. Our bakery is very quiet these days, and Grandma is sad.', 'Tớ muốn mua một tấm bưu thiếp vịnh Hạ Long tặng bà. Dạo này tiệm bánh nhà tớ vắng lắm, bà buồn.')],
   };
+  // The badge falls under the chair at 12:15 (the film shows it): it can be found from chapter 1.
   T.st_chair = {
     room: 'st_bay', x: 12.2, y: 2.5, prop: 'stone_chair', w: 0.8, h: 0.8, label: 'Ghế của chú bảo vệ',
     beats: [
-      { id: 'st_chair_look', when: ['ch>=2', 'beat:st_long_badge'], steps: [
-        nar('Bạn cúi xuống nhìn gầm ghế của chú bảo vệ, sát chân tủ kính. Có một vật nhỏ lấp lánh: một tấm bảng tên. Cái kim cài phía sau đã gãy.'),
+      { id: 'st_chair_look', steps: [
+        nar('Bạn cúi xuống nhìn gầm ghế của chú bảo vệ, sát chân tủ kính. Dưới gầm ghế có một tấm bảng tên nhỏ. Cái kim cài phía sau đã gãy.'),
         say('me', 'A name badge! It says: BINH — GUIDE.', 'Một tấm bảng tên! Trên đó ghi: BINH — GUIDE (Bình — hướng dẫn viên).'),
         ['clue', 'st_badge'],
-        say('hung', 'Now I remember! When I fall, my hand holds a shirt. A white shirt!', 'Giờ thì chú nhớ ra rồi! Lúc chú ngã, tay chú túm được một cái áo. Một cái áo sơ mi trắng!'),
         fill('st_fill_must', 'Staff ___ wear their name badges.', 'must', ['must', 'mustn’t', 'can’t'], 'Nội quy ghi “Staff must wear their name badges”: nhân viên PHẢI đeo bảng tên. “mustn’t” là không được (cấm), “can’t” là không thể.', { words: ['name_badge', 'rule'] }),
       ] },
     ],
-    idle: [nar('Chiếc ghế gỗ của chú bảo vệ, ngay cạnh tủ kính.')],
+    idle: [nar('Chiếc ghế gỗ của chú bảo vệ, ngay cạnh tủ kính. Dưới gầm ghế không còn gì nữa.')],
   };
   // The model always shows the green "island" (the real stone after 12:15): 21 islands, as in st_islands. In the
-  // film a patch of water (item 'patch') hides that spot until the figure puts the stone there.
+  // film a patch of water (item 'patch') hides that spot until the figure puts the stone there. Nobody says
+  // "look in the model": the child searches it.
   T.st_model = {
     room: 'st_bay', x: 10, y: 6.0, prop: 'stone_model', w: 4.4, h: 1.6, label: 'Mô hình vịnh Hạ Long',
     beats: [
-      { id: 'st_model_count', when: ['ch>=2', 'clue:st_backwards'], steps: [
-        nar('Phong chạy theo bạn sang Phòng Vịnh Hạ Long, mắt vẫn sáng rỡ vì phát hiện chiếc gương.'),
-        say('long', 'Good work, detective. But where is the real stone? The thief can’t go out with it: Ms. Hien’s desk is next to the only door.', 'Giỏi lắm, thám tử. Nhưng viên đá thật ở đâu? Kẻ gian không mang nó ra ngoài được: quầy của chị Hiền ở ngay cạnh cửa ra vào duy nhất.'),
-        say('phong', 'Where can you hide a stone? Between many stones!', 'Giấu một viên đá ở đâu? Giữa thật nhiều viên đá!'),
+      { id: 'st_model_count', when: ['clue:st_fake'], steps: [
         nar('Mô hình vịnh Hạ Long: mặt nước xanh, những hòn đảo đá xám nhỏ nhô lên. Tấm biển nhỏ ghi: “Ha Long Bay has about 2,000 islands. In this model, there are 20 islands.”'),
-        say('long', 'Count them, detective. How many islands are there?', 'Cháu đếm đi, thám tử. Có bao nhiêu hòn đảo?'),
-        mcq('st_q_islands', 'Đếm các hòn đảo trong mô hình. How many islands are there?', [
+        think('st_q_islands', 'Đếm các hòn đảo trong mô hình. How many islands are there?', [
           ['There are twenty-one.', 1],
           ['There are twenty.', 'Tấm biển ghi 20, nhưng đếm lại thì có 21 hòn: thừa một hòn!'],
           ['There is much islands.', '“islands” đếm được, phải dùng “many” và “are”. Mà đếm thì có 21 hòn: There are twenty-one.'],
         ], { art: 'st_islands', words: ['island'] }),
-        nar('Có một “hòn đảo” màu xanh lục, nằm sát mép nước. Bạn nhấc nó lên: nặng trịch. Trên đó có một đường trắng như hình chiếc thuyền nhỏ.'),
-        say('me', 'The real stone! It’s heavy, and it has a white line like a little boat!', 'Viên đá thật đây rồi! Nó nặng, và có một đường trắng như chiếc thuyền nhỏ!'),
+        nar('Bạn nhấc thử từng hòn đảo. Có một hòn màu xanh lục, nằm sát mép nước, nặng trịch. Trên đó có một đường trắng như hình chiếc thuyền nhỏ.'),
+        say('me', 'It’s heavy, and it has a white line like a little boat!', 'Nó nặng, và có một đường trắng như chiếc thuyền nhỏ!'),
         ['clue', 'st_real'],
         say('hung', 'My stone! Thank you, detective!', 'Viên đá của chú! Cảm ơn cháu, thám tử!'),
-        say('long', 'The thief hides it here. Later, after work, the thief can come back for it. Only a staff member can do that.', 'Kẻ gian giấu nó ở đây. Lát nữa, hết giờ làm, kẻ gian có thể quay lại lấy. Chỉ nhân viên bảo tàng mới làm được thế.'),
+        think('st_q_hide', 'Kẻ gian giấu viên đá thật ngay trong phòng này. Vì sao không mang nó ra ngoài?', [
+          ['Bảo tàng chỉ có một cửa, ngay cạnh quầy chị Hiền: mang đá ra là bị thấy. Lát nữa, hết giờ làm, một nhân viên có thể quay lại lấy.', 1],
+          ['Vì viên đá thật rất nhẹ, giấu ở đâu cũng được.', 'Viên đá thật rất nặng: 2 cân. Nội quy ghi chỉ có một cửa cho khách, ngay cạnh quầy chị Hiền: mang đá ra là bị thấy.'],
+          ['Vì kẻ gian muốn trả viên đá lại cho chú Hùng.', 'Kẻ gian giấu viên đá giữa các hòn đảo để không ai thấy. Bảo tàng chỉ có một cửa, ngay cạnh quầy chị Hiền, nên phải để lát nữa quay lại lấy.'],
+        ], { words: ['stone'] }),
         write('st_w_real', 'Ghi vào sổ tay. Viết câu: “Viên đá thật ở trong mô hình vịnh Hạ Long.”', 'The real stone is in the Ha Long Bay model.', [
           'The {real |green |}stone is in the {Ha Long Bay |island |bay |}model{| between the islands| between the small islands}.',
           'The {real |green |}stone’s in the {Ha Long Bay |island |bay |}model{| between the islands}.',
@@ -271,26 +284,17 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.st_long = {
     room: 'st_bay', x: 3.5, y: 5.9, npc: 'long', label: 'Bác Long', when: ['ch>=2'],
     beats: [
-      { id: 'st_long_badge', when: ['ch>=2'], steps: [
-        say('long', 'Detective, look at the museum rules again. Staff must wear their name badges. Hung has his badge. Hien has her badge. And Binh?', 'Thám tử, cháu xem lại nội quy bảo tàng đi. Nhân viên phải đeo bảng tên. Hùng có bảng tên. Hiền có bảng tên. Còn Bình thì sao?'),
-        vocab('name_badge'),
-        mcq('st_q_badge', 'Nhớ lại lúc gặp anh Bình ở Phòng Đồi Cát. Anh ấy có đeo bảng tên không?', [
-          ['No. Binh isn’t wearing his name badge.', 1],
-          ['Yes, he’s wearing it.', 'Lúc gặp, anh Bình mặc sơ mi trắng, trên túi áo chỉ có hai lỗ kim nhỏ, không có bảng tên. (Trong TẤM ẢNH của anh thì anh có đeo.)'],
-          ['He’s wearing Mr. Hung’s badge.', 'Bảng tên của chú Hùng vẫn ở trên áo chú Hùng. Anh Bình không đeo bảng tên nào cả.'],
-        ], { words: ['name_badge'] }),
-        say('long', 'Hmm. When Hung falls, maybe he holds something. Look around his chair.', 'Hừm. Lúc Hùng ngã, có khi cậu ấy túm được thứ gì đó. Cháu xem quanh cái ghế của cậu ấy đi.'),
-      ] },
-      { id: 'st_long_time', when: ['ch>=2', 'clue:st_real'], steps: [
+      { id: 'st_long_time', when: ['ch>=2', 'clue:st_real', 'clue:st_backwards'], steps: [
         say('long', 'A good police officer puts the times in order. Let’s do it together.', 'Một người công an giỏi phải xếp các việc theo đúng giờ. Mình cùng làm nhé.'),
-        ['ch', { id: 'st_time', type: 'timeline', items: [
+        // From level 1 the slots have no times: the child remembers the order from the notebook.
+        ['ch', { id: 'st_time', type: 'timeline', noTimes: true, items: [
           { t: '10:50', en: 'Somebody takes a copy stone at the shop and leaves a note: STAFF.' },
           { t: '11:45', en: 'Binh takes a photo of himself in the mirror wall of the Cave Room.' },
           { t: '12:10', en: 'Nam takes a photo of the real stone.' },
           { t: '12:15', en: 'Someone pushes Mr. Hung from behind.' },
           { t: '12:25', en: 'Mr. Toan buys a ticket and comes in.' },
         ] }],
-        say('long', 'Now everything is clear. Call everybody to this room, detective.', 'Giờ thì mọi chuyện đã rõ. Cháu gọi mọi người tới phòng này đi, thám tử.'),
+        say('long', 'Good work. Now call everybody to this room, detective.', 'Giỏi lắm. Giờ cháu gọi mọi người tới phòng này đi, thám tử.'),
         ['flag', 'st_timeline'],
       ] },
     ],
@@ -301,7 +305,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.st_rules = {
     room: 'st_hall', x: 6.2, y: 0.7, prop: 'stone_rules', w: 2.6, h: 0.8, flat: true, label: 'Bảng nội quy',
     beats: [
-      { id: 'st_rules_look', when: ['ch=1', 'beat:st_toan_talk'], steps: [
+      { id: 'st_rules_look', steps: [
         nar('Tấm bảng nội quy lớn treo ngay giữa sảnh. Ai vào bảo tàng cũng đi ngang qua nó.'),
         vocab('rule'),
         ['lesson', 'must'],
@@ -322,14 +326,14 @@ var TT = globalThis.TT = globalThis.TT || {};
             ['two doors', 'Chỉ có một cửa ra vào: cửa trước, ngay cạnh quầy bán vé.'],
           ]),
         ], { words: ['rule', 'glass_case', 'cave'] }),
-        mcq('st_q_toanrule', 'Đọc nội quy, rồi nhớ lại ông Toàn. Ông ấy làm trái nội quy ở chỗ nào?', [
+        mcq('st_q_toanrule', 'Đọc nội quy, rồi nhớ lại ông khách đeo ba lô ở tủ kính. Ông ấy làm trái nội quy ở chỗ nào?', [
           ['He’s touching the glass case, and his big bag isn’t in the lockers.', 1],
           ['He’s running in the museum.', 'Ông Toàn không chạy. Ông dí kính lúp sát mặt kính (“You mustn’t touch the glass cases”) và đeo ba lô to vào phòng (“You must leave big bags in the lockers”).'],
           ['He’s using flash in the Cave Room.', 'Không ai thấy ông dùng đèn flash. Ông chạm vào tủ kính và không gửi ba lô to.'],
         ], { words: ['rule', 'glass_case'] }),
       ] },
     ],
-    idle: [nar('Bảng nội quy của bảo tàng. Dòng cuối ghi to: “Staff must wear their name badges.”')],
+    idle: [['doc', 'st_rules']],
   };
   T.st_hien = {
     room: 'st_hall', x: 6.8, y: 4.5, npc: 'hien', label: 'Chị Hiền bán vé',
@@ -381,10 +385,9 @@ var TT = globalThis.TT = globalThis.TT || {};
           ['Ở bảo tàng, chụp ảnh viên đá.', 'Chị nói “at the hospital”: ở bệnh viện. Chị vừa mới tới bảo tàng.'],
           ['Ở tiệm bánh nhà Lan.', 'Chị không nhắc gì tới tiệm bánh. Chị nói “at the hospital… interviewing a doctor”: ở bệnh viện, phỏng vấn một bác sĩ.'],
         ], { listen: 'I’m at the hospital all morning. I’m interviewing a doctor for my story.', speaker: 'thuha' }),
-        say('thuha', 'What’s happening here?', 'Ở đây có chuyện gì thế?'),
-        order('st_order_stone', 'Kể với chị Thu Hà: “Viên đá thật không ở trong tủ kính.”', 'The real stone isn’t in the glass case.', { words: ['stone', 'glass_case'] }),
-        say('thuha', 'Oh no! A precious stone from Ha Long Bay… Can I see your notebook, detective?', 'Ôi không! Một viên đá quý từ vịnh Hạ Long… Chị xem sổ tay của em được không, thám tử?'),
-        nar('Chị Thu Hà nhìn con hạc giấy SHOPS trong sổ tay của bạn rất lâu. Con hạc được tìm thấy lúc 12 giờ 30, khi chị còn đang ở bệnh viện. Lần này, chị không thể là người đặt nó.'),
+        say('thuha', 'What’s happening here? Can I see your notebook, detective?', 'Ở đây có chuyện gì thế? Chị xem sổ tay của em được không, thám tử?'),
+        nar('Chị Thu Hà nhìn con hạc giấy SHOPS trong sổ tay của bạn rất lâu.'),
+        say('thuha', 'A paper crane at 12:30? At 12:30 I’m at the hospital.', 'Một con hạc giấy lúc 12 giờ 30 à? Lúc 12 giờ 30 chị còn ở bệnh viện.'),
       ] },
     ],
     idle: [say('thuha', 'I’m writing a story about the old shops in Bach Dang Street.', 'Chị đang viết một bài về những cửa hàng cũ trên phố Bạch Đằng.')],
@@ -394,8 +397,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.st_binh1 = {
     room: 'st_dunes', x: 11.2, y: 3.6, npc: 'binh', label: 'Anh Bình hướng dẫn viên', when: ['ch=1'],
     beats: [
-      { id: 'st_binh_talk', when: ['ch=1', 'beat:st_case_look'], steps: [
-        nar('Anh hướng dẫn viên Bình trẻ, đeo kính, mặc sơ mi trắng, nói chuyện rất có duyên. Trên túi áo có hai lỗ kim nhỏ, nhưng không thấy bảng tên đâu.'),
+      { id: 'st_binh_talk', when: ['ch=1', 'beat:st_hung_talk'], steps: [
+        nar('Anh hướng dẫn viên Bình trẻ, đeo kính, mặc sơ mi trắng, nói chuyện rất có duyên. Trên túi áo có hai lỗ kim nhỏ.'),
         say('binh', 'Hello, detective! I’m Binh, the guide. This room has two wonders: the sand dunes of Mui Ne and Ban Gioc Waterfall!', 'Chào em, thám tử! Anh là Bình, hướng dẫn viên. Phòng này có hai kỳ quan: đồi cát Mũi Né và thác Bản Giốc!'),
         vocab('sand_dune', 'waterfall'),
         say('me', 'Binh, where are you at a quarter past twelve?', 'Anh Bình, lúc mười hai giờ mười lăm anh ở đâu ạ?'),
@@ -412,14 +415,16 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('binh', 'See? It isn’t me. Sorry, I’m busy now. Class 6B is waiting for me!', 'Thấy chưa? Không phải anh đâu. Xin lỗi em, giờ anh bận. Lớp 6B đang đợi anh!'),
       ] },
     ],
+    // In chapter 1 he has no time for cards (he talks about his badge only in chapter 2, in the Cave Room).
+    show: { '*': [say('binh', 'Sorry, detective, I’m busy now. Class 6B is waiting for me!', 'Xin lỗi em, giờ anh bận. Lớp 6B đang đợi anh!')] },
     idle: [say('binh', 'Ban Gioc Waterfall is very big and beautiful. You must visit it one day!', 'Thác Bản Giốc to và đẹp lắm. Một ngày nào đó em phải đến thăm nhé!')],
   };
   T.st_sandbox = {
     room: 'st_dunes', x: 6.4, y: 2.4, prop: 'stone_sandbox', w: 3.6, h: 1.4, label: 'Hộp cát đỏ Mũi Né',
     beats: [
-      { id: 'st_sand_look', when: ['ch=1', 'beat:st_binh_talk'], steps: [
+      { id: 'st_sand_look', when: ['ch=1'], steps: [
         nar('Trong hộp kính thấp là cát đỏ của Mũi Né, nặn thành những đồi cát nhỏ xíu. Tấm biển ghi: “RED SAND FROM MUI NE. There is a lot of sand in this box: 200 kilos! You mustn’t take the sand.”'),
-        say('binh', 'How much sand is there? A lot! Two hundred kilos!', 'Có bao nhiêu cát à? Nhiều lắm! Hai trăm cân!'),
+        say('me', 'How much sand is there? A lot! Two hundred kilos!', 'Có bao nhiêu cát à? Nhiều lắm! Hai trăm cân!'),
         ['lesson', 'much'],
         say('me', 'Sand: how much. Stones: how many. I can remember that!', 'Cát: how much. Đá: how many. Mình nhớ được rồi!'),
       ] },
@@ -433,7 +438,11 @@ var TT = globalThis.TT = globalThis.TT || {};
         nar('Phong chạy ào tới, suýt va vào mô hình thác nước.'),
         say('binh', 'Phong! You mustn’t run in the museum!', 'Phong! Em không được chạy trong bảo tàng!'),
         say('phong', 'Sorry! Detective, I know the answer! The man with the big bag loves stones. It’s him!', 'Em xin lỗi! Thám tử, tớ biết đáp án rồi! Ông khách đeo ba lô to mê đá lắm. Chính là ông ấy!'),
-        say('me', 'No, Phong. Look at Ms. Hien’s book. He buys his ticket at 12:25.', 'Không phải đâu, Phong. Xem sổ của chị Hiền này. Ông ấy mua vé lúc 12 giờ 25.'),
+        think('st_q_toan', 'Phong nói ông khách đeo ba lô là kẻ gian. Bạn trả lời Phong thế nào?', [
+          ['No, Phong. Look at Ms. Hien’s book: his ticket is from 12:25.', 1],
+          ['Yes. He loves stones. It’s him!', 'Mê đá chưa phải là chứng cứ. Sổ bán hàng của chị Hiền ghi ông mua vé lúc 12:25, mười phút sau khi chú Hùng bị xô.'],
+          ['No, Phong. His bag is in the lockers.', 'Ông Toàn đeo ba lô vào tận phòng, không gửi tủ. Mà cái ba lô cũng không cho biết ông ở đâu lúc 12:15. Xem giờ trên vé của ông trong sổ của chị Hiền.'],
+        ], { words: ['ticket'] }),
         say('phong', 'Oh. Then… the fake stone is from the shop. Ms. Hien has many copy stones. It’s her!', 'Ơ. Thế thì… viên đá giả là của cửa hàng. Chị Hiền có rất nhiều đá mô phỏng. Chính là chị ấy!'),
         say('me', 'Phong, where are you at 12:15?', 'Phong, lúc 12 giờ 15 cậu ở đâu?'),
         say('phong', 'Me? I’m at the shop desk. I’m buying a postcard from… Ms. Hien. Oh.', 'Tớ á? Tớ ở quầy cửa hàng. Tớ đang mua bưu thiếp của… chị Hiền. Ơ.'),
@@ -471,30 +480,51 @@ var TT = globalThis.TT = globalThis.TT || {};
   };
 
   // Phong Nha Cave Room
+  // "Đưa ra…" the photo to the mirror wall: it looks right again, and the child reads the clock. It works once
+  // Phong has seen the backwards letters (he is the one who cries "backwards!", as in Season 1).
   T.st_mirror = {
     room: 'st_cave', x: 11, y: 0.7, prop: 'stone_mirror', w: 6, h: 0.9, flat: true, label: 'Bức tường gương',
+    show: {
+      st_selfie: { when: ['beat:st_phong_mirror'], steps: [
+        nar('Bạn giơ điện thoại lên trước bức tường gương. Trong gương, tấm ảnh quay lại đúng chiều: bảng tên ghi BINH, tấm biển ghi PHONG NHA CAVE. Còn chiếc đồng hồ không có số…'),
+        think('st_q_realtime', 'Nhìn tấm ảnh trong gương. Đồng hồ chỉ mấy giờ?', [
+          ['It’s a quarter to twelve: 11:45.', 1],
+          ['It’s a quarter past twelve: 12:15.', '12:15 là giờ “trông thấy” trong ảnh bị ngược. Soi vào gương thì kim dài chỉ sang trái (vị trí số 9): 45 phút; kim ngắn ở gần vạch 12 nhưng chưa tới. Đó là 11 giờ 45.'],
+          ['It’s half past eleven: 11:30.', 'Nếu là 11:30 thì kim dài phải chỉ thẳng xuống dưới. Ở đây kim dài chỉ sang trái, vị trí số 9: 11 giờ 45.'],
+        ], { art: 'st_backwards', words: ['mirror', 'backwards'] }),
+        ['clue', 'st_backwards'],
+        think('st_q_alibi2', 'Bây giờ, tấm ảnh còn chứng minh được lúc 12:15 anh Bình ở Phòng Động không?', [
+          ['Không. Ảnh chụp lúc 11:45, nên lúc 12:15 không ai biết anh ấy ở đâu.', 1],
+          ['Có. Đồng hồ trong ảnh chỉ 12:15.', '12:15 chỉ là giờ trông thấy trong ảnh bị ngược. Soi vào gương thì đồng hồ chỉ 11:45: ảnh chụp lúc 11:45.'],
+          ['Có. Lúc 12:15 cả lớp 6B ở cùng anh ấy.', 'Lúc 12:15 lớp 6B đang mua bưu thiếp ở quầy chị Hiền (sổ bán hàng: 12:12–12:18).'],
+        ], { words: ['alibi'] }),
+        say('phong', 'The letters are my idea, and the mirror is your idea. We are a great team!', 'Chữ ngược là tớ thấy, còn cái gương là cậu nghĩ ra. Chúng mình là một đội cừ khôi!'),
+      ] },
+      '*': [nar('Bạn nhìn vào bức tường gương. Trong gương chỉ có bạn và Phòng Động, dài gấp đôi.')],
+    },
     idle: [nar('Một bức tường gương thật lớn. Nhờ tấm gương, Phòng Động trông dài gấp đôi. Tấm biển nhỏ ghi: “MIRROR WALL: The cave looks very big!”')],
   };
   T.st_clock = {
     room: 'st_cave', x: 11, y: 6.9, prop: 'stone_clock', w: 0.9, h: 1.0, label: 'Đồng hồ đứng',
-    idle: [nar('Chiếc đồng hồ đứng bằng gỗ, quay mặt về phía bức tường gương, nên từ đây bạn chỉ thấy lưng nó. Nhìn vào gương thì thấy mặt đồng hồ: không có số, chỉ có những vạch nhỏ; vạch số 12 ở trên cùng to nhất.')],
+    idle: [nar('Chiếc đồng hồ đứng bằng gỗ, quay mặt về phía bức tường gương, nên từ đây bạn chỉ thấy lưng nó. Mặt đồng hồ không có số, chỉ có những vạch nhỏ.')],
   };
+  // Binh in chapter 2. The child shows him the badge; he says when he loses it; the child shows him his own photo.
   T.st_binh2 = {
     room: 'st_cave', x: 15.2, y: 5.2, npc: 'binh', label: 'Anh Bình', when: ['ch>=2'],
-    beats: [
-      { id: 'st_binh_badge', when: ['ch>=2', 'clue:st_badge'], steps: [
+    show: {
+      st_badge: [
         nar('Anh Bình đang ở trong Phòng Động, bật tắt mấy ngọn đèn hắt lên vách đá. Phong đứng gần đó, khoanh tay quan sát.'),
         say('me', 'Binh, is this your name badge? It’s under Mr. Hung’s chair.', 'Anh Bình, đây có phải bảng tên của anh không? Nó nằm dưới ghế của chú Hùng.'),
         say('binh', 'My badge! Thank you! I lose it at eleven o’clock, on the tour. We’re all in the Ha Long Bay Room at eleven.', 'Bảng tên của anh! Cảm ơn em! Anh đánh rơi nó lúc 11 giờ, lúc dẫn đoàn. Lúc 11 giờ cả đoàn đều ở Phòng Vịnh Hạ Long mà.'),
         ['stmt', 'binh_badge'],
-        ['ch', { id: 'st_contra_badge', type: 'contra', q: 'Một lời khai không đúng sự thật. Chọn lời khai đó và chứng cứ bác bỏ nó.',
-          stmts: ['binh_badge', 'hien_desk', 'toan_time', 'hung_time'], evid: ['st_selfie', 'st_book', 'st_namphoto', 'st_fake'],
-          stmt: 'binh_badge', ev: ['st_selfie'],
-          why: 'Anh Bình nói anh đánh rơi bảng tên lúc 11 giờ, ở Phòng Vịnh Hạ Long. Nhưng trong tấm ảnh anh tự chụp ở Phòng Động (đoàn chỉ tới Phòng Động lúc 11:30, sau Phòng Vịnh Hạ Long), anh vẫn đeo bảng tên trên áo!' }],
+      ],
+      st_selfie: { when: ['stmt:binh_badge'], steps: [
+        say('me', 'Binh, look at your photo. You’re in the Cave Room, and you’re wearing your badge. The tour is in the Cave Room at 11:30, after the Ha Long Bay Room.', 'Anh Bình, anh xem ảnh của anh này. Anh đang ở Phòng Động, và anh vẫn đeo bảng tên. Đoàn tới Phòng Động lúc 11:30, sau Phòng Vịnh Hạ Long.'),
         say('binh', 'OK, OK… maybe not at eleven. But at 12:15 I’m here, in the Cave Room! Look at the clock in my photo!', 'Thôi được… có thể không phải lúc 11 giờ. Nhưng lúc 12 giờ 15 anh ở đây, trong Phòng Động! Cứ nhìn đồng hồ trong ảnh của anh mà xem!'),
         ['flag', 'st_binh_lie'],
       ] },
-    ],
+      '*': [say('binh', 'Sorry, detective. I’m busy with the lights.', 'Xin lỗi em, anh đang bận với mấy ngọn đèn.')],
+    },
     idle: [say('binh', 'The lights in the Cave Room are OK now…', 'Đèn ở Phòng Động ổn rồi…')],
   };
   T.st_phong2 = {
@@ -506,42 +536,40 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('phong', 'Look at his badge in the photo! H… N… I… B! The letters are backwards!', 'Nhìn bảng tên của anh ấy trong ảnh kìa! H… N… I… B! Chữ bị ngược!'),
         vocab('backwards'),
         say('phong', 'And the sign behind him: EVAC… It’s CAVE, backwards!', 'Còn tấm biển phía sau anh ấy nữa: EVAC… Là chữ CAVE viết ngược!'),
-        mcq('st_q_backwards', 'Mọi chữ trong ảnh đều bị ngược. Điều đó cho biết gì về bức ảnh?', [
+        think('st_q_backwards', 'Mọi chữ trong ảnh đều bị ngược. Điều đó cho biết gì về bức ảnh?', [
           ['It’s a photo in a mirror. Binh is in front of the mirror wall.', 1],
           ['Binh can’t write.', 'Chữ trên bảng tên được in sẵn, đâu phải anh Bình viết. Chữ ngược vì đó là ảnh chụp vào gương: trong gương, trái thành phải.'],
           ['The photo is from a museum in another country.', 'Tấm biển ghi PHONG NHA CAVE, chỉ là bị ngược. Ảnh chụp ngay ở đây, vào bức tường gương.'],
         ], { art: 'st_selfie', words: ['backwards', 'mirror'] }),
         vocab('mirror'),
-        say('phong', 'In a mirror, left is right and right is left. The clock too!', 'Trong gương, trái thành phải, phải thành trái. Cả đồng hồ cũng thế!'),
-        nar('Bạn và Phong cầm điện thoại đến trước bức tường gương, rồi soi tấm ảnh vào gương. Trong gương, mọi thứ quay về đúng chiều: bảng tên ghi BINH, tấm biển ghi PHONG NHA CAVE. Còn chiếc đồng hồ không có số…'),
-        mcq('st_q_realtime', 'Nhìn tấm ảnh trong gương. Thật ra lúc chụp ảnh là mấy giờ?', [
-          ['It’s a quarter to twelve: 11:45.', 1],
-          ['It’s a quarter past twelve: 12:15.', '12:15 là giờ “trông thấy” trong ảnh bị ngược. Soi vào gương thì kim dài chỉ sang trái (vị trí số 9): 45 phút; kim ngắn ở gần vạch 12 nhưng chưa tới. Đó là 11 giờ 45.'],
-          ['It’s half past eleven: 11:30.', 'Nếu là 11:30 thì kim dài phải chỉ thẳng xuống dưới. Ở đây kim dài chỉ sang trái, vị trí số 9: 11 giờ 45.'],
-        ], { art: 'st_backwards', words: ['mirror', 'backwards'] }),
-        ['clue', 'st_backwards'],
-        say('phong', 'The photo is from 11:45, not 12:15! At 12:15, Binh has no alibi!', 'Vậy tấm ảnh chụp lúc 11:45, không phải 12:15! Lúc 12:15, anh Bình không có chứng cứ ngoại phạm nào cả!'),
-        say('me', 'Phong, that’s brilliant! You’re a great detective!', 'Phong, hay quá! Cậu là một thám tử cừ khôi!'),
-        say('phong', 'I know! … No. WE are a great team.', 'Tớ biết mà! … Không. CHÚNG MÌNH là một đội cừ khôi.'),
+        say('phong', 'A photo in a mirror! But what time is it in the photo?', 'Ảnh chụp vào gương! Nhưng thật ra trong ảnh là mấy giờ?'),
       ] },
     ],
     idle: [say('phong', 'I’m watching Binh. A good detective watches everything!', 'Tớ đang để mắt tới anh Bình. Thám tử giỏi phải quan sát mọi thứ!')],
   };
 
   // ---- chapters -----------------------------------------------------------------------------------
+  // From level 1 the top bar shows the chapter question (q, qVi); the goals stay hidden conditions that end
+  // the chapter. hints2 = the three rungs of "Hỏi bác Long" for each goal (a place, two cards, one piece).
   C.chapters = [
     {
       title: 'The Stone in the Glass Case', titleVi: 'Viên đá trong tủ kính',
-      recap: 'Thứ Sáu, lớp 6A và 6B đi tham quan triển lãm “Kỳ quan thiên nhiên Việt Nam” ở bảo tàng. 12 giờ, anh Bình cho cả đoàn nghỉ tự do. Khoảng 12 giờ 20, Lan thấy chú bảo vệ Hùng nằm cạnh tủ kính: chú bị xô ngã từ phía sau, ngất một lúc rồi tỉnh, không bị thương. Rồi ông khách Toàn phát hiện viên đá quý từ vịnh Hạ Long trong tủ kính là đá giả! Việc đầu tiên: hỏi chú Hùng và xem thật kỹ cái tủ kính.',
+      q: 'Is the stone in the glass case real? Where is everybody at 12:15?',
+      qVi: 'Viên đá trong tủ có phải đá thật không? Lúc 12:15 mọi người ở đâu?',
+      recap: 'Thứ Sáu, lớp 6A và 6B đi tham quan triển lãm “Kỳ quan thiên nhiên Việt Nam” ở bảo tàng. 12 giờ, anh Bình cho cả đoàn nghỉ tự do. Khoảng 12 giờ 20, Lan thấy chú bảo vệ Hùng nằm cạnh tủ kính: chú bị xô ngã từ phía sau, ngất một lúc rồi tỉnh, không bị thương. Rồi ông khách Toàn kêu lên: viên đá quý từ vịnh Hạ Long trong tủ kính là đá giả!',
       goals: [
-        { text: 'Hỏi chú Hùng, rồi xem tủ kính', done: ['beat:st_hung_talk', 'clue:st_fake', 'clue:st_crane'],
-          hints: ['Chú Hùng đang nghỉ cạnh ghế dài. Hỏi chú xong, hãy nhìn thật kỹ cái tủ kính giữa phòng, cả dưới chân tủ nữa.', 'Ở Phòng Vịnh Hạ Long, bấm vào chú Hùng đứng ở đầu bên trái chiếc ghế dài, góc dưới bên trái. Rồi bấm vào tủ kính ở giữa phòng, phía trên; cuối cùng bấm vào vật nhỏ màu trắng trên sàn, sát chân tủ bên trái.'] },
-        { text: 'Hỏi ông khách đeo ba lô, và hỏi Nam', done: ['stmt:toan_time', 'clue:st_namphoto'],
-          hints: ['Ông khách đeo ba lô to đứng ngay cạnh tủ kính. Nam đeo kính, cầm máy ảnh. Nhớ xem tủ kính trước khi gặp Nam.', 'Ở Phòng Vịnh Hạ Long, bấm vào ông khách đứng ngay bên trái tủ kính. Rồi bấm vào Nam đứng bên phải chiếc ghế của chú bảo vệ.'] },
+        { text: 'Hỏi chú Hùng, xem tủ kính và sàn nhà quanh tủ', done: ['beat:st_hung_talk', 'clue:st_fake', 'clue:st_crane'],
+          hints: ['Chú Hùng đang nghỉ cạnh ghế dài. Hãy hỏi chú, rồi nhìn thật kỹ cái tủ kính giữa phòng, cả dưới chân tủ nữa.', 'Ở Phòng Vịnh Hạ Long, bấm vào chú Hùng đứng ở đầu bên trái chiếc ghế dài, góc dưới bên trái. Rồi bấm vào tủ kính ở giữa phòng, phía trên; cuối cùng bấm vào con hạc giấy trên sàn, sát chân tủ bên trái.'],
+          hints2: [{ where: 'Phòng này còn vài chỗ cháu chưa xem kỹ: người bị xô, cái tủ, và cả sàn nhà quanh tủ.' }, { reveal: 'Sát chân tủ kính bên trái có một con hạc giấy nhỏ. Còn tủ kính thì có một tấm thẻ trên nóc.' }] },
+        { text: 'Hỏi ông khách đeo ba lô và hỏi Nam', done: ['stmt:toan_time', 'clue:st_namphoto'],
+          hints: ['Ông khách đeo ba lô to đứng ngay cạnh tủ kính. Nam đeo kính, cầm máy ảnh. Hỏi chú Hùng và xem tủ kính trước đã.', 'Ở Phòng Vịnh Hạ Long, bấm vào ông khách đứng ngay bên trái tủ kính. Rồi bấm vào Nam đứng bên phải chiếc ghế của chú bảo vệ.'],
+          hints2: [{ where: 'Trong phòng này còn hai người cháu chưa hỏi: một ông khách và một bạn có máy ảnh.' }, { compare: ['st_namphoto', 'hung_time'] }, { reveal: 'Nam có một tấm ảnh chụp viên đá. Máy ảnh của bạn ấy luôn ghi giờ.' }] },
         { text: 'Ra sảnh: đọc nội quy và hỏi chị bán vé', done: ['beat:st_rules_look', 'clue:st_book'],
-          hints: ['Sảnh là cửa ghi “Hall” ở tường bên trái Phòng Vịnh Hạ Long. Hãy hỏi ông khách đeo ba lô trước khi đọc nội quy.', 'Ở sảnh, bấm vào tấm bảng nội quy trên tường phía trên, bên trái cửa “Sand Dunes Room”. Rồi bấm vào chị Hiền đứng sau quầy bán vé, ở phía dưới, ngay bên trái cửa ra vào.'] },
+          hints: ['Sảnh là cửa ghi “Hall” ở tường bên trái Phòng Vịnh Hạ Long. Ở đó có bảng nội quy và chị bán vé.', 'Ở sảnh, bấm vào tấm bảng nội quy trên tường phía trên, bên trái cửa “Sand Dunes Room”. Rồi bấm vào chị Hiền đứng sau quầy bán vé, ở phía dưới, ngay bên trái cửa ra vào.'],
+          hints2: [{ where: 'Ở sảnh có một tấm bảng ai cũng đi ngang qua, và một người bán vé.' }, { compare: ['st_fake', 'st_book'] }, { reveal: 'Viên đá giả có nhãn MUSEUM SHOP. Hỏi chị bán vé ở sảnh, chị có sổ bán hàng.' }] },
         { text: 'Sang Phòng Đồi Cát: hỏi anh hướng dẫn viên, xem hộp cát, nói chuyện với Phong', done: ['clue:st_selfie', 'beat:st_sand_look', 'stmt:phong_desk'],
-          hints: ['Phòng Đồi Cát là cửa ghi “Sand Dunes Room” ở tường trên của sảnh. Hỏi chị Hiền trước khi gặp Phong.', 'Ở Phòng Đồi Cát, bấm vào anh Bình đeo kính, áo trắng, đứng giữa phòng; rồi bấm vào hộp cát đỏ ở phía trên bên trái; cuối cùng bấm vào Phong ở phía dưới bên phải.'] },
+          hints: ['Phòng Đồi Cát là cửa ghi “Sand Dunes Room” ở tường trên của sảnh. Hỏi chị Hiền trước khi gặp Phong.', 'Ở Phòng Đồi Cát, bấm vào anh Bình đeo kính, áo trắng, đứng giữa phòng; rồi bấm vào hộp cát đỏ ở phía trên bên trái; cuối cùng bấm vào Phong ở phía dưới bên phải.'],
+          hints2: [{ where: 'Phòng Đồi Cát còn một người lớn, một cái hộp và một bạn lớp 6B cháu chưa gặp.' }, { compare: ['phong_desk', 'st_book'] }, { reveal: 'Hỏi Phong xem lúc 12:15 bạn ấy ở đâu.' }] },
       ],
       end: [
         nar('12 giờ 40. Cô Mai gọi mọi người ra sảnh. Đúng lúc ấy, cửa kính mở ra: bác Long, bác bảo vệ trường, bước vào. Hôm nay bác tới thăm ông bạn cũ là chú Hùng, tiện tay bê luôn một thùng cơm hộp cho hai lớp.'),
@@ -556,9 +584,25 @@ var TT = globalThis.TT = globalThis.TT || {};
           ['Bác Long đang làm công an ở bảo tàng.', '“retired” là đã nghỉ hưu. Bác từng là công an, giờ bác làm bảo vệ trường.'],
           ['Bác Long là hướng dẫn viên của bảo tàng.', 'Hướng dẫn viên là anh Bình. Bác Long nói mình là “police officer” (công an) đã nghỉ hưu.'],
         ], { words: ['police_officer'] }),
-        say('long', 'Now, let’s look at your notebook. Three people, three alibis.', 'Nào, mình xem sổ tay của cháu nhé. Ba người, ba chứng cứ ngoại phạm.'),
-        ['doc', 'st_alibi'],
-        nar('Ông Toàn vào bảo tàng lúc 12 giờ 25, sau khi chú Hùng bị xô. Lúc 12 giờ 15, chị Hiền đang bán bưu thiếp cho cả lớp 6B. Còn anh Bình có tấm ảnh: đồng hồ chỉ 12 giờ 15, anh ở Phòng Động. Nhưng tờ giấy STAFF ở quầy chị Hiền cho thấy đá giả do một nhân viên mua… Bảo tàng chỉ có ba nhân viên: chú Hùng, chị Hiền và anh Bình.'),
+        say('long', 'Now, let’s look at your notebook. Three people, three alibis. Who or what says so?', 'Nào, mình xem sổ tay của cháu nhé. Ba người, ba chứng cứ ngoại phạm. Ai hoặc cái gì chứng minh điều đó?'),
+        // The chapter report of this release: the child fills the last column of the table, with no lead-in.
+        read('st_read_alibi', 'st_alibi', [
+          q('st_ra1', 'Mr. Toan is in the café at 12:15. What says so?', [
+            ['Ms. Hien’s book: his ticket is from 12:25.', 1],
+            ['Nam’s photo.', 'Ảnh của Nam chụp viên đá lúc 12:10, trong ảnh không có ông Toàn. Sổ bán hàng của chị Hiền ghi vé của ông mua lúc 12:25.'],
+            ['His big bag.', 'Cái ba lô không cho biết ông ở đâu lúc 12:15. Sổ bán hàng của chị Hiền ghi vé của ông mua lúc 12:25.'],
+          ], { deduce: true }),
+          q('st_ra2', 'Ms. Hien is at her desk at 12:15. Who says so?', [
+            ['Phong, Vy and her book: fourteen postcards for 6B.', 1],
+            ['Mr. Toan.', 'Lúc 12:15 ông Toàn còn ở quán cà phê, ông vào lúc 12:25. Phong, Vy và sổ bán hàng (12:12–12:18, lớp 6B mua bưu thiếp) mới chứng minh được.'],
+            ['Mr. Hung.', 'Lúc 12:15 chú Hùng ở Phòng Vịnh Hạ Long và bị xô ngã. Phong, Vy và sổ bán hàng mới chứng minh chị Hiền ở quầy.'],
+          ], { deduce: true }),
+          q('st_ra3', 'Binh is in the Cave Room at 12:15. What says so?', [
+            ['Only his photo: the clock in it says 12:15.', 1],
+            ['Ms. Mai and the students.', 'Lúc 12:15 cả đoàn đang nghỉ tự do, không ai ở cùng anh Bình. Chỉ có tấm ảnh của anh.'],
+            ['Ms. Hien’s book.', 'Sổ bán hàng không ghi gì về anh Bình lúc 12:15. Chỉ có tấm ảnh của anh, đồng hồ trong ảnh chỉ 12:15.'],
+          ], { deduce: true }),
+        ], { words: ['alibi'] }),
         say('long', 'A good detective must check every alibi. And a good detective mustn’t believe everything.', 'Thám tử giỏi phải kiểm tra mọi chứng cứ ngoại phạm. Và thám tử giỏi không được tin tất cả mọi điều.'),
         order('st_order_must', 'Xếp lại lời bác Long dặn: “Một thám tử phải kiểm tra mọi chứng cứ ngoại phạm.”', 'A detective must check every alibi.', { extra: ['mustn’t'], words: ['alibi'] }),
         say('long', 'From today, I can help you. You can always come and talk to me.', 'Từ hôm nay, bác sẽ giúp cháu. Lúc nào cháu cũng có thể đến nói chuyện với bác.'),
@@ -569,42 +613,52 @@ var TT = globalThis.TT = globalThis.TT || {};
     },
     {
       title: 'Backwards!', titleVi: 'Ngược rồi!',
-      recap: 'Viên đá trong tủ là đá mô phỏng của cửa hàng bảo tàng, bị tráo sau 12:10 (ảnh của Nam), đúng lúc chú Hùng bị xô ngã, 12:15. Tờ giấy STAFF ở quầy cho thấy đá giả do một nhân viên lấy. Ông Toàn vào bảo tàng lúc 12:25; chị Hiền đang bán bưu thiếp cho lớp 6B lúc 12:15. Anh Bình có ảnh: lúc 12:15 anh ở Phòng Động. Bác Long, công an đã nghỉ hưu, bạn cũ của chú Hùng, nhắc: “Thám tử phải kiểm tra mọi chứng cứ ngoại phạm.”',
+      q: 'Who pushes Mr. Hung? Where is the real stone?',
+      qVi: 'Ai đã xô chú Hùng? Viên đá thật đang ở đâu?',
+      recap: 'Viên đá trong tủ là đá mô phỏng của cửa hàng bảo tàng. Ảnh của Nam lúc 12:10 vẫn có viên đá có đường trắng; lúc 12:15 chú Hùng bị xô ngã. Sổ của chị Hiền ghi: 10:50 có người lấy một viên đá mô phỏng và để lại tờ giấy STAFF; 12:12–12:18 lớp 6B mua bưu thiếp; 12:25 ông Toàn mua vé. Anh Bình có một tấm ảnh: đồng hồ phía sau anh chỉ 12:15. Bác Long, công an đã nghỉ hưu, bạn cũ của chú Hùng, nhắc: “Thám tử phải kiểm tra mọi chứng cứ ngoại phạm.”',
       goals: [
         { text: 'Gặp chị Thu Hà vừa tới sảnh', done: ['beat:st_thuha_talk'],
-          hints: ['Chị Thu Hà vừa tới, đang đứng giữa sảnh với chiếc máy ảnh.', 'Ở sảnh, bấm vào chị Thu Hà đứng ở nửa dưới của sảnh, ngay phía trên cửa ra vào, bên phải quầy bán vé.'] },
-        { text: 'Hỏi bác Long, rồi xem quanh chiếc ghế của chú Hùng', done: ['beat:st_long_badge', 'clue:st_badge'],
-          hints: ['Bác Long đang đứng cạnh chú Hùng ở Phòng Vịnh Hạ Long. Bác muốn nhắc lại một dòng trong nội quy.', 'Ở Phòng Vịnh Hạ Long, bấm vào bác Long đứng bên phải chú Hùng (góc dưới bên trái). Rồi bấm vào chiếc ghế gỗ của chú bảo vệ, ngay bên phải tủ kính.'] },
-        { text: 'Hỏi anh Bình về tấm bảng tên', done: ['flag:st_binh_lie'],
-          hints: ['Anh Bình đã sang Phòng Động Phong Nha. Mang theo tấm bảng tên tìm thấy dưới ghế.', 'Phòng Động là cửa ghi “Phong Nha Cave Room” ở tường trái của sảnh. Ở đó, bấm vào anh Bình đứng phía bên phải phòng.'] },
-        { text: 'Cùng Phong xem lại tấm ảnh của anh Bình', done: ['clue:st_backwards'],
-          hints: ['Phong cũng ở Phòng Động, ngay trước bức tường gương. Phong muốn xem lại tấm ảnh.', 'Ở Phòng Động, bấm vào Phong đứng ở nửa trên của phòng, trước đầu bên trái của bức tường gương.'] },
+          hints: ['Chị Thu Hà vừa tới, đang đứng giữa sảnh với chiếc máy ảnh.', 'Ở sảnh, bấm vào chị Thu Hà đứng ở nửa dưới của sảnh, ngay phía trên cửa ra vào, bên phải quầy bán vé.'],
+          hints2: [{ where: 'Có người vừa tới sảnh bảo tàng.' }, { reveal: 'Chị Thu Hà đang đứng giữa sảnh.' }] },
+        { text: 'Xem gầm ghế của chú bảo vệ', done: ['clue:st_badge'],
+          hints: ['Lúc ngã, chú Hùng ở ngay cạnh tủ kính và chiếc ghế của chú. Nhìn xuống dưới gầm ghế xem.', 'Ở Phòng Vịnh Hạ Long, bấm vào chiếc ghế gỗ của chú bảo vệ, ngay bên phải tủ kính.'],
+          hints2: [{ where: 'Cháu đã nhìn kỹ dưới các đồ đạc quanh tủ kính chưa?' }, { reveal: 'Nhìn dưới gầm ghế của chú bảo vệ, cạnh tủ kính.' }] },
+        { text: 'Đưa tấm bảng tên cho anh Bình, rồi đưa anh xem tấm ảnh của chính anh', done: ['flag:st_binh_lie'],
+          hints: ['Anh Bình đã sang Phòng Động Phong Nha. Đứng cạnh anh, bấm “Đưa ra…” (phím F) và chọn tấm bảng tên. Nghe anh nói xong, đưa anh tấm ảnh của chính anh.', 'Phòng Động là cửa ghi “Phong Nha Cave Room” ở tường trái của sảnh. Đứng cạnh anh Bình ở phía bên phải phòng, bấm “Đưa ra…”, chọn “bảng tên của anh Bình”; rồi bấm “Đưa ra…” lần nữa, chọn “bức ảnh của anh Bình”.'],
+          hints2: [{ where: 'Chủ của tấm bảng tên đang ở Phòng Động. Cứ đưa nó ra.' }, { compare: ['binh_badge', 'st_selfie'] }, { reveal: 'Trong tấm ảnh chụp ở Phòng Động, người đó vẫn đeo bảng tên. Đưa tấm ảnh cho chính người ấy.' }] },
+        { text: 'Cùng Phong xem lại tấm ảnh, rồi soi tấm ảnh vào bức tường gương', done: ['clue:st_backwards'],
+          hints: ['Phong ở Phòng Động muốn xem lại tấm ảnh. Nghe Phong nói xong, mang tấm ảnh tới bức tường gương.', 'Ở Phòng Động, bấm vào Phong ở nửa trên của phòng. Rồi đứng trước bức tường gương, bấm “Đưa ra…”, chọn “bức ảnh của anh Bình”.'],
+          hints2: [{ where: 'Phong ở Phòng Động đang muốn xem lại tấm ảnh.' }, { compare: ['st_selfie', 'binh_cave'] }, { reveal: 'Chữ trong ảnh bị ngược. Đứng trước bức tường gương rồi đưa tấm ảnh ra.' }] },
         { text: 'Tìm viên đá thật', done: ['clue:st_real'],
-          hints: ['Kẻ gian không mang viên đá ra ngoài được. Nhớ lại phim mở đầu: cái bóng dừng lại ở đâu? Giấu một viên đá ở đâu thì khó tìm nhất?', 'Ở Phòng Vịnh Hạ Long, bấm vào mô hình vịnh Hạ Long (cái bàn có nước xanh và những hòn đảo nhỏ) ở giữa phía dưới phòng.'] },
-        { text: 'Cùng bác Long xếp lại các việc theo giờ', done: ['flag:st_timeline'],
-          hints: ['Bác Long muốn cùng bạn xếp các việc từ sáng tới trưa. Sổ tay đã đủ giờ giấc.', 'Ở Phòng Vịnh Hạ Long, bấm vào bác Long đứng bên phải chú Hùng, góc dưới bên trái.'] },
+          hints: ['Kẻ gian không mang viên đá ra ngoài được. Nhớ lại phim mở đầu: cái bóng dừng lại ở đâu? Giấu một viên đá ở đâu thì khó tìm nhất?', 'Ở Phòng Vịnh Hạ Long, bấm vào mô hình vịnh Hạ Long (cái bàn có nước xanh và những hòn đảo nhỏ) ở giữa phía dưới phòng.'],
+          hints2: [{ where: 'Viên đá thật chưa ra khỏi bảo tàng. Nhớ lại phim mở đầu: cái bóng dừng lại ở đâu?' }, { compare: ['st_fake', 'st_namphoto'] }, { reveal: 'Đếm các hòn đảo trong mô hình vịnh Hạ Long.' }] },
+        { text: 'Cùng bác Long xếp lại các việc theo thứ tự', done: ['flag:st_timeline'],
+          hints: ['Bác Long muốn cùng bạn xếp các việc từ sáng tới trưa. Sổ tay đã đủ giờ giấc.', 'Ở Phòng Vịnh Hạ Long, bấm vào bác Long đứng bên phải chú Hùng, góc dưới bên trái.'],
+          hints2: [{ where: 'Bác đang chờ cháu ở Phòng Vịnh Hạ Long đây.' }, { reveal: 'Nói chuyện với bác ở Phòng Vịnh Hạ Long, rồi xếp các việc theo thứ tự.' }] },
       ],
       end: [
         nar('Mọi người tập trung ở Phòng Vịnh Hạ Long: cô Mai, chú Hùng, bác Long, ông Toàn, chị Hiền, anh Bình, Lan, Nam, Phong, Vy và chị Thu Hà.'),
         say('hung', 'Detective, do you know the answer?', 'Thám tử, cháu biết đáp án rồi chứ?'),
-        nar('Trước khi trả lời, hãy mở sổ tay vụ án và xem lại các manh mối: viên đá giả, con hạc giấy, ảnh của Nam lúc 12:10, sổ bán hàng của chị Hiền, tấm ảnh của anh Bình, tấm bảng tên dưới ghế, phát hiện chữ ngược của Phong, viên đá thật trong mô hình. Rồi chọn người đã tráo viên đá và manh mối chứng minh điều đó.'),
-        ['ch', { id: 'st_who', type: 'accuse', q: 'Ai đã xô chú Hùng và tráo viên đá? Manh mối nào chứng minh?',
+        // Accuse v2: the person and two cards of different kinds. The STAFF line of the shop book is true but not
+        // enough alone (Ms. Hien is staff too), so it is "weak"; Binh's own photo alone seems to prove him innocent.
+        ['ch', { id: 'st_who', type: 'accuse', q: 'Ai đã xô chú Hùng và tráo viên đá? Thẻ nào chứng minh?',
           who: ['binh', 'toan', 'hien'], culprit: 'binh', whoQ: '1. Người đó là ai?',
-          evid: ['st_fake', 'st_crane', 'st_namphoto', 'st_book', 'st_selfie', 'st_badge', 'st_backwards', 'st_real'], ev: ['st_backwards', 'st_badge'],
+          evid: ['st_fake', 'st_crane', 'st_namphoto', 'st_book', 'st_selfie', 'st_badge', 'st_backwards', 'st_real'],
+          groups: { time: ['st_namphoto', 'st_book', 'st_selfie', 'st_backwards'], place: ['st_badge', 'st_real'], object: ['st_fake', 'st_crane'] },
+          ev: ['st_backwards', 'st_badge'], weak: ['st_book', 'st_selfie'], need: 2,
+          excludes: { st_book: ['toan', 'hien'] },
           whyWho: {
-            toan: 'Sổ bán hàng của chị Hiền ghi ông Toàn mua vé lúc 12:25, mười phút sau khi chú Hùng bị xô (12:15). Ông mê viên đá thật, nhưng lúc ấy ông còn ngồi ở quán cà phê đối diện bảo tàng. Mà bảo tàng chỉ có một cửa, ngay cạnh quầy vé.',
-            hien: 'Sổ bán hàng ghi lúc 12:12–12:18 chị Hiền bán 14 tấm bưu thiếp cho lớp 6B. Phong, Vy và cả lớp đều đứng ở quầy với chị đúng lúc chú Hùng bị xô.',
+            toan: ['Look at the shop book again.', 'Xem lại sổ bán hàng của chị Hiền đi.'],
+            hien: ['Who is at the shop desk at 12:15?', 'Lúc 12:15 ai đứng ở quầy cùng chị Hiền?'],
           },
-          whyEv: 'Manh mối này chưa nối kẻ gian với một người cụ thể. Hãy tìm manh mối phá được chứng cứ ngoại phạm của một người, hoặc cho thấy người đó đã ở ngay cạnh tủ kính.',
+          whyEv: 'Thẻ này chưa nối kẻ gian với một người cụ thể. Hãy chọn thẻ phá được chứng cứ ngoại phạm của một người, hoặc cho thấy người đó đã ở ngay cạnh tủ kính.',
           whyE: {
             st_fake: 'Viên đá giả cho biết kẻ gian dùng đá mô phỏng của cửa hàng bảo tàng, nhưng chưa cho biết là ai.',
             st_crane: 'Con hạc giấy là một bí ẩn khác. Nó không cho biết ai tráo viên đá.',
             st_namphoto: 'Ảnh của Nam cho biết lúc 12:10 viên đá vẫn là đá thật, nên viên đá bị tráo sau 12:10. Nó không chỉ ra là ai.',
-            st_book: 'Sổ bán hàng giúp loại ông Toàn và chị Hiền, và cho biết đá giả do một nhân viên lấy. Nhưng nó không ghi tên người đó.',
-            st_selfie: 'Chỉ riêng tấm ảnh này thì lại như chứng minh anh Bình ở Phòng Động lúc 12:15. Phải có phát hiện chữ ngược của Phong mới thấy giờ thật là 11:45.',
             st_real: 'Tìm được viên đá thật cho biết kẻ gian giấu nó ở đâu để sau này quay lại lấy, nhưng chưa cho biết là ai.',
           },
-          why: 'Đúng rồi! Anh Bình nói lúc 12:15 anh ở Phòng Động và đưa ảnh làm chứng. Nhưng Phong phát hiện chữ trong ảnh bị ngược: đó là ảnh chụp vào bức tường gương. Soi lại vào gương thì chiếc đồng hồ không số chỉ 11:45, không phải 12:15. Còn bảng tên của anh nằm dưới ghế chú Hùng: lúc ngã, chú túm phải áo anh, kim cài gãy. Anh nói đánh rơi nó lúc 11 giờ, nhưng trong ảnh chụp sau đó anh vẫn đeo. Người tráo viên đá chính là anh Bình!' }],
+          why: 'Đúng rồi! Soi tấm ảnh vào gương thì chiếc đồng hồ không số chỉ 11:45, không phải 12:15: lúc 12:15 anh Bình không có chứng cứ ngoại phạm. Còn bảng tên của anh nằm dưới ghế chú Hùng, ngay cạnh tủ kính: lúc ngã, chú túm phải áo sơ mi trắng của anh, kim cài gãy. Anh nói đánh rơi nó lúc 11 giờ, nhưng trong ảnh chụp ở Phòng Động sau đó anh vẫn đeo. Người tráo viên đá chính là anh Bình!' }],
         say('binh', 'Yes… it’s me. I need money. I’m so sorry, Mr. Hung.', 'Vâng… là em. Em cần tiền. Em xin lỗi chú Hùng nhiều lắm.'),
         nar('Bình kể hết. Anh nợ một khoản tiền lớn, không biết lấy đâu ra mà trả, nên định bán viên đá cho một tiệm đồ cổ ở thành phố xa. Lúc 10 giờ 50, khi chị Hiền đang bận bán vé, anh lấy một viên đá mô phỏng, để tiền lại với tờ giấy STAFF. Lúc 11 giờ 45, khi đoàn sang Phòng Đồi Cát, anh ở lại Phòng Động, đứng trước bức tường gương tự chụp một tấm ảnh, phía sau là chiếc đồng hồ không có số: anh biết trong gương, 11:45 trông y như 12:15. 12 giờ 15, giữa giờ nghỉ tự do, chẳng ai để ý một anh hướng dẫn viên đi lại trong bảo tàng. Anh lẻn vào Phòng Vịnh Hạ Long, xô chú Hùng từ phía sau, lấy chìa khoá mở tủ, tráo viên đá, rồi giấu viên đá thật giữa những hòn đảo của mô hình, định tối nay quay lại lấy. Anh không ngờ lúc ngã, chú Hùng túm phải áo mình làm rơi tấm bảng tên.'),
         say('binh', 'I never want to hurt you, Mr. Hung. I’m really sorry.', 'Em không bao giờ muốn làm chú đau. Em thật sự xin lỗi.'),
@@ -619,7 +673,7 @@ var TT = globalThis.TT = globalThis.TT || {};
           '{We|You|Everybody|Everyone|People} must {always |}tell the truth{|, Binh}.',
           '{Binh, |}{we|you} must {always |}tell the truth.',
         ]),
-        say('phong', 'Detective… the mirror is MY idea, right?', 'Thám tử… vụ cái gương là ý của TỚ, đúng không?'),
+        say('phong', 'Detective… the backwards letters are MY idea, right?', 'Thám tử… vụ chữ ngược là ý của TỚ, đúng không?'),
         say('me', 'Yes, Phong. It’s your idea. You’re a good detective.', 'Đúng rồi, Phong. Là ý của cậu. Cậu là một thám tử giỏi.'),
         say('phong', 'No. We’re good detectives. Together!', 'Không. Chúng mình là những thám tử giỏi. Cùng nhau!'),
         say('lan', 'And the paper crane… SAVE THE OLD SHOPS. Who folds these cranes? And who wants to save the old shops?', 'Còn con hạc giấy… SAVE THE OLD SHOPS (Hãy cứu những cửa hàng cũ). Ai gấp những con hạc này nhỉ? Và ai muốn cứu những cửa hàng cũ?'),
