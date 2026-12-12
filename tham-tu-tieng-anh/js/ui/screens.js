@@ -109,7 +109,7 @@ TT.ui = TT.ui || {};
     const asked = TT.state.asked(S);
     const badges = lvl >= 1 ? el('div', { class: 'badges' }, el('h4', {}, 'Huy hiệu'), Object.keys(TT.state.BADGES).map(id => {
       const B = TT.state.BADGES[id];
-      return el('div', { class: 'badge' + (won[id] ? ' on' : ''), 'data-badge': id }, el('b', {}, (won[id] ? '🏅 ' : '○ ') + B.name), el('span', { class: 'muted' }, B.about));
+      return el('div', { class: 'badge' + (won[id] ? ' on' : ''), 'data-badge': id }, el('b', {}, (won[id] ? '🏅 ' : '○ ') + B.name), el('span', { class: 'muted' }, B.about.replace('bác Long', TT.ui.hints.name(C))));   // the grown-up of this case
     })) : null;
     show('ending', el('div', { class: 'stamp' }, 'CASE CLOSED'), el('h2', {}, 'Vụ án đã được phá!'),
       el('div', { class: 'rank' }, face(profile.avatar), el('div', {}, el('div', { class: 'muted' }, 'Thám tử ' + profile.name + ' đạt danh hiệu'), el('div', { class: 'rank-title', id: 'rank-title' }, rank.title))),

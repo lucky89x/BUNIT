@@ -161,7 +161,8 @@ function rules(C, spec) {
   C.chapters.forEach((ch, i) => stepLists.push(['@end' + (i + 1), ch.end]));
   for (const [where, steps] of stepLists) for (const s of steps) allSteps.push({ where, s });
   const chs = st.challenges(C);
-  const flagsSet = new Set(allSteps.filter(x => x.s[0] === 'flag').map(x => x.s[1]));
+  // flags set by a step of this case, or carried over from another case of the profile (C.carry = {flag: caseId})
+  const flagsSet = new Set(allSteps.filter(x => x.s[0] === 'flag').map(x => x.s[1]).concat(Object.keys(C.carry || {})));
   const beatIds = new Set(Object.values(C.things).flatMap(t => (t.beats || []).map(b => b.id)));
 
   function condOk(cond, where) {
@@ -203,6 +204,9 @@ function rules(C, spec) {
       for (const card in C.things[id].show || {}) { const v = C.things[id].show[card]; if (v && !Array.isArray(v)) condOk(v.when, id + '/show ' + card); }
     }
     assert.deepStrictEqual(showIssues(C), []);
+    // a line for some players only: ['say', who, en, vi, {when}] or ['nar', vi, {when}]
+    for (const { where, s } of allSteps) if (st.stepWhen(s)) condOk(st.stepWhen(s), where + ' (one line)');
+    for (const f in C.carry || {}) assert.ok(typeof C.carry[f] === 'string' && C.carry[f] !== C.id, 'carry: ' + f + ' names another case');
     C.chapters.forEach((ch, i) => ch.goals.forEach(gl => { condOk(gl.done, 'chapter ' + (i + 1)); assert.ok(gl.hints && gl.hints.length === 2, 'goal needs two hints: ' + gl.text); }));
   });
 

@@ -1438,6 +1438,62 @@ const { autoplayer } = require('./autoplay');
     await ctx4.close();
   }
 
+  // ---- 11. a flag left by another case: Mrs. Nga greets a child who met her in VT01 (oldbook) ----------
+  {
+    const ctx5 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx5.addInitScript(autoplayer);
+    const pg = await ctx5.newPage();
+    watch(pg);
+    await pg.goto(URL);
+    await pg.click('#new-profile');
+    await pg.fill('#profile-name', 'Nga');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('#city-map');
+    // the cases before oldbook count as solved; vt01 (not in the game yet) has a save with the flag it sets
+    // (on the title screen, so that no case in play saves itself over what is set here)
+    const setup = async withFlag => { await pg.reload(); await pg.waitForSelector('[data-play]'); await pg.evaluate(withFlag => {
+      const C = TT.cases.oldbook, p = TT.store.profiles()[0];
+      for (const X of Object.values(TT.cases)) if (X.id !== C.id && (X.order < C.order && !X.side || C.after.includes(X.id))) TT.store.solve(p.id, X.id);
+      TT.store.putCase(p.id, 'vt01', withFlag ? { caseId: 'vt01', flags: { vt01_met_nga: true } } : null);
+      TT.store.putCase(p.id, 'oldbook', null);
+    }, withFlag); };
+    // opens oldbook from the city and reads every line of Mrs. Nga's first talk, up to its first challenge
+    const hello = async () => {
+      await pg.reload();
+      await pg.click('[data-play]');
+      await pg.waitForSelector('#city-map');
+      await pg.evaluate(() => TT.ui.city.test.hurry(8));
+      await walk(pg, 'police');
+      await pg.waitForSelector('[data-open="oldbook"]', { timeout: 15000 });
+      await pg.click('[data-open="oldbook"]');
+      await skipFilm(pg);
+      await pg.waitForSelector('.chapter-card');
+      await pg.click('.chapter-card [data-next]');
+      assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle');
+      await pg.evaluate(() => { TT.game.test.use('ob_thoa'); });
+      const said = [];
+      for (let i = 0; i < 40 && !(await pg.locator('#overlay [data-ch]').count()); i++) {
+        await pg.waitForSelector('#overlay [data-next], #overlay [data-ch]');
+        if (await pg.locator('#overlay [data-ch]').count()) break;
+        said.push(await pg.textContent('#overlay'));
+        await pg.click('#overlay [data-next]');
+      }
+      return { said: said.join(' | '), S: await state(pg) };
+    };
+    await setup(true);
+    let r = await hello();
+    assert.strictEqual(r.S.flags.vt01_met_nga, true, 'the flag is carried over from the save of vt01');
+    assert.match(r.said, /Hello again, detective!/);
+    assert.doesNotMatch(r.said, /Nice to meet you|this is Mrs\. Nga/, 'not introduced twice');
+    await setup(false);
+    r = await hello();
+    assert.ok(!r.S.flags.vt01_met_nga);
+    assert.match(r.said, /Nice to meet you, detective!/);
+    assert.doesNotMatch(r.said, /Hello again/, 'without the flag the greeting is not shown');
+    step('a flag another case leaves (C.carry): Mrs. Nga greets a child who met her in VT01 with one line, and introduces herself to the others');
+    await ctx5.close();
+  }
+
   await browser.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   assert.deepStrictEqual(errors, [], 'no errors in the browser console');

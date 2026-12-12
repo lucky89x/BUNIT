@@ -155,6 +155,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   // resumed: this is the step the player was on when they last closed the game.
   async function runStep(step, resumed) {
+    if (!st.stepOn(S, step)) return;          // a line for some players only ({when} on a say or nar)
     const kind = step[0];
     if (kind === 'say') { st.apply(S, C, step); await ui.dialogue.say(step); }
     else if (kind === 'nar') await ui.dialogue.narrate(step[1]);
@@ -397,6 +398,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     const saved = st.repair(store.getCase(profile.id, id), C);
     S = saved || st.newCase(C);
     if (!saved) store.putCase(profile.id, id, S);
+    // flags left by another case of this profile (C.carry), e.g. oldbook knows the child met Mrs. Nga in VT01
+    const carried = () => st.carry(S, C, other => store.getCase(profile.id, other));
+    if (carried()) store.putCase(profile.id, id, S);
     setCtx();
     if (S.finished) return showEnding();
     if (saved && st.revChanged(S, C)) {
@@ -404,7 +408,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       // the current chapter starts again ("Chơi lại chương này?"), since S.cur points at old lines.
       if (!S.flags.intro && !S.cur) { S.rev = C.rev || 0; save(); }
       else return ui.screens.revised(profile, C, S, {
-        restart: () => { S = st.restartChapter(S, C); save(); setCtx(); startPlay({ card: true }); },
+        restart: () => { S = st.restartChapter(S, C); carried(); save(); setCtx(); startPlay({ card: true }); },
         home: () => showCity(profile),
       });
     }

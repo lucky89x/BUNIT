@@ -3,6 +3,9 @@
 // No past tense. Mr. Long takes the detective to the police station to meet Mrs. Nga, his old colleague, and shows
 // his old notebook. One old page: a young man in a black cap opens a lock with a thin wire, the same trick as the
 // restaurant storeroom of case 4. Nobody is hurt; there is no culprit to find.
+// Rewritten for "Tự điều tra" (rev 1, docs/cach-choi-tu-dieu-tra.md): nobody says where to go; the child shows the
+// old page to Mrs. Nga ("Đưa ra…"), who opens the file; "Ai…?" is a thinking question, since nobody is accused.
+// A child who met Mrs. Nga in the add-on case VT01 is greeted by her, not introduced again (C.carry below).
 // World data here; the story is in story.js, the pictures and the room's own looks in art.js.
 var TT = globalThis.TT = globalThis.TT || {};
 TT.cases = TT.cases || {};
@@ -14,6 +17,10 @@ TT.cases = TT.cases || {};
     titleVi: 'Cuốn sổ cũ của bác Long',
     grade: 6, unit: 5, order: 5.5, side: true, size: 'mini', place: 'police', minutes: 5, cover: 'ob_book',
     after: ['stone'],
+    tuDieuTra: true, rev: 1,
+    // A flag VT01 sets in its own save when the child meets Mrs. Nga; game.js copies it into this case's save
+    // (state.carry), so her greeting line can tell the two kinds of players apart.
+    carry: { vt01_met_nga: 'vt01' },
     focus: 'Ôn Unit 5 · must / mustn’t · danh từ đếm được và không đếm được · some, many, much, How much…?',
     blurb: 'Bác Long đưa bạn tới đồn công an gặp một người bạn cũ, và mở cuốn sổ ghi chép thời còn làm công an. Một trang sổ cũ làm bạn giật mình…',
     start: { room: 'ob_station', x: 5, y: 5 },
@@ -203,5 +210,10 @@ loves=yêu, rất thích
 meet=gặp
 nice=vui, dễ chịu (Nice to meet you = Rất vui được gặp)
 run=chạy
+again=lại, lần nữa
+helps=giúp
+detectives=các thám tử
+wait=chờ, đợi
+minute=phút (Wait a minute = Chờ một lát)
 `));
 })();

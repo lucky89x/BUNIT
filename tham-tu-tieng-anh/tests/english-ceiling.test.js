@@ -14,13 +14,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-// TODO: review and oldbook are being rewritten for the "Tự điều tra" release. They are skipped
-// here so that their own work is not blocked; take each id out of SKIP when its rewrite is done.
-// Problems found in them before the rewrite are listed in SKIP so the rewrite can fix them.
-const SKIP = {
-  review: [],
-  oldbook: [],
-};
+// A case being rewritten can be skipped here so that its own work is not blocked (id: [problems to fix]);
+// take it out of SKIP when its rewrite is done. Every case is checked now.
+const SKIP = {};
 
 // Exact English strings that the rules flag but that are fine. Key: case id.
 const ALLOW = {

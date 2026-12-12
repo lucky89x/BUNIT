@@ -4,6 +4,9 @@
 // Someone pins a fake bad review of Grandma Hanh's bakery on the board by its door. The writer has never been
 // inside: the review says he buys cakes on a Monday (the bakery is closed) and sees a dog (pets mustn't come in).
 // A small thread for later: a man in a big helmet pays for bad reviews of the old shops in Bach Dang Street.
+// Rewritten for "Tự điều tra" (rev 1, docs/cach-choi-tu-dieu-tra.md): nobody says where to go, clue cards say only
+// what the eye sees, the child shows the yellow card to Sang ("Đưa ra…"), and the decision takes two cards of
+// different kinds. Grandma Hanh is the grown-up who gives the hints here ("Hỏi bà Hạnh").
 // World data here; the story is in story.js, the pictures and the rooms' own looks in art.js.
 var TT = globalThis.TT = globalThis.TT || {};
 TT.cases = TT.cases || {};
@@ -15,6 +18,8 @@ TT.cases = TT.cases || {};
     titleVi: 'Lời chê bịa đặt',
     grade: 6, unit: 5, order: 5.5, side: true, size: 'mini', place: 'bakery', minutes: 5, cover: 'rv_card',
     after: ['stone'],
+    tuDieuTra: true, rev: 1,
+    hintBy: 'hanh', hintName: 'bà Hạnh',
     focus: 'Ôn Unit 5 · danh từ đếm được / không đếm được · many, much, a lot of · must / mustn’t',
     blurb: 'Ai đó ghim lên bảng trước tiệm bánh nhà Lan một lời chê toàn chuyện bịa: bánh cũ, đầy bụi, đầy ruồi, lại còn có chó! Ai đã viết?',
     start: { room: 'rv_street', x: 7.5, y: 4.2 },
@@ -40,10 +45,15 @@ TT.cases = TT.cases || {};
     muop: { name: 'Muop', role: 'Con mèo mướp của Lan', about: 'Không được vào tiệm bánh, nên Mướp ngủ ngoài vỉa hè. Rất thích nằm lên giấy tờ của người khác.', look: looks.muop },
     ongtam: { name: 'Mr. Tam', role: 'Khách quen khó tính', suspect: true, about: 'Sáng nào cũng mua bánh mì, và sáng nào cũng chê “nóng quá!”. Khó tính nhất phố.', look: looks.ongtam },
     cokim: { name: 'Mrs. Kim', role: 'Chủ quán trà gần tiệm bánh', suspect: true, about: 'Quán trà của cô cũng có bán bánh. Cô có muốn khách của tiệm bánh sang quán mình không?', look: looks.cokim },
-    sang: { name: 'Sang', role: 'Anh thanh niên đội mũ đen', suspect: true, about: 'Ngày nào cũng ngồi ở ghế dài trước tiệm, nhìn các cửa hàng và viết vào một cuốn sổ. Không bao giờ vào tiệm.', look: looks.sang },
+    sang: { name: 'Sang', role: 'Anh thanh niên đội mũ đen', suspect: true, about: 'Ngày nào cũng ngồi ở ghế dài trước tiệm, nhìn các cửa hàng và viết vào một cuốn sổ.', look: looks.sang },
   };
   C.playerLooks = TT.cast.detectives;
-  C.statements = {};
+  // What people say that goes into the notebook (cards to compare for "Hỏi bà Hạnh").
+  C.statements = {
+    tam_monday: { who: 'ongtam', en: 'On Mondays I am sad. The bakery is closed.', vi: 'Thứ Hai nào tôi cũng buồn. Tiệm bánh đóng cửa.' },
+    kim_bench: { who: 'cokim', en: 'That young man sits on the bench every day. He looks at the shops and writes in a notebook.', vi: 'Anh thanh niên ấy ngày nào cũng ngồi ở ghế dài, nhìn các cửa hàng rồi viết vào một cuốn sổ.' },
+    sang_never: { who: 'sang', en: 'I never go into that bakery. I don’t like bread.', vi: 'Anh chẳng bao giờ vào tiệm đó. Anh không thích bánh mì.' },
+  };
 
   // Two places, 20 x 9 tiles with a wall all round (see cases/trophy/data.js). Each has a floor and a wall or
   // surrounding of this story's own (art.js), so they look like no other place.
@@ -78,8 +88,8 @@ TT.cases = TT.cases || {};
   C.clues = {
     rv_card: { en: 'the yellow card', vi: 'tấm thiệp vàng', desc: 'A bad review on the board of the bakery: old bread, a lot of dust, many flies and a big dog. The writer says: “I buy ten cakes here every Monday morning.” There is no name on it.', descVi: 'Một lời chê trên bảng nhận xét của tiệm bánh: bánh mì cũ, rất nhiều bụi, rất nhiều ruồi và một con chó to. Người viết nói: “Sáng thứ Hai nào tôi cũng mua mười cái bánh ở đây.” Không có tên người viết.', where: 'In front of the bakery' },
     rv_sign: { en: 'the shop rules', vi: 'bảng nội quy của tiệm', desc: 'The bakery is open from Tuesday to Sunday. It is closed on Mondays. You mustn’t bring pets into the shop.', descVi: 'Tiệm bánh mở cửa từ thứ Ba đến Chủ nhật. Thứ Hai tiệm đóng cửa. Không được mang thú cưng vào tiệm.', where: 'Hanh’s Bakery' },
-    rv_book: { en: 'the book of regular customers', vi: 'sổ khách quen', desc: 'Mr. Tam buys two loaves of bread every morning. Mrs. Kim buys thirty cakes for her tea shop every morning. They know the bakery very well. The man in the black cap is not in the book.', descVi: 'Ông Tâm mua hai ổ bánh mì mỗi sáng. Cô Kim mua ba mươi cái bánh cho quán trà mỗi sáng. Họ biết tiệm bánh rất rõ. Anh đội mũ đen không có trong sổ.', where: 'Hanh’s Bakery' },
-    rv_note: { en: 'Sang’s notebook', vi: 'cuốn sổ của anh Sang', desc: 'There are yellow cards in Sang’s notebook, the same as the card on the board. On one page: “bread: old, dust, flies, a big dog”. On the next page, a list: “Bach Dang Street: 1. the bakery 2. the tea shop 3. the bookshop. 100,000 VND for one bad review.”', descVi: 'Trong sổ của anh Sang có những tấm thiệp vàng giống hệt tấm thiệp trên bảng. Một trang ghi: “bánh mì: cũ, bụi, ruồi, một con chó to”. Trang bên có một danh sách: “Phố Bạch Đằng: 1. tiệm bánh 2. quán trà 3. hiệu sách. 100.000 đồng cho mỗi lời chê.”', where: 'In front of the bakery' },
+    rv_book: { en: 'the book of regular customers', vi: 'sổ khách quen', desc: 'Mr. Tam: two loaves of bread, every morning. Mrs. Kim (tea shop): thirty cakes, every morning. Ms. Mai: one big cake, on Saturdays.', descVi: 'Ông Tâm: hai ổ bánh mì, mỗi sáng. Cô Kim (quán trà): ba mươi cái bánh, mỗi sáng. Cô Mai: một cái bánh to, thứ Bảy.', where: 'Hanh’s Bakery' },
+    rv_note: { en: 'Sang’s notebook', vi: 'cuốn sổ của anh Sang', desc: 'There are some yellow cards in Sang’s notebook. On one page: “bread: old, dust, flies, a big dog”. On the next page, a list: “Bach Dang Street: 1. the bakery 2. the tea shop 3. the bookshop. 100,000 VND for one bad review.”', descVi: 'Trong sổ của anh Sang có mấy tấm thiệp vàng. Một trang ghi: “bánh mì: cũ, bụi, ruồi, một con chó to”. Trang bên có một danh sách: “Phố Bạch Đằng: 1. tiệm bánh 2. quán trà 3. hiệu sách. 100.000 đồng cho mỗi lời chê.”', where: 'In front of the bakery' },
   };
 
   C.docs = {
@@ -146,6 +156,12 @@ TT.cases = TT.cases || {};
         { t: 'You mustn’t to bring pets into the shop.', why: 'Sau must / mustn’t là động từ nguyên thể, không có “to”: mustn’t bring.' },
       ], words: ['pet'] },
     },
+  };
+
+  // Furniture this story words for itself (TT.props has the general line). The tea table is a small misleading
+  // trace: a careless reader sees yellow paper there and blames Mrs. Kim; they are napkins, not cards.
+  C.propText = {
+    review_teatable: { name: 'Bàn trà', en: 'It is Mrs. Kim’s low tea table. There are glasses, a teapot and some yellow paper napkins.', vi: 'Đó là bàn trà thấp của cô Kim. Trên bàn có cốc, ấm trà và mấy tờ khăn giấy màu vàng.' },
   };
 
   // ---- this story's part of the long story (cases/mua-1.js): two notes and a red thread; no crane, no news ----
@@ -252,5 +268,11 @@ other=khác
 sad=buồn
 sits=ngồi
 wall=bức tường
+napkins=những tờ khăn giấy
+paper=giấy
+teapot=ấm trà
+glasses=những cái cốc
+low=thấp
+again=lại, lần nữa
 `));
 })();

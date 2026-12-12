@@ -52,8 +52,28 @@ var TT = globalThis.TT = globalThis.TT || {};
     });
   }
 
+  // A 'say' or 'nar' step may end with {when: [...]}: it is played only when that holds, so one line can be
+  // for some players only (oldbook greets a child who met Mrs. Nga in VT01). A step skipped keeps its place
+  // in the list, so a save that points at a step index still finds the same line.
+  function stepWhen(step) {
+    const o = step[0] === 'say' ? step[4] : step[0] === 'nar' ? step[2] : null;
+    return o && typeof o === 'object' && Array.isArray(o.when) ? o.when : null;
+  }
+  const stepOn = (S, step) => check(S, stepWhen(step));
+  // Flags another case leaves for this one: C.carry = {flagId: caseId}. saveOf(caseId) gives that case's save
+  // on this profile (or null). Returns true when a flag was added.
+  function carry(S, C, saveOf) {
+    let added = false;
+    for (const f in (C && C.carry) || {}) {
+      const o = saveOf(C.carry[f]);
+      if (o && typeof o === 'object' && o.flags && o.flags[f] === true && !S.flags[f]) { S.flags[f] = true; added = true; }
+    }
+    return added;
+  }
+
   // Applies the lasting effect of one step. Returns true when progress changed.
   function apply(S, C, step) {
+    if (!stepOn(S, step)) return false;
     const kind = step[0];
     const addTo = (list, id) => (list.includes(id) ? false : (list.push(id), true));
     if (kind === 'clue') return addTo(S.clues, step[1]);
@@ -667,7 +687,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     deducted, showMissed, showable, showFor, showsFor, markShown, SHRUG, GROUPS, groupOf, accuse2, accuseLine, proofKey, answerKey, missAccuse, lockLeft, WAIT_MS,
     ladder, opened, ask, asked, caseStars, compareNow, hintBy, friend, tick, netDue, netGive, wrongAt, wrongDone, accused, badges, BADGES, HINT_PRICE,
     level, profileLevel, question, marker, visit, doorMark, propText, propLabel, thinking, lensHelps, timelineView, goalLine, revChanged, replayTo, restartChapter,
-    timedNotes, pastBase, lensCost, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
+    timedNotes, pastBase, lensCost, newCase, check, stepWhen, stepOn, carry, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk, accuse,
   };
 })();

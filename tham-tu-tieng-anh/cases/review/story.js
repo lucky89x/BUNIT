@@ -1,5 +1,8 @@
 // Side story "The Bad Review" — the story: who stands where, what they say, the challenges, one chapter.
 // Only grammar up to Global Success 6 Unit 5, no past tense. Nobody is hurt; the writer says sorry and writes a true review.
+// Rewritten for "Tự điều tra" (rev 1): nobody points at the next place, the narrator says only what the eye sees,
+// thinking questions (deduce) have no lead-in, the child shows the yellow card to Sang, and the decision takes
+// two cards of different kinds (his notebook, and a card that shows the writer does not know the shop).
 var TT = globalThis.TT = globalThis.TT || {};
 
 (function () {
@@ -12,6 +15,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   const opts = list => list.map(o => (o[1] === 1 ? { t: o[0], ok: true } : { t: o[0], why: o[1] }));
   const q = (id, question, list, extra) => Object.assign({ id, type: 'mcq', q: question, opts: opts(list) }, extra);
   const mcq = (id, question, list, extra) => ['ch', q(id, question, list, extra)];
+  // A thinking question: from level 1 no explanation and no answer shown (state.thinking).
+  const think = (id, question, list, extra) => mcq(id, question, list, Object.assign({ deduce: true }, extra));
   const order = (id, vi, answer, extra) => ['ch', Object.assign({ id, type: 'order', vi, answer }, extra)];
   const fill = (id, text, answer, options, why, extra) => ['ch', Object.assign({ id, type: 'fill', text, answer: [].concat(answer), opts: options, why }, extra)];
   const read = (id, doc, qs, extra) => ['ch', Object.assign({ id, type: 'read', doc, qs }, extra)];
@@ -58,7 +63,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         vocab('dust', 'fly'),
         ['clue', 'rv_card'],
         say('lan', 'There are no dogs in our shop! And Grandma cleans it every day.', 'Tiệm tớ làm gì có chó! Mà ngày nào bà tớ cũng lau dọn.'),
-        say('lan', 'Who is the writer? Look at the people in our street: Mr. Tam, Mrs. Kim… and that man in the black cap.', 'Ai là người viết nhỉ? Cậu nhìn những người trên phố tớ đi: ông Tâm, cô Kim… và anh đội mũ đen kia nữa.'),
+        say('lan', 'Who is the writer?', 'Ai là người viết nhỉ?'),
       ] },
     ],
     idle: [nar('Tấm bảng nhận xét của tiệm. Toàn lời khen, trừ tấm thiệp vàng ở giữa.')],
@@ -78,12 +83,12 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('ongtam', 'Yes, I do. I buy two loaves of bread every morning. Too hot, always too hot!', 'Có. Sáng nào tôi cũng mua hai ổ bánh mì. Nóng quá, lúc nào cũng nóng quá!'),
         say('ongtam', 'But on Mondays I am sad. The bakery is closed. No bread for me!', 'Nhưng thứ Hai nào tôi cũng buồn. Tiệm bánh đóng cửa. Chẳng có bánh cho tôi!'),
         vocab('closed'),
+        ['stmt', 'tam_monday'],
         mcq('rv_monday', 'Nghe ông Tâm nói. Vì sao thứ Hai nào ông cũng buồn?', [
           ['Vì thứ Hai tiệm bánh đóng cửa.', 1],
           ['Vì thứ Hai bánh mì nguội.', 'Ông không nói bánh nguội. “The bakery is closed” là tiệm bánh đóng cửa.'],
           ['Vì thứ Hai ông phải đi làm.', 'Ông không nói gì về đi làm. Ông buồn vì “the bakery is closed”: tiệm bánh đóng cửa.'],
         ], { listen: 'On Mondays I am sad. The bakery is closed.', speaker: 'ongtam', words: ['closed'] }),
-        nar('Ông Tâm khó tính thật. Nhưng ông có phải người viết tấm thiệp vàng không? Bạn ghi lời ông vào sổ tay.'),
       ] },
     ],
     idle: [say('ongtam', 'Too hot! Always too hot!', 'Nóng quá! Lúc nào cũng nóng quá!')],
@@ -98,8 +103,8 @@ var TT = globalThis.TT = globalThis.TT || {};
         fill('rv_how_many', 'How ___ cakes do you buy for your customers every morning?', ['many'], ['many', 'much', 'a'],
           '“cakes” đếm được (một cái bánh, hai cái bánh…) nên hỏi “How many”. “How much” dùng cho thứ không đếm được như bread (bánh mì nói chung), tea (trà), dust (bụi). Còn “a” chỉ đi với MỘT thứ, không bao giờ đứng sau “How”.', { words: ['customer'] }),
         say('cokim', 'Thirty cakes, every morning! I never buy cakes from other shops.', 'Ba mươi cái, sáng nào cũng vậy! Cô không bao giờ mua bánh ở tiệm khác.'),
-        say('cokim', 'Look at that young man in the black cap. He sits on the bench every day. He looks at the shops and writes in a notebook.', 'Cháu nhìn anh thanh niên đội mũ đen kia xem. Ngày nào anh ta cũng ngồi ở ghế dài, nhìn các cửa hàng rồi viết vào một cuốn sổ.'),
-        say('cokim', 'But he never comes into the bakery. He never buys anything!', 'Nhưng anh ta chẳng bao giờ vào tiệm bánh. Chẳng bao giờ mua gì cả!'),
+        say('cokim', 'That young man sits on the bench every day. He looks at the shops and writes in a notebook.', 'Anh thanh niên ấy ngày nào cũng ngồi ở ghế dài, nhìn các cửa hàng rồi viết vào một cuốn sổ.'),
+        ['stmt', 'kim_bench'],
       ] },
     ],
     idle: [say('cokim', 'Tea and cakes: a nice afternoon!', 'Trà và bánh: một buổi chiều thật dễ chịu!')],
@@ -113,22 +118,29 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('sang', 'I am Sang. I am a student.', 'Anh là Sang. Anh là sinh viên.'),
         order('rv_ask_sang', 'Hỏi anh Sang: “Anh có mua bánh mì ở tiệm này không?”', 'Do you buy bread at this bakery?'),
         say('sang', 'No. I never go into that bakery. I don’t like bread.', 'Không. Anh chẳng bao giờ vào tiệm đó. Anh không thích bánh mì.'),
+        ['stmt', 'sang_never'],
         nar('Anh Sang vội gập cuốn sổ lại, kẹp chặt dưới tay. Trong sổ thò ra một góc giấy màu vàng…'),
       ] },
-      { id: 'rv_sang_note', when: ['beat:rv_sang_talk', 'clue:rv_sign', 'clue:rv_book', 'beat:rv_table_look'], steps: [
-        nar('Bạn quay ra ghế dài. Đúng lúc ấy, mèo Mướp nhảy phốc lên, nằm ườn ngay trên cuốn sổ của anh Sang. Mấy tấm thiệp vàng rơi lả tả xuống vỉa hè.'),
+    ],
+    // "Đưa ra…": the yellow card, once he says he never goes into the bakery. Muop does the rest.
+    show: {
+      rv_card: { when: ['stmt:sang_never'], steps: [
+        nar('Bạn giơ tấm thiệp vàng ra trước mặt anh Sang. Mặt anh đỏ bừng. Anh ôm chặt cuốn sổ vào người.'),
+        say('sang', 'That card? I don’t know it. Go away, please!', 'Tấm thiệp đó á? Anh không biết. Em đi chỗ khác đi!'),
+        nar('Đúng lúc ấy, mèo Mướp nhảy phốc lên ghế dài, nằm ườn ngay trên cuốn sổ của anh Sang. Cuốn sổ tuột khỏi tay anh, mấy tấm thiệp vàng rơi lả tả xuống vỉa hè.'),
         say('sang', 'Hey! Go away, cat!', 'Này! Đi ra, con mèo kia!'),
         say('muop', 'Meow!', 'Meo!'),
-        nar('Bạn nhặt các tấm thiệp lên: cùng một loại giấy vàng với tấm thiệp trên bảng. Cuốn sổ đang mở ở một trang viết dở.'),
-        mcq('rv_note_q', 'Nhìn trang sổ của anh Sang. Câu nào đúng?', [
+        nar('Bạn nhặt các tấm thiệp lên. Cuốn sổ nằm mở trên vỉa hè, ở một trang viết dở.'),
+        say('sang', 'My notebook! Please give it to me!', 'Cuốn sổ của anh! Đưa nó cho anh đi mà!'),
+        think('rv_note_q', 'Nhìn trang sổ của anh Sang. Câu nào đúng?', [
           ['There is a list of the old shops in Bach Dang Street.', 1],
           ['There is a drawing of the old shops.', 'Anh Sang nói anh đang vẽ các cửa hàng cũ, nhưng trong sổ chẳng có bức vẽ nào. Chỉ có lời chê viết nháp và một danh sách các cửa hàng.'],
           ['There are many photos of cakes.', 'Trong sổ không có ảnh bánh nào. Có một danh sách các cửa hàng cũ trên phố Bạch Đằng.'],
         ], { art: 'rv_note' }),
         ['clue', 'rv_note'],
-        nar('Trên trang nháp có đúng những lời chê trên tấm thiệp vàng. Bạn ghi hết vào sổ tay.'),
       ] },
-    ],
+      '*': [say('sang', 'What is that? I am busy. Go away, please.', 'Cái gì thế? Anh đang bận. Em đi chỗ khác đi.')],
+    },
     idle: [say('sang', 'I am busy. Go away, please.', 'Anh đang bận. Em đi chỗ khác đi.')],
   };
 
@@ -142,8 +154,6 @@ var TT = globalThis.TT = globalThis.TT || {};
         say('hanh', 'And pets mustn’t come into my shop. No dogs, no cats. Not even Muop!', 'Còn thú cưng thì không được vào tiệm của bà. Chó không, mèo không. Kể cả Mướp cũng không!'),
         vocab('pet'),
         ['lesson', 'rv_count'],
-        say('hanh', 'Our rules are on the wall. Read them, detective.', 'Nội quy của tiệm ở trên tường. Cháu đọc đi, thám tử.'),
-        vocab('rule'),
       ] },
     ],
     idle: [say('hanh', 'Have some bread, detective. It is hot!', 'Ăn bánh đi cháu. Bánh còn nóng đấy!')],
@@ -151,7 +161,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.rv_rules = {
     room: 'rv_shop', x: 15.6, y: 0.55, prop: 'review_rules', w: 2.2, h: 0.8, flat: true, label: 'Bảng nội quy',
     beats: [
-      { id: 'rv_rules_look', when: ['beat:rv_hanh_talk'], steps: [
+      { id: 'rv_rules_look', when: ['clue:rv_card'], steps: [
         nar('Trên tường có một tấm bảng gỗ, chữ viết tay rất nắn nót của bà Hạnh.'),
         read('rv_rules_read', 'rv_rules', [
           q('rv_rules1', 'When is the bakery closed?', [
@@ -166,12 +176,17 @@ var TT = globalThis.TT = globalThis.TT || {};
           ]),
         ], { words: ['rule', 'pet', 'closed'] }),
         ['clue', 'rv_sign'],
-        mcq('rv_lie', 'Tấm thiệp vàng viết: “I buy ten cakes here every Monday morning.” Vì sao câu này chắc chắn là bịa?', [
-          ['Vì thứ Hai tiệm bánh đóng cửa.', 1],
-          ['Vì tiệm bánh không bán bánh ngọt.', 'Tiệm có bán bánh ngọt: cô Kim mua ba mươi cái mỗi sáng. Điểm vô lý là ngày: thứ Hai tiệm đóng cửa (closed on Mondays).'],
-          ['Vì mười cái bánh là quá nhiều.', 'Mua mười cái bánh thì chẳng có gì lạ. Điểm vô lý là ngày: thứ Hai tiệm đóng cửa (closed on Mondays).'],
+        vocab('rule'),
+        think('rv_lie', 'Đặt tấm thiệp vàng cạnh bảng nội quy. Câu nào đúng?', [
+          ['The card is not true: the bakery is closed on Mondays.', 1],
+          ['The card is true: the bakery is open on Mondays.', 'Bảng nội quy ghi “Closed on Mondays”: thứ Hai tiệm đóng cửa. Không ai mua bánh ở đây vào sáng thứ Hai được.'],
+          ['The card is true: the cakes are cold on Mondays.', 'Bảng nội quy không nói gì về bánh nguội. Nó ghi thứ Hai tiệm đóng cửa, mà tấm thiệp lại kể sáng thứ Hai nào cũng mua bánh ở đây.'],
         ], { words: ['review', 'closed'] }),
-        say('me', 'The writer of this review does not know the bakery!', 'Người viết lời nhận xét này chẳng biết gì về tiệm bánh cả!'),
+        think('rv_q_dog', 'Còn câu nào trên tấm thiệp vàng trái với bảng nội quy?', [
+          ['There is a big dog next to the bread!', 1],
+          ['There is a lot of dust on the tables.', 'Bảng nội quy không nói gì về bụi: bụi thì phải tự nhìn bàn ghế. Nội quy ghi “You mustn’t bring pets into the shop”, nên không thể có con chó to cạnh chỗ bánh mì.'],
+          ['The cakes are cold and the bread is old.', 'Nội quy không nói gì về bánh. Nó ghi không được mang thú cưng vào tiệm, nên không thể có con chó to cạnh chỗ bánh mì.'],
+        ], { words: ['pet', 'rule'] }),
       ] },
     ],
     idle: [nar('Bảng nội quy: thứ Hai nghỉ; phải rửa tay; không được mang thú cưng vào; không được sờ vào bánh.')],
@@ -179,12 +194,9 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.rv_till = {
     room: 'rv_shop', x: 16.6, y: 2.6, prop: 'review_till', w: 2.2, h: 1, label: 'Quầy thu ngân',
     beats: [
-      { id: 'rv_book_look', when: ['beat:rv_hanh_talk'], steps: [
-        nar('Trên quầy thu ngân, cạnh cái máy tính tiền cũ, có cuốn sổ khách quen của bà Hạnh. Lan chạy vào, mở sổ ra cho bạn xem.'),
-        say('lan', 'This is Grandma’s book of regular customers.', 'Đây là sổ khách quen của bà tớ.'),
+      { id: 'rv_book_look', steps: [
+        nar('Trên quầy thu ngân, cạnh cái máy tính tiền cũ, có một cuốn sổ đang mở. Trên bìa ghi: REGULAR CUSTOMERS.'),
         ['doc', 'rv_book'],
-        say('lan', 'Mr. Tam and Mrs. Kim come every morning. They know our shop very well.', 'Ông Tâm với cô Kim sáng nào cũng đến. Họ biết rõ tiệm tớ lắm.'),
-        say('lan', 'And the man in the black cap? He is not in the book.', 'Còn anh đội mũ đen? Trong sổ không có anh ấy.'),
         ['clue', 'rv_book'],
       ] },
     ],
@@ -193,7 +205,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   T.rv_table = {
     room: 'rv_shop', x: 6, y: 5, prop: 'review_cafetable', w: 2.2, h: 1, label: 'Bàn ghế của khách',
     beats: [
-      { id: 'rv_table_look', when: ['beat:rv_hanh_talk'], steps: [
+      { id: 'rv_table_look', when: ['clue:rv_card'], steps: [
         nar('Bạn cúi xuống nhìn kỹ mặt bàn, gầm bàn, rồi ngó lên tủ kính. Bàn sạch bóng. Không một hạt bụi. Không một con ruồi.'),
         write('rv_w_flies', 'Ghi vào sổ tay. Viết câu: “Trong tiệm không có con ruồi nào.”', 'There are no flies in the shop.', [
           '{|Grandma, }There are no flies {in the shop|in the bakery|in your shop|in this shop|in this bakery|here}{| now}{|, Grandma}.',
@@ -208,38 +220,45 @@ var TT = globalThis.TT = globalThis.TT || {};
   };
 
   // ---- the one chapter -----------------------------------------------------------------------------
+  // From level 1 the top bar shows the question (q, qVi); the goals stay hidden conditions that end the chapter.
+  // hints2 = the three rungs of "Hỏi bà Hạnh" for each goal (a place, two cards, one piece).
   C.chapters = [
     {
       title: 'The Yellow Card', titleVi: 'Tấm thiệp vàng',
+      q: 'Who writes the yellow card? Is the review true?',
+      qVi: 'Ai đã viết tấm thiệp vàng? Lời chê trên đó có đúng không?',
       recap: 'Chiều thứ Ba, trên tấm bảng nhận xét trước tiệm bánh nhà Lan có một tấm thiệp vàng chê bai: bánh cũ, nhiều bụi, nhiều ruồi, có cả chó. Lan và bà Hạnh rất buồn. Ai đã viết nó?',
       goals: [
         { text: 'Đọc tấm thiệp vàng trên bảng nhận xét', done: ['clue:rv_card'],
-          hints: ['Tấm bảng nhận xét treo trên tường tiệm bánh, bên phải cửa ra vào.', 'Bấm vào tấm bảng gỗ đầy thiệp ở tường trên, ngay bên phải cánh cửa tiệm bánh (bên trái Lan).'] },
+          hints: ['Tấm bảng nhận xét treo trên tường tiệm bánh, bên phải cửa ra vào.', 'Bấm vào tấm bảng gỗ đầy thiệp ở tường trên, ngay bên phải cánh cửa tiệm bánh (bên trái Lan).'],
+          hints2: [{ where: 'Ngoài vỉa hè, cạnh cửa tiệm có một thứ Lan muốn cháu đọc.' }, { reveal: 'Tấm thiệp vàng ghim giữa tấm bảng nhận xét, bên phải cửa tiệm.' }] },
         { text: 'Hỏi chuyện ông Tâm, cô Kim và anh đội mũ đen ngoài vỉa hè', done: ['beat:rv_tam_talk', 'beat:rv_kim_talk', 'beat:rv_sang_talk'],
-          hints: ['Ông Tâm và cô Kim ở chỗ quán trà bên phải. Anh đội mũ đen ở gần ghế dài phía dưới.', 'Bấm vào ông Tâm (đứng bên trái bàn trà), cô Kim (đứng trước quán trà, bên phải), rồi anh đội mũ đen (đứng bên trái ghế dài ở phía dưới).'] },
+          hints: ['Ông Tâm và cô Kim ở chỗ quán trà bên phải. Anh đội mũ đen ở gần ghế dài phía dưới.', 'Bấm vào ông Tâm (đứng bên trái bàn trà), cô Kim (đứng trước quán trà, bên phải), rồi anh đội mũ đen (đứng bên trái ghế dài ở phía dưới).'],
+          hints2: [{ where: 'Ngoài vỉa hè còn mấy người cháu chưa hỏi chuyện.' }, { reveal: 'Hỏi ông Tâm ở bàn trà, cô Kim trước quán trà, và anh đội mũ đen gần ghế dài.' }] },
         { text: 'Vào tiệm: hỏi bà Hạnh, đọc nội quy, xem sổ khách quen và bàn ghế của khách', done: ['beat:rv_hanh_talk', 'clue:rv_sign', 'clue:rv_book', 'beat:rv_table_look'],
-          hints: ['Cửa vào tiệm bánh là cửa ghi “Bakery” ở tường trên của vỉa hè. Hỏi bà Hạnh trước.', 'Trong tiệm: bấm vào bà Hạnh (bên phải tủ kính bánh), rồi tấm bảng nội quy trên tường bên phải, quầy thu ngân ngay dưới nó, và cái bàn có ghế ở bên trái.'] },
-        { text: 'Quay lại chỗ anh Sang ở ghế dài', done: ['clue:rv_note'],
-          hints: ['Người viết tấm thiệp không biết thứ Hai tiệm đóng cửa. Ai chưa bao giờ vào tiệm? Ra vỉa hè xem lại.', 'Ra vỉa hè bằng cửa ghi “Street” ở dưới, rồi bấm vào anh Sang đứng bên trái ghế dài (có dấu chấm than).'] },
+          hints: ['Cửa vào tiệm bánh là cửa ghi “Bakery” ở tường trên của vỉa hè. Trong tiệm có bà Hạnh, bảng nội quy, quầy thu ngân và bàn ghế của khách.', 'Trong tiệm: bấm vào bà Hạnh (bên phải tủ kính bánh), tấm bảng nội quy trên tường bên phải, quầy thu ngân ngay dưới nó, và cái bàn có ghế ở bên trái.'],
+          hints2: [{ where: 'Trong tiệm của bà còn vài chỗ cháu chưa xem kỹ: bức tường, quầy thu ngân và bàn ghế của khách.' }, { compare: ['rv_card', 'rv_sign'] }, { reveal: 'Đọc bảng nội quy trên tường bên phải, xem sổ khách quen trên quầy thu ngân, và nhìn kỹ cái bàn có ghế.' }] },
+        { text: 'Đưa tấm thiệp vàng cho anh đội mũ đen xem', done: ['clue:rv_note'],
+          hints: ['Anh đội mũ đen nói chẳng bao giờ vào tiệm, mà trong sổ của anh thò ra một góc giấy vàng. Đưa tấm thiệp vàng cho anh ấy xem.', 'Ra vỉa hè, đứng cạnh anh đội mũ đen (bên trái ghế dài), bấm “📤 Đưa ra…” (phím F) rồi chọn tấm thiệp vàng.'],
+          hints2: [{ where: 'Người ngồi ở ghế dài ngoài vỉa hè vẫn còn giấu một thứ.' }, { compare: ['rv_card', 'sang_never'] }, { reveal: 'Đưa tấm thiệp vàng cho anh đội mũ đen xem.' }] },
       ],
       end: [
         nar('Mọi người tụ lại trước cửa tiệm: bà Hạnh, Lan, ông Tâm, cô Kim. Anh Sang đứng cạnh, cúi gằm mặt, tay vẫn ôm cuốn sổ.'),
         say('lan', 'Detective, who is the writer of this bad review?', 'Thám tử ơi, ai là người viết lời chê này?'),
-        nar('Trước khi trả lời, hãy mở sổ tay vụ án và xem lại các manh mối: tấm thiệp vàng, bảng nội quy, sổ khách quen và cuốn sổ của anh Sang. Rồi chọn người viết tấm thiệp và manh mối chứng minh điều đó.'),
-        ['ch', { id: 'rv_who', type: 'accuse', q: 'Ai đã viết tấm thiệp vàng chê tiệm bánh? Manh mối nào chứng minh?',
-          who: ['ongtam', 'cokim', 'sang'], culprit: 'sang',
-          evid: ['rv_card', 'rv_sign', 'rv_book', 'rv_note'], ev: ['rv_note'], whoQ: '1. Ai đã viết lời chê bịa đặt?',
+        // Accuse v2: the writer and two cards of different kinds. His notebook ties the card to him (object); the
+        // rules or the book of regular customers show the writer does not know the shop (time). The yellow card
+        // itself is true but proves nothing about who wrote it, so it is "weak".
+        ['ch', { id: 'rv_who', type: 'accuse', q: 'Ai đã viết tấm thiệp vàng chê tiệm bánh? Thẻ nào chứng minh?',
+          who: ['ongtam', 'cokim', 'sang'], culprit: 'sang', whoQ: '1. Ai đã viết lời chê bịa đặt?',
+          evid: ['rv_card', 'rv_sign', 'rv_book', 'rv_note'],
+          groups: { time: ['rv_sign', 'rv_book'], object: ['rv_card', 'rv_note'] },
+          ev: ['rv_note', 'rv_sign', 'rv_book'], weak: ['rv_card'], need: 2,
+          excludes: { rv_book: ['ongtam', 'cokim'] },
           whyWho: {
-            ongtam: 'Ông Tâm khó tính thật, nhưng sáng nào ông cũng mua bánh (sổ khách quen) và ông biết thứ Hai tiệm đóng cửa: chính ông than “On Mondays I am sad”. Người viết tấm thiệp lại kể sáng thứ Hai nào cũng mua bánh ở đây.',
-            cokim: 'Cô Kim ở gần tiệm và sáng nào cũng mua ba mươi cái bánh (sổ khách quen), nên cô biết thứ Hai tiệm đóng cửa. Tiệm bánh mất khách thì quán trà của cô cũng mất bánh ngon.',
+            ongtam: ['Look at the book of regular customers.', 'Xem lại sổ khách quen của bà đi.'],
+            cokim: ['When does Mrs. Kim buy her cakes?', 'Cô Kim mua bánh vào lúc nào?'],
           },
-          whyEv: 'Manh mối này chưa cho biết ai đã viết tấm thiệp. Hãy tìm thứ nối thẳng tấm thiệp vàng với một người.',
-          whyE: {
-            rv_card: 'Tấm thiệp vàng là lời chê bịa đặt, nhưng không ký tên: chỉ có “A customer”. Nó chưa cho biết ai viết.',
-            rv_sign: 'Bảng nội quy cho biết thứ Hai tiệm đóng cửa và thú cưng không được vào, nên tấm thiệp là bịa. Nhưng nó chưa chỉ ra ai viết.',
-            rv_book: 'Sổ khách quen cho thấy ông Tâm và cô Kim ngày nào cũng đến, nên họ biết tiệm nghỉ thứ Hai. Nó giúp loại hai người ấy, nhưng chưa chứng minh ai viết.',
-          },
-          why: 'Đúng rồi! Trong sổ của anh Sang có những tấm thiệp vàng giống hệt tấm trên bảng, một trang nháp đúng những lời chê ấy, và danh sách các cửa hàng cũ trên phố Bạch Đằng. Anh Sang chưa bao giờ vào tiệm, nên anh không biết thứ Hai tiệm đóng cửa, cũng không biết thú cưng không được vào tiệm.' }],
+          why: 'Đúng rồi! Trong sổ của anh Sang có những tấm thiệp vàng giống hệt tấm trên bảng, một trang nháp đúng những lời chê ấy, và danh sách các cửa hàng cũ trên phố Bạch Đằng. Anh Sang chưa bao giờ vào tiệm, nên anh không biết thứ Hai tiệm đóng cửa, cũng không biết thú cưng không được vào tiệm. Còn ông Tâm và cô Kim sáng nào cũng mua bánh, nên họ biết rõ điều đó.' }],
         say('sang', 'Yes… it is my card. I am sorry.', 'Vâng… tấm thiệp là của anh. Anh xin lỗi.'),
         say('sang', 'A man gives me money for every bad review. He wants bad reviews of the old shops in Bach Dang Street.', 'Có một người đàn ông trả tiền cho anh, cứ mỗi lời chê là một lần trả. Ông ta muốn có thật nhiều lời chê các cửa hàng cũ trên phố Bạch Đằng.'),
         say('me', 'Who is he?', 'Ông ta là ai?'),

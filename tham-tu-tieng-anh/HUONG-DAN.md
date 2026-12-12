@@ -149,6 +149,8 @@ Vụ chưa có nhãn “Kiểu mới” luôn chơi như Tập sự, dù hồ s�
 
 **Vụ đã viết lại:** Vụ 5 *Viên đá trong tủ kính* là vụ kiểu mới đầu tiên. Con tự bấm vào tủ kính, gầm ghế, mô hình vịnh; đưa tấm bảng tên và tấm ảnh cho đúng người, đưa tấm ảnh tới bức tường gương; kết luận bằng một người và 2 thẻ khác hình. Nếu con đang chơi dở Vụ 5 bản cũ, lúc mở vụ game sẽ hỏi “Chơi lại chương này?” (giữ nguyên số sao đã có).
 
+Hai chuyện nhỏ sau Vụ 5 cũng đã viết lại theo kiểu mới. *Lời chê bịa đặt*: người lớn ở đó là bà Hạnh, nên nút gợi ý là “🔍 Hỏi bà Hạnh”; con đưa tấm thiệp vàng cho anh đội mũ đen và kết luận bằng 2 thẻ khác hình. *Cuốn sổ cũ của bác Long*: không có ai để buộc tội; con đưa trang sổ cũ cho bác Nga để bác mở tủ hồ sơ, rồi tự nghĩ gã thanh niên trong ảnh có thể là ai. Nếu con đã gặp bác Nga ở vụ tập VT01, bác chào con như người quen thay vì giới thiệu lại.
+
 ## 3. Lưu tiến độ
 
 - Game **tự động lưu** sau mỗi câu thoại. Tắt trình duyệt lúc nào cũng được; lần sau mở lại, chọn hồ sơ rồi bấm “Điều tra tiếp” — game hiện **tóm tắt vụ án đến giờ** rồi đưa về đúng chỗ đang chơi dở.
