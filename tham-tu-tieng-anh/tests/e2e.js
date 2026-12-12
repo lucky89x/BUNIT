@@ -1051,7 +1051,7 @@ const { autoplayer } = require('./autoplay');
     await mocked(4.1);
     await pg.waitForSelector('.net-line[data-net="1"]');
     assert.match(await text('.net-line'), /Lan/);
-    assert.match(await text('.net-line'), /Trong lớp này còn vài chỗ cháu chưa xem kỹ\./);
+    assert.match(await text('.net-line'), /Trong lớp này còn vài chỗ cậu chưa xem kỹ\./, 'Lan is a friend: she says “cậu”, not the grown-up’s “cháu”');
     await snap(pg, 'tdt-net-lan');
     await pg.click('.net-line [data-next]');
     await mocked(8.1);
@@ -1565,6 +1565,89 @@ const { autoplayer } = require('./autoplay');
     assert.strictEqual(await pg.locator('[data-fresh]').count(), 0, 'no longer new');
     step('add-ons: Mrs. Nga’s cabinet at the police station (Vụ bổ sung, Ôn Unit 1–4, MỚI, ⚠), the practice case suggested first, played to the end, counted on the board');
     await ctx6.close();
+  }
+
+  // ---- 13. coming back to a case whose intro flag has another name (stone sets st_intro), and an old save -----
+  {
+    const ctx7 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx7.addInitScript(autoplayer);
+    const pg = await ctx7.newPage();
+    watch(pg);
+    await pg.goto(URL);
+    await pg.click('#new-profile');
+    await pg.fill('#profile-name', 'Su');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('#city-map');
+    await pg.evaluate(() => { const p = TT.store.profiles()[0]; for (const X of Object.values(TT.cases)) if (!X.side && X.order <= 4) TT.store.solve(p.id, X.id); });
+    const openStone = async () => {
+      await pg.reload(); await pg.click('[data-play]'); await pg.waitForSelector('#city-map');
+      await pg.evaluate(() => TT.ui.city.test.hurry(8));
+      await walk(pg, 'museum');
+      await pg.waitForSelector('[data-open="stone"]', { timeout: 15000 });
+      await pg.click('[data-open="stone"]');
+      await skipFilm(pg);
+    };
+    await openStone();
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle');
+    assert.strictEqual((await state(pg)).flags.intro, true, 'the game itself marks the intro as played');
+    await openStone();
+    await pg.waitForSelector('#continue');
+    await pg.click('#continue');
+    await pg.waitForTimeout(400);
+    assert.strictEqual(await pg.locator('.chapter-card').count(), 0, 'no chapter card again');
+    assert.strictEqual((await state(pg)).cur, null, 'and the intro is not played again');
+    // a save made before release 1.1, in chapter 2: no flags.intro, no rev (the old stone content)
+    assert.strictEqual(await pg.evaluate(() => window.__auto(2)), 'chapter');
+    await pg.waitForFunction(() => !TT.game.test.busy() && !TT.game.test.state().cur);
+    // changed on the title screen, where no case is open to save over it
+    await pg.reload(); await pg.waitForSelector('[data-play]');
+    const old = await pg.evaluate(() => {
+      const p = TT.store.profiles()[0], S = TT.store.getCase(p.id, 'stone');
+      delete S.flags.intro; delete S.rev; S.cur = null; TT.store.putCase(p.id, 'stone', S);
+      return S;
+    });
+    assert.strictEqual(old.chapter, 2);
+    await openStone();
+    await pg.waitForSelector('#rev-restart');
+    await pg.click('#rev-restart');
+    await pg.waitForSelector('.chapter-card');
+    assert.match(await pg.textContent('.chapter-card'), /CHƯƠNG 2 \/ 2/);
+    await pg.click('.chapter-card [data-next]');
+    await pg.waitForTimeout(400);
+    const now = await state(pg);
+    assert.deepStrictEqual([now.chapter, now.stars, now.rev, now.cur], [2, old.stars, 1, null], 'chapter 2 again, stars kept, and not the intro of chapter 1');
+    step('a case whose intro flag has another name: coming back shows “welcome back” (not the intro again); an old chapter-2 save asks “Chơi lại chương này?” and keeps its stars');
+    // level 2 (Thám tử giỏi): no Dịch button and no Vietnamese under the lines; level 0 has them as before
+    const lookAround = async () => {
+      await pg.waitForFunction(() => !TT.game.test.busy());
+      // a card that means nothing to a person there: the shrug is an English line said by that person
+      await pg.evaluate(() => {
+        const T = TT.game.test, S = T.state(), C = TT.cases.stone, room = T.pos().room;
+        const id = Object.keys(C.things).find(t => C.things[t].npc && C.things[t].room === room && TT.state.check(S, C.things[t].when) && S.clues.some(c => !TT.state.showFor(S, C, t, c).match));
+        T.show(id, S.clues.find(c => !TT.state.showFor(S, C, id, c).match));
+      });
+      await pg.waitForSelector('#overlay .dlg-text');
+      const r = { tr: await pg.locator('#overlay [data-translate]').count(), vi: await pg.locator('#overlay .dlg-vi').count(), hud: await pg.isVisible('#hud-goal') };
+      await pg.click('#overlay [data-next]');
+      return r;
+    };
+    const atLevel = async n => {
+      await pg.reload(); await pg.waitForSelector('[data-play]');
+      await pg.evaluate(n => TT.store.setLevel(TT.store.profiles()[0].id, n), n);
+      await openStone();
+      await pg.click('#continue');
+    };
+    await atLevel(2);
+    const l2 = await lookAround();
+    assert.deepStrictEqual([l2.tr, l2.vi, l2.hud], [0, 0, false], 'level 2: no Dịch, no Vietnamese line, nothing in the top bar');
+    await atLevel(1);
+    const l1 = await lookAround();
+    assert.deepStrictEqual([l1.tr, l1.vi], [1, 1], 'level 1: Dịch is language help, still there');
+    await atLevel(0);
+    const l0 = await lookAround();
+    assert.deepStrictEqual([l0.tr, l0.vi], [1, 1]);
+    step('level 2 (Thám tử giỏi): no Dịch button and no Vietnamese under English lines; levels 0 and 1 keep them');
+    await ctx7.close();
   }
 
   await browser.close();

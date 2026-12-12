@@ -24,11 +24,13 @@ TT.ui = TT.ui || {};
     const mine = who === 'me';
     const person = mine ? { name: ctx.name, role: 'Thám tử', look: ctx.look } : ctx.C.people[who];
     const voice = ui.voiceOf(person.look);
-    const help = ui.helping();
-    const viLine = el('div', { class: 'dlg-vi' + (help ? '' : ' hidden') }, vi);
+    // Thám tử giỏi (level 2 of a "Tự điều tra" case): no Dịch button and no Vietnamese under the line.
+    const tr = TT.state.translates(ui.ctx.level ? ui.ctx.level() : 0);
+    const help = tr && ui.helping();
+    const viLine = tr ? el('div', { class: 'dlg-vi' + (help ? '' : ' hidden') }, vi) : null;
     const tools = el('div', { class: 'dlg-tools' },
       ui.speakBtn(en, 'Nghe lại', voice),
-      el('button', { class: 'btn small ghost', 'data-translate': '1', onclick: () => viLine.classList.toggle('hidden') }, 'Dịch'));
+      tr ? el('button', { class: 'btn small ghost', 'data-translate': '1', onclick: () => viLine.classList.toggle('hidden') }, 'Dịch') : null);
     // Each line is read aloud as it appears, in the speaker's own voice: listening practice all the way.
     setTimeout(() => ui.autoSpeak(en, voice), 150);
     return panel(
@@ -46,12 +48,13 @@ TT.ui = TT.ui || {};
   // "New clue" card.
   function clue(id) {
     const c = ui.ctx.C.clues[id];
+    const tr = TT.state.translates(ui.ctx.level ? ui.ctx.level() : 0);
     TT.audio.sfx('clue');
     return ui.card({
       tag: 'MANH MỐI MỚI', cls: 'clue-card', title: null,
       body: el('div', { class: 'clue-new' }, el('div', { class: 'clue-art', html: TT.art.clue(id) }),
         el('div', {}, el('div', { class: 'clue-en' }, ui.english(c.en), ui.speakBtn(c.en)), el('div', { class: 'clue-vi' }, c.vi),
-          el('p', {}, ui.english(c.desc, '', null, ui.helping())), el('p', { class: 'muted' }, c.descVi))),
+          el('p', {}, ui.english(c.desc, '', null, tr && ui.helping())), tr ? el('p', { class: 'muted' }, c.descVi) : null)),
       button: 'Ghi vào sổ tay ▸',
     });
   }

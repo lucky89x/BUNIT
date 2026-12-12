@@ -47,7 +47,7 @@ TT.ui = TT.ui || {};
         ui.layer().className = 'dim';
         const L = st.ladder(S, C), have = L ? st.opened(S, L.key) : [];
         const next = L && L.rungs.find(r => !have.includes(r.n));
-        const body = !L ? el('p', {}, 'Bây giờ bác chưa có gì để gợi ý. Cháu cứ đi quanh, xem và hỏi mọi người nhé.')
+        const body = !L ? el('p', {}, 'Bây giờ ' + self(C) + ' chưa có gì để gợi ý. Cháu cứ đi quanh, xem và hỏi mọi người nhé.')
           : el('div', {}, have.length ? null : el('p', { class: 'muted' }, 'Bác chỉ chỗ nên xem, không nói đáp án. Mỗi bậc chỉ trả một lần, xem lại thì miễn phí.'),
             L.rungs.filter(r => have.includes(r.n)).map(r => rungView(C, S, r, o.notebook)));
         const buy = next ? el('button', { class: 'btn' + (next.n === 3 ? ' danger' : ''), 'data-rung': next.n, onclick: () => { o.ask(); draw(); } },
@@ -63,6 +63,11 @@ TT.ui = TT.ui || {};
   }
 
   // A free line of the safety net, said in a conversation panel. Resolves when closed.
+  // A line of the safety net: written in the grown-up's voice, adapted when a friend (Lan) says it.
+  const voiced = (C, due) => (due.by !== st.hintBy(C) ? st.friendVoice(due.text, name(C)) : due.text);
+  // The grown-up's own word for themself: "bác", "bà", "cô".
+  const self = C => name(C).split(' ')[0].toLowerCase();
+
   function line(C, S, due, notebook) {
     const who = person(C, due.by);
     return new Promise(resolve => {
@@ -72,7 +77,7 @@ TT.ui = TT.ui || {};
       ui.layer().className = 'talk';
       ui.layer().appendChild(el('div', { class: 'dialogue net-line', 'data-net': due.n }, face(who),
         el('div', { class: 'dlg-main' }, el('div', { class: 'dlg-name' }, who.name, el('span', { class: 'dlg-role' }, 'gợi ý miễn phí')),
-          el('div', { class: 'dlg-text vi' }, due.text),
+          el('div', { class: 'dlg-text vi' }, voiced(C, due)),
           due.kind === 'compare' ? el('ul', { class: 'rung-cards' }, cardNames(C, S, due.ids).map(t => el('li', {}, t))) : null,
           el('div', { class: 'dlg-foot' }, due.kind === 'compare' && notebook ? el('button', { class: 'btn small', 'data-compare-open': '1', onclick: () => { done(); notebook(); } }, '📓 Mở sổ tay') : null,
             el('button', { class: 'btn primary', 'data-next': '1', onclick: done }, 'Cảm ơn ▸')))));
@@ -89,9 +94,9 @@ TT.ui = TT.ui || {};
       ui.layer().className = 'talk';
       ui.layer().appendChild(el('div', { class: 'dialogue net-offer' }, face(who),
         el('div', { class: 'dlg-main' }, el('div', { class: 'dlg-name' }, who.name),
-          el('div', { class: 'dlg-text vi' }, 'Cháu tìm lâu rồi đấy. Cháu có muốn bác giúp một mảnh không? (Miễn phí, nhưng sẽ lộ bớt đáp án.)'),
+          el('div', { class: 'dlg-text vi' }, 'Cháu tìm lâu rồi đấy. Cháu có muốn ' + self(C) + ' giúp một mảnh không? (Miễn phí, nhưng sẽ lộ bớt đáp án.)'),
           el('div', { class: 'dlg-foot' }, el('button', { class: 'btn ghost', 'data-offer': 'no', onclick: () => end(false) }, 'Không, cháu tự tìm'),
-            el('button', { class: 'btn primary', 'data-offer': 'yes', onclick: () => end(true) }, 'Có, bác giúp cháu')))));
+            el('button', { class: 'btn primary', 'data-offer': 'yes', onclick: () => end(true) }, 'Có, ' + self(C) + ' giúp cháu')))));
     });
   }
 
@@ -102,11 +107,11 @@ TT.ui = TT.ui || {};
     const box = el('div', { class: 'net-tip', 'data-net': due.n });
     const say = t => el('span', {}, el('b', {}, '💬 ' + who.name + ': '), t);
     if (!due.offer) {
-      box.appendChild(say(due.text + (due.kind === 'compare' ? ' ' + cardNames(C, S, due.ids).join(' · ') + ' (bấm 📓 Sổ tay để xem).' : '')));
+      box.appendChild(say(voiced(C, due) + (due.kind === 'compare' ? ' ' + cardNames(C, S, due.ids).join(' · ') + ' (bấm 📓 Sổ tay để xem).' : '')));
       return box;
     }
     const answer = yes => { box.innerHTML = ''; take(yes); box.appendChild(say(yes ? due.text : 'Được, cháu cứ tự tìm nhé.')); };
-    box.appendChild(say('Cháu có muốn bác giúp một mảnh không? '));
+    box.appendChild(say('Cháu có muốn ' + self(C) + ' giúp một mảnh không? '));
     box.appendChild(el('button', { class: 'btn small', 'data-offer': 'yes', onclick: () => answer(true) }, 'Có'));
     box.appendChild(el('button', { class: 'btn small ghost', 'data-offer': 'no', onclick: () => answer(false) }, 'Không'));
     return box;

@@ -207,3 +207,55 @@ test('restartChapter when the new content cannot be replayed to that chapter kee
   assert.deepStrictEqual([R.chapter, R.cur, R.rev], [2, null, 1]);
   assert.deepStrictEqual(R.clues, ['cap']);
 });
+
+// Some cases (stone, review, oldbook, film, headline, meeting) name their intro flag otherwise (st_intro) or
+// set none. The game knows the intro has been played by S.flags.intro, so it must not depend on the content.
+function namedIntro() {
+  const C = fixture();
+  C.intro = [['say', 'long', 'Hello.', 'Chào.'], ['flag', 'fx_intro']];
+  return C;
+}
+test('introPlayed: a save that has got past the intro counts as such, whatever the intro flag of the case is called', () => {
+  const C = namedIntro(), S = st.newCase(C);
+  assert.strictEqual(st.introPlayed(S), false, 'a new save');
+  for (const s of C.intro) st.apply(S, C, s);
+  S.cur = { thing: '@intro', beat: '@intro', i: 1 };
+  assert.strictEqual(st.introPlayed(S), false, 'still in the intro');
+  S.cur = null; st.apply(S, C, ['clue', 'cap']); st.finishBeat(S, { id: 'b1' });
+  assert.strictEqual(st.introPlayed(S), true, 'beats done after it');
+  const T = st.newCase(C); T.chapter = 2;
+  assert.strictEqual(st.introPlayed(T), true, 'a later chapter');
+  const U = st.newCase(C); U.flags.intro = true;
+  assert.strictEqual(st.introPlayed(U), true);
+});
+test('introPlayed on an old save (made before the game set flags.intro) of a case whose intro flag has another name', () => {
+  const C = namedIntro(), S = st.newCase(C);
+  for (const s of C.intro) st.apply(S, C, s);
+  st.apply(S, C, ['clue', 'cap']); st.finishBeat(S, { id: 'b1' });
+  delete S.rev;
+  const R = st.repair(JSON.parse(JSON.stringify(S)), C);
+  assert.strictEqual(st.introPlayed(R), true, 'the intro is not played again');
+  const fresh = st.repair(JSON.parse(JSON.stringify(st.newCase(C))), C);
+  assert.strictEqual(st.introPlayed(fresh), false, 'nothing played: the intro is still to come');
+});
+test('restartChapter in chapter 2 of a case whose intro flag has another name: the intro is not played again', () => {
+  const C = namedIntro(), S = st.newCase(C);
+  for (const s of C.intro) st.apply(S, C, s);
+  st.apply(S, C, ['clue', 'cap']); st.finishBeat(S, { id: 'b1' }); st.score(S, { id: 'c1' }, 0, false);
+  for (const s of C.chapters[0].end) st.apply(S, C, s);
+  C.rev = 1;
+  const R = st.restartChapter(S, C);
+  assert.strictEqual(R.chapter, 2);
+  assert.strictEqual(R.flags.intro, true);
+  const S1 = st.newCase(C);
+  for (const s of C.intro) st.apply(S1, C, s);
+  const R1 = st.restartChapter(S1, C);
+  assert.strictEqual(R1.flags.intro, undefined, 'chapter 1 starts the case again from its intro');
+});
+
+test('translates: the Dịch button and the Vietnamese under English lines are there at levels 0 and 1, not at level 2 (Thám tử giỏi)', () => {
+  assert.strictEqual(st.translates(0), true);
+  assert.strictEqual(st.translates(1), true);
+  assert.strictEqual(st.translates(2), false);
+  assert.strictEqual(st.translates(undefined), true);
+});

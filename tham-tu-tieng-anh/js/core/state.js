@@ -288,6 +288,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { label: '🎯 Việc cần làm', text: next ? next.text : 'Đã xong mọi việc của chương này!', count: list.filter(g => g.done).length + '/' + list.length };
   }
 
+  // The Dịch button and the Vietnamese under English lines: language help at levels 0 and 1, none at level 2.
+  const translates = lvl => !(lvl >= 2);
+
   // Level 0 "Chỉ đường": the next hint for the first unfinished goal, two levels, free (being lost is not
   // the lesson). S.hints counts how often it was asked. From level 1 "Hỏi bác Long" (ladder, ask) is used.
   function hint(S, C) {
@@ -310,6 +313,16 @@ var TT = globalThis.TT = globalThis.TT || {};
   const hintBy = C => (C && C.hintBy) || 'long';
   // Who lets slip the free rung-1 line of the safety net: Lan, else Phong, else the grown-up of the case.
   const friend = C => (C.people && C.people.lan ? 'lan' : C.people && C.people.phong ? 'phong' : hintBy(C));
+  // A hint written in the grown-up's voice, said by a friend of the child instead (rung 1 of the safety net):
+  // "cháu" becomes "cậu", and the grown-up's own word for themself ("bác", "bà") becomes their name ("bác Long").
+  // A word already followed by a name (Bác Nga, bà Lụa) stays as it is.
+  function friendVoice(text, grownUp) {
+    const self = grownUp.split(' ')[0];
+    const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+    return String(text)
+      .replace(/(^|[^\p{L}])(c|C)háu(?![\p{L}])/gu, (m, a, c) => a + (c === 'C' ? 'Cậu' : 'cậu'))
+      .replace(new RegExp('(^|[^\\p{L}])(' + self + '|' + cap(self) + ')(?![\\p{L}])(?!\\s+\\p{Lu})', 'gu'), (m, a, w) => a + (w === self ? grownUp : cap(grownUp)));
+  }
   const log = S => (Array.isArray(S.hintLog) ? S.hintLog : (S.hintLog = []));
   function ladder(S, C) {
     const ch = C.chapters[S.chapter - 1], i = goals(S, C).findIndex(g => !g.done);
@@ -611,6 +624,14 @@ var TT = globalThis.TT = globalThis.TT || {};
     return S;
   }
 
+  // The intro of the case has been played: the game sets flags.intro when it ends. Saves made before that
+  // (and cases whose own intro flag has another name) count as past it once anything after it was done.
+  function introPlayed(S) {
+    if (S.flags && S.flags.intro) return true;
+    if (S.cur && S.cur.thing === '@intro') return false;
+    return S.chapter > 1 || Object.keys(S.beats || {}).length > 0 || (S.clues || []).length > 0 || (S.stmts || []).length > 0 || Object.keys(S.chDone || {}).length > 0;
+  }
+
   // ---- saves of a case that has been rewritten since (C.rev) ---------------------------------------
   // S.cur resumes by step index, which means nothing once the lines of a case have changed.
   const revChanged = (S, C) => !S.finished && (S.rev || 0) !== (C.rev || 0);
@@ -652,7 +673,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     for (const k of ['hintCost', 'activeMs', 'accWrong', 'penalty']) R[k] = S[k] || 0;
     R.net = { sig: progressSig(R), at: R.activeMs, given: 0 };
     if (S.flags.opening) R.flags.opening = true;
-    if (n > 1) { R.room = S.room; R.x = S.x; R.y = S.y; R.dir = S.dir; }
+    if (n > 1) { R.room = S.room; R.x = S.x; R.y = S.y; R.dir = S.dir; R.flags.intro = true; }
     R.cur = null;
     R.rev = C.rev || 0;
     return R;
@@ -685,8 +706,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   TT.level = level;
   TT.state = {
     deducted, showMissed, showable, showFor, showsFor, markShown, SHRUG, GROUPS, groupOf, accuse2, accuseLine, proofKey, answerKey, missAccuse, lockLeft, WAIT_MS,
-    ladder, opened, ask, asked, caseStars, compareNow, hintBy, friend, tick, netDue, netGive, wrongAt, wrongDone, accused, badges, BADGES, HINT_PRICE,
-    level, profileLevel, question, marker, visit, doorMark, propText, propLabel, thinking, lensHelps, timelineView, goalLine, revChanged, replayTo, restartChapter,
+    ladder, opened, ask, asked, caseStars, compareNow, hintBy, friend, friendVoice, tick, netDue, netGive, wrongAt, wrongDone, accused, badges, BADGES, HINT_PRICE,
+    level, profileLevel, question, marker, visit, doorMark, propText, propLabel, thinking, lensHelps, timelineView, goalLine, translates, revChanged, replayTo, restartChapter, introPlayed,
     timedNotes, pastBase, lensCost, newCase, check, stepWhen, stepOn, carry, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk, accuse,
   };

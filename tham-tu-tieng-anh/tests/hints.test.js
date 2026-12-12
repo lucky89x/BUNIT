@@ -267,3 +267,14 @@ test('badges are saved on the profile, once, and go out and come back with the s
   delete older.profile.badges;
   assert.deepStrictEqual(store.parseImport(JSON.stringify(older)).badges, {});
 });
+
+// Rung 1 of the safety net is said by a friend of the child (Lan, Phong) but written in the grown-up's voice.
+test('friendVoice: a hint written for the grown-up, said by Lan: "cháu" becomes "cậu", the grown-up is named', () => {
+  assert.strictEqual(st.friendVoice('Phòng này còn vài chỗ cháu chưa xem kỹ.', 'bác Long'), 'Phòng này còn vài chỗ cậu chưa xem kỹ.');
+  assert.strictEqual(st.friendVoice('Cháu đã nhìn kỹ dưới các đồ đạc chưa?', 'bác Long'), 'Cậu đã nhìn kỹ dưới các đồ đạc chưa?');
+  assert.strictEqual(st.friendVoice('Bác đang chờ cháu ở Phòng Vịnh Hạ Long đây.', 'bác Long'), 'Bác Long đang chờ cậu ở Phòng Vịnh Hạ Long đây.');
+  assert.strictEqual(st.friendVoice('Một người bạn cũ của bác đang chờ cháu.', 'bác Long'), 'Một người bạn cũ của bác Long đang chờ cậu.');
+  assert.strictEqual(st.friendVoice('Trong tiệm của bà còn vài chỗ cháu chưa xem kỹ.', 'bà Hạnh'), 'Trong tiệm của bà Hạnh còn vài chỗ cậu chưa xem kỹ.');
+  assert.strictEqual(st.friendVoice('Bác Nga đứng ở bàn. Bà Lụa ở quầy.', 'bác Long'), 'Bác Nga đứng ở bàn. Bà Lụa ở quầy.', 'names stay as they are');
+  assert.strictEqual(st.friendVoice('Ngoài phố có hai bạn nhỏ.', 'bác Long'), 'Ngoài phố có hai bạn nhỏ.');
+});

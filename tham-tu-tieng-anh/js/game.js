@@ -44,6 +44,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     $('hud-goal-label').textContent = line ? line.label : '';
     $('hud-goal').textContent = line ? line.text : '';
     $('hud-goal').title = line ? line.text : '';
+    // A chapter question too long for one line gets two smaller lines instead of being cut off.
+    $('hud-goal').classList.remove('long');
+    if (line && !line.count && $('hud-goal').scrollWidth > $('hud-goal').clientWidth) $('hud-goal').classList.add('long');
     $('hud-goal-n').textContent = line ? line.count : '';
     const room = C.rooms[world ? world.pos().room : S.room];
     $('hud-room').textContent = '📍 ' + room.nameVi + ' · ' + room.name;
@@ -201,7 +204,9 @@ var TT = globalThis.TT = globalThis.TT || {};
       if (r === 'left') return leaveSeq();
       hud();
     }
-    // A card shown for the first time is remembered (shown:clue@thing); a beat is done.
+    // The intro is over (whatever the case calls its own intro flag); a card shown for the first time is
+    // remembered (shown:clue@thing); a beat is done.
+    if (thing === '@intro') S.flags.intro = true;
     if (beat && thing[0] !== '@') { if (beat.startsWith('show:')) st.markShown(S, beat.slice(5) + '@' + thing); else st.finishBeat(S, { id: beat }); }
     S.cur = null;
     save();
@@ -406,13 +411,13 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (saved && st.revChanged(S, C)) {
       // The case was rewritten since this save: nothing played yet just takes the new revision; otherwise
       // the current chapter starts again ("Chơi lại chương này?"), since S.cur points at old lines.
-      if (!S.flags.intro && !S.cur) { S.rev = C.rev || 0; save(); }
+      if (!st.introPlayed(S) && !S.cur) { S.rev = C.rev || 0; save(); }
       else return ui.screens.revised(profile, C, S, {
         restart: () => { S = st.restartChapter(S, C); carried(); save(); setCtx(); startPlay({ card: true }); },
         home: () => showCity(profile),
       });
     }
-    if (saved && (S.flags.intro || S.cur)) ui.screens.welcome(profile, C, S, () => startPlay());
+    if (saved && (st.introPlayed(S) || S.cur)) ui.screens.welcome(profile, C, S, () => startPlay());
     else startPlay();
   }
 
@@ -449,7 +454,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     const steps = S.cur && stepsOf(S.cur);
     if (steps) return runSeq(S.cur.thing, S.cur.beat, steps, Math.min(S.cur.i, steps.length));
     S.cur = null;
-    if (!S.flags.intro) {
+    if (!st.introPlayed(S)) {
       // A new case begins with its film: the moment of the crime, the culprit a black figure. Once only.
       if (C.opening && !S.flags.opening) { S.flags.opening = true; save(); await ui.opening.play(C); }
       await chapterCard();
