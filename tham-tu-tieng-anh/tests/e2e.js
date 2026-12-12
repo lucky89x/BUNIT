@@ -1076,6 +1076,81 @@ function autoplayer() {
     await pg.evaluate(() => { const S = TT.game.test.state(); if (!window.__hadTimetable) S.clues.splice(S.clues.indexOf('pc_timetable'), 1); });
     step('thinking at level 1: a deduce question explains nothing and never shows the answer; the glass never picks the culprit; the timeline notes start closed and noTimes hides the times');
 
+    // "Hỏi bác Long" at level 1: the safety net helps for free when the child is stuck (the clock is mocked:
+    // the time really played is set by hand), then three rungs paid in case stars, never from the wallet
+    await pg.evaluate(() => { TT.cases.pencil.chapters[0].hints2 = [{ where: 'Trong lớp này còn vài chỗ cháu chưa xem kỹ.' }, { compare: ['pc_sticker', 'pc_found'] }, { reveal: 'Nhìn kỹ bàn của Lan.' }]; });
+    assert.strictEqual(await text('#btn-hint'), '🔍 Hỏi bác Long (H)', 'level 1: the hint button asks bác Long');
+    const mocked = min => pg.evaluate(m => { const S = TT.game.test.state(), C = TT.cases.pencil; TT.state.netDue(S, C, 1); S.activeMs = S.net.at + m * 60000; TT.game.test.net(); }, min);
+    const money = () => pg.evaluate(() => { const S = TT.game.test.state(); return { cost: S.hintCost, stars: S.stars, wallet: TT.store.profiles()[0].wallet, hud: document.getElementById('hud-stars').textContent }; });
+    const m0 = await money();
+    await mocked(3.5);
+    assert.strictEqual(await pg.locator('.net-line').count(), 0, 'nothing before about 4 minutes');
+    await mocked(4.1);
+    await pg.waitForSelector('.net-line[data-net="1"]');
+    assert.match(await text('.net-line'), /Lan/);
+    assert.match(await text('.net-line'), /Trong lớp này còn vài chỗ cháu chưa xem kỹ\./);
+    await snap(pg, 'tdt-net-lan');
+    await pg.click('.net-line [data-next]');
+    await mocked(8.1);
+    await pg.waitForSelector('.net-line[data-net="2"]');
+    assert.match(await text('.net-line'), /Đặt hai thứ này cạnh nhau xem\./);
+    assert.match(await text('.net-line'), /chưa tìm thấy/, 'a card not found yet is not named');
+    await pg.click('.net-line [data-next]');
+    await mocked(15.1);
+    await pg.waitForSelector('.net-offer');
+    await snap(pg, 'tdt-net-offer');
+    await pg.click('[data-offer="no"]');
+    await pg.waitForFunction(() => !TT.game.test.busy());
+    assert.strictEqual((await money()).cost, 0, 'the safety net is free');
+    step('the safety net at level 1 (mocked clock): a free line from Lan at 4 minutes, two cards to compare at 8, an offer from bác Long at 15 that the child may refuse');
+
+    await pg.keyboard.press('h');
+    await pg.waitForSelector('.ask-card');
+    assert.deepStrictEqual(await pg.$$eval('.ask-card [data-rung-open]', els => els.map(e => e.dataset.rungOpen)), ['1', '2'], 'what the net gave stays open for free');
+    assert.match(await text('.ask-card [data-rung="3"]'), /lộ bớt đáp án.*−20 ⭐/);
+    await pg.click('.ask-card [data-rung="3"]');
+    assert.match(await text('.ask-card [data-rung-open="3"]'), /Nhìn kỹ bàn của Lan\./);
+    assert.strictEqual(await pg.locator('.ask-card [data-rung]').count(), 0, 'nothing more to ask');
+    let m1 = await money();
+    assert.deepStrictEqual([m1.cost, m1.stars, m1.wallet], [20, m0.stars, m0.wallet], 'paid in case stars only: the stars won and the wallet are not touched');
+    assert.strictEqual(m1.hud, '⭐ ' + Math.max(0, m0.stars - 20), 'the top bar shows the case stars after the hint');
+    await snap(pg, 'tdt-ask');
+    // rung 2 lights up the two cards in the notebook
+    await pg.evaluate(() => { const S = TT.game.test.state(); window.__hadSticker = S.clues.includes('pc_sticker'); if (!window.__hadSticker) S.clues.push('pc_sticker'); });
+    await pg.click('.ask-card [data-next]');
+    await pg.keyboard.press('h');
+    await pg.click('.ask-card [data-compare-open]');
+    await pg.waitForSelector('.notebook [data-clue="pc_sticker"].hl');
+    assert.match(await text('.nb-compare'), /bác Long: Đặt hai thứ này cạnh nhau xem\./);
+    await snap(pg, 'tdt-compare');
+    await pg.click('[data-close]');
+    await pg.click('.ask-card [data-next]');
+    await pg.waitForFunction(() => !TT.game.test.busy());
+    assert.strictEqual((await money()).cost, 20, 'reading open rungs again is free');
+    // a goal with no hints2: rung 1 is the old hint 1, rung 3 the old hint 2, labelled "lộ đáp án"
+    const old = await pg.evaluate(() => { delete TT.cases.pencil.chapters[0].hints2; const S = TT.game.test.state(), i = TT.state.goals(S, TT.cases.pencil).findIndex(g => !g.done); return TT.cases.pencil.chapters[0].goals[i].hints; });
+    await pg.keyboard.press('h');
+    await pg.click('.ask-card [data-rung="1"]');
+    assert.strictEqual(await text('.ask-card [data-rung-open="1"] p'), old[0]);
+    assert.match(await text('.ask-card [data-rung="3"]'), /lộ đáp án/);
+    await pg.click('.ask-card [data-next]');
+    await pg.waitForFunction(() => !TT.game.test.busy());
+    assert.strictEqual((await money()).cost, 25);
+    // inside a challenge: six wrong answers in one place bring the offer; yes shows one piece, for free
+    await pg.evaluate(() => { const S = TT.game.test.state(); S.net = null; S.activeMs = 0; window.__done = false; TT.game.test.challenge({ id: 'tdt_stuck', type: 'mcq', deduce: true, q: 'Hộp bút ở đâu?', opts: [{ t: 'A', ok: true }, { t: 'B' }, { t: 'C' }] }).then(() => { window.__done = true; }); });
+    for (let k = 0; k < 5; k++) await pg.click('[data-ch="tdt_stuck"] .opt:not([data-ok]) >> nth=' + (k % 2));
+    assert.strictEqual(await pg.locator('[data-ch="tdt_stuck"] .net-tip').count(), 0, 'nothing before the sixth wrong answer (rung 1 is open already, this goal has no rung 2)');
+    await pg.click('[data-ch="tdt_stuck"] .opt:not([data-ok]) >> nth=0');
+    await pg.click('[data-ch="tdt_stuck"] .net-tip [data-offer="yes"]');
+    assert.ok((await text('[data-ch="tdt_stuck"] .net-tip')).includes(old[1]), 'the old hint 2 is the piece');
+    await pg.click('[data-ch="tdt_stuck"] .opt[data-ok]');
+    await pg.click('[data-ch="tdt_stuck"] [data-next]');
+    await pg.waitForFunction(() => window.__done);
+    const m2 = await pg.evaluate(() => { const S = TT.game.test.state(); return { cost: S.hintCost, wrong: S.wrong, asked: TT.state.asked(S) }; });
+    assert.deepStrictEqual(m2, { cost: 25, wrong: null, asked: 2 }, 'the piece from the safety net is free and not counted as asking');
+    await pg.evaluate(() => { const S = TT.game.test.state(); if (!window.__hadSticker) S.clues.splice(S.clues.indexOf('pc_sticker'), 1); });
+    step('"Hỏi bác Long" at level 1: rungs paid once in case stars (wallet untouched), rung 2 lights up two notebook cards, old hints as the fallback, the safety net inside a challenge');
+
     // the parent sets a PIN the first time, then changes the level in the middle of the case
     await settingsInGame();
     await pg.waitForSelector('#pin-new');
@@ -1087,6 +1162,9 @@ function autoplayer() {
     await pickLevel(2);
     assert.strictEqual(await pg.evaluate(() => TT.store.setting('pin')), '2468');
     assert.ok(await pg.evaluate(() => document.getElementById('hud-mid').classList.contains('hidden-goal')), 'level 2: nothing in the top bar');
+    assert.ok(await pg.evaluate(() => document.getElementById('btn-hint').classList.contains('hidden')), 'level 2: no hint button');
+    await pg.keyboard.press('h');
+    assert.strictEqual(await pg.locator('.ask-card, .hint-card').count(), 0, 'level 2: H does nothing');
     m = await marksNow();
     assert.ok(Object.values(m.marks.things).every(k => k === null), 'level 2: no mark over anybody or anything');
     assert.deepStrictEqual(m.marks.doors, m.unvisited, 'level 2: only the doors to rooms not visited');
@@ -1098,6 +1176,7 @@ function autoplayer() {
     await pg.fill('#pin', '2468'); await pg.click('#pin-ok');
     await pickLevel(0);
     assert.strictEqual(await text('#hud-goal-label'), '🎯 Việc cần làm', 'level 0: the to-do line as before');
+    assert.strictEqual(await text('#btn-hint'), '🧭 Chỉ đường (H)', 'level 0: the free directions as before');
     m = await marksNow();
     assert.deepStrictEqual(m.marks.things, m.byBeats, 'level 0: a "!" over whatever has something to give, as before');
     assert.deepStrictEqual(m.marks.doors, [], 'level 0: no marks on doors');
@@ -1148,6 +1227,18 @@ function autoplayer() {
     await pg.waitForSelector('#continue');
     await pg.click('#continue');
     step('welcome back shows the chapter question; a case rewritten mid-play offers “Chơi lại chương này?” and keeps the stars');
+
+    // the end of a case played at level 1: how often bác Long was asked, and the badges kept on the profile
+    assert.strictEqual(await pg.evaluate(() => window.__auto()), 'ending');
+    await pg.waitForSelector('#end-asked');
+    assert.match(await text('#end-asked'), /2 lần\s*hỏi bác Long/);
+    assert.ok(await pg.locator('[data-badge="motPhat"].on').count(), '"Một phát ăn ngay": the decision was right at once');
+    assert.strictEqual(await pg.locator('[data-badge="tuPha"].on').count(), 0, 'no "Tự phá án": bác Long was asked');
+    assert.deepStrictEqual(await pg.evaluate(() => TT.store.profiles()[0].badges), { pencil: { motPhat: true } });
+    const fin = await state(pg);
+    assert.match(await text('#screen .stats'), new RegExp('⭐ ' + Math.max(0, fin.stars - fin.hintCost) + '\\D'), 'the score at the end is the case stars after the hints');
+    await snap(pg, 'tdt-ending');
+    step('the end of a case at level 1 shows how often bác Long was asked and the badges, which are kept on the profile');
 
     // from the title screen the parent sees every detective of this computer
     await pg.reload();

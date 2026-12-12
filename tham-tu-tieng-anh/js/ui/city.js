@@ -690,7 +690,7 @@ TT.ui = TT.ui || {};
     const need = C.needs || 0;
     const wait = city.before(m.profile, C).concat(TT.story.waits(m.profile, C));
     const state = s === 'locked' ? (wait.length ? '🔒 Hãy phá vụ “' + wait[0].title + '” (Unit ' + wait[0].unit + ') trước, rồi vụ này (Unit ' + C.unit + ') sẽ mở. Các vụ án mở lần lượt theo bài học.' : '🔒 Hãy phá ' + need + ' vụ án ngắn trước, rồi vụ lớn này sẽ mở.')
-      : s === 'done' ? '✔ Đã phá án · ⭐ ' + S.stars + ' · ' + TT.state.rank(S, C).title
+      : s === 'done' ? '✔ Đã phá án · ⭐ ' + TT.state.caseStars(S) + ' · ' + TT.state.rank(S, C).title
       : s === 'going' ? '🔎 Đang điều tra: chương ' + S.chapter + '/' + C.chapters.length + ' · ⭐ ' + S.stars + ' · ' + TT.util.fmtTime(S.time)
       : '❗ Vụ án mới · chưa bắt đầu';
     const again = async () => {

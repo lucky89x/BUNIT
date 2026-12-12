@@ -43,6 +43,37 @@ test('clue ids are different in every case: their pictures share one table', () 
 
 const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 
+// "Hỏi bác Long": hints2 = [{ where }, { compare: [a, b] }, { reveal }] on a goal or a chapter. Returns what is wrong.
+function hintIssues(C) {
+  const out = [], culprit = C.culprit && C.people[C.culprit] ? C.people[C.culprit].name.replace(/^(Mr|Mrs|Ms|Miss)\.? /, '') : null;
+  const lists = [];
+  C.chapters.forEach((ch, i) => {
+    if (ch.hints2) lists.push(['chapter ' + (i + 1), ch.hints2]);
+    ch.goals.forEach(g => { if (g.hints2) lists.push(['goal "' + g.text + '"', g.hints2]); });
+  });
+  for (const [where, h] of lists) {
+    if (!Array.isArray(h) || !h.length) { out.push(where + ': hints2 must be a list'); continue; }
+    for (const r of h) {
+      const kinds = ['where', 'compare', 'reveal'].filter(k => r && r[k] !== undefined);
+      if (kinds.length !== 1) { out.push(where + ': each rung has exactly one of where / compare / reveal'); continue; }
+      const k = kinds[0], v = r[k];
+      if (k === 'compare') {
+        if (!Array.isArray(v) || v.length !== 2 || v[0] === v[1]) out.push(where + ': compare names two different cards');
+        else for (const id of v) if (!C.clues[id] && !(C.statements || {})[id]) out.push(where + ': compare names an unknown card ' + id);
+      } else if (typeof v !== 'string' || !v.trim()) out.push(where + ': ' + k + ' needs a line');
+      else if (culprit && v.includes(culprit)) out.push(where + ': ' + k + ' names the culprit');
+    }
+  }
+  return out;
+}
+test('hintIssues notices broken hints2 and a rung that names the culprit', () => {
+  const C = { culprit: 'binh', people: { binh: { name: 'Mr. Binh' } }, clues: { a: {}, b: {} }, statements: { s: {} },
+    chapters: [{ hints2: [{ where: 'Xem kỹ phòng này.' }, { compare: ['a', 's'] }, { reveal: 'Nhìn dưới ghế.' }], goals: [] }] };
+  assert.deepStrictEqual(hintIssues(C), []);
+  C.chapters[0].goals = [{ text: 'x', hints2: [{ where: '' }, { compare: ['a', 'zz'] }, { reveal: 'Chính là Binh!' }, { where: 'a', reveal: 'b' }] }];
+  assert.deepStrictEqual(hintIssues(C), ['goal "x": where needs a line', 'goal "x": compare names an unknown card zz', 'goal "x": reveal names the culprit', 'goal "x": each rung has exactly one of where / compare / reveal']);
+});
+
 function rules(C, spec) {
   const allSteps = [];
   const stepLists = [['@intro', C.intro]];
@@ -294,6 +325,10 @@ function rules(C, spec) {
     if (!C.tuDieuTra) return;
     assert.ok(Number.isInteger(C.rev) && C.rev >= 1, 'a rewritten case starts at rev 1, so older saves are noticed');
     C.chapters.forEach((ch, i) => assert.ok(ch.q && ch.qVi, 'chapter ' + (i + 1) + ' needs q and qVi'));
+  });
+
+  test(C.id + ': the rungs of "Hỏi bác Long" (hints2) point at places and cards, and never name the culprit', () => {
+    assert.deepStrictEqual(hintIssues(C), []);
   });
 
   test(C.id + ': every extra word order of an order task uses exactly the same words', () => {

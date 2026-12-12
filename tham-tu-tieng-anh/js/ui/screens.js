@@ -20,7 +20,8 @@ TT.ui = TT.ui || {};
     for (const C of TT.city.cases()) {
       const S = TT.state.repair(p.cases[C.id], C);
       if (!S) continue;
-      parts.push(S.finished ? 'Đã phá án “' + C.title + '” · ⭐ ' + S.stars : '“' + C.title + '”: chương ' + S.chapter + '/' + C.chapters.length + ' · ⭐ ' + S.stars + ' · ' + TT.util.fmtTime(S.time));
+      const stars = TT.state.caseStars(S);
+      parts.push(S.finished ? 'Đã phá án “' + C.title + '” · ⭐ ' + stars : '“' + C.title + '”: chương ' + S.chapter + '/' + C.chapters.length + ' · ⭐ ' + stars + ' · ' + TT.util.fmtTime(S.time));
     }
     return parts.join(' | ') || 'Chưa bắt đầu vụ án nào';
   }
@@ -103,14 +104,23 @@ TT.ui = TT.ui || {};
     const ids = Object.keys(S.vocab).filter(id => C.vocab[id]);
     const weak = ids.filter(id => S.vocab[id].wrong > 0);
     const pct = S.tries ? Math.round(S.firstTry / S.tries * 100) : 0;
+    // From level 1: how often "Hỏi bác Long" was asked, and the badges of this case kept on the profile.
+    const lvl = TT.level(profile, C), won = (profile.badges && profile.badges[C.id]) || {};
+    const asked = TT.state.asked(S);
+    const badges = lvl >= 1 ? el('div', { class: 'badges' }, el('h4', {}, 'Huy hiệu'), Object.keys(TT.state.BADGES).map(id => {
+      const B = TT.state.BADGES[id];
+      return el('div', { class: 'badge' + (won[id] ? ' on' : ''), 'data-badge': id }, el('b', {}, (won[id] ? '🏅 ' : '○ ') + B.name), el('span', { class: 'muted' }, B.about));
+    })) : null;
     show('ending', el('div', { class: 'stamp' }, 'CASE CLOSED'), el('h2', {}, 'Vụ án đã được phá!'),
       el('div', { class: 'rank' }, face(profile.avatar), el('div', {}, el('div', { class: 'muted' }, 'Thám tử ' + profile.name + ' đạt danh hiệu'), el('div', { class: 'rank-title', id: 'rank-title' }, rank.title))),
       el('div', { class: 'stats' },
-        el('div', { class: 'stat' }, el('b', {}, '⭐ ' + S.stars), 'trên ' + rank.max + ' sao'),
+        el('div', { class: 'stat' }, el('b', {}, '⭐ ' + rank.stars), 'trên ' + rank.max + ' sao' + (S.hintCost ? ' (đã trừ ' + S.hintCost + ' sao gợi ý)' : '')),
         el('div', { class: 'stat' }, el('b', {}, pct + '%'), 'đúng ngay lần đầu'),
         el('div', { class: 'stat' }, el('b', {}, TT.util.fmtTime(S.time)), 'thời gian phá án'),
         el('div', { class: 'stat' }, el('b', {}, ids.length), 'từ vựng đã học'),
-        el('div', { class: 'stat' }, el('b', {}, S.lessons.length), 'mẫu câu đã học')),
+        el('div', { class: 'stat' }, el('b', {}, S.lessons.length), 'mẫu câu đã học'),
+        lvl >= 1 ? el('div', { class: 'stat', id: 'end-asked' }, el('b', {}, asked + ' lần'), 'hỏi ' + ui.hints.name(C)) : null),
+      badges,
       el('div', { class: 'end-cols' },
         el('div', {}, el('h4', {}, 'Mẫu câu đã học'), el('ul', {}, S.lessons.map(id => el('li', {}, C.lessons[id].title)))),
         el('div', {}, el('h4', {}, weak.length ? 'Từ nên ôn lại (' + weak.length + ')' : 'Từ vựng'), weak.length

@@ -513,3 +513,23 @@ label.row input { width: 22px; height: 22px; }
 .pin-row label { min-width: 90px; font-weight: 600; }
 .pin { width: 140px; font-size: 26px; letter-spacing: 8px; text-align: center; }
 .revised .welcome-body p { font-size: 19px; }
+
+/* ---- "Hỏi bác Long" and the safety net (from level 1) ---- */
+.ask-card { width: 900px; text-align: left; }
+.ask-who { display: flex; gap: 18px; align-items: flex-start; }
+.ask-who .portrait { width: 132px; height: 132px; }
+.ask-who h2 { margin: 0 0 6px; }
+.rung { background: var(--paper2); border-left: 5px solid var(--amber2); border-radius: 8px; padding: 6px 12px; margin: 8px 0; }
+.rung p { margin: 4px 0; }
+.rung-tag { font-size: 14px; font-weight: 700; color: var(--navy); letter-spacing: .5px; }
+.rung-cards { margin: 4px 0 6px; padding-left: 22px; font-size: 18px; }
+.ask-card .card-foot { flex-wrap: wrap; gap: 8px; }
+.ch-net:empty { display: none; }
+.net-tip { margin-top: 6px; font-size: 17px; background: #fff7dc; border: 2px dashed var(--amber2); border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nb-card.hl, .stmt.hl { outline: 4px solid var(--amber2); outline-offset: 2px; box-shadow: 0 0 18px rgba(244, 196, 48, .7); }
+.nb-compare { background: #fff7dc; border-radius: 10px; padding: 6px 12px; font-weight: 700; }
+.badges { display: flex; gap: 12px; align-items: center; margin: 10px 0; }
+.badges h4 { margin: 0 6px 0 0; }
+.badge { border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px; display: flex; flex-direction: column; color: #9aa3b5; font-size: 15px; }
+.badge.on { border-color: var(--amber2); color: #fff; background: rgba(244, 196, 48, .15); }
+.badge b { font-size: 19px; }

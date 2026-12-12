@@ -85,7 +85,7 @@ Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ 
 | Nói chuyện với người / xem đồ vật (khi hiện nhãn có chữ **E**) | E hoặc phím cách, hoặc **bấm chuột** vào người / đồ vật đó: ở xa thì nhân vật tự đi lại gần rồi nói chuyện |
 | Sang câu tiếp theo | Enter, phím cách, hoặc bấm nút “Tiếp” |
 | Mở sổ tay thám tử | N. Khi đang nói chuyện hoặc đang làm thử thách, bấm nút **📓 Sổ tay** ngay trong khung đó để xem lại manh mối, lời khai |
-| Xin gợi ý (bị trừ sao) | H |
+| Xin gợi ý: “Chỉ đường” (miễn phí) ở vụ cũ, “Hỏi bác Long” (trừ sao của vụ) ở vụ kiểu mới | H |
 | Tạm dừng / menu | Esc |
 
 - Dấu **!** màu vàng trên đầu người hoặc đồ vật nghĩa là ở đó đang có việc để làm.
@@ -111,7 +111,25 @@ Những vụ đã được viết lại theo cách chơi mới có nhãn xanh **
 
 - **Tập sự:** như các vụ cũ, trên đầu màn hình ghi việc cần làm.
 - **Thám tử** (mặc định, nên chọn): trên đầu màn hình chỉ ghi **câu hỏi của chương**; sổ tay có trang “Điều mình đã biết” thay cho danh sách việc. Dấu “!” vàng chỉ còn trên **người con chưa gặp** và **cửa phòng chưa vào**; người đã gặp mà có chuyện mới để kể thì có bong bóng nói nhỏ “…”. Đồ vật và dấu vết không có dấu, không lấp lánh: đồ đạc nào cũng bấm được (miễn phí) và thám tử nói một câu tiếng Anh ngắn về điều nhìn thấy. Câu hỏi suy luận không giải thích, không bao giờ hiện đáp án: sai thì “Chưa đúng, nghĩ thêm nhé” và con thử lại. Kính lúp vẫn giúp phần tiếng Anh nhưng không chọn hộ thủ phạm hay lời khai sai. Sổ tay không gắn nhãn “nghi phạm” cho ai.
-- **Thám tử giỏi:** trên đầu màn hình không ghi gì; câu hỏi chỉ có ở đầu chương và trong sổ tay. Dấu “!” chỉ còn trên cửa phòng chưa vào.
+- **Thám tử giỏi:** trên đầu màn hình không ghi gì; câu hỏi chỉ có ở đầu chương và trong sổ tay. Dấu “!” chỉ còn trên cửa phòng chưa vào. Không có nút gợi ý.
+
+**Gợi ý ở mức Thám tử: nút “🔍 Hỏi bác Long” (phím H).** Bác Long chỉ **chỗ**, không nói **đáp án**, và không bao giờ nói tên thủ phạm. Mỗi chương (hoặc mỗi việc của chương) có ba bậc:
+
+1. **Chỗ nên xem**, trừ 5 sao.
+2. **So hai thứ**, trừ 10 sao: hai thẻ trong sổ tay sáng lên, kèm câu “Đặt hai thứ này cạnh nhau xem.” Thứ con chưa tìm thấy thì không bị nêu tên.
+3. **Một mảnh**, trừ 20 sao, ghi rõ “lộ bớt đáp án”: chỉ thẳng một dấu vết con còn thiếu.
+
+Mỗi bậc chỉ trả một lần, xem lại thì miễn phí. Sao bị trừ là **sao của vụ đang chơi** (con số ⭐ trên đầu màn hình và ở cuối vụ, không xuống dưới 0); **sao trong ví** để mua đồ và dùng kính lúp không bị đụng tới. Vụ chưa viết gợi ý ba bậc thì bậc 1 là chỉ dẫn cũ thứ nhất, bậc 3 là chỉ dẫn cũ thứ hai (ghi “lộ đáp án”).
+
+**Lưới an toàn** (miễn phí, để con không bỏ cuộc). Game chỉ tính lúc con **thực sự chơi**: để máy đứng yên quá một phút không bấm phím, không bấm chuột thì đồng hồ này dừng. Tìm được manh mối mới, nói xong một chuyện mới hay sang chương mới thì tính lại từ đầu.
+- Khoảng **4 phút** không tìm được gì mới: Lan (hoặc Phong) buột miệng một câu gợi ý bậc 1.
+- Khoảng **8 phút**, hoặc trả lời sai 3 lần ở cùng một câu: bác Long cho xem bậc 2.
+- Khoảng **15 phút**, hoặc sai 6 lần ở cùng một câu: bác Long hỏi “Cháu có muốn bác giúp một mảnh không?”. Con nhận hay từ chối tuỳ ý.
+- Ở mức Thám tử giỏi lưới an toàn chậm hơn: bậc 1 sau khoảng **10 phút**, lời hỏi “giúp một mảnh” sau khoảng **25 phút** (hoặc sai 6 lần ở cùng một câu).
+
+Gợi ý của lưới an toàn đã mở thì xem lại miễn phí trong “Hỏi bác Long”, và không tính là đã hỏi.
+
+**Cuối vụ** (mức Thám tử và Thám tử giỏi) ghi **số lần hỏi bác Long** và hai huy hiệu, lưu trong hồ sơ (có trong tệp lưu): **“Tự phá án”** (không hỏi bác Long lần nào) và **“Một phát ăn ngay”** (kết luận đúng ngay lần đầu).
 
 Cách đổi: vào **⚙ Cài đặt** (ở màn hình chính, trên bản đồ hoặc trong menu khi đang chơi), mục **“Mức độ điều tra”**, bấm **🔒 Đổi (bố mẹ)**. Lần đầu, game nhờ bố mẹ **đặt một mã 4 chữ số** (nhập hai lần). Mã dùng chung cho cả máy, không theo hồ sơ, nên con không tự tạo hồ sơ mới để đặt mã riêng được. Những lần sau phải nhập đúng mã mới đổi được mức. Mức lưu riêng cho từng hồ sơ (hai anh em chơi chung máy vẫn mỗi người một mức), đổi lúc nào cũng được, kể cả giữa vụ, không mất gì. Hồ sơ mới luôn bắt đầu ở mức Thám tử. Mở Cài đặt từ màn hình chính thì thấy và đổi được mức của mọi hồ sơ trên máy. Muốn đổi mã: sau khi nhập mã, bấm **“Đổi mã bố mẹ”**.
 

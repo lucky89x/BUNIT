@@ -12,6 +12,10 @@ var TT = globalThis.TT = globalThis.TT || {};
       time: 0, cur: null, finished: false,
       rev: C.rev || 0,     // the content revision this save was made with
       visited: [],         // rooms the detective has been in (doors to the others get a mark from level 1)
+      // "Hỏi bác Long" (from level 1): rungs opened [{k: goal key, r: rung, free}], their price in case
+      // stars, the time really played, wrong answers in the place the child is at, the safety net's memory.
+      hintLog: [], hintCost: 0, activeMs: 0, wrong: null, net: null,
+      accWrong: 0,         // wrong answers in the final decision ("Một phát ăn ngay")
     };
   }
 
@@ -156,7 +160,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { label: '🎯 Việc cần làm', text: next ? next.text : 'Đã xong mọi việc của chương này!', count: list.filter(g => g.done).length + '/' + list.length };
   }
 
-  // Next hint for the first unfinished goal: level 1 costs 5 stars, level 2 costs 10.
+  // Level 0 "Chỉ đường": the next hint for the first unfinished goal, two levels, free (being lost is not
+  // the lesson). S.hints counts how often it was asked. From level 1 "Hỏi bác Long" (ladder, ask) is used.
   function hint(S, C) {
     const list = goals(S, C), i = list.findIndex(g => !g.done);
     if (i < 0 || !list[i].hints.length) return null;
@@ -165,6 +170,128 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (S.hintAt[key] !== level) { S.hints++; S.hintAt[key] = level; }
     return { level, last: level === list[i].hints.length, text: list[i].hints[level - 1] };
   }
+
+  // ---- "Hỏi bác Long": help that points at places, never at the answer (from level 1) ---------------
+  // Three rungs for the first unfinished goal, from goal.hints2 or else the chapter's hints2:
+  //   [{ where: 'vi' }, { compare: [clueOrStatementA, B] }, { reveal: 'vi' }]
+  // A goal without any falls back on its two old hints: rung 1 = hint 1, rung 3 = hint 2 ("lộ đáp án").
+  // Each rung is paid once in case stars (S.hintCost, taken off the case score at the end, never from the
+  // wallet); seeing an open rung again is free.
+  const HINT_PRICE = [5, 10, 20];
+  const COMPARE_LINE = 'Đặt hai thứ này cạnh nhau xem.';
+  const hintBy = C => (C && C.hintBy) || 'long';
+  // Who lets slip the free rung-1 line of the safety net: Lan, else Phong, else the grown-up of the case.
+  const friend = C => (C.people && C.people.lan ? 'lan' : C.people && C.people.phong ? 'phong' : hintBy(C));
+  const log = S => (Array.isArray(S.hintLog) ? S.hintLog : (S.hintLog = []));
+  function ladder(S, C) {
+    const ch = C.chapters[S.chapter - 1], i = goals(S, C).findIndex(g => !g.done);
+    if (i < 0) return null;
+    const g = ch.goals[i], own = g.hints2 || null, h2 = own || ch.hints2 || null;
+    const key = S.chapter + ':' + (own || !h2 ? i : '*');
+    const rungs = [];
+    const add = (n, r) => rungs.push(Object.assign({ n, price: HINT_PRICE[n - 1] }, r));
+    if (h2) {
+      const by = k => h2.find(x => x && x[k]);
+      if (by('where')) add(1, { kind: 'where', text: by('where').where });
+      if (by('compare')) add(2, { kind: 'compare', ids: by('compare').compare.slice(0, 2), text: COMPARE_LINE });
+      if (by('reveal')) add(3, { kind: 'reveal', text: by('reveal').reveal, label: 'lộ bớt đáp án' });
+    } else {
+      const h = g.hints || [];
+      if (h[0]) add(1, { kind: 'where', text: h[0] });
+      if (h[1]) add(3, { kind: 'reveal', text: h[1], label: 'lộ đáp án' });
+    }
+    return rungs.length ? { key, goal: g.text, rungs } : null;
+  }
+  // The rungs open for a goal key, in order.
+  const opened = (S, key) => log(S).filter(e => e.k === key).map(e => e.r).sort((a, b) => a - b);
+  function open(S, key, r, free) {
+    if (opened(S, key).includes(r)) return false;
+    log(S).push({ k: key, r, free: !!free });
+    return true;
+  }
+  // Buys the next rung not open yet. Returns that rung, or null when there is nothing more to ask.
+  function ask(S, C) {
+    const L = ladder(S, C);
+    if (!L) return null;
+    const have = opened(S, L.key), r = L.rungs.find(x => !have.includes(x.n));
+    if (!r) return null;
+    open(S, L.key, r.n, false);
+    S.hintCost = (S.hintCost || 0) + r.price;
+    return r;
+  }
+  // How many rungs were paid for (free help from the safety net does not count).
+  const asked = S => log(S).filter(e => !e.free).length;
+  // The case score: stars won minus what the hints cost, never below 0.
+  const caseStars = S => Math.max(0, (S.stars || 0) - (S.hintCost || 0));
+  // The two cards the notebook lights up while rung 2 of the current goal is open, or null.
+  function compareNow(S, C) {
+    const L = ladder(S, C);
+    if (!L || !opened(S, L.key).includes(2)) return null;
+    const r = L.rungs.find(x => x.n === 2);
+    return r ? r.ids : null;
+  }
+
+  // ---- time really played and the safety net ----------------------------------------------------------
+  // S.time counts every frame; S.activeMs only while the child has pressed a key or clicked in the last minute.
+  const IDLE_MS = 60 * 1000;
+  function tick(S, dtMs, sinceInputMs) {
+    if (!(sinceInputMs < IDLE_MS)) return false;
+    S.activeMs = (S.activeMs || 0) + dtMs;
+    return true;
+  }
+  // When the free help comes (minutes of active play without progress; wrong answers in one place).
+  // Level 1: rung 1 at 4 min, rung 2 at 8 min or 3 wrong, the offer of rung 3 at 15 min or 6 wrong.
+  // Level 2: rung 1 at 10 min, the offer at 25 min or 6 wrong (no compare rung: level 2 is for strong
+  // detectives, and the hint button is gone there too). Level 0 has no net: its hints are free anyway.
+  const NET = { 1: { min: [4, 8, 15], wrong: [null, 3, 6] }, 2: { min: [10, null, 25], wrong: [null, null, 6] } };
+  // Progress = a new clue, a beat done or a new chapter.
+  const progressSig = S => S.chapter + '|' + S.clues.length + '|' + Object.keys(S.beats).length;
+  function wrongAt(S, place) {
+    if (!S.wrong || S.wrong.at !== place) S.wrong = { at: place, n: 0 };
+    return ++S.wrong.n;
+  }
+  const wrongDone = S => { S.wrong = null; };
+  // The help the safety net gives now, or null: {n, kind, text, ids?, by, offer, key}. Notices progress
+  // as it goes (the game asks about every second), which starts the waiting again.
+  function netDue(S, C, lvl) {
+    const rule = NET[lvl];
+    if (!rule) return null;
+    const sig = progressSig(S);
+    if (!S.net || typeof S.net !== 'object') S.net = { sig, at: 0, given: 0 };
+    if (S.net.sig !== sig) S.net = { sig, at: S.activeMs || 0, given: 0 };
+    const mins = ((S.activeMs || 0) - S.net.at) / 60000, wrong = S.wrong ? S.wrong.n : 0;
+    let want = 0;
+    for (let r = 1; r <= 3; r++) if ((rule.min[r - 1] !== null && mins >= rule.min[r - 1]) || (rule.wrong[r - 1] !== null && wrong >= rule.wrong[r - 1])) want = r;
+    const L = want && ladder(S, C);
+    if (!L) return null;
+    const have = opened(S, L.key);
+    const r = L.rungs.filter(x => x.n <= want && x.n > S.net.given && !have.includes(x.n)).pop();
+    if (!r) return null;
+    return Object.assign({}, r, { key: L.key, by: r.n === 1 ? friend(C) : hintBy(C), offer: r.n === 3 });
+  }
+  // The net has given (or offered) this help: accepted opens the rung for free, for good.
+  function netGive(S, C, due, accepted) {
+    if (!due) return;
+    if (accepted) open(S, due.key, due.n, true);
+    S.net.given = Math.max(S.net.given, due.n);
+  }
+
+  // ---- badges at the end of a case (from level 1), kept on the profile -----------------------------
+  const BADGES = {
+    tuPha: { name: 'Tự phá án', about: 'Phá án mà không hỏi bác Long lần nào.' },
+    motPhat: { name: 'Một phát ăn ngay', about: 'Kết luận đúng ngay lần đầu.' },
+  };
+  // The final decision was answered with this many wrong tries.
+  const accused = (S, wrong) => { S.accWrong = (S.accWrong || 0) + (wrong || 0); };
+  function badges(S, C, lvl) {
+    if (!(lvl >= 1)) return [];
+    const out = [];
+    if (asked(S) === 0) out.push('tuPha');
+    const acc = challenges(C).filter(c => c.type === 'accuse');
+    if (acc.length && acc.every(c => S.chDone[c.id]) && !S.accWrong) out.push('motPhat');
+    return out;
+  }
+
   // The magnifying glass inside a challenge: dear, so the player thinks first. used: times used in this challenge.
   const lensCost = used => [30, 50][used] || null;
 
@@ -197,9 +324,9 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
 
   function rank(S, C) {
-    const max = challenges(C).length * 10;
-    const r = C.ranks.slice().sort((a, b) => b.min - a.min).find(x => S.stars >= x.min) || C.ranks[0];
-    return { title: r.title, stars: S.stars, max };
+    const max = challenges(C).length * 10, stars = caseStars(S);
+    const r = C.ranks.slice().sort((a, b) => b.min - a.min).find(x => stars >= x.min) || C.ranks[0];
+    return { title: r.title, stars, max };
   }
 
   // Words answered wrong come back once as a quick "what does it mean?" question.
@@ -318,6 +445,15 @@ var TT = globalThis.TT = globalThis.TT || {};
     S.finished = !!S.finished;
     S.rev = Number.isInteger(S.rev) && S.rev >= 0 ? S.rev : 0;
     S.visited = ids(S.visited, C.rooms);
+    // "Hỏi bác Long" and the safety net (all optional: a save from before has nothing paid).
+    for (const k of ['hintCost', 'activeMs', 'accWrong']) S[k] = num(S[k]);
+    const seen = {};
+    S.hintLog = (Array.isArray(S.hintLog) ? S.hintLog : []).filter(e => e && typeof e === 'object' && typeof e.k === 'string' && [1, 2, 3].includes(e.r) && !seen[e.k + '#' + e.r] && (seen[e.k + '#' + e.r] = true))
+      .slice(0, 300).map(e => ({ k: e.k, r: e.r, free: e.free === true }));
+    const w = S.wrong;
+    S.wrong = w && typeof w === 'object' && typeof w.at === 'string' && Number.isInteger(w.n) && w.n > 0 ? { at: w.at, n: w.n } : null;
+    const nt = S.net;
+    S.net = nt && typeof nt === 'object' && typeof nt.sig === 'string' && num(nt.at) === nt.at && [0, 1, 2, 3].includes(nt.given) ? { sig: nt.sig, at: nt.at, given: nt.given } : null;
     return S;
   }
 
@@ -357,6 +493,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     R.vocab = Object.assign({}, R.vocab, S.vocab);
     R.lessons = S.lessons.concat(R.lessons.filter(id => !S.lessons.includes(id)));
     R.visited = (S.visited || []).slice();
+    R.hintLog = (S.hintLog || []).slice();
+    for (const k of ['hintCost', 'activeMs', 'accWrong']) R[k] = S[k] || 0;
+    R.net = { sig: progressSig(R), at: R.activeMs, given: 0 };
     if (S.flags.opening) R.flags.opening = true;
     if (n > 1) { R.room = S.room; R.x = S.x; R.y = S.y; R.dir = S.dir; }
     R.cur = null;
@@ -390,6 +529,7 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   TT.level = level;
   TT.state = {
+    ladder, opened, ask, asked, caseStars, compareNow, hintBy, friend, tick, netDue, netGive, wrongAt, wrongDone, accused, badges, BADGES, HINT_PRICE,
     level, profileLevel, question, marker, visit, doorMark, propText, propLabel, thinking, lensHelps, timelineView, goalLine, revChanged, replayTo, restartChapter,
     timedNotes, pastBase, lensCost, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk, accuse,

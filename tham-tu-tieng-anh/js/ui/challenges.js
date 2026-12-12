@@ -12,6 +12,8 @@ TT.ui = TT.ui || {};
 
   // opts.wrong: wrong answers already given before the game was closed; opts.onWrong(n): told after each one.
   // opts.level: the "Tự điều tra" level of the case (TT.level); 0 when not given.
+  // opts.afterWrong(): asked after each wrong answer; may return a node (the safety net's free help) to show
+  // under the feedback line.
   function run(ch, opts) {
     opts = opts || {};
     const lvl = opts.level || 0;
@@ -35,11 +37,12 @@ TT.ui = TT.ui || {};
       });
       lensLabel();
       const stars = el('span', { class: 'ch-stars' + (ch.noStars ? ' hidden' : '') }, '⭐ +' + REWARD[Math.min(wrong, 3)]);
-      const body = el('div', { class: 'ch-body' }), fb = el('div', { class: 'ch-fb' }), foot = el('div', { class: 'ch-foot' });
+      const body = el('div', { class: 'ch-body' }), fb = el('div', { class: 'ch-fb' }), foot = el('div', { class: 'ch-foot' }), net = el('div', { class: 'ch-net' });
+      const helpAfterWrong = () => { const n = opts.afterWrong && opts.afterWrong(); if (n) net.appendChild(n); };
       ui.layer().className = 'dim';
       ui.layer().appendChild(el('div', { class: 'challenge ch-' + ch.type, 'data-ch': ch.id },
         el('div', { class: 'ch-head' }, el('span', { class: 'ch-label' }, ch.listen ? 'Nghe và chọn' : LABEL[ch.type]),
-          el('span', { class: 'ch-head-right' }, lens, ui.notebook.button(), stars)), body, fb, foot));
+          el('span', { class: 'ch-head-right' }, lens, ui.notebook.button(), stars)), body, fb, net, foot));
 
       function finish(revealed) {
         over = true; lensLabel();
@@ -70,6 +73,7 @@ TT.ui = TT.ui || {};
             return true;
           }
           api.note('bad', el('span', {}, el('b', {}, '✘ Chưa đúng. '), why || ''));
+          helpAfterWrong();
           return false;
         },
         onClose(fn) { off = fn; },
@@ -89,6 +93,7 @@ TT.ui = TT.ui || {};
           TT.audio.sfx('bad');
           stars.textContent = '⭐ +' + REWARD[Math.min(wrong, 3)];
           api.note('bad', el('span', {}, el('b', {}, '✘ Chưa đúng, nghĩ thêm nhé.')));
+          helpAfterWrong();
         },
       };
       BUILD[ch.type](ch, api);

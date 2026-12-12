@@ -9,14 +9,17 @@ TT.ui = TT.ui || {};
   const PAGES = {
     clues(C, S) {
       if (!S.clues.length) return el('p', { class: 'empty' }, level() >= 1 ? 'Chưa có manh mối nào. Hãy đi khắp các phòng, bấm vào đồ vật và hỏi mọi người.' : 'Chưa có manh mối nào. Hãy đi quanh và soi các đồ vật có dấu chấm than.');
-      return el('div', { class: 'grid' }, S.clues.map(id => {
+      // Rung 2 of "Hỏi bác Long" lights up two cards: "Đặt hai thứ này cạnh nhau xem."
+      const hl = compare();
+      const grid = el('div', { class: 'grid' }, S.clues.map(id => {
         const c = C.clues[id];
         const more = c.doc ? el('div', { class: 'hidden' }, ui.docView(c.doc)) : null;
-        return el('div', { class: 'nb-card' }, el('div', { class: 'nb-art', html: TT.art.clue(id) }),
+        return el('div', { class: 'nb-card' + (hl.includes(id) ? ' hl' : ''), 'data-clue': id }, el('div', { class: 'nb-art', html: TT.art.clue(id) }),
           el('div', { class: 'nb-info' }, el('div', { class: 'nb-en' }, ui.english(c.en), ui.speakBtn(c.en)), el('div', { class: 'nb-vi' }, c.vi),
             el('p', {}, ui.english(c.desc)), el('p', { class: 'muted' }, c.descVi), el('p', { class: 'where' }, '📍 ', ui.english(c.where)),
             more ? el('button', { class: 'btn small ghost', onclick: () => more.classList.toggle('hidden') }, 'Xem tài liệu') : null, more));
       }));
+      return hl.length ? el('div', {}, el('p', { class: 'nb-compare' }, '💡 ' + ui.hints.name(C) + ': Đặt hai thứ này cạnh nhau xem.' + (hl.some(id => !C.clues[id]) ? ' (Một thứ là lời khai, ở trang “Mọi người”.)' : '')), grid) : grid;
     },
     people(C, S) {
       const ids = Object.keys(C.people).filter(id => S.met[id]);
@@ -29,7 +32,7 @@ TT.ui = TT.ui || {};
           el('div', { class: 'nb-face', html: TT.art.portrait(p.look, 'neutral') }),
           el('div', { class: 'nb-info' }, el('div', { class: 'nb-en' }, p.name, tagged(id) ? el('span', { class: 'tag' }, 'suspect') : null),
             el('div', { class: 'nb-vi' }, p.role), el('p', { class: 'muted' }, p.about),
-            said.length ? el('div', { class: 'said' }, el('b', {}, 'Lời khai:'), said.map(s => el('div', { class: 'stmt' }, ui.english('“' + C.statements[s].en + '”'), el('div', { class: 'muted' }, C.statements[s].vi)))) : null));
+            said.length ? el('div', { class: 'said' }, el('b', {}, 'Lời khai:'), said.map(s => el('div', { class: 'stmt' + (compare().includes(s) ? ' hl' : ''), 'data-stmt': s }, ui.english('“' + C.statements[s].en + '”'), el('div', { class: 'muted' }, C.statements[s].vi)))) : null));
       }));
     },
     words(C, S) {
@@ -56,6 +59,8 @@ TT.ui = TT.ui || {};
   };
   // The level the case is played at (TT.level); 0 outside a case.
   const level = () => (ui.ctx && ui.ctx.level ? ui.ctx.level() : 0);
+  // The two cards to compare ("Hỏi bác Long", rung 2), or none.
+  const compare = () => (ui.ctx && ui.ctx.compare && ui.ctx.compare()) || [];
 
   // The chapter question: English (words clickable) with its Vietnamese under it.
   function questionView(q) {

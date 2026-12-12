@@ -14,6 +14,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   let profile = null, C = null, S = null, world = null;
   let busy = false;        // a conversation, card or menu is open: the detective stands still
   let keys = {}, last = 0, sinceSave = 0, shownTime = -1;
+  let lastInput = 0, sinceNet = 0;   // the last key or click (for the time really played); the safety net looks once a second
 
   // The level this case is played at, read each time: the parent may change it in the middle of a case.
   const lvl = () => TT.level(profile, C);
@@ -46,9 +47,15 @@ var TT = globalThis.TT = globalThis.TT || {};
     $('hud-goal-n').textContent = line ? line.count : '';
     const room = C.rooms[world ? world.pos().room : S.room];
     $('hud-room').textContent = '📍 ' + room.nameVi + ' · ' + room.name;
-    $('hud-stars').textContent = '⭐ ' + S.stars;
+    // The case stars after what "Hỏi bác Long" cost (at level 0 nothing is ever charged).
+    $('hud-stars').textContent = '⭐ ' + st.caseStars(S);
+    $('hud-stars').title = S.hintCost ? 'Sao của vụ án này (đã trừ ' + S.hintCost + ' sao hỏi gợi ý)' : 'Sao của vụ án này';
     $('hud-wallet').textContent = '👛 ' + profile.wallet;
     $('btn-mute').textContent = TT.audio.muted() ? '🔇 Đang tắt tiếng' : '🔊 Âm thanh';
+    // The hint button: "Chỉ đường" at level 0, "Hỏi bác Long" at level 1, none at level 2.
+    const lv = lvl();
+    $('btn-hint').textContent = lv >= 1 ? '🔍 Hỏi ' + ui.hints.name(C) + ' (H)' : '🧭 Chỉ đường (H)';
+    $('btn-hint').classList.toggle('hidden', lv >= 2);
     clock();
   }
   function clock() {
@@ -61,12 +68,44 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (S.chDone[ch.id]) return;
     // Wrong answers are written into the save at once, so closing the game cannot wipe them.
     const purse = { has: () => profile.wallet, pay: n => { const ok = store.spend(profile.id, n); hud(); return ok; } };
-    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong: n => { if (S.cur) { S.cur.wrong = n; save(); } }, purse, level: lvl() });
+    // Wrong answers in this one place also feed the safety net (from level 1), which may help under the feedback.
+    const onWrong = n => { if (S.cur) S.cur.wrong = n; S.wrong = { at: ch.id, n }; save(); };
+    const res = await ui.challenge.run(ch, { wrong: (S.cur && S.cur.wrong) || 0, onWrong, afterWrong: netInline, purse, level: lvl() });
+    st.wrongDone(S);
+    if (ch.type === 'accuse') st.accused(S, res.wrong);
     const gained = st.score(S, ch, res.wrong, res.revealed);
     if (gained) store.earnCase(profile.id, C.id, S.stars);   // into the purse and onto the record, once: a case played again pays only above its best score
     save(); hud();
     if (gained) { TT.audio.sfx('star'); ui.toast('+' + gained + ' ⭐', 'star'); }
   }
+
+  // ---- the safety net (from level 1): free help when the child has been stuck for long -------------
+  // Inside a challenge: the help goes under the feedback line.
+  function netInline() {
+    if (lvl() < 1) return null;
+    const due = st.netDue(S, C, lvl());
+    if (!due) return null;
+    st.netGive(S, C, due, !due.offer);    // an offer is asked once; it opens only if the child says yes
+    save();
+    return ui.hints.inline(C, S, due, yes => { if (yes) { st.netGive(S, C, due, true); save(); } });
+  }
+  // In free play: a line from Lan (rung 1), two cards from bác Long (rung 2) or his offer (rung 3).
+  async function netCheck() {
+    if (busy || mode !== 'play' || ui.keyBusy() || S.finished || S.cur || lvl() < 1) return;
+    const due = st.netDue(S, C, lvl());
+    if (!due) return;
+    busy = true; keys = {};
+    if (due.offer) {
+      st.netGive(S, C, due, false); save();
+      if (await ui.hints.offer(C)) { st.netGive(S, C, due, true); save(); await ui.hints.line(C, S, Object.assign({}, due, { by: st.hintBy(C) })); }
+    } else {
+      st.netGive(S, C, due, true); save();
+      await ui.hints.line(C, S, due, compareNotebook);
+    }
+    busy = false;
+    save(); hud();
+  }
+  const compareNotebook = () => ui.notebook.open('clues');
 
   function chapterCard() {
     const ch = C.chapters[S.chapter - 1];
@@ -128,6 +167,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       S.cur = null;
       save();
       store.solve(profile.id, C.id);
+      store.award(profile.id, C.id, st.badges(S, C, lvl()));   // "Tự phá án", "Một phát ăn ngay" (from level 1)
       TT.audio.sfx('chapter');
       ui.clear(); busy = false;
       showEnding();
@@ -206,6 +246,8 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   async function hint() {
     if (busy || mode !== 'play') return;
+    if (lvl() >= 2) return;                 // Thám tử giỏi: no hint button (the safety net still helps, later)
+    if (lvl() >= 1) return askLong();
     busy = true;
     const goals = st.goals(S, C), i = goals.findIndex(g => !g.done);
     if (i < 0 || !goals[i].hints.length) ui.toast('Hiện chưa có gợi ý nào.', '');
@@ -217,6 +259,14 @@ var TT = globalThis.TT = globalThis.TT || {};
         extra: el('span', { class: 'muted' }, h.last ? 'Miễn phí' : 'Miễn phí · bấm Gợi ý lần nữa để xem chỉ dẫn rõ hơn'), button: 'Đã hiểu ▸' });
     }
     busy = false;
+  }
+
+  // From level 1: "Hỏi bác Long", three rungs paid in case stars, each once; open rungs can be read again free.
+  async function askLong() {
+    busy = true;
+    await ui.hints.card({ C, S, ask: () => { const r = st.ask(S, C); save(); hud(); return r; }, notebook: compareNotebook });
+    busy = false;
+    save(); hud();
   }
 
   function toggleMute() {
@@ -280,7 +330,9 @@ var TT = globalThis.TT = globalThis.TT || {};
 
   function setCtx() {
     // level() is read each time: the parent may change it in the settings in the middle of a case.
-    ui.ctx = { C, S, name: profile.name, look: C.playerLooks[profile.avatar === 'girl' ? 'girl' : 'boy'], changed: save, level: () => TT.level(profile, C) };
+    // compare(): the two cards rung 2 of "Hỏi bác Long" asks to put side by side (the notebook lights them up).
+    ui.ctx = { C, S, name: profile.name, look: C.playerLooks[profile.avatar === 'girl' ? 'girl' : 'boy'], changed: save, level: () => TT.level(profile, C),
+      compare: () => (TT.level(profile, C) >= 1 ? st.compareNow(S, C) : null) };
   }
 
   function openCase(id) {
@@ -354,6 +406,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     last = t;
     if (mode !== 'play' || !world) return;
     S.time += dt; clock();
+    st.tick(S, dt * 1000, t - lastInput);          // the time really played: stops after a minute with no key or click
+    sinceNet += dt;
+    if (sinceNet >= 1) { sinceNet = 0; netCheck(); }
     const still = busy || ui.keyBusy();
     const door = world.update(dt, still ? { dx: 0, dy: 0, hold: true } : { dx: (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy: (keys.down ? 1 : 0) - (keys.up ? 1 : 0) });
     if (world.takeSteps()) TT.audio.step();
@@ -391,6 +446,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     window.addEventListener('pagehide', save);
 
+    const touched = () => { lastInput = performance.now(); };
+    document.addEventListener('keydown', touched, true);
+    document.addEventListener('pointerdown', touched, true);
     document.addEventListener('keydown', e => {
       if (e.ttHandled || mode !== 'play' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
       const k = keyOf(e);
@@ -442,6 +500,10 @@ var TT = globalThis.TT = globalThis.TT || {};
       // Where a piece of furniture of this room is, on the screen: for clicking it like a player.
       propAt: k => { const room = C.rooms[world.pos().room], i = (room.props || []).findIndex(p => p.k === k); return i < 0 ? null : { i, x: room.props[i].x, y: room.props[i].y }; },
       walking: () => (world ? world.walking() : false),
+      // The safety net looks now instead of within a second; touch() counts as a key press (active time).
+      net: () => netCheck(), touch: () => { lastInput = performance.now(); },
+      // Runs a challenge the way the story does (scored, wrong answers fed to the safety net).
+      challenge: ch => challenge(ch),
     },
   };
 
