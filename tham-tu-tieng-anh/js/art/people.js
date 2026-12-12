@@ -108,6 +108,7 @@ TT.art = TT.art || {};
       ell(c, bx, hy - 1.2, R + 0.9, R - 0.2, hair, INK, 1.6);
       c.beginPath(); c.arc(bx - 3, hy - 4, 12.5, Math.PI * 1.1, Math.PI * 1.55); c.strokeStyle = hairL; c.lineWidth = 2.6; c.lineCap = 'round'; c.stroke();
       if (look.style === 'pony') pony(c, bx - 1, hy - 4, hair, hairD, true);
+      if (look.style === 'pigtails') { pig(c, bx - 14, hy - 2, hair, hairD, false, true); pig(c, bx + 14, hy - 2, hair, hairD, true, true); }
       if (look.style === 'spiky') spikes(c, bx, hy, hair);
     } else {
       // ---- face. Features slide towards the side the figure is turned to.
@@ -150,6 +151,8 @@ TT.art = TT.art || {};
       c.beginPath(); c.arc(hx - 3, hy - 3.5, 13, Math.PI * 1.12, Math.PI * 1.52); c.strokeStyle = hairL; c.lineWidth = 2.6; c.lineCap = 'round'; c.stroke();
       if (look.style === 'spiky') spikes(c, hx, hy, hair);
       if (look.style === 'pony' && t >= 1) pony(c, hx - 15, hy - 5, hair, hairD);
+      // two short pigtails, a yellow hair tie on one only (VT01: Bống lost the other one)
+      if (look.style === 'pigtails') { if (t) pig(c, hx - 15, hy - 3, hair, hairD, false); else { pig(c, hx - R - 1, hy - 3, hair, hairD, true); pig(c, hx + R + 1, hy - 3, hair, hairD, false); } }
     }
 
     if (look.style === 'bun') { const bx = hx - (back ? 0 : t * 7); circle(c, bx, hy - 21.5, 8.6, hair, INK, 1.5); circle(c, bx - 2.5, hy - 24, 2.6, hairL); }
@@ -217,6 +220,12 @@ TT.art = TT.art || {};
     c.restore();
   }
 
+  // A short pigtail hanging from (x, y); tie: a small yellow hair tie at the top.
+  function pig(c, x, y, hair, dark, tie, behind) {
+    c.beginPath(); c.moveTo(x - 4, y); c.quadraticCurveTo(x - 7, y + 9, x - 2.5, y + 17); c.quadraticCurveTo(x + 1, y + 20, x + 3, y + 16); c.quadraticCurveTo(x + 6.5, y + 8, x + 4, y); c.closePath();
+    c.fillStyle = behind ? hair : dark; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke();
+    if (tie) rr(c, x - 4.5, y - 1, 9, 4, 2, '#f2c230', 'rgba(120,90,10,.6)', 1);
+  }
   function pony(c, x, y, hair, dark, behind) {
     c.beginPath(); c.moveTo(x - 4.5, y); c.quadraticCurveTo(x - 10, y + 15, x - 3.5, y + 29); c.quadraticCurveTo(x + 2, y + 33, x + 4, y + 27); c.quadraticCurveTo(x + 9, y + 14, x + 4.5, y); c.closePath();
     c.fillStyle = behind ? hair : dark; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke();

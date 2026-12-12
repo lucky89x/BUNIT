@@ -60,6 +60,7 @@ TT.art = TT.art || {};
     if (look.style === 'long') add(`<path d="M44 84 Q34 168 58 184 L142 184 Q166 168 156 84 Z" fill="${hairD}" stroke="${o}" stroke-width="3"/>`);
     if (look.style === 'bob') add(`<path d="M44 84 Q36 142 58 150 L142 150 Q164 142 156 84 Z" fill="${hairD}" stroke="${o}" stroke-width="3"/>`);
     if (look.style === 'pony') add(`<path d="M144 62 Q186 70 178 132 Q172 164 156 152 Q166 112 140 92 Z" fill="${hair}" stroke="${o}" stroke-width="3"/>${lineOf('M160 84 Q172 104 166 136', hairL, 3)}<circle cx="147" cy="70" r="7" fill="#f47fa4" stroke="${o}" stroke-width="2"/>`);
+    if (look.style === 'pigtails') add(`<path d="M56 66 Q26 80 30 120 Q34 140 46 132 Q40 106 56 92 Z" fill="${hair}" stroke="${o}" stroke-width="3"/><path d="M144 66 Q174 80 170 120 Q166 140 154 132 Q160 106 144 92 Z" fill="${hair}" stroke="${o}" stroke-width="3"/><circle cx="40" cy="86" r="7" fill="#f2c230" stroke="${o}" stroke-width="2"/>`);
     if (look.style === 'bun') add(`<circle cx="100" cy="27" r="21" fill="${hair}" stroke="${o}" stroke-width="3"/>${lineOf('M88 18 Q100 10 112 18', hairL, 3)}`);
 
     // ---- shoulders ----
@@ -87,6 +88,7 @@ TT.art = TT.art || {};
       long: 'M48 96 Q40 32 100 30 Q160 32 152 96 Q150 70 128 58 Q112 52 100 56 Q84 52 70 60 Q52 72 48 96 Z',
       bob: 'M48 96 Q40 32 100 30 Q160 32 152 96 Q150 74 142 66 L58 66 Q50 74 48 96 Z',
       pony: 'M50 88 Q44 34 100 32 Q156 34 150 88 Q146 64 126 58 Q100 72 72 60 Q56 66 50 88 Z',
+      pigtails: 'M50 88 Q44 34 100 32 Q156 34 150 88 Q146 64 126 58 Q100 72 72 60 Q56 66 50 88 Z',
       bun: 'M50 86 Q46 34 100 32 Q154 34 150 86 Q144 60 100 56 Q56 60 50 86 Z',
       cap: 'M50 96 Q46 60 60 58 L64 84 Q56 86 50 96 Z M150 96 Q154 60 140 58 L136 84 Q144 86 150 96 Z',
     }[look.style] || 'M50 88 Q44 34 100 32 Q156 34 150 88 Q146 66 132 58 Q112 66 84 60 Q64 62 50 88 Z';

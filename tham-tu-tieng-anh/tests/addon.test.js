@@ -241,3 +241,10 @@ if (V) {
     assert.ok(V.chapters[1].end.some(s => s[0] === 'say' && s[1] === 'tun'));
   });
 }
+
+test('VT01: Bống is drawn as the story tells her: two short pigtails (one hair tie is on the box of kittens)', { skip: !has('vt01') }, () => {
+  const C = TT.cases.vt01;
+  assert.strictEqual(C.people.bong.look.style, 'pigtails');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js/art/people.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'js/art/portraits.js'), 'utf8');
+  assert.strictEqual((src.match(/style === 'pigtails'/g) || []).length >= 3, true, 'the walking figure (front, back) and the portrait draw it');
+});
