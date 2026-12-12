@@ -816,7 +816,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       ],
       end: [
         say('nam', "I'm really sorry, everybody.", 'Tớ thật sự xin lỗi mọi người.'),
-        say('long', 'I can fix the handle. The trophy will be ready for Sports Day.', 'Bác sửa được cái quai. Chiếc cúp sẽ kịp cho Ngày hội thể thao.'),
+        say('long', 'I can fix the handle before Sports Day.', 'Bác sửa được cái quai trước Ngày hội thể thao.'),
         say('minh', "It's OK, Nam. You can take photos of our team tomorrow!", 'Không sao đâu Nam. Ngày mai cậu chụp ảnh cho đội bọn tớ nhé!'),
         say('mai', 'Well done, detective. You found the truth!', 'Giỏi lắm, thám tử. Em đã tìm ra sự thật!'),
         nar('Chiếc cúp được dán lại cẩn thận và trở về tủ kính, lần này được khoá kỹ. Ngày hội thể thao diễn ra đúng hẹn. Còn Nam thì hiểu rằng nói thật ngay từ đầu bao giờ cũng dễ hơn.'),

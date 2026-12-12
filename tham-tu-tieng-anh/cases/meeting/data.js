@@ -216,10 +216,10 @@ TT.cases = TT.cases || {};
         ['7:30 – 8:30 p.m.', 'Channel 1', 'Happy Kitchen: spring rolls'],
         ['8:00 – 8:30 p.m.', 'Xu Dong TV', 'Xu Dong Tonight (LIVE). Guest: Mr. Kien, Sao Mai Cinema'],
         ['8:00 p.m.', 'Sport TV', 'Football: Hai Duong – Nam Dinh. OFF: heavy rain in Nam Dinh. No match tonight.'],
-        ['8:00 – 8:30 p.m.', 'Sport TV', 'Swimming: the fastest swimmers'],
+        ['8:00 – 8:30 p.m.', 'Sport TV', 'Swimming: young swimmers'],
         ['8:30 – 9:00 p.m.', 'Sport TV', 'Sport news'],
       ],
-      vi: ['TỐI THỨ SÁU TRÊN TV — CÁC CHƯƠNG TRÌNH THẬT (do các kênh gửi)', 'Cột: Giờ · Kênh · Chương trình', '7:00–7:30 — Kids TV — Robot Max (phim hoạt hình)', '7:30–8:30 — Channel 1 — Bếp Vui: nem rán', '8:00–8:30 — Xu Dong TV — Xu Dong Tonight (TRỰC TIẾP). Khách mời: ông Kiên, rạp Sao Mai', '8:00 — Sport TV — Bóng đá: Hải Dương – Nam Định. HOÃN: mưa to ở Nam Định. Tối nay không có trận đấu.', '8:00–8:30 — Sport TV — Bơi lội: những người bơi nhanh nhất', '8:30–9:00 — Sport TV — Tin thể thao'],
+      vi: ['TỐI THỨ SÁU TRÊN TV — CÁC CHƯƠNG TRÌNH THẬT (do các kênh gửi)', 'Cột: Giờ · Kênh · Chương trình', '7:00–7:30 — Kids TV — Robot Max (phim hoạt hình)', '7:30–8:30 — Channel 1 — Bếp Vui: nem rán', '8:00–8:30 — Xu Dong TV — Xu Dong Tonight (TRỰC TIẾP). Khách mời: ông Kiên, rạp Sao Mai', '8:00 — Sport TV — Bóng đá: Hải Dương – Nam Định. HOÃN: mưa to ở Nam Định. Tối nay không có trận đấu.', '8:00–8:30 — Sport TV — Bơi lội: những người bơi nhỏ tuổi', '8:30–9:00 — Sport TV — Tin thể thao'],
     },
     mt_list: {
       title: 'PHONG’S LIST: WHO FOLDS THE CRANES?', kind: 'card',
@@ -736,7 +736,6 @@ heavy=to, nặng (heavy rain = mưa to)
 rain=mưa
 swimming=bơi lội
 swimmers=những người bơi
-fastest=nhanh nhất
 sport=thể thao
 live=trực tiếp (truyền hình)
 watching=đang xem
