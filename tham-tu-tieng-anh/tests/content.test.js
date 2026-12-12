@@ -289,6 +289,13 @@ function rules(C, spec) {
     assert.strictEqual(st.chapterDone(S, C), false);
   });
 
+  test(C.id + ': a case of the new kind (tuDieuTra) has a revision number and a question for every chapter', () => {
+    if (C.rev !== undefined) assert.ok(Number.isInteger(C.rev) && C.rev >= 0, 'rev must be a whole number');
+    if (!C.tuDieuTra) return;
+    assert.ok(Number.isInteger(C.rev) && C.rev >= 1, 'a rewritten case starts at rev 1, so older saves are noticed');
+    C.chapters.forEach((ch, i) => assert.ok(ch.q && ch.qVi, 'chapter ' + (i + 1) + ' needs q and qVi'));
+  });
+
   test(C.id + ': every extra word order of an order task uses exactly the same words', () => {
     for (const ch of chs) for (const alt of ch.also || []) {
       const words = s => g.normalize(s).split(' ').sort().join(' ');

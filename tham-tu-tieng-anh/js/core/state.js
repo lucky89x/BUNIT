@@ -10,8 +10,16 @@ var TT = globalThis.TT = globalThis.TT || {};
       flags: {}, met: {}, clues: [], stmts: [], beats: {}, chDone: {},
       vocab: {}, lessons: [], stars: 0, tries: 0, firstTry: 0, hints: 0, hintAt: {},
       time: 0, cur: null, finished: false,
+      rev: C.rev || 0,     // the content revision this save was made with
     };
   }
+
+  // ---- "Tự điều tra" levels: 0 Tập sự (guided, as Season 1 was), 1 Thám tử, 2 Thám tử giỏi --------
+  // The level stored on a profile; missing or broken means 1.
+  const profileLevel = p => (p && [0, 1, 2].includes(p.level) ? p.level : 1);
+  // The level a case is played at. Only cases rewritten for it (C.tuDieuTra) use the profile level;
+  // every other case plays at level 0. Every level-dependent rule asks this one function.
+  const level = (p, C) => (C && C.tuDieuTra ? profileLevel(p) : 0);
 
   // cond is a list of tokens that must all hold; a leading "!" negates one.
   function check(S, cond) {
@@ -91,6 +99,22 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
   function chapterDone(S, C) { return goals(S, C).every(g => g.done); }
 
+  // The question of the current chapter: {en, vi}. A chapter without one falls back on the case summary.
+  function question(S, C) {
+    const ch = C.chapters[S.chapter - 1];
+    if (!ch.q && !ch.qVi) return { en: '', vi: C.blurb || '' };
+    return { en: ch.q || '', vi: ch.qVi || '' };
+  }
+
+  // What the top bar shows: at level 0 the next goal and a counter, at level 1 the chapter question,
+  // at level 2 nothing (null). Goals still end the chapter at every level; they are just not shown.
+  function goalLine(S, C, lvl) {
+    if (lvl >= 2) return null;
+    if (lvl === 1) { const q = question(S, C); return { label: '🔎 Câu hỏi của chương', text: q.vi || q.en, count: '' }; }
+    const list = goals(S, C), next = list.find(g => !g.done);
+    return { label: '🎯 Việc cần làm', text: next ? next.text : 'Đã xong mọi việc của chương này!', count: list.filter(g => g.done).length + '/' + list.length };
+  }
+
   // Next hint for the first unfinished goal: level 1 costs 5 stars, level 2 costs 10.
   function hint(S, C) {
     const list = goals(S, C), i = list.findIndex(g => !g.done);
@@ -111,6 +135,9 @@ var TT = globalThis.TT = globalThis.TT || {};
       clues: S.clues.map(id => Object.assign({ id }, C.clues[id])),
       people: Object.keys(C.people).filter(id => S.met[id]).map(id => Object.assign({ id }, C.people[id])),
       goals: goals(S, C),
+      question: question(S, C),
+      // "Điều mình đã biết": the clues found so far, exactly as written on their cards.
+      known: S.clues.filter(id => C.clues[id]).map(id => ({ id, en: C.clues[id].en, vi: C.clues[id].vi, desc: C.clues[id].desc, descVi: C.clues[id].descVi })),
       words: Object.keys(S.vocab).filter(id => C.vocab[id]).slice(-8).map(id => Object.assign({ id }, C.vocab[id])),
     };
   }
@@ -248,7 +275,50 @@ var TT = globalThis.TT = globalThis.TT || {};
     S.cur = cur && typeof cur === 'object' && typeof cur.thing === 'string' && typeof cur.beat === 'string' && Number.isInteger(cur.i) && cur.i >= 0 ? { thing: cur.thing, beat: cur.beat, i: cur.i } : null;
     if (S.cur && Number.isInteger(cur.wrong) && cur.wrong > 0) S.cur.wrong = Math.min(cur.wrong, 3);
     S.finished = !!S.finished;
+    S.rev = Number.isInteger(S.rev) && S.rev >= 0 ? S.rev : 0;
     return S;
+  }
+
+  // ---- saves of a case that has been rewritten since (C.rev) ---------------------------------------
+  // S.cur resumes by step index, which means nothing once the lines of a case have changed.
+  const revChanged = (S, C) => !S.finished && (S.rev || 0) !== (C.rev || 0);
+
+  // Plays the case as a player who does everything available, up to the start of chapter n.
+  // Returns that save, or null when the content cannot get there this way.
+  function replayTo(C, n) {
+    const S = newCase(C);
+    const run = steps => { for (const s of steps || []) apply(S, C, s); };
+    run(C.intro);
+    for (let guard = 0; S.chapter < n && guard < 1000; guard++) {
+      if (chapterDone(S, C)) { run(C.chapters[S.chapter - 1].end); continue; }
+      let moved = false;
+      for (const id in C.things) {
+        if (!check(S, C.things[id].when)) continue;
+        for (const b of beatsFor(S, C, id)) { run(b.steps); finishBeat(S, b); moved = true; }
+      }
+      if (!moved) return null;
+    }
+    return S.chapter === n ? S : null;
+  }
+
+  // "Chơi lại chương này?": the current chapter starts again from what the new content gives at its
+  // start. Stars, answered challenges, words, lessons, hints and time are kept; the film is not shown again.
+  // Chapter 1 starts the case again from its intro. If the new content cannot be replayed to the chapter,
+  // what was found is kept and only the step index is dropped.
+  function restartChapter(S, C) {
+    const n = S.chapter;
+    const R = n > 1 ? replayTo(C, n) : newCase(C);
+    if (!R) { S.cur = null; S.rev = C.rev || 0; return S; }
+    for (const k of ['stars', 'tries', 'firstTry', 'hints', 'time']) R[k] = S[k];
+    R.chDone = Object.assign({}, S.chDone);
+    R.hintAt = Object.assign({}, S.hintAt);
+    R.vocab = Object.assign({}, R.vocab, S.vocab);
+    R.lessons = S.lessons.concat(R.lessons.filter(id => !S.lessons.includes(id)));
+    if (S.flags.opening) R.flags.opening = true;
+    if (n > 1) { R.room = S.room; R.x = S.x; R.y = S.y; R.dir = S.dir; }
+    R.cur = null;
+    R.rev = C.rev || 0;
+    return R;
   }
 
   // The verb a past form comes from (saw -> see), or null when the word is not a past verb.
@@ -275,7 +345,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     return out;
   }
 
+  TT.level = level;
   TT.state = {
+    level, profileLevel, question, goalLine, revChanged, replayTo, restartChapter,
     timedNotes, pastBase, lensCost, newCase, check, apply, beatsFor, finishBeat, score, goals, chapterDone, hint, recap,
     challenges, rank, review, parseDict, lookup, tokens, unknownWords, repair, contraOk, accuse,
   };

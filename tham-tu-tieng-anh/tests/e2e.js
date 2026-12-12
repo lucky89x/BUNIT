@@ -934,6 +934,142 @@ function autoplayer() {
   step('with storage blocked the game warns and still plays; the stage scales to 1920×1080');
   await ctx2.close();
 
+  // ---- 9. "Tự điều tra": levels behind the parent PIN, the chapter question, a rewritten case ------
+  {
+    const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx3.addInitScript(autoplayer);
+    const pg = await ctx3.newPage();
+    watch(pg);
+    // No case of Season 1 is switched on yet, so the test switches pencil on in memory after every load.
+    const patch = (rev) => pg.evaluate(r => {
+      const C = TT.cases.pencil;
+      C.tuDieuTra = true; C.rev = r;
+      C.chapters[0].q = 'Where is the red pencil case?'; C.chapters[0].qVi = 'Hộp bút đỏ đang ở đâu?';
+    }, rev || 0);
+    const text = sel => pg.textContent(sel);
+    const settingsInGame = async () => { await pg.click('#btn-menu'); await pg.click('[data-menu="settings"]'); await pg.click('#level-open'); };
+    const pickLevel = async n => { await pg.click('[data-level="' + n + '"]'); await pg.click('#level-done'); await pg.click('#settings-close'); };
+    await pg.goto(URL);
+    await patch();
+    await pg.click('#new-profile');
+    await pg.fill('#profile-name', 'Mai');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('#city-map');
+    assert.strictEqual(await pg.evaluate(() => TT.store.profiles()[0].level), 1, 'a new profile starts at Thám tử');
+    await pg.evaluate(() => TT.ui.city.test.hurry(8));
+    await walk(pg, 'school');
+    await pg.waitForSelector('[data-open="pencil"]', { timeout: 15000 });
+    assert.strictEqual(await text('[data-case="pencil"] [data-tudieutra]'), 'Kiểu mới: tự điều tra', 'the case card says the case is of the new kind');
+    await pg.click('[data-open="pencil"]');
+    await skipFilm(pg);
+    await pg.waitForSelector('.chapter-card');
+    const card = await text('.chapter-card');
+    assert.match(card, /Câu hỏi của chương/);
+    assert.match(card, /Hộp bút đỏ đang ở đâu\?/);
+    assert.match(card, /Where is the red pencil case\?/);
+    assert.doesNotMatch(card, /Việc cần làm/, 'no to-do list at level 1');
+    await snap(pg, 'tdt-chapter-card');
+    await pg.click('.chapter-card [data-next]');
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle');
+    assert.strictEqual(await text('#hud-goal-label'), '🔎 Câu hỏi của chương');
+    assert.strictEqual(await text('#hud-goal'), 'Hộp bút đỏ đang ở đâu?');
+    assert.strictEqual(await text('#hud-goal-n'), '', 'no counter at level 1');
+    await snap(pg, 'tdt-hud');
+    await pg.click('#btn-notebook');
+    await pg.click('[data-tab="recap"]');
+    assert.strictEqual(await text('[data-tab="recap"]'), '📝 Điều mình đã biết');
+    assert.match(await text('.nb-body'), /Điều mình đã biết/);
+    assert.match(await text('.nb-body'), /Hộp bút đỏ đang ở đâu\?/);
+    assert.strictEqual(await pg.locator('.nb-body .goals').count(), 0, 'no goal checklist in the notebook at level 1');
+    await snap(pg, 'tdt-notebook');
+    await pg.click('[data-close]');
+    step('level 1 (Thám tử) in a case of the new kind: the card label, the chapter question on the chapter card, in the top bar and in the notebook');
+
+    // the parent sets a PIN the first time, then changes the level in the middle of the case
+    await settingsInGame();
+    await pg.waitForSelector('#pin-new');
+    await snap(pg, 'tdt-pin');
+    await pg.fill('#pin-new', '2468'); await pg.fill('#pin-again', '2468'); await pg.click('#pin-ok');
+    await pg.waitForSelector('.level-card');
+    assert.strictEqual(await pg.locator('.level-card [data-level-profile]').count(), 1, 'in a case only the detective playing is listed');
+    await snap(pg, 'tdt-levels');
+    await pickLevel(2);
+    assert.strictEqual(await pg.evaluate(() => TT.store.setting('pin')), '2468');
+    assert.ok(await pg.evaluate(() => document.getElementById('hud-mid').classList.contains('hidden-goal')), 'level 2: nothing in the top bar');
+    await settingsInGame();
+    await pg.waitForSelector('#pin');
+    await pg.fill('#pin', '1111'); await pg.click('#pin-ok');
+    await pg.waitForSelector('.toast.bad');
+    assert.strictEqual(await pg.locator('.level-card').count(), 0, 'a wrong PIN opens nothing');
+    await pg.fill('#pin', '2468'); await pg.click('#pin-ok');
+    await pickLevel(0);
+    assert.strictEqual(await text('#hud-goal-label'), '🎯 Việc cần làm', 'level 0: the to-do line as before');
+    assert.match(await text('#hud-goal-n'), /^\d+\/\d+$/);
+    await settingsInGame();
+    await pg.fill('#pin', '2468'); await pg.keyboard.press('Enter');
+    await pickLevel(1);
+    assert.strictEqual(await text('#hud-goal'), 'Hộp bút đỏ đang ở đâu?');
+    step('the parent PIN is set once, a wrong PIN is refused, the level changes mid-case: level 2 shows nothing on top, level 0 the to-do line');
+
+    // welcome back at level 1 shows the question
+    await pg.reload();
+    await patch();
+    await pg.click('[data-play]');
+    await pg.waitForSelector('#city-map');
+    await walk(pg, 'school');
+    await pg.click('[data-open="pencil"]');
+    await pg.waitForSelector('#continue');
+    assert.match(await text('.welcome-body'), /Hộp bút đỏ đang ở đâu\?/);
+    assert.match(await text('.welcome-body'), /Điều mình đã biết/);
+    await pg.click('#continue');
+    await pg.waitForFunction(() => !TT.game.test.busy());
+    const before = await state(pg);
+
+    // the case is rewritten (rev 1) while this detective is in the middle of it
+    await pg.reload();
+    await patch(1);
+    await pg.click('[data-play]');
+    await pg.waitForSelector('#city-map');
+    await walk(pg, 'school');
+    await pg.click('[data-open="pencil"]');
+    await pg.waitForSelector('#rev-restart');
+    assert.match(await text('#screen'), /Chơi lại chương này\?/);
+    await snap(pg, 'tdt-revised');
+    await pg.click('#rev-restart');
+    await pg.waitForSelector('.chapter-card');
+    assert.match(await text('.chapter-card'), /Hộp bút đỏ đang ở đâu\?/);
+    await pg.click('.chapter-card [data-next]');
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle');
+    const after = await state(pg);
+    assert.deepStrictEqual([after.rev, after.chapter, after.stars], [1, 1, before.stars], 'chapter 1 again, stars kept, the new revision remembered');
+    await pg.reload();                                       // and no question the next time
+    await patch(1);
+    await pg.click('[data-play]');
+    await pg.waitForSelector('#city-map');
+    await walk(pg, 'school');
+    await pg.click('[data-open="pencil"]');
+    await pg.waitForSelector('#continue');
+    await pg.click('#continue');
+    step('welcome back shows the chapter question; a case rewritten mid-play offers “Chơi lại chương này?” and keeps the stars');
+
+    // from the title screen the parent sees every detective of this computer
+    await pg.reload();
+    await pg.click('#new-profile');
+    await pg.fill('#profile-name', 'Bin');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('#city-map');
+    await pg.reload();
+    await pg.click('#open-settings');
+    await pg.click('#level-open');
+    await pg.fill('#pin', '2468'); await pg.click('#pin-ok');
+    await pg.waitForSelector('.level-card');
+    assert.strictEqual(await pg.locator('.level-card [data-level-profile]').count(), 2);
+    assert.strictEqual(await pg.locator('[data-level-profile] .level-pick.on').count(), 2);
+    await pg.click('#level-done'); await pg.click('#settings-close');
+    step('from the title screen the parent sets the level of each detective on this computer');
+    await ctx3.close();
+  }
+
   await browser.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   assert.deepStrictEqual(errors, [], 'no errors in the browser console');

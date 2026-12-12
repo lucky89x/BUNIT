@@ -63,6 +63,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     const seen = map(p.seen) || {};
     p.seen = { notes: {}, news: {} };
     for (const kind of ['notes', 'news']) { const m = map(seen[kind]) || {}; for (const id in m) if (m[id] === true) p.seen[kind][id] = true; }
+    // level: how much the game guides this detective in cases rewritten for it (0 Tập sự, 1 Thám tử, 2 Thám tử giỏi).
+    p.level = [0, 1, 2].includes(p.level) ? p.level : 1;
     return p;
   }
 
@@ -90,7 +92,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const find = id => db.profiles.find(p => p.id === id);
 
   function createProfile(name, avatar) {
-    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [], wear: {}, best: {}, solved: {}, at: 'home', pos: null, seen: { notes: {}, news: {} } };
+    const p = { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: String(name).trim().slice(0, 20), avatar, cases: {}, earned: 0, wallet: 0, items: [], wear: {}, best: {}, solved: {}, at: 'home', pos: null, seen: { notes: {}, news: {} }, level: 1 };
     db.profiles.push(p);
     save();
     return p;
@@ -124,6 +126,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (changed) save();
     return changed;
   }
+  // The level is changed only behind the parent PIN (js/ui/screens.js).
+  function setLevel(pid, n) { const p = find(pid); if (!p || ![0, 1, 2].includes(n)) return false; p.level = n; return save(); }
   function spend(pid, n) { const p = find(pid); if (!p || !(n > 0) || p.wallet < n) return false; p.wallet -= n; save(); return true; }
   // The shop (js/core/shop.js): a thing is bought once, paid from the wallet, and put on at once.
   function buy(pid, id, price) {
@@ -160,7 +164,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (typeof p.id !== 'string' || typeof p.name !== 'string' || !p.cases || typeof p.cases !== 'object') {
       throw new Error('Tệp lưu bị hỏng hoặc thiếu dữ liệu.');
     }
-    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items, wear: p.wear, best: p.best, solved: p.solved, at: p.at, pos: p.pos, seen: p.seen });
+    return upgrade({ id: p.id, name: p.name.slice(0, 20), avatar: p.avatar === 'girl' ? 'girl' : 'boy', cases: p.cases, earned: p.earned, wallet: p.wallet, items: p.items, wear: p.wear, best: p.best, solved: p.solved, at: p.at, pos: p.pos, seen: p.seen, level: p.level });
   }
   // Adds a profile, replacing the one with the same id.
   function putProfile(clean) {
@@ -171,7 +175,20 @@ var TT = globalThis.TT = globalThis.TT || {};
   }
   const importProfile = text => putProfile(parseImport(text));
 
+  // The parent PIN: four digits, one for the whole computer (in the settings, not on a profile), so a child
+  // cannot make a new profile and set a PIN of their own. It never goes into a save file.
+  const PIN = /^\d{4}$/;
+  const hasPin = () => typeof settings.pin === 'string' && PIN.test(settings.pin);
+  const pinOk = code => hasPin() && code === settings.pin;
+  function setPin(code) {
+    if (typeof code !== 'string' || !PIN.test(code)) return false;
+    settings.pin = code;
+    if (ok) write(SETTINGS_KEY, settings);
+    return true;
+  }
+
   TT.store = {
+    hasPin, pinOk, setPin, setLevel,
     init, available: () => ok, profiles: () => db.profiles, createProfile, removeProfile, getCase, putCase, earn, spend, buy, wear, earnCase, solve, setAt, setPos, see,
     exportProfile, importProfile, parseImport, putProfile, hasProfile: id => !!find(id), getProfile: id => find(id) || null,
     corrupt: () => corrupt,

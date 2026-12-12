@@ -105,6 +105,20 @@ Vụ 1 đến Vụ 8 và các chuyện nhỏ **không dùng thì quá khứ** tr
 
 Khi con đã học Unit 8, tắt chế độ này để luyện đọc thật.
 
+### Mức độ điều tra và mã bố mẹ (vụ “Kiểu mới: tự điều tra”)
+
+Những vụ đã được viết lại theo cách chơi mới có nhãn xanh **“Kiểu mới: tự điều tra”** trên thẻ vụ. Ở các vụ này con tự tìm, tự suy ra; game không ghi sẵn việc cần làm. Bố mẹ chọn mức cho từng hồ sơ:
+
+- **Tập sự:** như các vụ cũ, trên đầu màn hình ghi việc cần làm.
+- **Thám tử** (mặc định, nên chọn): trên đầu màn hình chỉ ghi **câu hỏi của chương**; sổ tay có trang “Điều mình đã biết” thay cho danh sách việc.
+- **Thám tử giỏi:** trên đầu màn hình không ghi gì; câu hỏi chỉ có ở đầu chương và trong sổ tay.
+
+Cách đổi: vào **⚙ Cài đặt** (ở màn hình chính, trên bản đồ hoặc trong menu khi đang chơi), mục **“Mức độ điều tra”**, bấm **🔒 Đổi (bố mẹ)**. Lần đầu, game nhờ bố mẹ **đặt một mã 4 chữ số** (nhập hai lần). Mã dùng chung cho cả máy, không theo hồ sơ, nên con không tự tạo hồ sơ mới để đặt mã riêng được. Những lần sau phải nhập đúng mã mới đổi được mức. Mức lưu riêng cho từng hồ sơ (hai anh em chơi chung máy vẫn mỗi người một mức), đổi lúc nào cũng được, kể cả giữa vụ, không mất gì. Hồ sơ mới luôn bắt đầu ở mức Thám tử. Mở Cài đặt từ màn hình chính thì thấy và đổi được mức của mọi hồ sơ trên máy. Muốn đổi mã: sau khi nhập mã, bấm **“Đổi mã bố mẹ”**.
+
+Mã không nằm trong tệp lưu. **Nếu quên mã:** ở màn hình chính bấm “Xuất tệp lưu” cho từng hồ sơ, xoá dữ liệu trang của trình duyệt (dữ liệu duyệt web), mở lại game, bấm “Nhập tệp lưu” cho từng tệp vừa xuất rồi đặt mã mới. Mức của từng hồ sơ vẫn giữ nguyên trong tệp lưu.
+
+Vụ chưa có nhãn “Kiểu mới” luôn chơi như Tập sự, dù hồ sơ đang ở mức nào.
+
 ## 3. Lưu tiến độ
 
 - Game **tự động lưu** sau mỗi câu thoại. Tắt trình duyệt lúc nào cũng được; lần sau mở lại, chọn hồ sơ rồi bấm “Điều tra tiếp” — game hiện **tóm tắt vụ án đến giờ** rồi đưa về đúng chỗ đang chơi dở.
@@ -114,6 +128,7 @@ Khi con đã học Unit 8, tắt chế độ này để luyện đọc thật.
   - Xoá “dữ liệu duyệt web” sẽ làm mất tiến độ.
   - Muốn chắc chắn, hoặc muốn chuyển sang máy khác: ở màn hình chính bấm **“Xuất tệp lưu”** để lưu ra một tệp `.json`; sang máy mới bấm **“Nhập tệp lưu”** và chọn tệp đó.
 - **Khi có bản game mới (thêm vụ án):** trước hết bấm **“Xuất tệp lưu”** để giữ một bản dự phòng. Sau đó giải nén bản mới **đè lên đúng thư mục game cũ** và mở bằng trình duyệt cũ: hồ sơ, số sao, các vụ đã phá, Bảng điều tra và báo đã đọc đều còn nguyên, vụ án mới tự hiện trên bản đồ. Nếu lỡ để bản mới ở thư mục khác mà không thấy hồ sơ, bấm **“Nhập tệp lưu”** và chọn tệp vừa xuất.
+- Nếu bản mới **viết lại đúng vụ con đang chơi dở**, lúc mở vụ đó game hỏi **“Chơi lại chương này?”**: con chơi lại từ đầu chương đang dở (lời thoại đã đổi nên không chơi tiếp đúng câu cũ được), số sao đã có và các câu đã trả lời vẫn giữ nguyên. Tốt nhất là cài bản mới khi con không đang dở vụ nào.
 - Khi nhập tệp lưu của một hồ sơ **đang có sẵn trên máy**, game hỏi lại trước khi thay thế, để không lỡ ghi đè tiến độ mới bằng bản cũ.
 - Nếu màn hình chính báo “Dữ liệu lưu cũ trên máy này bị hỏng”: hãy dùng “Nhập tệp lưu” với tệp đã xuất trước đó.
 - Nếu màn hình chính hiện cảnh báo “Trình duyệt này không cho game lưu dữ liệu” thì trình duyệt đang chặn lưu trữ (thường do chế độ ẩn danh). Hãy mở bằng cửa sổ thường.

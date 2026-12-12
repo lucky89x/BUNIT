@@ -26,11 +26,15 @@ var TT = globalThis.TT = globalThis.TT || {};
   // ---- the bar at the top --------------------------------------------------------------------------
   function hud() {
     if (!S || mode !== 'play') return;
-    const ch = C.chapters[S.chapter - 1], goals = st.goals(S, C), next = goals.find(g => !g.done);
+    const ch = C.chapters[S.chapter - 1], line = st.goalLine(S, C, TT.level(profile, C));
     $('hud-case').textContent = C.title; $('hud-case').title = C.title; $('hud-case').classList.toggle('long', C.title.length > 22);
     $('hud-chapter').textContent = 'Chương ' + S.chapter + '/' + C.chapters.length + ' · ' + ch.titleVi;
-    $('hud-goal').textContent = next ? next.text : 'Đã xong mọi việc của chương này!';
-    $('hud-goal-n').textContent = goals.filter(g => g.done).length + '/' + goals.length;
+    // Level 0: the next goal and a counter. Level 1: the chapter question. Level 2: nothing at all.
+    $('hud-mid').classList.toggle('hidden-goal', !line);
+    $('hud-goal-label').textContent = line ? line.label : '';
+    $('hud-goal').textContent = line ? line.text : '';
+    $('hud-goal').title = line ? line.text : '';
+    $('hud-goal-n').textContent = line ? line.count : '';
     const room = C.rooms[world ? world.pos().room : S.room];
     $('hud-room').textContent = '📍 ' + room.nameVi + ' · ' + room.name;
     $('hud-stars').textContent = '⭐ ' + S.stars;
@@ -58,10 +62,13 @@ var TT = globalThis.TT = globalThis.TT || {};
   function chapterCard() {
     const ch = C.chapters[S.chapter - 1];
     TT.audio.sfx('chapter');
+    // From level 1 the chapter opens with its question, not with a to-do list.
+    const todo = TT.level(profile, C) >= 1
+      ? [el('h4', {}, 'Câu hỏi của chương'), ui.notebook.questionView(st.question(S, C))]
+      : [el('h4', {}, 'Việc cần làm'), el('ul', { class: 'goals' }, ch.goals.map(g => el('li', {}, '○ ' + g.text)))];
     return ui.card({
       tag: 'CHƯƠNG ' + S.chapter + ' / ' + C.chapters.length, cls: 'chapter-card', title: ch.title,
-      body: el('div', {}, el('div', { class: 'chapter-vi' }, ch.titleVi), el('h4', {}, 'Việc cần làm'),
-        el('ul', { class: 'goals' }, ch.goals.map(g => el('li', {}, '○ ' + g.text)))),
+      body: el('div', {}, el('div', { class: 'chapter-vi' }, ch.titleVi), ...todo),
       button: 'Bắt đầu điều tra ▸',
     });
   }
@@ -214,7 +221,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         item('export', '⬇ Xuất tệp lưu'), item('exit', '🏙 Về thành phố')));
       const off = ui.onKey(e => { if (e.key === 'Escape') end('resume'); });
     });
-    if (pick === 'settings') { await ui.screens.settings(); hud(); }
+    if (pick === 'settings') { await ui.screens.settings(profile); hud(); }
     if (pick === 'film') await ui.opening.play(C, { go: 'Chơi tiếp ▸' });
     busy = false;
     if (pick === 'notebook') notebook();
@@ -249,12 +256,13 @@ var TT = globalThis.TT = globalThis.TT || {};
       open: openCase,
       replay: id => { store.putCase(p.id, id, st.newCase(TT.cases[id])); openCase(id); },
       back: showTitle,
-      settings: () => ui.screens.settings(),
+      settings: () => ui.screens.settings(p),
     });
   }
 
   function setCtx() {
-    ui.ctx = { C, S, name: profile.name, look: C.playerLooks[profile.avatar === 'girl' ? 'girl' : 'boy'], changed: save };
+    // level() is read each time: the parent may change it in the settings in the middle of a case.
+    ui.ctx = { C, S, name: profile.name, look: C.playerLooks[profile.avatar === 'girl' ? 'girl' : 'boy'], changed: save, level: () => TT.level(profile, C) };
   }
 
   function openCase(id) {
@@ -264,7 +272,16 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (!saved) store.putCase(profile.id, id, S);
     setCtx();
     if (S.finished) return showEnding();
-    if (saved && (S.flags.intro || S.cur)) ui.screens.welcome(profile, C, S, startPlay);
+    if (saved && st.revChanged(S, C)) {
+      // The case was rewritten since this save: nothing played yet just takes the new revision; otherwise
+      // the current chapter starts again ("Chơi lại chương này?"), since S.cur points at old lines.
+      if (!S.flags.intro && !S.cur) { S.rev = C.rev || 0; save(); }
+      else return ui.screens.revised(profile, C, S, {
+        restart: () => { S = st.restartChapter(S, C); save(); setCtx(); startPlay({ card: true }); },
+        home: () => showCity(profile),
+      });
+    }
+    if (saved && (S.flags.intro || S.cur)) ui.screens.welcome(profile, C, S, () => startPlay());
     else startPlay();
   }
 
@@ -285,7 +302,8 @@ var TT = globalThis.TT = globalThis.TT || {};
     });
   }
 
-  async function startPlay() {
+  // opts.card: show the chapter card first (a chapter started again after the case was rewritten).
+  async function startPlay(opts) {
     ui.screens.hide(); ui.clear();
     mode = 'play'; busy = true; keys = {}; shownTime = -1;
     world = TT.world.create($('world'), C, {
@@ -304,6 +322,7 @@ var TT = globalThis.TT = globalThis.TT || {};
       await chapterCard();
       return runSeq('@intro', '@intro', C.intro, 0);
     }
+    if (opts && opts.card) await chapterCard();
     busy = false;
     await afterSeq();
   }

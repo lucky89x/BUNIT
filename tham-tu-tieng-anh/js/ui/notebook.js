@@ -50,19 +50,36 @@ TT.ui = TT.ui || {};
           el('div', { class: 'lesson-ex' }, l.examples.map(e => el('div', { class: 'ex' }, ui.english(e[0]), ui.speakBtn(e[0]), el('div', { class: 'muted' }, e[1])))));
       }));
     },
-    recap(C, S) { return recapView(C, S); },
+    recap(C, S) { return recapView(C, S, level()); },
   };
+  // The level the case is played at (TT.level); 0 outside a case.
+  const level = () => (ui.ctx && ui.ctx.level ? ui.ctx.level() : 0);
+
+  // The chapter question: English (words clickable) with its Vietnamese under it.
+  function questionView(q) {
+    return el('div', { class: 'ch-question' }, q.en ? el('div', { class: 'q-en' }, ui.english(q.en), ui.speakBtn(q.en)) : null, q.vi ? el('div', { class: 'q-vi' }, q.vi) : null);
+  }
+
+  // Level 0: the goal checklist. From level 1: the chapter question and "Điều mình đã biết",
+  // the clues found so far exactly as written, with no tick list of what is left to do.
+  function goalsOrKnown(r, lvl) {
+    if (lvl < 1) return el('div', {}, el('h4', {}, 'Việc cần làm'), el('ul', { class: 'goals' }, r.goals.map(g => el('li', { class: g.done ? 'done' : '' }, (g.done ? '✔ ' : '○ ') + g.text))));
+    return el('div', { class: 'known' }, el('h4', {}, 'Câu hỏi của chương'), questionView(r.question),
+      el('h4', {}, 'Điều mình đã biết'),
+      r.known.length ? el('ul', { class: 'known-list' }, r.known.map(k => el('li', { 'data-known': k.id }, el('b', {}, ui.english(k.en)), ' — ', ui.english(k.desc || ''), el('div', { class: 'muted' }, k.vi + (k.descVi ? ': ' + k.descVi : '')))))
+        : el('p', { class: 'muted' }, 'Chưa biết gì. Hãy đi quanh, xem và hỏi.'));
+  }
 
   // Also used by the "welcome back" screen.
-  function recapView(C, S) {
+  function recapView(C, S, lvl) {
     const r = TT.state.recap(S, C);
     return el('div', { class: 'recap' },
       el('h3', {}, 'Chương ' + r.chapter + ': ' + r.title),
       el('p', { class: 'story' }, r.story),
       el('div', { class: 'recap-cols' },
-        el('div', {}, el('h4', {}, 'Việc cần làm'), el('ul', { class: 'goals' }, r.goals.map(g => el('li', { class: g.done ? 'done' : '' }, (g.done ? '✔ ' : '○ ') + g.text)))),
-        el('div', {}, el('h4', {}, 'Manh mối đã có (' + r.clues.length + ')'),
-          r.clues.length ? el('div', { class: 'chips' }, r.clues.map(c => el('span', { class: 'chip' }, c.en + ' — ' + c.vi))) : el('p', { class: 'muted' }, 'Chưa có.'),
+        goalsOrKnown(r, lvl || 0),
+        el('div', {}, (lvl || 0) >= 1 ? null : [el('h4', {}, 'Manh mối đã có (' + r.clues.length + ')'),
+          r.clues.length ? el('div', { class: 'chips' }, r.clues.map(c => el('span', { class: 'chip' }, c.en + ' — ' + c.vi))) : el('p', { class: 'muted' }, 'Chưa có.')],
           el('h4', {}, 'Người đã gặp (' + r.people.length + ')'),
           r.people.length ? el('div', { class: 'chips' }, r.people.map(p => el('span', { class: 'chip' }, p.name))) : el('p', { class: 'muted' }, 'Chưa gặp ai.'))),
       r.words.length ? el('div', {}, el('h4', {}, 'Từ khoá gần đây'), el('div', { class: 'chips' }, r.words.map(w => el('span', { class: 'chip word' }, el('b', {}, w.en), ' — ' + w.vi)))) : null);
@@ -83,7 +100,7 @@ TT.ui = TT.ui || {};
         tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
         body.innerHTML = ''; body.appendChild(PAGES[id](C, S)); body.scrollTop = 0;
       };
-      for (const [id, label] of TABS) tabs.appendChild(el('button', { class: 'tab', 'data-tab': id, onclick: () => show(id) }, label));
+      for (const [id, label] of TABS) tabs.appendChild(el('button', { class: 'tab', 'data-tab': id, onclick: () => show(id) }, id === 'recap' && level() >= 1 ? '📝 Điều mình đã biết' : label));
       const close = () => { off(); layer.remove(); openNow = null; resolve(); };
       layer.appendChild(el('div', { class: 'notebook' }, el('div', { class: 'nb-head' }, el('h2', {}, '📓 Sổ tay thám tử'), tabs, el('button', { class: 'btn ghost', 'data-close': '1', onclick: close }, '✕ Đóng')), body));
       const off = ui.onKey(e => { if (e.key === 'Escape' || e.key.toLowerCase() === 'n') close(); });
@@ -94,5 +111,5 @@ TT.ui = TT.ui || {};
   // A small button for conversations and challenges.
   const button = () => el('button', { class: 'btn small ghost nb-btn', 'data-notebook': '1', title: 'Mở sổ tay thám tử', onclick: e => { e.currentTarget.blur(); open(); } }, '📓 Sổ tay');
 
-  ui.notebook = { open, recapView, button };
+  ui.notebook = { open, recapView, questionView, button };
 })();

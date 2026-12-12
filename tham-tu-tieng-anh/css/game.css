@@ -491,3 +491,25 @@ label.row input { width: 22px; height: 22px; }
 .pick-face-s svg { width: 100%; height: 100%; display: block; }
 .btn.pick.wrong { background: #fbe0dc; border-color: #c0392b; }
 .accuse-tip { margin: -4px 0 10px; font-size: 15px; }
+
+/* ---- "Tự điều tra": chapter question, what is known, levels and the parent PIN ---- */
+.hud-mid.hidden-goal { visibility: hidden; }
+.ch-question { background: #fff; border-left: 6px solid var(--info); border-radius: 8px; padding: 8px 14px; text-align: left; margin: 4px 0 8px; }
+.ch-question .q-en { font-size: 20px; font-weight: 600; }
+.ch-question .q-vi { font-size: 17px; color: var(--soft); }
+.chapter-card .ch-question { display: inline-block; min-width: 420px; max-width: 640px; }
+.known-list { list-style: none; padding-left: 0; }
+.known-list li { margin-bottom: 8px; font-size: 16px; }
+.tag-tudieutra { margin-left: 8px; font-size: 12px; background: var(--good); color: #fff; border-radius: 10px; padding: 1px 8px; text-transform: none; letter-spacing: 0; }
+.level-entry { flex-wrap: wrap; }
+#level-now { font-weight: 700; color: var(--navy); }
+.level-card { width: 760px; }
+.level-about { padding-left: 18px; font-size: 16px; }
+.level-row { display: flex; align-items: center; gap: 14px; margin: 10px 0; padding: 8px 12px; background: rgba(0, 0, 0, .04); border-radius: 10px; }
+.level-row b { min-width: 140px; }
+.level-picks { display: flex; gap: 8px; }
+.level-pick.on { background: var(--amber); color: #2a1d08; border-color: var(--amber2); }
+.pin-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.pin-row label { min-width: 90px; font-weight: 600; }
+.pin { width: 140px; font-size: 26px; letter-spacing: 8px; text-align: center; }
+.revised .welcome-body p { font-size: 19px; }
