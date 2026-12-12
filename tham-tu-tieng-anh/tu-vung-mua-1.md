@@ -12,14 +12,15 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 - Vụ 3 · Unit 3: **The Girl in the Red Cap** (Cô gái đội mũ đỏ) — 18 từ, 3 mẫu câu, 32 thử thách
 - Chuyện nhỏ · Unit 3: **Phong’s Riddles** (Phong đố mẹo) — 7 từ, 1 mẫu câu, 10 thử thách
 - Vụ 4 · Unit 4: **The Dark Stairs** (Cầu thang tối trong kho) — 20 từ, 3 mẫu câu, 34 thử thách
-- Vụ 5 · Unit 5: **The Stone in the Glass Case** (Viên đá trong tủ kính) — 20 từ, 3 mẫu câu, 33 thử thách
-- Chuyện nhỏ · Unit 5: **Mr. Long’s Old Notebook** (Cuốn sổ cũ của bác Long) — 7 từ, 1 mẫu câu, 10 thử thách
-- Chuyện nhỏ · Unit 5: **The Bad Review** (Lời chê bịa đặt) — 8 từ, 1 mẫu câu, 11 thử thách
+- Vụ 5 · Unit 5: **The Stone in the Glass Case** (Viên đá trong tủ kính) — 20 từ, 3 mẫu câu, 34 thử thách
+- Chuyện nhỏ · Unit 5: **Mr. Long’s Old Notebook** (Cuốn sổ cũ của bác Long) — 7 từ, 1 mẫu câu, 11 thử thách
+- Chuyện nhỏ · Unit 5: **The Bad Review** (Lời chê bịa đặt) — 8 từ, 1 mẫu câu, 12 thử thách
 - Vụ 6 · Unit 6: **Footprints in the Rice Flour** (Dấu chân trong bột) — 19 từ, 3 mẫu câu, 32 thử thách
 - Chuyện nhỏ · Unit 6: **Muop at the Lake** (Mướp đi lạc ra hồ) — 7 từ, 1 mẫu câu, 10 thử thách
 - Vụ 7 · Unit 7: **The Match That Never Was** (Trận bóng không có thật) — 18 từ, 3 mẫu câu, 32 thử thách
 - Vụ 8 · Unit 7: **The Meeting at the Town Hall** (Phiên họp ở Uỷ ban) — 46 từ, 7 mẫu câu, 68 thử thách
 - Vụ 9 · Unit 8: **The Missing Trophy** (Chiếc cúp biến mất) — 60 từ, 8 mẫu câu, 80 thử thách
+- Vụ bổ sung · Ôn Unit 1–4: **The Fish on the Hook** (Cá treo trên móc) — 10 từ, 2 mẫu câu, 21 thử thách
 
 ---
 
@@ -522,15 +523,14 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 >
 > There isn’t much water in the bottle. — *Trong chai không có nhiều nước.*
 
-### 33 thử thách
+### 34 thử thách
 
-- Chọn đáp án đúng (kể cả nghe và chọn): 19
-- Xếp từ thành câu: 3
-- Đọc chứng cứ: 3
+- Chọn đáp án đúng (kể cả nghe và chọn): 21
+- Xếp từ thành câu: 2
+- Đọc chứng cứ: 4
 - Điền từ còn thiếu: 2
 - Tự viết câu: 3
 - Xếp dòng thời gian: 1
-- Tìm mâu thuẫn: 1
 - Kết luận ai là thủ phạm: 1
 
 ---
@@ -566,13 +566,13 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 >
 > We must listen to people. — *Chúng ta phải lắng nghe mọi người.*
 
-### 10 thử thách
+### 11 thử thách
 
 - Điền từ còn thiếu: 2
+- Tự viết câu: 1
+- Chọn đáp án đúng (kể cả nghe và chọn): 5
 - Đọc chứng cứ: 1
 - Xếp dòng thời gian: 1
-- Chọn đáp án đúng (kể cả nghe và chọn): 4
-- Tự viết câu: 1
 - Xếp từ thành câu: 1
 
 ---
@@ -612,10 +612,10 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 >
 > Pets mustn’t come into the shop. — *Thú cưng không được vào tiệm.*
 
-### 11 thử thách
+### 12 thử thách
 
 - Đọc chứng cứ: 2
-- Chọn đáp án đúng (kể cả nghe và chọn): 4
+- Chọn đáp án đúng (kể cả nghe và chọn): 5
 - Điền từ còn thiếu: 1
 - Xếp từ thành câu: 1
 - Tự viết câu: 2
@@ -1202,3 +1202,63 @@ Danh sách này được tạo tự động từ nội dung game (chạy `node t
 - Xếp từ thành câu: 11
 - Tự viết câu: 5
 - Đọc chứng cứ: 5
+
+---
+
+## Vụ bổ sung · Ôn Unit 1–4: The Fish on the Hook (Cá treo trên móc)
+
+*Luyện:* Ôn Unit 1–4 · tả người (She has…, He is…) · giới từ chỉ vị trí · so sánh hơn: smaller / bigger / taller / higher than
+
+### 10 từ khoá
+
+| # | Từ | Phiên âm | Nghĩa | Câu ví dụ | Dịch |
+|---|---|---|---|---|---|
+| 1 | **grocery** | /ˈɡrəʊsəri/ | tiệm tạp hoá | There is a small grocery in my street. | Phố mình có một tiệm tạp hoá nhỏ. |
+| 2 | **dried fish** | /ˌdraɪd ˈfɪʃ/ | cá khô | Grandma Lua sells dried fish. | Bà Lụa bán cá khô. |
+| 3 | **hook** | /hʊk/ | cái móc | The fish is on a hook on the wall. | Con cá treo trên một cái móc trên tường. |
+| 4 | **stool** | /stuːl/ | ghế đẩu | The stool is behind the counter. | Cái ghế đẩu ở sau quầy. |
+| 5 | **high** | /haɪ/ | cao (ở trên cao) | The hook is very high. | Cái móc ở rất cao. |
+| 6 | **sandal** | /ˈsændl/ | chiếc dép, xăng-đan | Her sandals are pink. | Đôi dép của cô bé màu hồng. |
+| 7 | **print** | /prɪnt/ | dấu (dấu chân, dấu dép) | There is a small print on the stool. | Có một dấu dép nhỏ trên mặt ghế. |
+| 8 | **smaller than** | /ˈsmɔːlə ðən/ | nhỏ hơn | Vang is smaller than Tun. | Con Vàng nhỏ hơn bé Tũn. |
+| 9 | **kitten** | /ˈkɪtn/ | mèo con | There are four kittens in the box. | Có bốn chú mèo con trong hộp. |
+| 10 | **bridge** | /brɪdʒ/ | cây cầu | The box is under the bridge. | Cái hộp ở dưới gầm cầu. |
+
+### 2 mẫu câu (Góc học tập)
+
+#### Ôn Unit 2: giới từ chỉ vị trí
+
+- on = ở trên (chạm vào): The fish is on the hook.
+- under = ở dưới: The stool is under the hook.
+- behind = ở đằng sau: The stool is behind the counter.
+- next to = ở ngay cạnh: The hook is next to the back door.
+- between A and B = ở giữa A và B: The drops are between the stool and the door.
+- in front of = ở phía trước: Vang is in front of his house.
+
+> The hook is next to the back door. — *Cái móc ở cạnh cửa sau.*
+>
+> The stool is behind the counter. — *Cái ghế đẩu ở sau quầy.*
+>
+> The box is under the bridge. — *Cái hộp ở dưới gầm cầu.*
+
+#### Ôn Unit 4: so sánh hơn
+
+- Tính từ ngắn + -er + than: small → smaller than, tall → taller than, high → higher than.
+- Tính từ ngắn tận cùng là 1 nguyên âm + 1 phụ âm thì gấp đôi phụ âm: big → bigger than.
+- Ví dụ: The print is smaller than Grandma Lua’s sandal. The hook is higher than Bong.
+- Hỏi: Who is taller, Tun or Bong? — Bong is taller than Tun.
+
+> The print is smaller than Grandma Lua’s sandal. — *Dấu dép nhỏ hơn chiếc dép của bà Lụa.*
+>
+> Bong is taller than Tun. — *Bống cao hơn Tũn.*
+>
+> Grandma Lua’s sandal is bigger. — *Chiếc dép của bà Lụa to hơn.*
+
+### 21 thử thách
+
+- Xếp từ thành câu: 3
+- Chọn đáp án đúng (kể cả nghe và chọn): 11
+- Đọc chứng cứ: 1
+- Điền từ còn thiếu: 3
+- Tự viết câu: 2
+- Kết luận ai là thủ phạm: 1

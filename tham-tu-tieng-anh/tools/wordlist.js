@@ -10,16 +10,18 @@ const TT = require('../tests/load')('js/core/util.js', 'js/core/grader.js', 'js/
   ...dirs.flatMap(id => ['cases/' + id + '/data.js', 'cases/' + id + '/story.js']));
 const cases = Object.values(TT.cases).sort((a, b) => a.order - b.order);
 const kindVi = { mcq: 'Chọn đáp án đúng (kể cả nghe và chọn)', fill: 'Điền từ còn thiếu', order: 'Xếp từ thành câu', read: 'Đọc chứng cứ', write: 'Tự viết câu', contra: 'Tìm mâu thuẫn', timeline: 'Xếp dòng thời gian', accuse: 'Kết luận ai là thủ phạm' };
-const label = C => C.side ? 'Chuyện nhỏ' : 'Vụ ' + C.order;
+// Labels as the city shows them (js/world/city.js): add-ons say "Vụ bổ sung" and the units they review.
+const label = C => (C.addon ? 'Vụ bổ sung' : C.side ? 'Chuyện nhỏ' : 'Vụ ' + C.order);
+const unitOf = C => (Array.isArray(C.units) && C.units.length === 2 ? 'Ôn Unit ' + (C.units[0] === C.units[1] ? C.units[0] : C.units[0] + '–' + C.units[1]) : 'Unit ' + C.unit);
 const out = [];
 out.push('# Từ vựng và mẫu câu — Mùa 1: Người Gấp Hạc Giấy', '',
   'Danh sách này được tạo tự động từ nội dung game (chạy `node tools/wordlist.js`), xếp theo thứ tự các vụ án mở. Dùng để phụ huynh, giáo viên rà soát, đối chiếu với sách giáo khoa trước khi cho học sinh chơi.', '',
   '**Chưa kiểm tra:** các từ và mẫu câu được chọn theo chủ đề của Tiếng Anh 6 (Global Success) nhưng chưa được đối chiếu từng mục với sách; phiên âm và câu ví dụ cũng chưa có giáo viên tiếng Anh duyệt.', '');
 out.push('## Mục lục', '');
-for (const C of cases) out.push('- ' + label(C) + ' · Unit ' + C.unit + ': **' + C.title + '** (' + C.titleVi + ') — ' + Object.keys(C.vocab).length + ' từ, ' + Object.keys(C.lessons).length + ' mẫu câu, ' + TT.state.challenges(C).length + ' thử thách');
+for (const C of cases) out.push('- ' + label(C) + ' · ' + unitOf(C) + ': **' + C.title + '** (' + C.titleVi + ') — ' + Object.keys(C.vocab).length + ' từ, ' + Object.keys(C.lessons).length + ' mẫu câu, ' + TT.state.challenges(C).length + ' thử thách');
 out.push('');
 for (const C of cases) {
-  out.push('---', '', '## ' + label(C) + ' · Unit ' + C.unit + ': ' + C.title + ' (' + C.titleVi + ')', '');
+  out.push('---', '', '## ' + label(C) + ' · ' + unitOf(C) + ': ' + C.title + ' (' + C.titleVi + ')', '');
   if (C.focus) out.push('*Luyện:* ' + [].concat(C.focus).join(' · '), '');
   out.push('### ' + Object.keys(C.vocab).length + ' từ khoá', '', '| # | Từ | Phiên âm | Nghĩa | Câu ví dụ | Dịch |', '|---|---|---|---|---|---|');
   Object.values(C.vocab).forEach((v, i) => out.push(`| ${i + 1} | **${v.en}** | ${v.ipa} | ${v.vi} | ${v.ex} | ${v.exVi} |`));

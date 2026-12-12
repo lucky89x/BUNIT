@@ -37,6 +37,7 @@ TT.ui = TT.ui || {};
             el('div', { class: 'cranes', id: 'cranes', title: 'Mỗi con hạc giấy mang một từ. Tìm đủ ' + season.cranes + ' con để đọc được cả câu.' },
               b.cranes.map((c, i) => el('div', { class: 'crane' + (c ? ' found' : ''), 'data-crane': c ? c.word : '' }, el('div', { html: CRANE(!!c) }), el('b', {}, c ? c.word : '?'))),
               el('div', { class: 'crane-count' }, 'Hạc giấy: ' + found + '/' + season.cranes)),
+            b.cabinet && b.cabinet.total ? el('div', { class: 'cabinet-count', id: 'cabinet-count', title: 'Các vụ bổ sung trong Tủ vụ án của bác Nga, ở đồn công an' }, '🗄 Tủ vụ án: đã phá ' + b.cabinet.done + '/' + b.cabinet.total) : null,
             el('button', { class: 'btn', id: 'board-close', onclick: close }, '✕ Đóng')),
           el('div', { class: 'cork' },
             el('div', { class: 'strings', html: strings }),

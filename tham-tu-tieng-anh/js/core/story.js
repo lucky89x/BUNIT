@@ -31,7 +31,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     }
     const cranes = Array.from({ length: season.cranes }, () => null);
     for (const C of done) if (C.crane) cranes[C.crane.n - 1] = { case: C.id, word: C.crane.word };
-    return { threads, waiting: season.threads.length - threads.length, links, cranes };
+    // Mrs. Nga's case cabinet: the add-ons installed and how many are solved (only installed ones count, so the
+    // number never jumps by itself).
+    const addons = all().filter(C => C.addon);
+    const cabinet = { done: addons.filter(C => won(profile, C.id)).length, total: addons.length };
+    return { threads, waiting: season.threads.length - threads.length, links, cranes, cabinet };
   }
 
   // The newspapers that have come out: one after each solved case that has an article.

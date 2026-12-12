@@ -684,8 +684,8 @@ Plain light blue background (#dfe8f5). No text.
 Cách làm giống hệt các mục trên (đính kèm hai tệp như phần **Trước khi dán** ở đầu tệp này). Thứ tự dưới đây là thứ tự con gặp nhân vật:
 trước hết là người của vụ tập VT01 *Cá treo trên móc* (bác Nga có mặt ở đó và ở “Tủ vụ án”), của Vụ 5 *Viên đá trong tủ kính* và hai chuyện nhỏ sau nó,
 rồi tới người của các vụ còn lại. Bảng việc cần làm cho bố mẹ, có thứ tự ưu tiên, ở `hinh-anh/VIEC-CUA-BO-ME.md`.
-Màu tóc, màu áo, kính, mũ trong câu lệnh khớp với hình tạm game đang vẽ (khai trong `data.js` của từng vụ). Riêng bốn nhân vật VT01 (bà Lụa, bé Bống, bé Tũn, chó Vàng)
-đang được viết cùng lúc với câu lệnh này: nếu hình tạm trong game có màu khác, Claude sẽ sửa câu lệnh cho khớp trước khi bố mẹ vẽ.
+Màu tóc, màu áo, kính, mũ trong câu lệnh khớp với hình tạm game đang vẽ (khai trong `data.js` của từng vụ). Bốn nhân vật VT01 (bà Lụa, bé Bống, bé Tũn, chó Vàng)
+đã có trong game (`cases/vt01/data.js`), cùng màu với câu lệnh; câu lệnh của bé Bống đã thêm hai chi tiết manh mối của vụ (dép có hoa, một bím tóc không có dây buộc).
 Người đàn ông mặc vest xám ở Vụ 4 (`greysuit`) dùng chung ảnh với ông Quách (mục 17), không cần vẽ riêng.
 
 ---
@@ -773,7 +773,7 @@ Plain light blue background (#dfe8f5). No text.
 
 ## 20. Bé Bống (`bong`) — cô bé 8 tuổi cùng phố tiệm tạp hoá (VT01)
 
-Tám tuổi, lanh lợi, tốt bụng, thấp hơn thám tử nhiều. Giữ **đôi dép nhựa nhỏ (manh mối: dấu dép nhỏ trên mặt ghế đẩu)**, phải thấy rõ dép ở hàng 1 và hàng 3. **Đừng vẽ mèo con hay con cá** cạnh Bống, để giữ bí mật của vụ.
+Tám tuổi, lanh lợi, tốt bụng, thấp hơn thám tử nhiều. Giữ **đôi dép nhựa nhỏ màu hồng, quai có bông hoa (manh mối: dấu dép nhỏ có hình bông hoa trên mặt ghế đẩu)**, phải thấy rõ dép ở hàng 1 và hàng 3, và **chỉ một bím tóc có dây buộc vàng, bím kia buộc tạm không có dây (manh mối: sợi dây buộc tóc vàng rơi ở hộp mèo con)**. **Đừng vẽ mèo con hay con cá** cạnh Bống, để giữ bí mật của vụ.
 
 **Lưu ảnh:** bảng tư thế `bong-sheet.png`, chân dung `chan-dung-bong.png`.
 
@@ -795,8 +795,9 @@ bright friendly colours, arms and legs clearly separated, lively not stiff.
 Transparent background. No text, no labels, no grid lines, no ground shadow.
 
 Character: a lively, sweet Vietnamese girl about 8 years old, clearly shorter than the detective,
-black hair in two short pigtails with yellow hair ties, a light orange T-shirt, green shorts,
-SMALL pink plastic sandals (keep the small sandals clearly visible in every view), nothing in her hands,
+black hair in two short pigtails: the left one tied with a yellow hair tie, the right one loose with no hair tie,
+a light orange T-shirt, green shorts,
+SMALL pink plastic sandals with a little flower on each strap (keep the small sandals clearly visible in every view), nothing in her hands,
 quick little steps, a curious face that looks a tiny bit guilty.
 ```
 

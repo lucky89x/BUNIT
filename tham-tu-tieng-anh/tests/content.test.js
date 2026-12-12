@@ -19,6 +19,8 @@ const ALL = {
   review: { side: true, rooms: 2, chapters: 1, suspects: 3, clues: [2, 4], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
   oldbook: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
   lostcat: { side: true, rooms: 1, chapters: 1, suspects: 0, clues: [1, 3], words: [4, 8], lessons: [0, 1], challenges: [6, 12] },
+  // Add-on cases (docs/mua-2.md §4): side cases of Mrs. Nga's cabinet, 15–35 minutes, always with a decision.
+  vt01: { side: true, rooms: 3, chapters: 2, suspects: 3, clues: [4, 6], words: [8, 12], lessons: [1, 2], challenges: [16, 24] },
 };
 // ONLY=a,b checks just those cases (used while a case is being written; the full run checks all of them).
 // A case still being written (no story.js yet) waits until it has one.
@@ -436,6 +438,9 @@ function rules(C, spec) {
     for (const ch of C.chapters) assert.ok(ch.title && ch.titleVi && ch.recap && ch.goals.length, 'chapter ' + ch.title);
     assert.strictEqual(C.ranks[0].min, 0);
     assert.ok(C.ranks[C.ranks.length - 1].min <= chs.length * 10, 'the top rank can be reached');
+  });
+  test(C.id + ': a listening question is said by a person of the case (the page draws their face)', () => {
+    for (const c of chs.concat(chs.flatMap(c => c.qs || []))) if (c.speaker) assert.ok(C.people[c.speaker], c.id + ': no such person ' + c.speaker);
   });
   test(C.id + ': people who can be met outside their part of the story still have something to say', () => {
     for (const id in C.things) if (C.things[id].npc) assert.ok((C.things[id].idle || []).length, id + ' needs idle lines');

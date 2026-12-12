@@ -17,6 +17,8 @@ Bản này có **trọn Mùa 1 — Người Gấp Hạc Giấy** cho lớp 6: **
 
 **Chuyện nhỏ** (khoảng 5 phút, không bắt buộc, được thêm sao): *Chị Thu Hà nhờ dịch tiêu đề* (Thư viện, sau Vụ 2) · *Phong đố mẹo* (Trường học, sau Vụ 3) · *Lời chê bịa đặt* (Tiệm bánh, sau Vụ 5) · *Cuốn sổ cũ của bác Long* (Đồn công an, sau Vụ 5) · *Mướp đi lạc ra hồ* (Hồ công viên, sau Vụ 6).
 
+**Vụ bổ sung** (trong **Tủ vụ án của bác Nga** ở Đồn công an, không bắt buộc, được sao như vụ thường): *VT01 · Cá treo trên móc* (vụ tập, ôn Unit 1–4, khoảng 15 phút, mở sau Vụ 4). Các bản sau sẽ thêm VT02, VT03… vào tủ.
+
 ## 1. Cách mở game
 
 1. Giải nén thư mục `tham-tu-tieng-anh` ra máy (để ở đâu cũng được, ví dụ Desktop).
@@ -44,6 +46,8 @@ Vào game là thấy **thành phố**, dựng theo **bản đồ thật của c�
 - Nút **🗺 Địa điểm** mở danh sách tất cả các nơi; bấm một dòng là thám tử đi tới nơi đó (tiện khi chưa thuộc đường).
 - Nơi có **dấu ! đỏ** là có vụ án mới. Nếu nơi đó nằm ngoài màn hình, ở mép màn hình có thẻ chỉ hướng, bấm vào thẻ cũng được.
 - **Các vụ án mở lần lượt theo bài học**: vụ Unit 1 mở sẵn; phá xong mới mở vụ Unit 2, rồi Unit 3… cho tới vụ cuối mùa (Vụ 8) và vụ lớn Unit 8. Chuyện nhỏ mở ngay sau vụ nó đi kèm và không chặn vụ nào. Vụ chưa mở có dòng nhắc 🔒 phải phá vụ nào trước. Như vậy con học từ bài dễ tới bài khó, không nhảy cóc.
+- **Tủ vụ án của bác Nga** (ở **Công an**): vào Đồn công an là thấy, dưới các chuyện của nơi ấy, một khung riêng **“🗄 Tủ vụ án của bác Nga · Đã phá x/y”** liệt kê các **vụ bổ sung**. Thẻ vụ bổ sung ghi **“Vụ bổ sung · Ôn Unit …”** (vụ ôn lại những bài con đã học), vụ chưa chơi có nhãn đỏ **“MỚI”**, và khi có vụ mới thì dòng nhắc trên bản đồ báo **“Bác Nga có vụ mới…”**. Vụ bổ sung không chặn vụ nào và không đụng câu chuyện lớn của mùa (không có ghi chú, hạc giấy hay số báo); phá xong vẫn được sao, tiền mua đồ và lên cấp như vụ thường. Con số “x/y” (trong tủ và trên **Bảng điều tra** ở nhà, hàng “🗄 Tủ vụ án: đã phá x/y”) chỉ đếm những vụ đã có trong game. Thẻ vụ nào có người bị thương nặng sẽ có nhãn vàng **“⚠ Có người bị thương nặng”** để bố mẹ đọc trước (bản 1.1 chưa có vụ nào như vậy; công tắc ẩn các vụ này đến bản 1.2).
+- **Dòng nhắc trên bản đồ chỉ đi đâu trước**: vụ đang chơi dở → vụ tập VT01 (nếu con chưa phá, được nhắc trước Vụ 5) → vụ chính mới → vụ bổ sung đang dở → chuyện nhỏ và vụ bổ sung mới.
 - **Cuối mỗi vụ, thám tử tự kết luận**: chọn **ai là người lấy đồ** và **manh mối nào chứng minh**. Chưa chắc thì bấm **📓 Sổ tay** để xem lại manh mối và lời khai rồi mới chọn. Chọn sai, game giải thích vì sao chưa đúng để con nghĩ lại.
 
 ### Cửa hàng và tủ đồ (đổi sao lấy đồ)
@@ -148,6 +152,8 @@ Mã không nằm trong tệp lưu. **Nếu quên mã:** ở màn hình chính b�
 Vụ chưa có nhãn “Kiểu mới” luôn chơi như Tập sự, dù hồ sơ đang ở mức nào.
 
 **Vụ đã viết lại:** Vụ 5 *Viên đá trong tủ kính* là vụ kiểu mới đầu tiên. Con tự bấm vào tủ kính, gầm ghế, mô hình vịnh; đưa tấm bảng tên và tấm ảnh cho đúng người, đưa tấm ảnh tới bức tường gương; kết luận bằng một người và 2 thẻ khác hình. Nếu con đang chơi dở Vụ 5 bản cũ, lúc mở vụ game sẽ hỏi “Chơi lại chương này?” (giữ nguyên số sao đã có).
+
+**Vụ tập VT01 *Cá treo trên móc*** (Tủ vụ án của bác Nga, mở sau Vụ 4, được nhắc trước Vụ 5) viết thẳng theo kiểu mới để con làm quen: đầu vụ bác Nga dặn một lần cách dùng các nút mới (bấm vào mọi thứ để tìm, nút gợi ý “🔍 Hỏi bác Nga” phím H, nút “📤 Đưa ra…” phím F) nhưng không bao giờ nói chỗ nào có dấu vết. Con tự so cái móc cao với con chó Vàng, tự đưa tấm thẻ dấu dép nhỏ cho đúng người, rồi kết luận bằng 2 thẻ khác hình. Người có lỗi là một bé gái 8 tuổi lén nuôi mèo con, nên câu hỏi cuối là “Ai đã lấy con cá?”, không có chữ “thủ phạm”.
 
 Hai chuyện nhỏ sau Vụ 5 cũng đã viết lại theo kiểu mới. *Lời chê bịa đặt*: người lớn ở đó là bà Hạnh, nên nút gợi ý là “🔍 Hỏi bà Hạnh”; con đưa tấm thiệp vàng cho anh đội mũ đen và kết luận bằng 2 thẻ khác hình. *Cuốn sổ cũ của bác Long*: không có ai để buộc tội; con đưa trang sổ cũ cho bác Nga để bác mở tủ hồ sơ, rồi tự nghĩ gã thanh niên trong ảnh có thể là ai. Nếu con đã gặp bác Nga ở vụ tập VT01, bác chào con như người quen thay vì giới thiệu lại.
 

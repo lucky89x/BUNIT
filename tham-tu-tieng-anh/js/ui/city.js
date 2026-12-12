@@ -680,6 +680,7 @@ TT.ui = TT.ui || {};
     const go = city.next(m.profile), going = go && city.status(m.profile, go) === 'going' ? go : null, fresh = going ? null : go;
     if (going) return '🔎 Bạn đang điều tra dở vụ “' + going.title + '” ở ' + city.places[going.place].nameVi + '. Bấm vào đó để điều tra tiếp.';
     const unread = TT.story.fresh(m.profile), home = unread ? ' 📌 Ở nhà có ' + unread + ' điều mới trên Bảng điều tra và báo.' : '';
+    if (fresh && fresh.addon) return '❗ Bác Nga có vụ mới trong Tủ vụ án ở ' + city.places[fresh.place].nameVi + '! Bấm vào nơi đó, thám tử sẽ tự đi tới.' + home;
     if (fresh) return '❗ Có ' + (fresh.side ? 'chuyện nhỏ' : 'vụ án') + ' mới ở ' + city.places[fresh.place].nameVi + '! Bấm vào nơi đó, thám tử sẽ tự đi tới.' + home;
     return '🎉 Bạn đã phá hết các vụ án hiện có. Vụ án mới sẽ sớm xuất hiện trong thành phố!' + home;
   }
@@ -689,7 +690,7 @@ TT.ui = TT.ui || {};
     const s = city.status(m.profile, C), S = TT.state.repair(m.profile.cases[C.id], C);
     const need = C.needs || 0;
     const wait = city.before(m.profile, C).concat(TT.story.waits(m.profile, C));
-    const state = s === 'locked' ? (wait.length ? '🔒 Hãy phá vụ “' + wait[0].title + '” (Unit ' + wait[0].unit + ') trước, rồi vụ này (Unit ' + C.unit + ') sẽ mở. Các vụ án mở lần lượt theo bài học.' : '🔒 Hãy phá ' + need + ' vụ án ngắn trước, rồi vụ lớn này sẽ mở.')
+    const state = s === 'locked' ? (wait.length ? '🔒 Hãy phá vụ “' + wait[0].title + '” (' + city.unitLabel(wait[0]) + ') trước, rồi vụ này (' + city.unitLabel(C) + ') sẽ mở. Các vụ án mở lần lượt theo bài học.' : '🔒 Hãy phá ' + need + ' vụ án ngắn trước, rồi vụ lớn này sẽ mở.')
       : s === 'done' ? '✔ Đã phá án · ⭐ ' + TT.state.caseStars(S) + ' · ' + TT.state.rank(S, C).title
       : s === 'going' ? '🔎 Đang điều tra: chương ' + S.chapter + '/' + C.chapters.length + ' · ⭐ ' + S.stars + ' · ' + TT.util.fmtTime(S.time)
       : '❗ Vụ án mới · chưa bắt đầu';
@@ -700,7 +701,9 @@ TT.ui = TT.ui || {};
     return el('div', { class: 'case-row ' + s, 'data-case': C.id, 'data-status': s },
       el('div', { class: 'case-pic', html: A.clue(C.cover) }),
       el('div', { class: 'case-text' },
-        el('div', { class: 'case-meta' }, (C.side ? 'Chuyện nhỏ' : 'Vụ ' + C.order) + ' · Unit ' + C.unit + ' · ' + sizeVi(C),
+        el('div', { class: 'case-meta' }, city.label(C) + ' · ' + city.unitLabel(C) + ' · ' + sizeVi(C),
+          C.addon && s === 'new' ? el('span', { class: 'tag-new', 'data-fresh': C.id }, 'MỚI') : null,
+          city.warn(C) ? el('span', { class: 'tag-injury', 'data-injury': C.id, title: 'Trong vụ này có người bị thương nặng (không ai chết, không có cảnh máu). Bố mẹ có thể đọc trước hoặc chơi thử trước con.' }, city.warn(C)) : null,
           C.tuDieuTra ? el('span', { class: 'tag-tudieutra', 'data-tudieutra': C.id, title: 'Vụ đã viết lại theo cách chơi mới: con tự tìm, tự suy ra. Chơi theo mức độ điều tra bố mẹ chọn trong Cài đặt.' }, 'Kiểu mới: tự điều tra') : null),
         el('h3', {}, C.title, el('span', { class: 'case-vi' }, ' — ' + C.titleVi)),
         el('p', {}, C.blurb), el('p', { class: 'case-focus' }, 'Luyện: ' + C.focus),
@@ -735,7 +738,16 @@ TT.ui = TT.ui || {};
         el('div', { class: 'home-doors' }, el('button', { class: 'btn primary', id: 'shop-enter', onclick: async () => { close(); await ui.shop.open(m.profile, { mode: 'shop', host: m.root }); mark(); panel('shop'); } }, '🛍 Vào cửa hàng')));
     } else if (!list.length) {
       body = el('div', { class: 'place-note' }, el('p', {}, 'Ở đây chưa có vụ án nào. Thành phố còn nhiều bí ẩn: vụ án mới sẽ sớm xuất hiện ở ' + p.nameVi + '!'));
-    } else body = el('div', { class: 'case-rows' }, list.map(C => caseRow(m, C)));
+    } else {
+      // Mrs. Nga's case cabinet: the add-ons of this place under their own heading, after its other cases.
+      const own = list.filter(C => !C.addon), addons = list.filter(C => C.addon), cab = city.cabinet(m.profile);
+      body = el('div', { class: 'case-rows' }, own.map(C => caseRow(m, C)),
+        addons.length ? el('div', { class: 'cabinet', id: 'cabinet' },
+          el('div', { class: 'cabinet-head' }, el('h3', {}, '🗄 Tủ vụ án của bác Nga'),
+            el('span', { class: 'cabinet-count' }, 'Đã phá ' + cab.done + '/' + cab.total)),
+          el('p', { class: 'muted' }, 'Vụ bổ sung: không bắt buộc, chơi lúc nào cũng được, phá được thì có sao như vụ thường. Mỗi vụ ôn lại những bài con đã học.'),
+          addons.map(C => caseRow(m, C))) : null);
+    }
     m.panel = el('div', { class: 'place-panel', 'data-panel': id },
       el('div', { class: 'place-card' },
         el('div', { class: 'place-head' }, el('span', { class: 'place-icon' }, ICON[id] || '📍'), el('div', {}, el('h2', {}, p.nameVi), el('div', { class: 'place-en' }, el('b', {}, p.name), ' ', el('span', { class: 'ipa' }, p.ipa), ' ', ui.speakBtn(p.name, '🔊 Nghe'))),

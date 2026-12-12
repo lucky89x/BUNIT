@@ -17,7 +17,9 @@ TT.art = TT.art || {};
   A.char = function (c, look, x, y, dir, walk, time) {
     const [fx, fy] = FACING[dir] || FACING.down;
     if (look.animal === 'cat') return cat(c, look, x, y, fx, fy, walk, time);
-    const s = look.adult ? 1.14 : look.tall ? 1.04 : 0.94;
+    if (look.animal === 'dog') return dog(c, look, x, y, fx, fy, walk, time);
+    // look.size: a small child (VT01's Bong and Tun) is drawn smaller than the detective
+    const s = look.size || (look.adult ? 1.14 : look.tall ? 1.04 : 0.94);
     const back = fy < 0, side = fy === 0;
     const t = side ? 1 : fx ? 0.55 : 0;                    // how far the body is turned to the side
     const sw = walk ? Math.sin(walk) : 0;                    // -1..1 through one stride
@@ -176,6 +178,41 @@ TT.art = TT.art || {};
       circle(c, 15, -22 - bob, 8.5, fur, INK, 1.4);
       poly(c, [10, -27 - bob, 11, -35 - bob, 15, -29 - bob], fur, INK, 1.2); poly(c, [17, -29 - bob, 21, -35 - bob, 21, -26 - bob], fur, INK, 1.2);
       circle(c, 18.5, -23 - bob, 1.4, '#2a2a2a'); ell(c, 22.8, -20 - bob, 1.6, 1.1, '#f08aa8'); ell(c, 14, -17 - bob, 5, 3.5, light);
+    }
+    c.restore();
+  }
+
+  // A village dog that walks: like the cat but bigger, with a long snout, soft ears and a curled tail.
+  function dog(c, look, x, y, fx, fy, walk, time) {
+    const fur = look.fur || '#e0b040', dark = shade(fur, -0.25), light = '#fbf0d6', collar = look.collar || '#d6362b';
+    const sw = walk ? Math.sin(walk * 1.4) : 0, bob = walk ? Math.abs(Math.cos(walk * 1.4)) * 1.5 : Math.sin(time / 700) * 0.5;
+    const wag = Math.sin(time / 140) * 3;
+    c.save(); c.translate(x, y); c.scale(fx < 0 ? -1 : 1, 1);
+    ell(c, 0, 0, 24, 6, 'rgba(25,18,10,.24)');
+    if (fx === 0) {                               // seen from the front or the back
+      for (const lx of [-7, 7]) line(c, [lx, -12 - bob, lx, -1], fur, 5.5);
+      ell(c, 0, -17 - bob, 13, 12, fur, INK, 1.4);
+      if (fy > 0) {
+        circle(c, 0, -34 - bob, 11, fur, INK, 1.4);
+        ell(c, -10, -36 - bob, 4, 7, dark, INK, 1.1); ell(c, 10, -36 - bob, 4, 7, dark, INK, 1.1);
+        ell(c, 0, -29 - bob, 6, 4.5, light); circle(c, 0, -31 - bob, 2, '#2a2a2a');
+        circle(c, -4.5, -36 - bob, 1.5, '#2a2a2a'); circle(c, 4.5, -36 - bob, 1.5, '#2a2a2a');
+        ell(c, 0, -15 - bob, 7, 7, light);
+        rr(c, -8, -25 - bob, 16, 3.5, 1.5, collar);
+      } else {
+        line(c, [0, -24 - bob, 4 + wag, -34 - bob, 0, -38 - bob], dark, 4.5);
+        circle(c, 0, -34 - bob, 10, fur, INK, 1.4);
+      }
+    } else {                                      // from the side, facing right
+      line(c, [-17, -18 - bob, -22 + wag, -30 - bob, -16, -32 - bob], fur, 5);
+      for (const [lx, k] of [[-12, 1], [-8, -1], [9, -1], [13, 1]]) line(c, [lx, -11 - bob, lx + k * sw * 4.5, -1], k > 0 ? fur : dark, 4.8);
+      ell(c, 0, -17 - bob, 19, 9.5, fur, INK, 1.4);
+      ell(c, -2, -13 - bob, 11, 4, light);
+      circle(c, 18, -27 - bob, 9, fur, INK, 1.4);
+      ell(c, 26, -24 - bob, 7, 4.5, light, INK, 1.1); circle(c, 32, -25 - bob, 1.8, '#2a2a2a');
+      ell(c, 14, -27 - bob, 4, 7.5, dark, INK, 1.1);
+      circle(c, 21, -30 - bob, 1.5, '#2a2a2a');
+      line(c, [12, -20 - bob, 16, -22 - bob], collar, 3.5);
     }
     c.restore();
   }

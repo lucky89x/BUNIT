@@ -23,9 +23,33 @@ TT.art = TT.art || {};
     </svg>`;
   }
 
+  // A dog's face (look.animal === 'dog'): soft ears, a long light snout, a red collar.
+  function dogPortrait(look, mood) {
+    const o = '#5a3214', fur = look.fur || '#e0b040', dark = A.shade(fur, -0.25), lite = '#fbf0d6', collar = look.collar || '#d6362b';
+    const eyes = mood === 'happy'
+      ? '<path d="M64 92 Q76 80 88 92 M112 92 Q124 80 136 92" stroke="#2a1c14" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      : [76, 124].map(cx => `<ellipse cx="${cx}" cy="90" rx="10" ry="${mood === 'surprised' ? 13 : 10}" fill="#5a3a1c" stroke="${o}" stroke-width="3"/><circle cx="${cx - 3}" cy="86" r="3" fill="#fff"/>`).join('');
+    const down = mood === 'sad' || mood === 'worried';
+    const ears = down
+      ? `<path d="M46 70 Q20 100 40 140 Q58 128 62 84 Z M154 70 Q180 100 160 140 Q142 128 138 84 Z" fill="${dark}" stroke="${o}" stroke-width="3"/>`
+      : `<path d="M50 74 L40 22 L84 50 Z M150 74 L160 22 L116 50 Z" fill="${dark}" stroke="${o}" stroke-width="3" stroke-linejoin="round"/>`;
+    const mouth = down ? 'M88 146 Q100 138 112 146' : 'M84 138 Q100 152 116 138';
+    const tongue = mood === 'happy' ? '<path d="M94 144 Q100 166 106 144 Z" fill="#e8716a" stroke="#5a3214" stroke-width="2"/>' : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <path d="M30 204 Q30 156 70 150 L130 150 Q170 156 170 204 Z" fill="${fur}" stroke="${o}" stroke-width="3"/><path d="M80 204 Q82 170 100 166 Q118 170 120 204 Z" fill="${lite}"/>
+      <rect x="62" y="152" width="76" height="12" rx="6" fill="${collar}" stroke="${o}" stroke-width="2"/>
+      ${ears}
+      <ellipse cx="100" cy="96" rx="58" ry="56" fill="${fur}" stroke="${o}" stroke-width="3"/>
+      <ellipse cx="100" cy="128" rx="34" ry="26" fill="${lite}" stroke="${o}" stroke-width="2"/>${eyes}
+      <ellipse cx="100" cy="116" rx="12" ry="9" fill="#2a1c14"/><circle cx="96" cy="113" r="3" fill="#fff" opacity=".7"/>
+      <path d="${mouth}" stroke="${o}" stroke-width="3" fill="none" stroke-linecap="round"/>${tongue}
+    </svg>`;
+  }
+
   // mood: neutral | happy | worried | surprised | sad
   A.portrait = function (look, mood) {
     if (look.animal === 'cat') return catPortrait(look, mood);
+    if (look.animal === 'dog') return dogPortrait(look, mood);
     const o = '#3a2518', hair = look.hair, skin = look.skin;
     const hairL = A.shade(hair, 0.28), hairD = A.shade(hair, -0.25), skinD = A.shade(skin, -0.14), shirtD = A.shade(look.shirt, -0.16), shirtL = A.shade(look.shirt, 0.16);
     const p = [];

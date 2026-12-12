@@ -171,4 +171,12 @@ TT.props = {
   meeting_reception: { name: 'Bàn lễ tân', en: 'It is the reception desk.', vi: 'Đó là bàn lễ tân.' },
   meeting_screen: { name: 'Màn chiếu', en: 'It is a white screen on the wall.', vi: 'Đó là một tấm màn trắng trên tường.' },
   meeting_step: { name: 'Bậc đá', en: 'It is a stone step in front of the door.', vi: 'Đó là bậc đá trước cửa.' },
+  // Add-on VT01 (the grocery street)
+  vt_shelf: { name: 'Kệ hàng', en: 'It is a shelf of jars, bottles and bags.', vi: 'Đó là một kệ hàng đầy hũ, chai và túi.' },
+  vt_counter: { name: 'Quầy hàng', en: 'It is the counter of the shop.', vi: 'Đó là quầy hàng của tiệm.' },
+  vt_veg: { name: 'Rổ rau quả', en: 'There are baskets of vegetables and fruit.', vi: 'Có những rổ rau và hoa quả.' },
+  vt_doghouse: { name: 'Chuồng chó', en: 'It is a small wooden house for a dog. There is a blue bowl next to it.', vi: 'Đó là một cái chuồng gỗ nhỏ cho chó. Bên cạnh có một cái bát màu xanh.' },
+  vt_hopscotch: { name: 'Hình vẽ phấn', en: 'There are chalk pictures on the ground.', vi: 'Có những hình vẽ bằng phấn trên mặt đất.', floor: true },
+  vt_reeds: { name: 'Bụi cỏ lau', en: 'They are tall green plants next to the water.', vi: 'Đó là những bụi cây cao màu xanh cạnh mặt nước.' },
+  vt_rocks: { name: 'Hòn đá', en: 'They are grey stones.', vi: 'Đó là những hòn đá màu xám.' },
 };

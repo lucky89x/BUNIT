@@ -264,11 +264,31 @@ var TT = globalThis.TT = globalThis.TT || {};
     return { title: RANKS[i][1], level: i + 1, next: up ? up[0] - earned : null, nextTitle: up ? up[1] : null };
   }
 
-  // Where to send the detective next: a case being played, else a new case of the season, else a new side story.
+  // Where to send the detective next: a case being played (a main case or a side story, as always), else the
+  // practice add-on (tutorial: true) while it is not solved, else a new case of the season, else an add-on being
+  // played, else a new side story or add-on, in order. Add-ons (docs/mua-2.md §4) never come before the season.
   function next(profile) {
     const all = cases(), is = s => C => status(profile, C) === s;
-    return all.find(is('going')) || all.find(C => !C.side && is('new')(C)) || all.find(is('new')) || null;
+    return all.find(C => !C.addon && is('going')(C))
+      || all.find(C => C.addon && C.tutorial && !won(profile, C) && (is('going')(C) || is('new')(C)))
+      || all.find(C => !C.side && is('new')(C))
+      || all.find(C => C.addon && is('going')(C))
+      || all.find(is('new')) || null;
   }
 
-  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, before, next, rank, nearStreet, walkable, slide, doorAt };
+  // ---- add-on cases and Mrs. Nga's case cabinet ("Tủ vụ án của bác Nga", docs/mua-2.md §4) ----------------
+  // What a case card calls the case, and which units it practises.
+  const label = C => (C.addon ? 'Vụ bổ sung' : C.side ? 'Chuyện nhỏ' : 'Vụ ' + C.order);
+  const unitLabel = C => (Array.isArray(C.units) && C.units.length === 2
+    ? 'Ôn Unit ' + (C.units[0] === C.units[1] ? C.units[0] : C.units[0] + '–' + C.units[1]) : 'Unit ' + C.unit);
+  // The warning on the card of a case where somebody is badly hurt (injury: true), or null.
+  const warn = C => (C && C.injury ? '⚠ Có người bị thương nặng' : null);
+  // The add-ons installed: the cases, how many are solved, and the ids of those that are new (open, not begun).
+  function cabinet(profile) {
+    const list = cases().filter(C => C.addon);
+    return { cases: list, done: list.filter(C => won(profile, C)).length, total: list.length, fresh: list.filter(C => status(profile, C) === 'new').map(C => C.id) };
+  }
+
+  TT.city = { W, H, ROAD, EDGE, SIDE, map, nodes: pts, places, items, grounds, outside, route, walk, cases, casesAt, status, before, next, rank, nearStreet, walkable, slide, doorAt,
+    label, unitLabel, warn, cabinet };
 })();

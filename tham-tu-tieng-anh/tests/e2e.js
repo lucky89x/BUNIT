@@ -1494,6 +1494,79 @@ const { autoplayer } = require('./autoplay');
     await ctx5.close();
   }
 
+  // ---- 12. add-on cases: Mrs. Nga's case cabinet in the police station, and the practice case VT01 -------------
+  {
+    const ctx6 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx6.addInitScript(autoplayer);
+    const pg = await ctx6.newPage();
+    watch(pg);
+    await pg.goto(URL);
+    await pg.click('#new-profile');
+    await pg.fill('#profile-name', 'Tu');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('#city-map');
+    // the main cases up to recipe (Unit 4) are solved: the stone case and the practice add-on are both open
+    await pg.reload(); await pg.waitForSelector('[data-play]');
+    await pg.evaluate(() => { const p = TT.store.profiles()[0]; for (const X of Object.values(TT.cases)) if (!X.side && X.order <= 4) { TT.store.solve(p.id, X.id); TT.store.putCase(p.id, X.id, { caseId: X.id, finished: true }); } });
+    const toCity = async () => { await pg.reload(); await pg.click('[data-play]'); await pg.waitForSelector('#city-map'); await pg.evaluate(() => TT.ui.city.test.hurry(8)); };
+    await toCity();
+    assert.match(await pg.textContent('#city-tip'), /Bác Nga có vụ mới/, 'the practice add-on is suggested before the stone case');
+    await walk(pg, 'police');
+    await pg.waitForSelector('#cabinet [data-case="vt01"]', { timeout: 15000 });
+    assert.match(await pg.textContent('#cabinet .cabinet-head'), /Tủ vụ án của bác Nga\s*Đã phá 0\/1/);
+    const meta = await pg.textContent('#cabinet [data-case="vt01"] .case-meta');
+    assert.match(meta, /Vụ bổ sung · Ôn Unit 1–4/);
+    assert.doesNotMatch(meta, /Chuyện nhỏ/);
+    assert.strictEqual(await pg.textContent('[data-fresh="vt01"]'), 'MỚI');
+    assert.strictEqual(await pg.locator('#cabinet [data-case="oldbook"]').count(), 0, 'a side story of the police station is not in the cabinet');
+    assert.strictEqual(await pg.locator('[data-panel="police"] [data-case="oldbook"]').count(), 1);
+    await snap(pg, 'cabinet');
+    await pg.click('[data-panel="police"] [data-close]');
+    // a case where somebody is badly hurt carries the ⚠ label (a fake add-on, only for this check)
+    await pg.evaluate(() => { TT.cases.zz_warn = Object.assign({}, TT.cases.vt01, { id: 'zz_warn', title: 'Test', titleVi: 'Thử', tutorial: false, injury: true, order: 150, units: [2, 5], unit: 5 }); });
+    await walk(pg, 'police');
+    await pg.waitForSelector('[data-injury="zz_warn"]', { timeout: 15000 });
+    assert.strictEqual(await pg.textContent('[data-injury="zz_warn"]'), '⚠ Có người bị thương nặng');
+    assert.strictEqual(await pg.locator('[data-injury="vt01"]').count(), 0);
+    assert.match(await pg.textContent('#cabinet .cabinet-head'), /Đã phá 0\/2/, 'the count follows the add-ons installed');
+    await pg.click('[data-panel="police"] [data-close]');
+    await pg.evaluate(() => { delete TT.cases.zz_warn; });
+    // the row on the investigation board
+    await walk(pg, 'home');
+    await pg.waitForSelector('[data-panel="home"]', { timeout: 20000 });
+    await pg.click('#home-board');
+    await pg.waitForSelector('#board');
+    assert.match(await pg.textContent('#cabinet-count'), /Tủ vụ án: đã phá 0\/1/);
+    await pg.click('#board-close');
+    await pg.click('[data-panel="home"] [data-close]');
+    // the practice case: Mrs. Nga gives the hints, cards can be shown; played to the end by the autoplayer
+    await walk(pg, 'police');
+    await pg.waitForSelector('[data-open="vt01"]', { timeout: 15000 });
+    await pg.click('[data-open="vt01"]');
+    await skipFilm(pg);
+    await pg.waitForSelector('.chapter-card');
+    await pg.click('.chapter-card [data-next]');
+    assert.strictEqual(await pg.evaluate(() => window.__auto('idle')), 'idle');
+    assert.match(await pg.textContent('#btn-hint'), /Hỏi bác Nga/);
+    assert.ok(await pg.isVisible('#btn-show'), 'the "Đưa ra…" button is there');
+    assert.match(await pg.textContent('#hud-goal-label'), /Câu hỏi của chương/);
+    await snap(pg, 'vt01');
+    assert.strictEqual(await pg.evaluate(() => window.__auto()), 'ending');
+    const p6 = await pg.evaluate(() => TT.store.profiles()[0]);
+    assert.strictEqual(p6.cases.vt01.flags.vt01_met_nga, true, 'the flag oldbook looks for is in the vt01 save');
+    assert.strictEqual(p6.solved.vt01, true);
+    await pg.click('#end-home');
+    await pg.waitForSelector('#city-map');
+    await pg.evaluate(() => TT.ui.city.test.hurry(8));
+    assert.match(await pg.textContent('#city-tip'), /Bảo tàng/, 'now the stone case is next');
+    await walk(pg, 'police');
+    await pg.waitForSelector('#cabinet [data-case="vt01"]', { timeout: 15000 });
+    assert.match(await pg.textContent('#cabinet .cabinet-head'), /Đã phá 1\/1/);
+    assert.strictEqual(await pg.locator('[data-fresh]').count(), 0, 'no longer new');
+    step('add-ons: Mrs. Nga’s cabinet at the police station (Vụ bổ sung, Ôn Unit 1–4, MỚI, ⚠), the practice case suggested first, played to the end, counted on the board');
+    await ctx6.close();
+  }
+
   await browser.close();
   fs.rmSync(tmp, { recursive: true, force: true });
   assert.deepStrictEqual(errors, [], 'no errors in the browser console');
