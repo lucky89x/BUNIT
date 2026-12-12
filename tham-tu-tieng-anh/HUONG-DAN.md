@@ -1,23 +1,36 @@
 # Thám Tử Tiếng Anh — Hướng dẫn sử dụng
 
 Game học tiếng Anh kiểu thám tử phá án cho học sinh THCS (lớp 6–9, bám chương trình Global Success).
-Bản này có **trọn Mùa 1 — Người Gấp Hạc Giấy** cho lớp 6: **9 vụ án** và **5 chuyện nhỏ**, nối với nhau thành một câu chuyện dài.
+Bản này có **trọn Mùa 1 — Người Gấp Hạc Giấy** cho lớp 6: **9 vụ án** và **5 chuyện nhỏ**, nối với nhau thành một câu chuyện dài, cộng **1 vụ bổ sung** (VT01) trong Tủ vụ án của bác Nga.
 
-| Vụ | Tên tiếng Anh | Tên tiếng Việt | Bài học | Nơi | Thời gian |
-|---|---|---|---|---|---|
-| 1 | The Red Pencil Case | Hộp bút màu đỏ | Unit 1 | Trường học | ~20 phút |
-| 2 | The Bracelet in the Locked Room | Chiếc vòng trong phòng khoá kín | Unit 2 | Tiệm bánh | ~30 phút |
-| 3 | The Girl in the Red Cap | Cô gái đội mũ đỏ | Unit 3 | Khu vui chơi | ~30 phút |
-| 4 | The Dark Stairs | Cầu thang tối trong kho | Unit 4 | Nhà hàng | ~30 phút |
-| 5 | The Stone in the Glass Case | Viên đá trong tủ kính | Unit 5 | Bảo tàng | ~30 phút |
-| 6 | Footprints in the Rice Flour | Dấu chân trong bột | Unit 6 | Chợ Tết | ~30 phút |
-| 7 | The Match That Never Was | Trận bóng không có thật | Unit 7 | Rạp chiếu phim | ~30 phút |
-| 8 | The Meeting at the Town Hall | Phiên họp ở Uỷ ban (vụ cuối mùa, ôn Unit 1–7) | Unit 1–7 | Uỷ ban | ~60 phút |
-| 9 | The Missing Trophy | Chiếc cúp biến mất (vụ lớn, thì quá khứ) | Unit 8 | Trường học | ~75 phút |
+| Vụ | Tên tiếng Anh | Tên tiếng Việt | Bài học | Nơi | Thời gian | Cách chơi |
+|---|---|---|---|---|---|---|
+| 1 | The Red Pencil Case | Hộp bút màu đỏ | Unit 1 | Trường học | ~20 phút | cũ |
+| 2 | The Bracelet in the Locked Room | Chiếc vòng trong phòng khoá kín | Unit 2 | Tiệm bánh | ~30 phút | cũ |
+| 3 | The Girl in the Red Cap | Cô gái đội mũ đỏ | Unit 3 | Khu vui chơi | ~30 phút | cũ |
+| 4 | The Dark Stairs | Cầu thang tối trong kho | Unit 4 | Nhà hàng | ~30 phút | cũ |
+| 5 | The Stone in the Glass Case | Viên đá trong tủ kính | Unit 5 | Bảo tàng | ~30 phút | **Kiểu mới** |
+| 6 | Footprints in the Rice Flour | Dấu chân trong bột | Unit 6 | Chợ Tết | ~30 phút | cũ (sửa ở bản 1.2) |
+| 7 | The Match That Never Was | Trận bóng không có thật | Unit 7 | Rạp chiếu phim | ~30 phút | cũ (sửa ở bản 1.3) |
+| 8 | The Meeting at the Town Hall | Phiên họp ở Uỷ ban (vụ cuối mùa, ôn Unit 1–7) | Unit 1–7 | Uỷ ban | ~60 phút | cũ (sửa ở bản 1.3) |
+| 9 | The Missing Trophy | Chiếc cúp biến mất (vụ lớn, thì quá khứ) | Unit 8 | Trường học | ~75 phút | cũ (sửa ở bản 2.0) |
+| VT01 | The Fish on the Hook | Cá treo trên móc (vụ tập, vụ bổ sung) | ôn Unit 1–4 | Công an (Tủ vụ án) | ~15 phút | **Kiểu mới** |
 
-**Chuyện nhỏ** (khoảng 5 phút, không bắt buộc, được thêm sao): *Chị Thu Hà nhờ dịch tiêu đề* (Thư viện, sau Vụ 2) · *Phong đố mẹo* (Trường học, sau Vụ 3) · *Lời chê bịa đặt* (Tiệm bánh, sau Vụ 5) · *Cuốn sổ cũ của bác Long* (Đồn công an, sau Vụ 5) · *Mướp đi lạc ra hồ* (Hồ công viên, sau Vụ 6).
+**Chuyện nhỏ** (khoảng 5 phút, không bắt buộc, được thêm sao): *Chị Thu Hà nhờ dịch tiêu đề* (Thư viện, sau Vụ 2) · *Phong đố mẹo* (Trường học, sau Vụ 3) · *Lời chê bịa đặt* (Tiệm bánh, sau Vụ 5, **Kiểu mới**) · *Cuốn sổ cũ của bác Long* (Đồn công an, sau Vụ 5, **Kiểu mới**) · *Mướp đi lạc ra hồ* (Hồ công viên, sau Vụ 6).
 
 **Vụ bổ sung** (trong **Tủ vụ án của bác Nga** ở Đồn công an, không bắt buộc, được sao như vụ thường): *VT01 · Cá treo trên móc* (vụ tập, ôn Unit 1–4, khoảng 15 phút, mở sau Vụ 4). Các bản sau sẽ thêm VT02, VT03… vào tủ.
+
+## Có gì mới ở Bản 1.1: cách chơi “Tự điều tra”
+
+Ở các vụ có nhãn xanh **“Kiểu mới: tự điều tra”** (bây giờ là **Vụ 5** *Viên đá trong tủ kính*, hai chuyện nhỏ *Lời chê bịa đặt* và *Cuốn sổ cũ của bác Long*, và vụ tập **VT01** *Cá treo trên móc*), game không giao việc nữa mà đặt **câu hỏi của chương**. Con tự đi khắp các phòng, bấm vào người và đồ đạc, tự so các manh mối rồi tự kết luận. Không còn dấu “!” chỉ chỗ có manh mối, người dẫn chuyện không nói hộ kết luận, câu hỏi suy luận sai thì chỉ báo “Chưa đúng, nghĩ thêm nhé”. Cuối vụ, con chọn người và **2 thẻ chứng cứ có hình khác nhau**; chọn sai thì bị trừ sao của vụ và chờ 1 phút, game không bao giờ nói đáp án.
+
+Bí quá thì bấm **🔍 Hỏi bác Long** (phím H): gợi ý chỉ chỗ, không chỉ đáp án, mỗi bậc trừ 5, 10 hoặc 20 sao của vụ (sao trong ví để mua đồ không bị trừ). Nếu con loay hoay lâu (khoảng 4, 8, 15 phút), Lan và bác Long tự giúp miễn phí, nên con không bị kẹt hẳn. Các vụ khác vẫn chơi như cũ. Nên cho con chơi **VT01 trước Vụ 5** (bản đồ tự nhắc VT01 trước): vụ tập ngắn, dạy cách dùng các nút mới.
+
+**Bố mẹ đặt mã và chọn mức (làm một lần):**
+1. Mở **⚙ Cài đặt** ở màn hình chính, mục **“🔍 Mức độ điều tra”**, bấm **🔒 Đổi (bố mẹ)**.
+2. Lần đầu: nhập một **mã 4 chữ số** do bố mẹ tự chọn, nhập lại lần nữa cho chắc. Mã dùng cho cả máy và không nằm trong tệp lưu. Đừng cho con biết mã.
+3. Chọn mức cho từng hồ sơ: **Tập sự** (như cũ, có việc cần làm và gợi ý miễn phí), **Thám tử** (mặc định, nên dùng), **Thám tử giỏi** (khó nhất: không có gợi ý, không có nút Dịch). Bấm **Xong**.
+4. Lần sau muốn đổi mức thì làm lại bước 1 và nhập mã. Chi tiết từng mức, cách đổi mã và cách làm khi quên mã ở mục 2, phần “Mức độ điều tra và mã bố mẹ”.
 
 ## 1. Cách mở game
 
@@ -48,7 +61,7 @@ Vào game là thấy **thành phố**, dựng theo **bản đồ thật của c�
 - **Các vụ án mở lần lượt theo bài học**: vụ Unit 1 mở sẵn; phá xong mới mở vụ Unit 2, rồi Unit 3… cho tới vụ cuối mùa (Vụ 8) và vụ lớn Unit 8. Chuyện nhỏ mở ngay sau vụ nó đi kèm và không chặn vụ nào. Vụ chưa mở có dòng nhắc 🔒 phải phá vụ nào trước. Như vậy con học từ bài dễ tới bài khó, không nhảy cóc.
 - **Tủ vụ án của bác Nga** (ở **Công an**): vào Đồn công an là thấy, dưới các chuyện của nơi ấy, một khung riêng **“🗄 Tủ vụ án của bác Nga · Đã phá x/y”** liệt kê các **vụ bổ sung**. Thẻ vụ bổ sung ghi **“Vụ bổ sung · Ôn Unit …”** (vụ ôn lại những bài con đã học), vụ chưa chơi có nhãn đỏ **“MỚI”**, và khi có vụ mới thì dòng nhắc trên bản đồ báo **“Bác Nga có vụ mới…”**. Vụ bổ sung không chặn vụ nào và không đụng câu chuyện lớn của mùa (không có ghi chú, hạc giấy hay số báo); phá xong vẫn được sao, tiền mua đồ và lên cấp như vụ thường. Con số “x/y” (trong tủ và trên **Bảng điều tra** ở nhà, hàng “🗄 Tủ vụ án: đã phá x/y”) chỉ đếm những vụ đã có trong game. Thẻ vụ nào có người bị thương nặng sẽ có nhãn vàng **“⚠ Có người bị thương nặng”** để bố mẹ đọc trước (bản 1.1 chưa có vụ nào như vậy; công tắc ẩn các vụ này đến bản 1.2).
 - **Dòng nhắc trên bản đồ chỉ đi đâu trước**: vụ đang chơi dở → vụ tập VT01 (nếu con chưa phá, được nhắc trước Vụ 5) → vụ chính mới → vụ bổ sung đang dở → chuyện nhỏ và vụ bổ sung mới.
-- **Cuối mỗi vụ, thám tử tự kết luận**: chọn **ai là người lấy đồ** và **manh mối nào chứng minh**. Chưa chắc thì bấm **📓 Sổ tay** để xem lại manh mối và lời khai rồi mới chọn. Chọn sai, game giải thích vì sao chưa đúng để con nghĩ lại.
+- **Cuối mỗi vụ, thám tử tự kết luận**: chọn **ai là người lấy đồ** và **manh mối nào chứng minh**. Chưa chắc thì bấm **📓 Sổ tay** để xem lại manh mối và lời khai rồi mới chọn. Ở vụ cũ, chọn sai thì game giải thích vì sao chưa đúng để con nghĩ lại; ở vụ kiểu mới, con chọn thêm 2 thẻ chứng cứ khác hình, và chọn sai thì chỉ nghe “chưa đủ chứng cứ”, bị trừ sao của vụ và chờ 1 phút.
 
 ### Cửa hàng và tủ đồ (đổi sao lấy đồ)
 
@@ -93,10 +106,10 @@ Các vụ án không đứng riêng lẻ. Những người bạn gặp ở vụ 
 | **Đưa ra…** một thẻ trong sổ tay cho người hoặc đồ vật đang đứng cạnh (chỉ ở vụ có dùng cách này) | F, nút **📤 Đưa ra…**, hoặc nút “📤 Đưa cho …” dưới mỗi thẻ trong sổ tay |
 | Tạm dừng / menu | Esc |
 
-- Dấu **!** màu vàng trên đầu người hoặc đồ vật nghĩa là ở đó đang có việc để làm.
+- Ở vụ cũ (và ở mức Tập sự), dấu **!** màu vàng trên đầu người hoặc đồ vật nghĩa là ở đó đang có việc để làm. Ở vụ kiểu mới, dấu “!” chỉ còn trên người chưa gặp và cửa phòng chưa vào (xem phần “Mức độ điều tra” bên dưới).
 - **Bấm vào bất kỳ từ tiếng Anh nào** trong lời thoại để xem nghĩa. Từ có gạch chấm vàng là từ khoá của vụ án, sẽ được lưu vào sổ tay.
 - Nút **Dịch** hiện nghĩa tiếng Việt của cả câu. Nút 🔊 đọc câu tiếng Anh.
-- Trả lời sai không bị “thua”: game giải thích bằng tiếng Việt vì sao sai và cho làm lại. Đúng ngay lần đầu được 10 sao, sai một lần còn 6, sai hai lần còn 3. Sai ba lần game cho xem đáp án (được 1 sao).
+- Trả lời sai không bị “thua”: game giải thích bằng tiếng Việt vì sao sai và cho làm lại. Đúng ngay lần đầu được 10 sao, sai một lần còn 6, sai hai lần còn 3. Sai ba lần game cho xem đáp án (được 1 sao). Riêng câu hỏi suy luận ở vụ kiểu mới (từ mức Thám tử): game không giải thích và không cho xem đáp án, con nghĩ lại tới khi đúng (sao vẫn giảm như trên).
 - Trả lời sai rồi tắt game cũng không “xoá” được lần sai: lần sau mở lại, câu đó vẫn tính số sao như lúc tắt.
 - **Sổ tay** lưu manh mối, lời khai của nghi phạm, từ mới, các mẫu câu đã học và phần tóm tắt vụ án.
 
@@ -116,7 +129,7 @@ Những vụ đã được viết lại theo cách chơi mới có nhãn xanh **
 
 - **Tập sự:** như các vụ cũ, trên đầu màn hình ghi việc cần làm.
 - **Thám tử** (mặc định, nên chọn): trên đầu màn hình chỉ ghi **câu hỏi của chương**; sổ tay có trang “Điều mình đã biết” thay cho danh sách việc. Dấu “!” vàng chỉ còn trên **người con chưa gặp** và **cửa phòng chưa vào**; người đã gặp mà có chuyện mới để kể thì có bong bóng nói nhỏ “…”. Đồ vật và dấu vết không có dấu, không lấp lánh: đồ đạc nào cũng bấm được (miễn phí) và thám tử nói một câu tiếng Anh ngắn về điều nhìn thấy. Câu hỏi suy luận không giải thích, không bao giờ hiện đáp án: sai thì “Chưa đúng, nghĩ thêm nhé” và con thử lại. Kính lúp vẫn giúp phần tiếng Anh nhưng không chọn hộ thủ phạm hay lời khai sai. Sổ tay không gắn nhãn “nghi phạm” cho ai.
-- **Thám tử giỏi:** trên đầu màn hình không ghi gì; câu hỏi chỉ có ở đầu chương và trong sổ tay. Dấu “!” chỉ còn trên cửa phòng chưa vào. Không có nút gợi ý.
+- **Thám tử giỏi:** trên đầu màn hình không ghi gì; câu hỏi chỉ có ở đầu chương và trong sổ tay. Dấu “!” chỉ còn trên cửa phòng chưa vào. Không có nút gợi ý. Không có nút **Dịch** và không có dòng tiếng Việt dưới câu thoại tiếng Anh (kể cả khi bật “hiện tiếng Việt” trong Cài đặt); bấm vào từng từ vẫn xem được nghĩa. Lời người dẫn chuyện và lời gợi ý vẫn bằng tiếng Việt.
 
 **Gợi ý ở mức Thám tử: nút “🔍 Hỏi bác Long” (phím H).** Bác Long chỉ **chỗ**, không nói **đáp án**, và không bao giờ nói tên thủ phạm. Mỗi chương (hoặc mỗi việc của chương) có ba bậc:
 
