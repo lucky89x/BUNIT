@@ -1,0 +1,5 @@
+Đặt vào đây ảnh ChatGPT vẽ (đúng tên như boy-winter.png, girl-bicycle.png), rồi chạy:
+
+    python3 -I tools/bo-do.py
+
+Công cụ tự căn ảnh và ghi ra thư mục hinh-anh/nhan-vat/bo/. Prompt ở hinh-anh/PROMPT-CUA-HANG.md.

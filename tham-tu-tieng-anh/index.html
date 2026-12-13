@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thám Tử Tiếng Anh</title>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<!-- Shown only when css/game.css did not load: index.html was opened straight from the zip, without its folders. -->
+<div id="can-giai-nen" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#fff8e6;font:20px/1.5 Arial,sans-serif;color:#3a2a20;padding:24px">
+  <div style="max-width:640px;border:3px solid #e0a020;border-radius:16px;padding:24px 28px;background:#fff">
+    <div style="font-size:26px;font-weight:bold;margin-bottom:8px">⚠ Trò chơi chưa chạy được</div>
+    Có vẻ em đang mở <b>index.html</b> ngay trong tệp zip. Hãy <b>giải nén</b> trước:<br>
+    1. Bấm chuột phải vào tệp <b>tham-tu-tieng-anh.zip</b>, chọn <b>Extract All… / Giải nén tất cả</b>.<br>
+    2. Mở thư mục vừa giải nén, vào thư mục <b>tham-tu-tieng-anh</b>, bấm đúp vào <b>index.html</b>.
+  </div>
+</div>
+<div id="stage">
+  <div id="hud">
+    <div class="hud-left"><div id="hud-case"></div><div id="hud-chapter"></div></div>
+    <div class="hud-mid" id="hud-mid"><div class="hud-goal-tag"><span id="hud-goal-label">🎯 Việc cần làm</span> <span id="hud-goal-n"></span></div><div id="hud-goal"></div></div>
+    <div class="hud-right"><div id="hud-room"></div><div class="hud-nums"><span id="hud-stars" title="Sao của vụ án này"></span><span id="hud-wallet" title="Sao trong ví: dùng để mua đồ và dùng kính lúp"></span><span id="hud-time"></span></div></div>
+  </div>
+  <canvas id="world" width="1280" height="576"></canvas>
+  <div id="bar">
+    <span class="bar-help">Đi: bấm chuột vào chỗ muốn đến, hoặc phím mũi tên / W A S D &nbsp;·&nbsp; Nói chuyện / xem đồ vật: bấm vào người, đồ vật hoặc phím <b>E</b></span>
+    <button class="btn" id="btn-notebook">📓 Sổ tay (N)</button>
+    <button class="btn hidden" id="btn-show" title="Đưa một thẻ trong sổ tay cho người hoặc đồ vật đang đứng cạnh">📤 Đưa ra… (F)</button>
+    <button class="btn" id="btn-hint">🧭 Chỉ đường (H)</button>
+    <button class="btn" id="btn-mute">🔊 Âm thanh</button>
+    <button class="btn" id="btn-menu">☰ Menu (Esc)</button>
+  </div>
+  <div id="screen"></div>
+  <div id="overlay"></div>
+  <div id="toasts"></div>
+</div>
+<noscript>Game cần bật JavaScript trong trình duyệt.</noscript>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/grader.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/shop.js"></script>
+<script src="js/core/story.js"></script>
+<script src="js/core/opening.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/art/sprites.js"></script>
+<script src="js/art/people.js"></script>
+<script src="js/art/portraits.js"></script>
+<script src="js/world/world.js"></script>
+<script src="hinh-anh/thanh-pho/danh-sach.js"></script>
+<script src="js/world/ban-do.js"></script>
+<script src="js/world/city.js"></script>
+<script src="js/ui/base.js"></script>
+<script src="js/ui/dialogue.js"></script>
+<script src="js/ui/challenges.js"></script>
+<script src="js/ui/notebook.js"></script>
+<script src="js/ui/hints.js"></script>
+<script src="js/ui/show.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="cases/tu-dien.js"></script>
+<script src="cases/chung.js"></script>
+<script src="cases/mua-1.js"></script>
+<script src="cases/trophy/data.js"></script>
+<script src="cases/trophy/story.js"></script>
+<script src="cases/trophy/art.js"></script>
+<script src="cases/pencil/data.js"></script>
+<script src="cases/pencil/story.js"></script>
+<script src="cases/pencil/art.js"></script>
+<script src="cases/bracelet/data.js"></script>
+<script src="cases/bracelet/story.js"></script>
+<script src="cases/bracelet/art.js"></script>
+<script src="cases/headline/data.js"></script>
+<script src="cases/headline/story.js"></script>
+<script src="cases/headline/art.js"></script>
+<script src="cases/teddy/data.js"></script>
+<script src="cases/teddy/story.js"></script>
+<script src="cases/teddy/art.js"></script>
+<script src="cases/riddle/data.js"></script>
+<script src="cases/riddle/story.js"></script>
+<script src="cases/riddle/art.js"></script>
+<script src="cases/recipe/data.js"></script>
+<script src="cases/recipe/story.js"></script>
+<script src="cases/recipe/art.js"></script>
+<script src="cases/stone/data.js"></script>
+<script src="cases/stone/story.js"></script>
+<script src="cases/stone/art.js"></script>
+<script src="cases/review/data.js"></script>
+<script src="cases/review/story.js"></script>
+<script src="cases/review/art.js"></script>
+<script src="cases/oldbook/data.js"></script>
+<script src="cases/oldbook/story.js"></script>
+<script src="cases/oldbook/art.js"></script>
+<script src="cases/tet/data.js"></script>
+<script src="cases/tet/story.js"></script>
+<script src="cases/tet/art.js"></script>
+<script src="cases/lostcat/data.js"></script>
+<script src="cases/lostcat/story.js"></script>
+<script src="cases/lostcat/art.js"></script>
+<script src="cases/film/data.js"></script>
+<script src="cases/film/story.js"></script>
+<script src="cases/film/art.js"></script>
+<script src="cases/meeting/data.js"></script>
+<script src="cases/meeting/story.js"></script>
+<script src="cases/meeting/art.js"></script>
+<!-- add-on cases ("vụ bổ sung", Mrs. Nga's case cabinet) -->
+<script src="cases/vt01/data.js"></script>
+<script src="cases/vt01/story.js"></script>
+<script src="cases/vt01/art.js"></script>
+<script src="js/art/pics.js"></script>
+<script src="hinh-anh/danh-sach.js"></script>
+<script src="hinh-anh/nhan-vat/bo/danh-sach.js"></script>
+<script src="js/art/wear.js"></script>
+<script src="js/ui/story.js"></script>
+<script src="js/ui/opening.js"></script>
+<script src="js/ui/shop.js"></script>
+<script src="js/ui/city.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
