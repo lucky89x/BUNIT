@@ -1,0 +1,126 @@
+// The film: the clock of an episode (phim/may-quay.js) and the script of Episode 1 (phim/tap-01.js).
+const test = require('node:test');
+const assert = require('node:assert');
+const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/core/opening.js', 'cases/tu-dien.js', 'cases/chung.js',
+  'cases/pencil/data.js', 'cases/pencil/story.js', 'phim/may-quay.js', 'phim/tap-01.js');
+const F = TT.filmCore;
+const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, (what || '') + ' ' + a + ' is not ' + b);
+
+// A film of two short scenes, to count seconds by hand.
+const small = () => ({
+  id: 'small', case: 'pencil',
+  scenes: [
+    { room: 'class6a', cam: { x: 5, y: 4, w: 16 }, in: 0, out: 0, cast: { lan: { x: 2, y: 5, dir: 'down' }, me: { x: 6, y: 5, dir: 'left' } },
+      steps: [
+        ['say', 'lan', 'It is red.', 'Nó màu đỏ.'],
+        ['cam', { x: 9, y: 4, w: 8 }, 2],
+        ['card', { kind: 'note', text: 'a' }],
+        ['nar', 'Một câu dẫn.'],
+        ['card', null],
+        ['walk', 'lan', [[4, 5]], 2],
+        ['cam', ['lan', 'me', 10], 0],
+        ['wait', 1],
+      ] },
+    { room: null, steps: [['line', 'The end.', 'Hết.'], ['sfx', 'ok']] },
+  ],
+});
+
+test('a spoken line lasts as long as its sound, plus a breath', () => {
+  const film = small(), keyOf = (v, t) => F.key(v, t);
+  const heard = { [keyOf('lan', 'It is red.')]: 1.5, [keyOf('nar', 'Một câu dẫn.')]: 2 };
+  const b = F.build(film, heard);
+  const [say, nar, line] = b.voices;
+  near(say.t, 0, 'say starts at'); near(say.sound, 1.5); assert.ok(say.known);
+  near(nar.t, 1.5 + F.GAP, 'the narrator starts at');
+  // the walk: 2 tiles at 2 tiles a second, then a wait of one second
+  near(b.scenes[0].length, 1.5 + F.GAP + 2 + F.GAP + 1 + 1, 'scene 1 lasts');
+  near(line.t, b.scenes[0].length, 'scene 2 starts with its line at');
+  assert.ok(!line.known, 'a line without a sound file is guessed');
+  near(line.sound, F.guess('en', 'The end.'));
+  near(b.length, b.scenes[0].length + b.scenes[1].length);
+  assert.deepStrictEqual(b.sounds.map(s => s.name), ['ok']);
+  assert.deepStrictEqual(b.walks.map(w => [w.who, w.dur]), [['lan', 1]]);
+});
+
+test('the name of a sound file depends on the voice and the words, and on nothing else', () => {
+  assert.strictEqual(F.key('lan', 'It is red.'), F.key('lan', 'It is red.'));
+  assert.notStrictEqual(F.key('lan', 'It is red.'), F.key('mai', 'It is red.'));
+  assert.notStrictEqual(F.key('lan', 'It is red.'), F.key('lan', 'It is red!'));
+  assert.match(F.key('nar', 'Sáng thứ Hai'), /^[0-9a-f]{16}$/);
+});
+
+test('at a moment: who speaks, where the camera is, which card shows', () => {
+  const heard = { [F.key('lan', 'It is red.')]: 1.5, [F.key('nar', 'Một câu dẫn.')]: 2 };
+  const b = F.build(small(), heard), gap = F.GAP;
+  let s = F.at(b, 0.75);
+  assert.strictEqual(s.speech.who, 'lan'); near(s.speech.p, 0.5, 'half of the line is said:');
+  assert.deepStrictEqual(s.cam, { x: 5, y: 4, w: 16 });
+  assert.strictEqual(s.card, null);
+  // the camera glides for two seconds from the end of Lan's line; the card shows while the narrator speaks
+  s = F.at(b, 1.5 + gap + 1);
+  assert.strictEqual(s.speech.kind, 'nar');
+  near(s.cam.x, 7, 'half way, the camera is at x'); near(s.cam.w, 12);
+  assert.strictEqual(s.card.card.text, 'a');
+  s = F.at(b, 1.5 + gap + 2 + gap + 0.5);
+  assert.strictEqual(s.card, null, 'the card is taken away');
+  assert.strictEqual(s.speech, null);
+  near(s.frame.actors.find(a => a.id === 'lan').x, 3, 'Lan is half way:');
+  // a camera aimed at people looks at the middle of them, where they stand by then
+  s = F.at(b, b.scenes[0].length - 0.5);
+  near(s.cam.x, 5); assert.strictEqual(s.cam.w, 10);
+  // the second scene has no room, and the same moment always gives the same answer
+  s = F.at(b, b.scenes[0].length + 0.2);
+  assert.strictEqual(s.scene.room, null); assert.strictEqual(s.speech.kind, 'line');
+  assert.deepStrictEqual(JSON.stringify(F.at(b, 3.21).frame), JSON.stringify(F.at(b, 3.21).frame));
+});
+
+test('a script that names somebody who is not in the scene is refused', () => {
+  const film = small();
+  film.scenes[0].steps.push(['say', 'minh', 'Hi!', 'Chào!']);
+  assert.throws(() => F.build(film), /scene 1: say: minh is not in this scene/);
+  const film2 = small();
+  film2.scenes[0].steps.push(['cam', 'nam', 1]);
+  assert.throws(() => F.build(film2), /nobody called nam/);
+});
+
+// ---- Episode 1 ------------------------------------------------------------------------------------------
+const film = TT.films['tap-01'], C = TT.cases.pencil, built = F.build(film);
+
+test('Episode 1 uses only rooms, people, clues, papers and words of its case', () => {
+  for (const sc of built.scenes) {
+    if (sc.room) assert.ok(C.rooms[sc.room], 'no room ' + sc.room);
+    for (const id in sc.src.cast || {}) assert.ok(id === 'me' || id === 'culprit' || C.people[id], 'nobody called ' + id);
+    for (const m of sc.marks) {
+      if (m.kind !== 'card' || !m.card) continue;
+      if (m.card.kind === 'clue') assert.ok(C.clues[m.card.id], 'no clue ' + m.card.id);
+      if (m.card.kind === 'doc') assert.ok(C.docs[m.card.id], 'no paper ' + m.card.id);
+      if (m.card.kind === 'word') assert.ok(C.vocab[m.card.id], 'no word ' + m.card.id);
+      if (m.card.kind === 'quiz') assert.ok(m.card.opts[m.card.ok], 'the right answer of a guess must be one of its answers');
+    }
+  }
+  assert.ok(built.scenes.length >= 8 && built.length > 240, 'an episode is more than four minutes');
+});
+
+test('Episode 1 keeps to the English of Unit 1: the present simple', () => {
+  const lines = F.english(film);
+  assert.ok(lines.length > 40);
+  const beyond = /\b(was|were|wasn't|weren't|did|didn't|will|won't|could|couldn't|went|took|had|saw|found|said|came|got|made|going to)\b|\b\w+'ll\b|\b(have|has)\s+\w+ed\b/i;
+  const FINE_ED = new Set(['red', 'closed', 'need']);          // "The case is closed." is said in the game too
+  for (const s of lines) {
+    assert.ok(!beyond.test(s), 'beyond Unit 1: ' + s);
+    for (const w of s.toLowerCase().match(/\b[a-z]+ed\b/g) || []) assert.ok(FINE_ED.has(w), 'a past form "' + w + '" in: ' + s);
+  }
+});
+
+test('in Episode 1 every English line comes with its Vietnamese, and the culprit stays a shadow until the end', () => {
+  for (const v of built.voices) {
+    if (v.kind === 'say') assert.ok(v.vi && /\S/.test(v.vi), 'no Vietnamese for: ' + v.en);
+    if (v.kind === 'line' && !v.quiet) assert.ok(v.vi, 'no Vietnamese for: ' + v.en);
+  }
+  const withCulprit = built.scenes.filter(s => s.src.cast && s.src.cast.culprit);
+  assert.strictEqual(withCulprit.length, 2);
+  assert.ok(!withCulprit[0].src.reveal && withCulprit[1].src.reveal, 'the face is shown only when the truth is told');
+  // the truth is told after the viewer has been asked to guess
+  const guess = built.scenes.findIndex(s => s.marks.some(m => m.kind === 'card' && m.card && m.card.kind === 'quiz' && m.card.opts.some(o => o.who === C.culprit)));
+  assert.ok(guess >= 0 && guess < withCulprit[1].index);
+});

@@ -1025,14 +1025,18 @@ TT.art = TT.art || {};
     const w = p.w * T, h = p.h * T, fn = PROPS[p.k], x = p.x * T - w / 2, y = p.y * T - h / 2;
     if (!fn) { rr(c, x, y, w, h, 4, '#f0f', '#000'); return; }   // an unknown kind shows up loudly
     if (typeof document === 'undefined') { fn(c, x, y, w, h, p); return; }
-    const key = keyOf(p, w, h);
+    const k = A.sharp || 1;                                  // the film (phim/san-khau.js) looks closer than the game: finer pictures
+    const key = keyOf(p, w, h) + (k === 1 ? '' : '|x' + k);
     let pic = cache[key];
     if (!pic) {
       pic = cache[key] = document.createElement('canvas');
-      pic.width = Math.ceil(w + PAD.l + PAD.r); pic.height = Math.ceil(h + PAD.t + PAD.b);
-      fn(pic.getContext('2d'), PAD.l, PAD.t, w, h, p);
+      pic.width = Math.ceil((w + PAD.l + PAD.r) * k); pic.height = Math.ceil((h + PAD.t + PAD.b) * k);
+      const pc = pic.getContext('2d');
+      if (k !== 1) pc.scale(k, k);
+      fn(pc, PAD.l, PAD.t, w, h, p);
     }
-    c.drawImage(pic, Math.round(x - PAD.l), Math.round(y - PAD.t));
+    if (k === 1) c.drawImage(pic, Math.round(x - PAD.l), Math.round(y - PAD.t));
+    else c.drawImage(pic, x - PAD.l, y - PAD.t, pic.width / k, pic.height / k);
   };
 
   // ---- markers over the scene ---------------------------------------------------------------------
