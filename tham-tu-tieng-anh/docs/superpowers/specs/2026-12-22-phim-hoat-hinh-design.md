@@ -19,8 +19,9 @@ Biến mỗi vụ án trong game thành một tập phim 7–10 phút đăng You
 ## 3. Phim trông thế nào
 
 - Khung 1920×1080, 30 hình/giây. Phòng của game lấp đầy khung; máy quay đi theo và phóng gần người đang nói.
-- **Thoại tiếng Anh** hiện trong bong bóng ngay trên đầu người nói (có tên, chân dung theo nét mặt, chữ sáng dần theo tiếng). **Nghĩa tiếng Việt** là phụ đề ở đáy khung.
-- **Lời dẫn tiếng Việt** (giọng người kể) là phụ đề nghiêng ở đáy khung. Người kể gọi thám tử là **An** (tên tạm, đổi ở một dòng trong kịch bản); các nhân vật vẫn gọi "detective" như trong game.
+- **Nghe tiếng Việt, đọc tiếng Anh** (chủ dự án chốt sau khi xem bản thử đầu): mọi giọng đều nói tiếng Việt; chữ trên hình là tiếng Anh. Thoại của nhân vật hiện bằng tiếng Anh trong bong bóng ngay trên đầu người nói (có tên, chân dung theo nét mặt, chữ sáng dần); lời dẫn hiện bằng tiếng Anh ở đáy khung. Không có dòng chữ nào lặp lại đúng điều đang nghe.
+- Người kể gọi thám tử là **An** (tên tạm, đổi ở một dòng trong kịch bản); các nhân vật vẫn gọi "detective" như trong game.
+- Riêng "English corner" cuối tập đọc từ mới và câu ví dụ bằng tiếng Anh: đó là chỗ cần nghe phát âm.
 - **Thẻ** phủ lên cảnh khi cần: tên tập, manh mối (dùng hình manh mối của game), thời khoá biểu, "Bạn đoán xem" (đếm ngược rồi hiện đáp án), "Góc tiếng Anh" cuối tập, hé lộ tập sau.
 - Không có nút, sao, dấu chấm than, biển tên cửa, bảng việc cần làm.
 
@@ -31,7 +32,7 @@ Khung một tập: cảnh bóng đen gây chuyện → tên tập → điều tr
 - `phim/may-quay.js`: tính thời gian, không vẽ. Mỗi cảnh được dịch sang đúng định dạng phim mở đầu của game (`js/core/opening.js`: đi, quay mặt, cầm, đặt, rơi…), nên chuyển động dùng lại bộ máy đã có kiểm thử. Thêm các bước riêng của phim: `say`, `nar`, `line`, `cam`, `emote`, `card`. Độ dài mỗi câu lấy từ tệp tiếng đã thu; chưa thu thì ước lượng theo số từ.
 - `phim/san-khau.js` + `phim/phim.html`: vẽ khung hình ở giây thứ `t`. Mọi thứ tính từ `t` (không dùng đồng hồ thật, không số ngẫu nhiên), nên quay lại bao nhiêu lần cũng ra đúng hình đó.
 - `phim/tap-01.js`: kịch bản Tập 1, lấy lời thoại từ `cases/pencil/story.js`; các câu đố của game thành hai lần "Bạn đoán xem".
-- `tools/phim/long-tieng.js`: tạo giọng từng câu, trộn với nhạc nền và tiếng động của game (đều do game tự tổng hợp, không dùng tệp của ai). Giọng là phần **thay được**: bản thử dùng giọng máy chạy ngay trên máy này (Piper); khi có khoá Gemini thì đổi sang Gemini TTS mà không phải sửa kịch bản.
+- `tools/phim/long-tieng.js`: tạo giọng từng câu, trộn với nhạc nền và tiếng động của game (đều do game tự tổng hợp, không dùng tệp của ai). Giọng là phần **thay được**: có giọng nháp chạy ngay trên máy (Piper) và giọng Gemini (`--giong gemini`, cần khoá API); đổi giọng không phải sửa kịch bản.
 - `tools/phim/quay.js`: mở trang phim bằng Playwright, chụp từng khung, ghép bằng ffmpeg, lồng tiếng → MP4.
 - Sản phẩm quay ra nằm ở `phim/ban-dung/` (không đưa lên git).
 

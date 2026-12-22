@@ -1,19 +1,23 @@
 // The sound of an episode: every spoken line read by a computer voice, then mixed with the game's own tune,
 // its sound effects and footsteps into one file.
 //
-//   node tools/phim/long-tieng.js tap-01          read the lines that are new or changed, then mix
-//   node tools/phim/long-tieng.js tap-01 --tron   only mix again (no reading)
+//   node tools/phim/long-tieng.js tap-01                  read the lines that are new or changed, then mix
+//   node tools/phim/long-tieng.js tap-01 --giong gemini   the same with Gemini's voices (the good ones)
+//   node tools/phim/long-tieng.js tap-01 --tron           only mix again (no reading)
 //
 // Makes, in phim/ban-dung/<tap>/:  loi/<key>.wav  one file per spoken line
 //                                  loi.js         how long each line is (the film page reads it: the pictures follow the voices)
 //                                  tieng.wav      the whole sound track, laid under the film by tools/phim/quay.js
 // Run it before filming, and again whenever a line of the episode changes.
 //
-// The voices here are Piper's (https://github.com/OHF-Voice/piper1-gpl): they run on this computer, need no
-// key and no internet once the voice files are in tools/phim/giong/ (fetched on first use). They are draft
-// voices. To use another reader, add it to READERS and name it in CAST: a reader gets the text and the
-// name of a WAV file to write.
-// Needs: python3 with the piper-tts package (pip install piper-tts), ffmpeg.
+// Two readers, each with its own cast (who reads whom) in CASTS below:
+//   piper   (default) draft voices that run on this computer, with no key and no internet once the voice files
+//           are in tools/phim/giong/ (fetched on first use). Needs: pip install piper-tts.
+//   gemini  Google's Gemini speech (https://ai.google.dev/gemini-api/docs/speech-generation). Needs a Gemini API
+//           key: on your own computer in the variable GEMINI_API_KEY; in a Claude cloud session saved as a
+//           network secret for generativelanguage.googleapis.com with the header x-goog-api-key (then no
+//           variable is needed). Voices can be tried at https://aistudio.google.com/generate-speech.
+// Both need ffmpeg.
 const fs = require('fs');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
@@ -22,29 +26,53 @@ const ROOT = path.join(__dirname, '..', '..');
 const tap = process.argv[2];
 if (!tap || tap.startsWith('--')) { console.error('Cách dùng: node tools/phim/long-tieng.js tap-01 [--tron]'); process.exit(1); }
 const ONLY_MIX = process.argv.includes('--tron');
+const READER = (i => (i < 0 ? 'piper' : process.argv[i + 1]))(process.argv.indexOf('--giong'));
 const OUT = path.join(ROOT, 'phim', 'ban-dung', tap), CLIPS = path.join(OUT, 'loi'), VOICES = path.join(__dirname, 'giong');
 const RATE = 48000, MASTER = 1.9;
 
-// Who reads whom. pitch: semitones up (children sound younger); speed: above 1 is slower (for learners).
-const CAST = {
-  nar: { reader: 'piper', model: 'vi_VN-vais1000-medium', speed: 1.02, level: 0.9 },          // the Vietnamese narrator
-  line: { reader: 'piper', model: 'en_US-lessac-medium', speed: 1.12 },                       // the English narrator
-  me: { reader: 'piper', model: 'en_US-amy-medium', pitch: 2, speed: 1.08 },                  // the detective
-  lan: { reader: 'piper', model: 'en_GB-jenny_dioco-medium', pitch: 2.5, speed: 1.08 },
-  mai: { reader: 'piper', model: 'en_US-kristin-medium', speed: 1.1 },
-  nam: { reader: 'piper', model: 'en_US-joe-medium', pitch: 4, speed: 1.08 },
-  minh: { reader: 'piper', model: 'en_US-ryan-medium', pitch: 4.5, speed: 1.05 },
-  phong: { reader: 'piper', model: 'en_US-bryce-medium', pitch: 4, speed: 1.05 },
+// Who reads whom, for each reader. Keys: 'nar' the narrator (Vietnamese), 'line' the English voice of the
+// English corner, 'me' the detective, then the people of the case.
+//   piper:  model: a voice file; pitch: semitones up (children sound younger); speed: above 1 is slower.
+//   gemini: voice: one of Gemini's voices; style: how to say it (in English, as Gemini's guide asks).
+const KID = ', a Vietnamese child of eleven, natural northern Vietnamese (Hanoi) accent';
+const CASTS = {
+  piper: {
+    nar: { model: 'vi_VN-vais1000-medium', speed: 1.02, level: 0.9 },
+    line: { model: 'en_US-lessac-medium', speed: 1.12 },
+    me: { model: 'vi_VN-vais1000-medium', pitch: 3 },
+    lan: { model: 'vi_VN-vais1000-medium', pitch: 4.5 },
+    mai: { model: 'vi_VN-vais1000-medium', pitch: 1.5 },
+    nam: { model: 'vi_VN-vais1000-medium', pitch: -1 },
+    minh: { model: 'vi_VN-vais1000-medium', pitch: -2 },
+    phong: { model: 'vi_VN-vais1000-medium', pitch: -3 },
+  },
+  gemini: {
+    nar: { voice: 'Sulafat', style: 'a warm storyteller reading a detective story to children, natural northern Vietnamese (Hanoi) accent, clear and unhurried', level: 0.95 },
+    line: { voice: 'Erinome', style: 'a friendly English teacher, clear standard English pronunciation, speaking slowly' },
+    me: { voice: 'Leda', style: 'a bright, curious girl' + KID },
+    lan: { voice: 'Autonoe', style: 'a gentle, sweet girl' + KID },
+    mai: { voice: 'Vindemiatrix', style: 'a kind young woman teacher talking to her pupils, natural northern Vietnamese (Hanoi) accent' },
+    nam: { voice: 'Achird', style: 'a shy, soft-spoken boy, higher pitch' + KID },
+    minh: { voice: 'Fenrir', style: 'a lively boy who loves football, higher pitch' + KID },
+    phong: { voice: 'Sadachbia', style: 'a confident, slightly boastful boy, higher pitch' + KID },
+  },
 };
+if (!CASTS[READER]) { console.error('Không có người đọc "' + READER + '". Chọn: ' + Object.keys(CASTS).join(', ')); process.exit(1); }
+const CAST = {};
+for (const who in CASTS[READER]) CAST[who] = Object.assign({ reader: READER }, CASTS[READER][who]);
+const GEMINI_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts';
 
 const run = (cmd, args, input) => new Promise((ok, bad) => {
-  const p = spawn(cmd, args, { stdio: ['pipe', 'ignore', 'pipe'] });
+  const p = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+  const out = [];
   let err = '';
+  p.stdout.on('data', d => out.push(d));
   p.stderr.on('data', d => { err += d; });
   p.on('error', bad);
-  p.on('close', code => (code ? bad(new Error(cmd + ' dừng với mã ' + code + '\n' + err.slice(-600))) : ok()));
+  p.on('close', code => (code ? bad(new Error(cmd + ' dừng với mã ' + code + '\n' + err.slice(-600))) : ok(Buffer.concat(out))));
   p.stdin.end(input || '');
 });
+const sleep = s => new Promise(r => setTimeout(r, s * 1000));
 
 const READERS = {
   // A Piper voice file is named <language>_<COUNTRY>-<voice>-<quality>.onnx and comes with a .onnx.json.
@@ -62,6 +90,37 @@ const READERS = {
     }
     await run('python3', ['-m', 'piper', '-m', model, '-f', file, '--length-scale', String(cfg.speed || 1), '--sentence-silence', '0.22'], text);
   },
+};
+
+// Gemini: one request per line; the answer carries a WAV file. The request goes out with curl, which follows
+// the computer's proxy settings. A busy service (429, 500, 503) is asked again a few times.
+READERS.gemini = async function (cfg, text, file) {
+  const body = JSON.stringify({
+    model: GEMINI_MODEL,
+    input: [{ type: 'user_input', content: [{ type: 'text', text, annotations: cfg.style ? [{ type: 'speech_metadata', style: cfg.style }] : [] }] }],
+    response_format: { type: 'audio' },
+    generation_config: { speech_config: [{ voice: cfg.voice }] },
+  });
+  // Without a key of its own the request carries a placeholder: a Claude cloud session puts the saved key in its place.
+  const key = process.env.GEMINI_API_KEY || 'saved-as-network-secret';
+  for (let attempt = 1; ; attempt++) {
+    const raw = await run('curl', ['-sS', '-m', '120', '-X', 'POST', 'https://generativelanguage.googleapis.com/v1beta/interactions',
+      '-H', 'x-goog-api-key: ' + key, '-H', 'Content-Type: application/json', '--data-binary', '@-'], body);
+    let answer;
+    try { answer = JSON.parse(raw.toString('utf8')); } catch (e) { answer = { error: { message: raw.toString('utf8').slice(0, 300) } }; }
+    if (Array.isArray(answer)) answer = answer[0];
+    const audio = (answer.steps || []).filter(st => st.type === 'model_output').flatMap(st => st.content || []).filter(c => c.type === 'audio').pop();
+    if (audio && audio.data) { fs.writeFileSync(file, Buffer.from(audio.data, 'base64')); return; }
+    const err = answer.error || {}, code = err.code || 0, msg = err.message || 'Gemini không trả về tiếng';
+    if (/API key not valid|API_KEY_INVALID/i.test(JSON.stringify(err)) || code === 401 || code === 403) {
+      throw new Error('Gemini từ chối khoá API (' + msg + ').\n' +
+        'Trên máy của bạn: đặt biến GEMINI_API_KEY bằng khoá lấy ở https://aistudio.google.com/apikey rồi chạy lại.\n' +
+        'Trong phiên Claude trên mây: mở cài đặt môi trường, mục Network secrets, thêm khoá cho máy chủ\n' +
+        'generativelanguage.googleapis.com với tên header x-goog-api-key, chờ khoảng một phút rồi chạy lại.');
+    }
+    if (![429, 500, 503].includes(code) || attempt >= 6) throw new Error('Gemini báo lỗi ' + code + ': ' + msg);
+    await sleep(15 * attempt);
+  }
 };
 
 // What the voice is given to read: plain marks only.
@@ -114,10 +173,10 @@ async function readLines() {
     seen.add(v.key);
     let cfg = CAST[v.voice];
     // a word on its own (the English corner) is read slowly, to be repeated after
-    if (cfg && v.lang === 'en' && v.text.trim().split(/\s+/).length <= 2) cfg = Object.assign({}, cfg, { speed: +((cfg.speed || 1) * 1.25).toFixed(2) });
+    if (cfg && cfg.reader === 'piper' && v.lang === 'en' && v.text.trim().split(/\s+/).length <= 2) cfg = Object.assign({}, cfg, { speed: +((cfg.speed || 1) * 1.25).toFixed(2) });
     if (!cfg) throw new Error('Chưa chọn giọng cho "' + v.voice + '" (bảng CAST trong tools/phim/long-tieng.js)');
     const want = JSON.stringify([cfg, v.text]), file = path.join(CLIPS, v.key + '.wav');
-    if (!(notes[v.key] && notes[v.key].of === want && fs.existsSync(file))) todo.push({ v, cfg, want, file });
+    if (!(notes[v.key] && (ONLY_MIX || notes[v.key].of === want) && fs.existsSync(file))) todo.push({ v, cfg, want, file });
   }
   if (todo.length && ONLY_MIX) throw new Error(todo.length + ' câu chưa có tiếng: chạy lại không kèm --tron');
   if (todo.length) console.log('Đọc ' + todo.length + ' câu (' + (seen.size - todo.length) + ' câu đã có)');
@@ -136,7 +195,9 @@ async function readLines() {
       if (++done % 10 === 0 || done === todo.length) console.log('  ' + done + ' / ' + todo.length);
     }
   };
-  await Promise.all([1, 2, 3, 4].map(worker));
+  // what has been read is kept even when a later line fails (a key missing, a daily limit reached)
+  try { await Promise.all((READER === 'gemini' ? [1, 2] : [1, 2, 3, 4]).map(worker)); }
+  finally { fs.writeFileSync(noteFile, JSON.stringify(notes, null, 1)); }
   for (const k of Object.keys(notes)) if (!seen.has(k)) { delete notes[k]; fs.rmSync(path.join(CLIPS, k + '.wav'), { force: true }); }
   fs.writeFileSync(noteFile, JSON.stringify(notes, null, 1));
   const heard = {};

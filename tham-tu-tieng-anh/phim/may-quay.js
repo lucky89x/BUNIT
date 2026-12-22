@@ -8,6 +8,9 @@
 //
 // An episode (TT.films[id], see phim/tap-01.js):
 //   id, case: the case it tells         hero: 'girl' | 'boy'      heroName: what the narrator calls the detective
+//   speak: 'vi' | 'en' (default)        which language is heard. 'vi': every voice speaks Vietnamese and the words
+//                                       on the picture are English. 'en': people speak English, with Vietnamese
+//                                       subtitles, and the narrator speaks Vietnamese.
 //   scenes: [{ room, cast, items, steps, cam, light, when, look, reveal, in, out }]
 //     room: a room of the case, or null for a scene of cards only
 //     cast, items, light: as in an opening film; the detective is the actor 'me'
@@ -16,10 +19,12 @@
 //     reveal: the actor 'culprit' is drawn as who it really is       in, out: seconds of fading in and out
 //   steps, besides those of an opening film (walk, face, take, put, fall, swap, wobble, show, hide, flash,
 //   shake, light, sfx, wait, together):
-//     ['say', who, en, vi, { mood, below }]  somebody speaks English: a bubble over the head (below: under the
-//                                      feet, to keep what is above in sight), Vietnamese at the foot of the picture
-//     ['nar', vi, { quiet }]           the narrator, in Vietnamese (quiet: heard, but no words on the picture)
-//     ['line', en, vi, { quiet }]      a caption in English read by the English narrator
+//     ['say', who, en, vi, { mood, below }]  somebody speaks: a bubble with the English over the head (below: under
+//                                      the feet, to keep what is above in sight)
+//     ['nar', vi, en, { quiet }]       the narrator, in Vietnamese; en is what the picture says meanwhile
+//                                      (quiet: heard, but no words on the picture)
+//     ['line', en, vi, { quiet, speak }]  a caption in English. speak: 'en' has it read in English even in a
+//                                      film that speaks Vietnamese (the English corner: how a word sounds)
 //     ['cam', to, seconds]             the camera glides to { x, y, w }, or to a person, or between people:
 //                                      'lan' | ['me', 'lan'] with w as the last entry: ['me', 'lan', 11]
 //     ['emote', who, sign, seconds]    a sign pops up over a head: '!', '?', '…'
@@ -48,6 +53,7 @@ TT.films = TT.films || {};
     return ((h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'));
   }
   const words = s => String(s).split(/\s+/).filter(Boolean).length;
+  const READ = en => 0.7 + words(en) * 0.3;    // seconds a learner needs to read an English line
   // How long a line takes when its sound has not been made yet.
   const guess = (lang, text) => (lang === 'vi' ? 0.7 + words(text) * 0.27 : 0.8 + words(text) * 0.4);
 
@@ -66,13 +72,15 @@ TT.films = TT.films || {};
 
   // One scene as an opening film plus the marks of the film's own steps.
   function compile(film, sc, heard) {
-    const pos = {};
+    const pos = {}, inVi = film.speak === 'vi';
     for (const id in sc.cast || {}) pos[id] = [sc.cast[id].x, sc.cast[id].y];
     const marks = [];                      // one for each step of the opening film, in the order of its timeline
     const spoken = (kind, voice, lang, text, more) => {
       const k = key(voice, text), sound = heard && heard[k] != null ? heard[k] : null;
       const len = sound != null ? sound : guess(lang, text);
-      return { step: ['wait', len + GAP], mark: Object.assign({ kind, voice, lang, text, key: k, sound: len, known: sound != null }, more) };
+      // English that is read while Vietnamese is heard stays long enough to be read, however short the voice is.
+      const read = inVi && lang === 'vi' && more.en && !more.quiet ? READ(more.en) : 0;
+      return { step: ['wait', Math.max(len + GAP, read)], mark: Object.assign({ kind, voice, lang, text, key: k, sound: len, known: sound != null }, more) };
     };
     // A camera aim: a place, or the middle of some people (a little above their feet).
     const aim = to => {
@@ -86,10 +94,16 @@ TT.films = TT.films || {};
       switch (kind) {
         case 'say': {
           if (a !== 'me' && !(sc.cast && sc.cast[a])) throw new Error('say: ' + a + ' is not in this scene');
-          return spoken('say', a, 'en', b, { who: a, en: b, vi: c, mood: d && d.mood, below: !!(d && d.below) });
+          return spoken('say', a, inVi ? 'vi' : 'en', inVi ? c : b, { who: a, en: b, vi: c, mood: d && d.mood, below: !!(d && d.below) });
         }
-        case 'nar': return spoken('nar', 'nar', 'vi', a, { vi: a, quiet: !!(b && b.quiet) });
-        case 'line': return spoken('line', 'line', 'en', a, { en: a, vi: b, quiet: !!(c && c.quiet) });
+        case 'nar': {
+          const o = typeof b === 'object' ? b : c;
+          return spoken('nar', 'nar', 'vi', a, { vi: a, en: typeof b === 'string' ? b : '', quiet: !!(o && o.quiet) });
+        }
+        case 'line': {
+          const inEn = !inVi || !!(c && c.speak === 'en');
+          return spoken('line', inEn ? 'line' : 'nar', inEn ? 'en' : 'vi', inEn ? a : b, { en: a, vi: b, quiet: !!(c && c.quiet) });
+        }
         case 'cam': return { step: ['wait', 0], mark: { kind: 'cam', to: aim(a), dur: b == null ? 1.4 : b } };
         case 'emote': return { step: ['wait', 0], mark: { kind: 'emote', who: a, sign: b, dur: c || 1.6 } };
         case 'card': return { step: ['wait', 0], mark: { kind: 'card', card: a || null } };
@@ -161,8 +175,8 @@ TT.films = TT.films || {};
     return out;
   }
 
-  // Every English line of an episode (for the check of its grammar), and every spoken line (for the sound).
-  const english = film => build(film).voices.filter(v => v.lang === 'en').map(v => v.text);
+  // Every English sentence of an episode, heard or read on the picture (for the check of its grammar).
+  const english = film => [...new Set(build(film).voices.map(v => v.en).filter(Boolean))];
 
   TT.filmCore = { GAP, key, guess, build, at, camAt, english };
 })();

@@ -163,17 +163,20 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (id !== shownSpeech) {
       shownSpeech = id;
       el.bubble.innerHTML = ''; el.sub.innerHTML = '';
+      // In a film that speaks Vietnamese the picture carries the English, and nothing is written twice.
+      const inVi = film.speak === 'vi';
       if (sp && sp.kind === 'say' && !covered) {
         const mood = sp.mood || A.moodOf(sp.en);
         el.bubble.innerHTML = '<div class="bb" style="--who:' + (NAME_COLOURS[sp.who] || '#5b6477') + '">' + face(sp.who, mood) +
           '<div class="bb-body"><div class="bb-name">' + esc(nameOf(sp.who)) + '</div><div class="bb-en">' + spans(sp.en) + '</div></div><i class="bb-tail"></i></div>';
         faces(el.bubble, S.scene);
-        el.sub.innerHTML = '<div class="sub">' + esc(sp.vi) + '</div>';
+        if (!inVi) el.sub.innerHTML = '<div class="sub">' + esc(sp.vi) + '</div>';
       } else if (sp && sp.kind === 'nar') {
-        el.sub.innerHTML = '<div class="sub nar">' + esc(sp.vi) + '</div>';
+        if (!inVi) el.sub.innerHTML = '<div class="sub nar">' + esc(sp.vi) + '</div>';
+        else if (sp.en) el.sub.innerHTML = '<div class="sub nar"><div class="nar-en">' + spans(sp.en) + '</div></div>';
       } else if (sp) {
         el.sub.innerHTML = '<div class="sub line">' + (covered ? '<div class="line-who" style="background:' + (NAME_COLOURS[sp.who] || '#5b6477') + '">' + esc(nameOf(sp.who)) + '</div>' : '') +
-          '<div class="line-en">' + spans(sp.en) + '</div><div class="line-vi">' + esc(sp.vi) + '</div></div>';
+          '<div class="line-en">' + spans(sp.en) + '</div>' + (!inVi && sp.vi ? '<div class="line-vi">' + esc(sp.vi) + '</div>' : '') + '</div>';
       }
     }
     if (!sp) return;
@@ -181,7 +184,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     el.sub.style.opacity = inP;
     // the words light up as they are spoken
     const box = sp.kind === 'say' && !covered ? el.bubble : el.sub;
-    const list = box.querySelectorAll('.bb-en span, .line-en span'), lit = Math.ceil(clamp(sp.p * 1.04 + 0.03, 0, 1) * list.length);
+    const list = box.querySelectorAll('.bb-en span, .line-en span, .nar-en span'), lit = Math.ceil(clamp(sp.p * 1.04 + 0.03, 0, 1) * list.length);
     list.forEach((w, i) => w.classList.toggle('lit', i < lit));
     if (sp.kind !== 'say' || covered) return;
     const bb = el.bubble.firstChild, a = S.frame.actors.find(x => x.id === sp.who);
@@ -202,12 +205,13 @@ var TT = globalThis.TT = globalThis.TT || {};
   // ---- cards --------------------------------------------------------------------------------------
   const CARDS = {
     title: c => '<div class="cd-title"><div class="tt-over">' + esc(c.over) + '</div><div class="tt-ep">' + esc(c.ep) + '</div>' +
-      '<div class="tt-name">' + esc(c.title) + '</div><div class="tt-en">' + esc(c.en) + '</div></div>',
+      '<div class="tt-name">' + esc(c.title) + '</div><div class="tt-sub">' + esc(c.sub) + '</div></div>',
     clue: c => {
       const k = C.clues[c.id];
+      const vi = film.speak !== 'vi';
       return '<div class="cd-dim"></div><div class="cd-paper cd-clue"><div class="cl-pic">' + A.clue(c.id) + '</div><div class="cl-words">' +
-        '<div class="cl-tag">MANH MỐI · CLUE</div><div class="cl-en">' + esc(k.en) + '</div><div class="cl-vi">' + esc(k.vi) + '</div>' +
-        '<div class="cl-desc">' + esc(k.desc) + '</div><div class="cl-descvi">' + esc(k.descVi) + '</div></div></div>';
+        '<div class="cl-tag">' + (vi ? 'MANH MỐI · CLUE' : 'CLUE') + '</div><div class="cl-en">' + esc(k.en) + '</div>' + (vi ? '<div class="cl-vi">' + esc(k.vi) + '</div>' : '') +
+        '<div class="cl-desc">' + esc(k.desc) + '</div>' + (vi ? '<div class="cl-descvi">' + esc(k.descVi) + '</div>' : '') + '</div></div>';
     },
     doc: c => {
       const d = C.docs[c.id];
@@ -216,23 +220,23 @@ var TT = globalThis.TT = globalThis.TT || {};
         d.rows.map((r, i) => '<tr class="' + ((c.mark || []).includes(i) ? 'mark' : '') + '">' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') +
         '</table></div>';
     },
-    quiz: c => '<div class="cd-dim deep"></div><div class="cd-quiz"><div class="qz-tag">' + esc(c.tag || 'BẠN ĐOÁN XEM!') + '</div><div class="qz-q">' + esc(c.q) + '</div>' +
+    quiz: c => '<div class="cd-dim deep"></div><div class="cd-quiz"><div class="qz-tag">' + esc(c.tag) + '</div><div class="qz-q">' + esc(c.q) + '</div>' +
       '<div class="qz-opts">' + c.opts.map((o, i) => '<div class="qz-opt" data-i="' + i + '">' +
         (o.who ? face(o.who, 'neutral') : '<b>' + 'ABC'[i] + '</b>') + '<span>' + esc(o.t) + '</span></div>').join('') +
       '</div><div class="qz-clock"><i></i></div></div>',
-    stamp: c => '<div class="cd-dim"></div><div class="cd-stamp"><div class="st-en">' + esc(c.en) + '</div></div><div class="st-vi">' + esc(c.vi) + '</div>',
+    stamp: c => '<div class="cd-dim"></div><div class="cd-stamp"><div class="st-en">' + esc(c.en) + '</div></div>' + (c.vi ? '<div class="st-vi">' + esc(c.vi) + '</div>' : ''),
     head: c => '<div class="cd-head"><div class="hd-title">' + esc(c.title) + '</div><div class="hd-sub">' + esc(c.sub) + '</div></div>',
     word: c => {
       const w = C.vocab[c.id];
       return '<div class="cd-corner"></div><div class="cd-word"><div class="wd-n">' + c.n + ' / ' + c.of + '</div><div class="wd-en">' + esc(w.en) + '</div>' +
         '<div class="wd-ipa">' + esc(w.ipa) + '</div><div class="wd-vi">' + esc(w.vi) + '</div>' +
-        '<div class="wd-ex">' + esc(c.ex || w.ex) + '</div><div class="wd-exvi">' + esc(c.exVi || w.exVi) + '</div></div>';
+        '<div class="wd-ex">' + esc(c.ex || w.ex) + '</div>' + (film.speak !== 'vi' ? '<div class="wd-exvi">' + esc(c.exVi || w.exVi) + '</div>' : '') + '</div>';
     },
     ladder: c => '<div class="cd-corner"></div><div class="cd-ladder"><div class="ld-title">' + esc(c.title) + '</div>' +
       c.rows.map((r, i) => '<div class="ld-row' + (i < c.on ? ' on' : '') + (i === c.on - 1 ? ' now' : '') + '"><div class="ld-word">' + esc(r.word) + '</div>' +
         '<div class="ld-bar"><i style="width:' + r.pct + '%"></i></div><div class="ld-vi">' + esc(r.vi) + '</div>' +
         '<div class="ld-ex">' + esc(r.ex) + '</div></div>').join('') + '</div>',
-    next: c => '<div class="cd-next"><div class="nx-tag">' + esc(c.tag) + '</div><div class="nx-title">' + esc(c.title) + '</div><div class="nx-en">' + esc(c.en) + '</div>' +
+    next: c => '<div class="cd-next"><div class="nx-tag">' + esc(c.tag) + '</div><div class="nx-title">' + esc(c.title) + '</div><div class="nx-sub">' + esc(c.sub) + '</div>' +
       '<div class="nx-crane">' + crane() + '</div></div>',
     note: c => '<div class="cd-note">' + esc(c.text) + '</div>',
   };
@@ -282,7 +286,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     el.when.style.opacity = show ? Math.min(clamp((S.lt - 0.3) / 0.4, 0, 1), clamp((4.2 - S.lt) / 0.5, 0, 1)) : 0;
     if (show && el.when.dataset.of !== String(S.scene.index)) {
       el.when.dataset.of = String(S.scene.index);
-      el.when.innerHTML = '<b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span>';
+      el.when.innerHTML = '<b>' + esc(w[0]) + '</b>' + (film.speak !== 'vi' && w[1] ? '<span>' + esc(w[1]) + '</span>' : '');
     }
   }
 

@@ -83,6 +83,26 @@ test('a script that names somebody who is not in the scene is refused', () => {
   assert.throws(() => F.build(film2), /nobody called nam/);
 });
 
+test('a film that speaks Vietnamese: every voice reads the Vietnamese, the English stays for the picture', () => {
+  const film = small();
+  film.speak = 'vi';
+  film.scenes[0].steps.splice(3, 1, ['nar', 'Một câu dẫn.', 'A line of the story.']);
+  film.scenes[1].steps.push(['line', 'pencil case', '', { quiet: true, speak: 'en' }]);
+  const b = F.build(film), [say, nar, line, word] = b.voices;
+  assert.deepStrictEqual([say.voice, say.lang, say.text, say.en], ['lan', 'vi', 'Nó màu đỏ.', 'It is red.']);
+  assert.deepStrictEqual([nar.voice, nar.text, nar.en], ['nar', 'Một câu dẫn.', 'A line of the story.']);
+  // a caption is read by the narrator, in Vietnamese; only a word of the English corner is heard in English
+  assert.deepStrictEqual([line.voice, line.lang, line.text, line.en], ['nar', 'vi', 'Hết.', 'The end.']);
+  assert.deepStrictEqual([word.voice, word.lang, word.text, word.quiet], ['line', 'en', 'pencil case', true]);
+  assert.deepStrictEqual(F.english(film), ['It is red.', 'A line of the story.', 'The end.', 'pencil case']);
+  // a short Vietnamese voice does not take the English away before it can be read
+  const quick = F.build(film, { [F.key('lan', 'Nó màu đỏ.')]: 0.5 });
+  near(quick.voices[1].t, 0.7 + 3 * 0.3, 'three English words stay for');
+  // the same script in a film that speaks English: people speak English, the narrator Vietnamese
+  film.speak = 'en';
+  assert.deepStrictEqual(F.build(film).voices.map(v => v.voice + ':' + v.lang), ['lan:en', 'nar:vi', 'line:en', 'line:en']);
+});
+
 // ---- Episode 1 ------------------------------------------------------------------------------------------
 const film = TT.films['tap-01'], C = TT.cases.pencil, built = F.build(film);
 
@@ -105,17 +125,20 @@ test('Episode 1 keeps to the English of Unit 1: the present simple', () => {
   const lines = F.english(film);
   assert.ok(lines.length > 40);
   const beyond = /\b(was|were|wasn't|weren't|did|didn't|will|won't|could|couldn't|went|took|had|saw|found|said|came|got|made|going to)\b|\b\w+'ll\b|\b(have|has)\s+\w+ed\b/i;
-  const FINE_ED = new Set(['red', 'closed', 'need']);          // "The case is closed." is said in the game too
+  const FINE_ED = new Set(['red', 'closed', 'need', 'locked']); // "The case is closed." and the locked room are the game's own words
   for (const s of lines) {
     assert.ok(!beyond.test(s), 'beyond Unit 1: ' + s);
     for (const w of s.toLowerCase().match(/\b[a-z]+ed\b/g) || []) assert.ok(FINE_ED.has(w), 'a past form "' + w + '" in: ' + s);
   }
 });
 
-test('in Episode 1 every English line comes with its Vietnamese, and the culprit stays a shadow until the end', () => {
+test('Episode 1 is heard in Vietnamese and read in English, and the culprit stays a shadow until the end', () => {
+  assert.strictEqual(film.speak, 'vi');
   for (const v of built.voices) {
-    if (v.kind === 'say') assert.ok(v.vi && /\S/.test(v.vi), 'no Vietnamese for: ' + v.en);
-    if (v.kind === 'line' && !v.quiet) assert.ok(v.vi, 'no Vietnamese for: ' + v.en);
+    // only the words and examples of the English corner are heard in English, and they are on a card already
+    if (v.lang === 'en') { assert.ok(v.voice === 'line' && v.quiet, 'heard in English outside the English corner: ' + v.text); continue; }
+    assert.ok(/\S/.test(v.text), 'nothing to say for: ' + v.en);
+    if (!v.quiet) assert.ok(v.en && /[a-z]/i.test(v.en) && !/[àáạảãâăèéẹẻẽêìíịỉĩòóọỏõôơùúụủũưỳýỵỷỹđ]/i.test(v.en), 'no English on the picture for: ' + v.text);
   }
   const withCulprit = built.scenes.filter(s => s.src.cast && s.src.cast.culprit);
   assert.strictEqual(withCulprit.length, 2);
