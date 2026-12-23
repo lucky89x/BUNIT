@@ -32,7 +32,7 @@ Khung một tập: cảnh bóng đen gây chuyện → tên tập → điều tr
 - `phim/may-quay.js`: tính thời gian, không vẽ. Mỗi cảnh được dịch sang đúng định dạng phim mở đầu của game (`js/core/opening.js`: đi, quay mặt, cầm, đặt, rơi…), nên chuyển động dùng lại bộ máy đã có kiểm thử. Thêm các bước riêng của phim: `say`, `nar`, `line`, `cam`, `emote`, `card`. Độ dài mỗi câu lấy từ tệp tiếng đã thu; chưa thu thì ước lượng theo số từ.
 - `phim/san-khau.js` + `phim/phim.html`: vẽ khung hình ở giây thứ `t`. Mọi thứ tính từ `t` (không dùng đồng hồ thật, không số ngẫu nhiên), nên quay lại bao nhiêu lần cũng ra đúng hình đó.
 - `phim/tap-01.js`: kịch bản Tập 1, lấy lời thoại từ `cases/pencil/story.js`; các câu đố của game thành hai lần "Bạn đoán xem".
-- `tools/phim/long-tieng.js`: tạo giọng từng câu, trộn với nhạc nền và tiếng động của game (đều do game tự tổng hợp, không dùng tệp của ai). Giọng là phần **thay được**: có giọng nháp chạy ngay trên máy (Piper) và giọng Gemini (`--giong gemini`, cần khoá API); đổi giọng không phải sửa kịch bản.
+- `tools/phim/long-tieng.js`: tạo giọng từng câu, trộn với nhạc nền thu thật (CC0), tiếng động của game, tiếng bước chân và tiếng chuyển cảnh (nguồn và giấy phép: `phim/am-thanh/NGUON.md`). Giọng là phần **thay được**: có giọng nháp chạy ngay trên máy (Piper) và giọng Gemini (`--giong gemini`, cần khoá API); đổi giọng không phải sửa kịch bản.
 - `tools/phim/quay.js`: mở trang phim bằng Playwright, chụp từng khung, ghép bằng ffmpeg, lồng tiếng → MP4.
 - Sản phẩm quay ra nằm ở `phim/ban-dung/` (không đưa lên git).
 

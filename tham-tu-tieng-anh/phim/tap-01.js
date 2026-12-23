@@ -29,7 +29,8 @@ TT.films = TT.films || {};
     { word: 'sometimes', pct: 38, vi: 'thỉnh thoảng', ex: 'I sometimes put it under my desk.' },
     { word: 'never', pct: 0, vi: 'không bao giờ', ex: 'He never checks his school bag.' },
   ];
-  const ladder = on => card({ kind: 'ladder', title: 'How often?', rows: LADDER, on, still: on > 0 });
+  const TEACHER = 'mai';                                // whose face stands beside the words of the English corner
+  const ladder = on => card({ kind: 'ladder', title: 'How often?', rows: LADDER, on, who: TEACHER, still: on > 0 });
   const WORDS = [
     ['pencil_case', 'My pencil case is not on my desk!', 'Hộp bút của tớ không còn trên bàn!'],
     ['classmate', 'She is your classmate.', 'Bạn ấy là bạn cùng lớp của em.'],
@@ -45,11 +46,15 @@ TT.films = TT.films || {};
     scenes: [
       // 1. Before the title: break time, and somebody takes the red pencil case (the game's opening film).
       {
-        room: 'class6a', look: 'film', in: 0.8, when: ['Monday, 9:15 am', 'Thứ Hai, 9 giờ 15 sáng'], cam: { x: 9, y: 4.5, w: 16 },
+        // The first picture is the pencil case itself, close, with the question of the episode thrown over it;
+        // then the camera draws back to the whole classroom.
+        room: 'class6a', look: 'film', in: 0, when: ['Monday, 9:15 am', 'Thứ Hai, 9 giờ 15 sáng'], whenFrom: 3.1, cam: { x: 6.4, y: 4.4, w: 7.2 },
         cast: { lan: { x: 4.5, y: 5.4, dir: 'up' }, nam: { x: 12, y: 5.5, dir: 'up' }, culprit: { x: 16.2, y: 5.6, dir: 'left', hidden: true } },
         items: { box: { prop: 'redcase', x: 6.2, y: 4.75, w: 0.6, h: 0.3, lift: 0.5 } },
         steps: [
-          ['music', 'tense'], wait(0.9), ['sfx', 'chapter'],
+          ['music', 'tense'], ['sfx', 'chapter'],
+          card({ kind: 'hook', text: 'Who takes the red pencil case?', hot: ['red', 'pencil', 'case'] }),
+          cam({ x: 9, y: 4.5, w: 16 }, 3.4), wait(3.1), card(null),
           line('It is break time!', 'Đến giờ ra chơi rồi!'),
           both(walk('lan', [[3.5, 6.2], [3.5, 8.5]]), walk('nam', [[11, 5.6], [4.2, 5.6], [3.5, 6.4], [3.5, 8.5]])),
           ['hide', 'lan'], ['hide', 'nam'],
@@ -68,18 +73,20 @@ TT.films = TT.films || {};
       },
       // 2. The title.
       {
-        room: null, in: 0.3,
+        room: null, via: 'wipe',
         steps: [
-          ['music', 'calm'], ['sfx', 'chapter'],
-          card({ kind: 'title', over: 'THÁM TỬ TIẾNG ANH', ep: 'Season 1 · Episode 1', title: 'The Red Pencil Case', sub: 'Hộp bút màu đỏ', stay: true }),
+          ['music', 'march'], ['sfx', 'chapter'],
+          card({ kind: 'title', over: 'THÁM TỬ TIẾNG ANH', ep: 'Season 1 · Episode 1', title: 'The Red Pencil Case', hot: ['red'], sub: 'Hộp bút màu đỏ',
+            who: 'me', pic: 'pc_found', other: ['lan', 'worried'], stay: true }),
           wait(4.8),
         ],
       },
       // 3. The classroom: Ms. Mai, Lan, the desk, the timetable.
       {
-        room: 'class6a', cam: { x: 7, y: 4.5, w: 15 },
+        room: 'class6a', via: 'wipe', cam: { x: 7, y: 4.5, w: 15 },
         cast: { mai: { x: 8.7, y: 3.2, dir: 'down' }, lan: { x: 6.3, y: 3.5, dir: 'right' }, me: { x: 3.5, y: 8.5, dir: 'up' } },
         steps: [
+          ['music', 'calm'],
           both(walk('me', [[3.5, 5.75], [7.5, 5.75], [7.5, 4.05]]), cam(['mai', 'lan', 11.5], 4.2),
             nar('Sáng thứ Hai, tuần đầu tiên ở trường Trung học cơ sở Xứ Đông. ' + HERO + ' vừa vào Câu lạc bộ Thám tử. Giờ ra chơi mới bắt đầu được một lúc thì cô Mai gọi ' + HERO + ' vào lớp.', 'It is Monday morning at Xu Dong School. ' + HERO + ' is a new member of the Detective Club. At break time, Ms. Mai calls ' + HERO + ' to the classroom.')),
           face('me', 'up'), face('mai', 'down-left'),
@@ -87,6 +94,7 @@ TT.films = TT.films || {};
           say('mai', 'Lan has a problem. Please help her.', 'Lan đang gặp rắc rối. Em giúp bạn nhé.'),
           face('lan', 'down-right'), face('me', 'up-left'),
           say('lan', 'My pencil case is not on my desk!', 'Hộp bút của tớ không còn trên bàn!', { mood: 'worried' }),
+          ['emote', 'me', '?'],
           say('me', 'What colour is your pencil case?', 'Hộp bút của cậu màu gì?'),
           say('lan', 'It is red. It has a cat sticker on it.', 'Nó màu đỏ. Trên đó có hình dán con mèo.'),
           say('lan', 'My new calculator is in it. I need it for maths.', 'Cái máy tính mới của tớ ở trong đó. Tớ cần nó cho môn Toán.', { mood: 'worried' }),
@@ -125,7 +133,7 @@ TT.films = TT.films || {};
       },
       // 4. Along the corridor to the library.
       {
-        room: 'corridor', cam: { x: 7, y: 3.2, w: 13 }, in: 0.3, out: 0.3,
+        room: 'corridor', via: 'wipe', cam: { x: 7, y: 3.2, w: 13 },
         cast: { me: { x: 3.5, y: 1.2, dir: 'down' } },
         steps: [
           both(walk('me', [[3.5, 3], [13.5, 3], [13.5, 1]], 2.7), cam({ x: 12, y: 3.2, w: 13 }, 4.6), nar(HERO + ' đi dọc hành lang, đến thư viện tìm bạn Nam trước.', HERO + ' goes to the library first. Nam is there.')),
@@ -133,7 +141,7 @@ TT.films = TT.films || {};
       },
       // 5. The library: Nam.
       {
-        room: 'library', cam: { x: 10, y: 4.6, w: 14 },
+        room: 'library', via: 'wipe', cam: { x: 10, y: 4.6, w: 14 },
         cast: { nam: { x: 10.7, y: 3.9, dir: 'down' }, me: { x: 10.5, y: 8.4, dir: 'up' } },
         steps: [
           both(walk('me', [[10.5, 6.6], [9.2, 4.3]]), cam(['nam', 'me', 10], 2.8)),
@@ -152,7 +160,7 @@ TT.films = TT.films || {};
       },
       // 6. The playground: Minh and his school bag.
       {
-        room: 'playground', cam: { x: 10, y: 4.5, w: 15 },
+        room: 'playground', via: 'wipe', cam: { x: 10, y: 4.5, w: 15 },
         cast: { minh: { x: 8.5, y: 5.7, dir: 'down-left' }, me: { x: 10.5, y: 1, dir: 'down' } },
         items: { box: { prop: 'redcase', x: 13.6, y: 3.25, w: 0.6, h: 0.3, hidden: true } },
         steps: [
@@ -166,7 +174,7 @@ TT.films = TT.films || {};
           both(walk('me', [[12.7, 4.1]], 2.8), walk('minh', [[9.6, 5], [14.6, 4.2]], 3.3), cam({ x: 13.4, y: 3.2, w: 9.5 }, 2.8)),
           face('me', 'up-right'), face('minh', 'up-left'),
           nar('Trong cặp của Minh có một chiếc hộp bút màu đỏ.', 'There is a red pencil case in Minh’s school bag.'),
-          ['take', 'me', 'box'], ['sfx', 'click'], face('me', 'right'), face('minh', 'left'),
+          ['emote', 'me', '!'], wait(0.5), ['take', 'me', 'box'], ['sfx', 'click'], face('me', 'right'), face('minh', 'left'),
           say('me', 'Is this your pencil case?', 'Đây có phải hộp bút của cậu không?'),
           say('minh', 'Yes, it is. I have a red pencil case.', 'Đúng rồi. Tớ có một hộp bút màu đỏ mà.'),
           nar('Nhưng ' + HERO + ' nhìn kỹ hơn. Trên nắp hộp bút có một hình dán.', 'But ' + HERO + ' looks again. There is a sticker on the pencil case.'),
@@ -183,7 +191,7 @@ TT.films = TT.films || {};
       },
       // 7. The classroom again: under Minh's desk.
       {
-        room: 'class6a', cam: { x: 9, y: 5, w: 15 },
+        room: 'class6a', via: 'wipe', cam: { x: 9, y: 5, w: 15 },
         cast: { me: { x: 3.5, y: 8.5, dir: 'up' }, minh: { x: 3.5, y: 8.5, dir: 'up', hidden: true } },
         items: { mcase: { prop: 'redcase', x: 15.05, y: 7.2, w: 0.6, h: 0.3, hidden: true } },
         steps: [
@@ -200,7 +208,7 @@ TT.films = TT.films || {};
       },
       // 8. Everybody is back: whose school bag is it?
       {
-        room: 'class6a', cam: { x: 10, y: 3.2, w: 12 },
+        room: 'class6a', via: 'wipe', cam: { x: 10, y: 3.2, w: 12 },
         cast: {
           mai: { x: 8.3, y: 3, dir: 'down-right' }, me: { x: 10, y: 3.85, dir: 'up-left' }, lan: { x: 11.7, y: 3.5, dir: 'left' },
           minh: { x: 13, y: 3.75, dir: 'left' }, nam: { x: 6.9, y: 3.75, dir: 'right' },
@@ -245,9 +253,9 @@ TT.films = TT.films || {};
         },
         items: { lcase: { prop: 'redcase', x: 12.6, y: 3.7, w: 0.6, h: 0.3, hidden: true }, mcase: { prop: 'redcase', x: 10.5, y: 1.95, w: 0.6, h: 0.3, lift: 0.45 } },
         steps: [
-          ['music', 'calm'], ['take', 'minh', 'lcase'],
+          ['music', 'march'], ['take', 'minh', 'lcase'],
           say('minh', 'I am sorry, Lan. Here is your pencil case.', 'Tớ xin lỗi, Lan. Hộp bút của cậu đây.', { mood: 'sad' }),
-          ['take', 'lan', 'lcase'], ['sfx', 'click'],
+          ['take', 'lan', 'lcase'], ['sfx', 'click'], ['emote', 'lan', '♥'],
           say('lan', "Thank you! It's OK, Minh.", 'Cảm ơn cậu! Không sao đâu, Minh.', { mood: 'happy' }),
           say('lan', 'Minh, I have a star sticker for your pencil case!', 'Minh ơi, tớ có một hình dán ngôi sao cho hộp bút của cậu này!', { mood: 'happy' }),
           face('me', 'up-left'), cam({ x: 10, y: 3.2, w: 12 }, 1.6),
@@ -269,12 +277,12 @@ TT.films = TT.films || {};
       },
       // 11. The English corner: six words and "how often".
       {
-        room: null, in: 0.4,
+        room: null, via: 'wipe',
         steps: [
-          ['music', 'soft'], card({ kind: 'head', title: 'English corner', sub: 'Words from this case', stay: true }), ['sfx', 'star'],
+          ['music', 'soft'], card({ kind: 'head', title: 'English corner', sub: 'Words from this case', who: TEACHER, stay: true }), ['sfx', 'star'],
           nar('Góc tiếng Anh! Hôm nay chúng mình gặp những từ nào nhỉ?', 'English corner! What are the words of this case?'),
           ...WORDS.flatMap(([id, ex, exVi], i) => [
-            card({ kind: 'word', id, ex, exVi, n: i + 1, of: WORDS.length, stay: true }), wait(0.4),
+            card({ kind: 'word', id, ex, exVi, n: i + 1, of: WORDS.length, who: TEACHER, stay: true }), wait(0.4),
             nar(cap(TT.cases.pencil.vocab[id].vi) + ', tiếng Anh là:', '', { quiet: true }),
             line(TT.cases.pencil.vocab[id].en, '', ENGLISH), wait(1.1),              // time to say it after the voice
             line(ex, exVi, ENGLISH), wait(1),
@@ -287,9 +295,9 @@ TT.films = TT.films || {};
       },
       // 12. Next time.
       {
-        room: null, in: 0.4, out: 1.2,
+        room: null, via: 'wipe', out: 1.2,
         steps: [
-          ['music', 'tense'], card({ kind: 'next', tag: 'Next episode', title: 'The Bracelet in the Locked Room', sub: 'Chiếc vòng trong phòng khoá kín', stay: true }),
+          ['music', 'tense'], card({ kind: 'next', tag: 'Next episode', title: 'The Bracelet in the Locked Room', hot: ['bracelet'], sub: 'Chiếc vòng trong phòng khoá kín', stay: true }),
           nar('Tập sau: Chủ nhật ở tiệm bánh nhà Lan, chiếc vòng ngọc của bà biến mất khỏi căn phòng khoá kín. Ai đã vào được? Và con hạc giấy trên bậu cửa sổ là của ai?', 'Next time: Sunday at Lan’s bakery. The room is locked. Where is Grandma’s jade bracelet? And whose paper crane is it?'),
           wait(2.2),
         ],

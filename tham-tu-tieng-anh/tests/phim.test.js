@@ -177,3 +177,63 @@ test('Episode 1 is heard in Vietnamese and read in English, and the culprit stay
   const guess = built.scenes.findIndex(s => s.marks.some(m => m.kind === 'card' && m.card && m.card.kind === 'quiz' && m.card.opts.some(o => o.who === C.culprit)));
   assert.ok(guess >= 0 && guess < withCulprit[1].index);
 });
+
+test('the camera leans towards whoever speaks, comes closer, and lets go when the line is over', () => {
+  const heard = { [F.key('lan', 'It is red.')]: 3, [F.key('nar', 'Một câu dẫn.')]: 2 };
+  const b = F.build(small(), heard);
+  // before a word is said the picture is the camera of the script
+  assert.deepStrictEqual(F.at(b, 0).shot, F.at(b, 0).cam);
+  // well into Lan's line: nearer to Lan (who stands left of the middle), and closer, but the script's camera is untouched
+  const s = F.at(b, 2);
+  assert.deepStrictEqual(s.cam, { x: 5, y: 4, w: 16 });
+  assert.ok(s.shot.x < s.cam.x && s.shot.x > 2, 'leans to the speaker: ' + s.shot.x);
+  assert.ok(s.shot.w < s.cam.w && s.shot.w > s.cam.w * 0.8, 'a little closer: ' + s.shot.w);
+  // it never jumps: what it adds to the script's camera changes little from one thirtieth of a second to the next
+  const added = t => { const q = F.at(b, t); return [q.shot.x - q.cam.x, q.shot.w / q.cam.w]; };
+  let before = added(0);
+  for (let t = 1 / 30; t < b.scenes[0].length; t += 1 / 30) {
+    const now = added(t);
+    assert.ok(Math.abs(now[0] - before[0]) < 0.1 && Math.abs(now[1] - before[1]) < 0.02, 'the camera jumps at ' + t.toFixed(2));
+    before = now;
+  }
+  // a scene of cards has no camera to move
+  const last = F.at(b, b.length - 0.1);
+  assert.deepStrictEqual(last.shot, last.cam);
+});
+
+test('a wipe covers the cut between two scenes, and nothing fades to black there', () => {
+  const film = small();
+  film.scenes[1].via = 'wipe';
+  const b = F.build(film), cut = b.scenes[1].start;
+  assert.deepStrictEqual(b.wipes.map(w => w.t), [cut]);
+  near(b.wipes[0].from, cut - F.WIPE[0]); near(b.wipes[0].to, cut + F.WIPE[1]);
+  assert.strictEqual(F.at(b, cut - 1).wipe, null);
+  const a = F.at(b, cut - 0.1), c = F.at(b, cut + 0.1);
+  assert.ok(a.wipe && c.wipe && a.wipe.p < c.wipe.p, 'the bands move on');
+  assert.strictEqual(a.scene.index, 0); assert.strictEqual(c.scene.index, 1);
+  assert.strictEqual(a.fade, 0); assert.strictEqual(c.fade, 0);
+  // without the wipe the second scene comes out of black
+  assert.ok(F.at(F.build(small()), cut + 0.1).fade > 0);
+});
+
+test('a walker gathers before setting off and sinks a little on stopping', () => {
+  const heard = { [F.key('lan', 'It is red.')]: 1.5, [F.key('nar', 'Một câu dẫn.')]: 2 };
+  const b = F.build(small(), heard), w = b.walks[0], lan = t => F.at(b, t).frame.actors.find(a => a.id === 'lan');
+  assert.ok(lan(w.t - 0.05).ready > 0, 'ready just before the walk');
+  assert.ok(lan(w.t + w.dur / 2).moving && lan(w.t + w.dur / 2).ready == null && lan(w.t + w.dur / 2).settle == null);
+  const after = lan(w.t + w.dur + 0.1);
+  assert.ok(!after.moving && after.settle > 0 && after.settle < 1, 'settling just after it');
+  assert.ok(lan(w.t + w.dur + 0.6).settle == null);
+});
+
+test('Episode 1 opens on a picture, with its question, and changes place behind a wipe', () => {
+  const first = F.at(built, 0);
+  assert.strictEqual(first.fade, 0, 'the first picture is not black');
+  assert.ok(first.card && first.card.card.kind === 'hook' && /\?$/.test(first.card.card.text));
+  assert.ok(first.cam.w < 9, 'it opens close on the pencil case');
+  assert.ok(built.wipes.length >= 6);
+  // every piece of music the script asks for has a recording (tools/phim/long-tieng.js: BEDS)
+  for (const m of built.music) assert.ok(['calm', 'march', 'tense', 'soft', 'off'].includes(m.name), 'no music called ' + m.name);
+  // signs over heads only for people who are in the scene
+  for (const e of built.emotes) assert.ok(built.scenes.some(s => e.t >= s.start && e.t < s.start + s.length && s.src.cast && s.src.cast[e.who]), 'a sign for nobody: ' + e.who);
+});

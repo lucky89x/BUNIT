@@ -71,6 +71,23 @@ Trong kịch bản chỉ cần viết `walk('me', [[x, y], …], tốc độ)`; 
 - Tốc độ khoảng 2–2,7 ô/giây là đi bộ, từ 3 trở lên là chạy (bước dài hơn, ngả người nhiều hơn). Chỉ để nhân vật chạy khi câu chuyện cần.
 - Tiếng bước chân là tiếng thu thật (`phim/am-thanh/buoc-chan/`, giấy phép CC0, nguồn ghi ở `phim/am-thanh/NGUON.md`), đặt đúng lúc bàn chân chạm đất. Mỗi bước khác nhau một chút; lớp học có tiếng vọng nhẹ, thư viện êm hơn, sân trường có tiếng sạn; ai đi ra khỏi khung hình thì nhỏ dần.
 
+## Cho phim cuốn hút: các quy tắc dựng
+
+Rút từ mấy bộ "skill" dựng video trên GitHub (HyperFrames của HeyGen: phần kể chuyện, chuyển động, âm thanh, soát phim; animation-principles: 12 nguyên tắc hoạt hình của Disney; motion-design của LottieFiles). Các bộ đó viết cho công cụ khác (Remotion, HyperFrames), nên ở đây chỉ lấy nguyên tắc và làm thẳng vào máy quay của mình. Viết tập mới thì giữ đúng các điều sau:
+
+- **Mở đầu bằng hình, không bằng màn đen.** Khung hình đầu tiên là vật gây tò mò của tập (Tập 1: hộp bút màu đỏ, quay cận), kèm câu hỏi của tập bằng chữ lớn: `card({ kind: 'hook', text: 'Who takes the red pencil case?', hot: ['red', 'pencil', 'case'] })`, cảnh đặt `in: 0`. Sau đó máy quay mới lùi ra.
+- **Máy quay không đứng yên.** Khi có người nói, máy tự nghiêng về phía người nói và tiến lại gần, câu sau thì lướt sang người kế tiếp; không phải viết gì thêm. `cam(...)` trong kịch bản chỉ để chọn khung chung.
+- **Nhân vật biết diễn.** Người nói nhún theo lời; `mood: 'happy'` nhảy lên hai nhịp, `'surprised'` giật nảy, `'worried'`/`'sad'` chùng xuống; `['emote', ai, '!']` làm người đó bật lên; trước khi đi thì lấy đà, dừng lại thì lún nhẹ. Muốn cảnh sống hơn thì ghi `mood` và thêm `emote` ở chỗ nhân vật phản ứng, đừng thêm lời.
+- **Khuôn mặt to.** Bong bóng thoại mang chân dung lớn có nét mặt theo `mood` (năm nét mặt trong `hinh-anh/chan-dung/`). Nhân vật mới phải có tấm chân dung này.
+- **Đổi địa điểm bằng dải màu lướt ngang** (`via: 'wipe'` ở cảnh mới) kèm tiếng "vút"; chỉ dùng mờ qua đen cho hồi tưởng và lúc hết phim. Cả phim chỉ nên có hai, ba kiểu chuyển cảnh.
+- **Thẻ nền sáng, chữ đến từng từ.** Thẻ tiêu đề (`who`, `pic`, `other`, `hot`), thẻ tập sau, góc tiếng Anh (`who`: gương mặt cô giáo) đều có nền màu tươi; không dùng nền tối với vài thứ nhỏ trôi nổi. Trả lời đúng câu đố và lúc đóng dấu "CASE CLOSED" thì có giấy màu tung lên.
+- **Dừng một nhịp trước điều bất ngờ** (`wait(0.3)` đến `wait(0.7)` giữa hành động và kết quả), và không để hình đứng im quá ba giây: luôn có người nói, người đi, máy quay lướt hoặc một thẻ đang hiện.
+- **Nhạc và tiếng động là một nửa cảm giác.** Nhạc nền là nhạc thu thật: `['music', 'calm']` (trong trường), `'march'` (vui, mở đầu và kết), `'tense'` (kiểu thám tử), `'soft'` (góc tiếng Anh), `'off'`. Dưới giọng nói nhạc tự nhỏ đi. Tiếng động chỉ đặt ở thứ nhìn thấy được: bước chân, tiếng "vút" khi chuyển cảnh, tiếng "póc" khi hiện dấu trên đầu hoặc đáp án.
+
+Nguồn và giấy phép của nhạc, tiếng động: `phim/am-thanh/NGUON.md` (tất cả CC0, dùng thương mại được).
+
+Soát lại sau khi quay: chụp ảnh ở đầu và giữa mỗi cảnh (`--anh`), xem từng ảnh như người lạ: có hiểu ngay ai đang làm gì không, chữ có đọc kịp không, có khung nào trống hay tối không.
+
 ## Làm tập mới
 
 Chép `tap-01.js` thành `tap-02.js`, đổi `case:` sang vụ án tương ứng, viết lại các cảnh; thêm dòng `'tap-02': '<mã vụ án>'` vào bảng `CASES` trong `phim/phim.html`; thêm giọng cho nhân vật mới vào bảng `CASTS`.

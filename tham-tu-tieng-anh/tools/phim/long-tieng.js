@@ -1,5 +1,5 @@
-// The sound of an episode: every spoken line read by a computer voice, then mixed with the game's own tune,
-// its sound effects and footsteps into one file.
+// The sound of an episode: every spoken line read by a computer voice, then mixed with recorded music, the
+// game's sound effects, footsteps and the small sounds of what moves in the picture, into one file.
 //
 //   node tools/phim/long-tieng.js tap-01                  read the lines that are new or changed, then mix
 //   node tools/phim/long-tieng.js tap-01 --giong gemini   the same with Gemini's voices (the good ones)
@@ -380,7 +380,7 @@ function mix(heard) {
   const out = new Float32Array(N);
   const add = (buf, t, gain) => { const a = Math.round(t * RATE); for (let i = 0; i < buf.length && a + i < N; i++) if (a + i >= 0) out[a + i] += buf[i] * gain; };
 
-  // voices: each line brought to the same loudness; where somebody speaks, the tune steps back
+  // voices: each line brought to the same loudness; where somebody speaks, the music steps back
   const speaking = new Float32Array(Math.ceil(built.length * 100) + 200);      // 100 marks a second
   for (const v of built.voices) {
     const clip = readWav(path.join(CLIPS, v.key + '.wav'));
@@ -393,38 +393,52 @@ function mix(heard) {
   let level = 0;
   for (let i = 0; i < speaking.length; i++) { level += (speaking[i] - level) * (speaking[i] > level ? 0.12 : 0.035); speaking[i] = level; }
 
-  // the game's tune (TT.audio.tune), as the game plays it: 'calm' both parts, 'soft' the melody alone,
-  // 'tense' the low part alone and slower, 'off' silence. The tune changes at each ['music', …] step.
-  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  const tune = TT.audio.tune, WAVES = ['triangle', 'sine'], VOLS = [0.035, 0.05];
-  const KINDS = { calm: { parts: [0, 1], slow: 1, up: 0 }, soft: { parts: [0], slow: 1.15, up: 0 }, tense: { parts: [1], slow: 1.3, up: -2 } };
+  // A recorded sound of phim/am-thanh (see NGUON.md there), as numbers at the film's rate.
+  const recorded = {};
+  const sound = file => {
+    if (recorded[file]) return recorded[file];
+    const r = spawnSync('ffmpeg', ['-v', 'error', '-i', path.join(ROOT, 'phim', 'am-thanh', file), '-ar', String(RATE), '-ac', '1', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
+    if (r.status) throw new Error('Không đọc được tệp âm thanh phim/am-thanh/' + file);
+    return (recorded[file] = new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length >> 2 << 2))));
+  };
+  // the same sound a little higher or lower, to a loudest point of 1; at: the second of its loudest point
+  const shaped = (src, rate) => {
+    const n = Math.floor(src.length / rate), one = new Float32Array(n);
+    let peak = 0, at = 0;
+    for (let j = 0; j < n; j++) { const x = j * rate, i = Math.floor(x); one[j] = src[i] + ((src[i + 1] || 0) - src[i]) * (x - i); if (Math.abs(one[j]) > peak) { peak = Math.abs(one[j]); at = j; } }
+    for (let j = 0; j < n; j++) one[j] /= peak || 1;
+    return { one, at: at / RATE };
+  };
+
+  // The music: recorded pieces, one for each mood the script names with ['music', …]. A piece goes round for
+  // as long as its mood lasts, comes in quickly and goes out over a second and a half; under a voice only a
+  // third of it is left. 'off': silence.
+  const BEDS = { calm: 'thi-tran', march: 'hanh-khuc', tense: 'dieu-tra', soft: 'chuong-ru' };
+  const ALONE = 0.064, UNDER = 0.3, ROUND = 0.3;
+  const bedOf = name => {
+    const raw = sound('nhac/' + BEDS[name] + '.ogg');
+    let peak = 0, a = 0, b = raw.length, sum = 0;
+    for (const v of raw) peak = Math.max(peak, Math.abs(v));
+    while (a < b && Math.abs(raw[a]) < peak * 0.02) a++;
+    while (b > a && Math.abs(raw[b - 1]) < peak * 0.05) b--;
+    for (let i = a; i < b; i++) sum += raw[i] * raw[i];
+    return { x: raw.subarray(a, b), gain: ALONE / Math.sqrt(sum / (b - a)) };
+  };
   const music = new Float32Array(N);
-  const changes = built.music.concat([{ t: built.length, name: 'off' }]);
+  const changes = built.music.filter((m, k, all) => !k || all[k - 1].name !== m.name).concat([{ t: built.length, name: 'off' }]);
   changes.forEach((m, k) => {
-    const kind = KINDS[m.name], end = k + 1 < changes.length ? changes[k + 1].t : built.length;
-    if (!kind) return;
-    const beat = 60 / tune.bpm * kind.slow;
-    for (const p of kind.parts) {
-      let t = m.t + 0.2, i = 0;
-      while (t < end) {
-        const [note, beats] = tune.parts[p][i], len = beats * beat;
-        if (note !== null) {
-          const f = hz(note + kind.up), dur = Math.max(0.15, len * 0.95), a = Math.round(t * RATE), n = Math.round((dur + 0.02) * RATE);
-          for (let j = 0; j < n && a + j < N; j++) {
-            const x = j / RATE, ph = (x * f) % 1;
-            const wave = WAVES[p] === 'sine' ? Math.sin(2 * Math.PI * ph) : 4 * Math.abs(ph - 0.5) - 1;
-            // rises in 0.03 s, then dies away to the end of the note, as in the game
-            const env = x < 0.03 ? Math.pow(10, -4 * (1 - x / 0.03)) : Math.pow(10, -4 * Math.min(1, (x - 0.03) / (dur - 0.03)));
-            // the last second before a change fades out
-            const fade = Math.min(1, Math.max(0, (end - t - x) / 1.2));
-            music[a + j] += wave * env * VOLS[p] * fade;
-          }
-        }
-        t += len; i = (i + 1) % tune.parts[p].length;
-      }
+    if (m.name === 'off' || k + 1 >= changes.length) return;
+    if (!BEDS[m.name]) throw new Error('Kịch bản gọi nhạc "' + m.name + '", nhưng chỉ có: ' + Object.keys(BEDS).join(', ') + ', off');
+    const { x, gain } = bedOf(m.name), end = changes[k + 1].t, a = Math.round(m.t * RATE), n = Math.round((end - m.t) * RATE);
+    const X = Math.round(ROUND * RATE), L = x.length - X;
+    for (let j = 0; j < n && a + j < N; j++) {
+      const i = j % L, t = j / RATE;
+      // going round: the last moment of the piece lies under its first
+      const v = j >= L && i < X ? x[i] * (i / X) + x[L + i] * (1 - i / X) : x[i];
+      music[a + j] += v * gain * Math.min(1, t / 0.4, Math.max(0, (end - m.t - t) / 1.5));
     }
   });
-  for (let i = 0; i < N; i++) out[i] += music[i] * 2.6 * (1 - 0.6 * speaking[Math.min(speaking.length - 1, Math.floor(i / RATE * 100))]);
+  for (let i = 0; i < N; i++) out[i] += music[i] * (1 - (1 - UNDER) * speaking[Math.min(speaking.length - 1, Math.floor(i / RATE * 100))]);
 
   // the game's sound effects (TT.audio's table is not public: the same numbers are in js/core/audio.js)
   const SOUNDS = soundsTable();
@@ -446,16 +460,14 @@ function mix(heard) {
   // last; the room answers indoors; who walks out of the picture fades.
   let seed = 20261222;
   const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
-  const recorded = {};
+  const steps = {};
   const step = name => {
-    if (recorded[name]) return recorded[name];
-    const r = spawnSync('ffmpeg', ['-v', 'error', '-i', path.join(ROOT, 'phim', 'am-thanh', 'buoc-chan', name + '.ogg'), '-ar', String(RATE), '-ac', '1', '-f', 'f32le', '-'], { maxBuffer: 1 << 26 });
-    if (r.status) throw new Error('Không đọc được tiếng bước chân ' + name + '.ogg');
-    const raw = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 2);
+    if (steps[name]) return steps[name];
+    const raw = sound('buoc-chan/' + name + '.ogg');
     let peak = 0, from = 0;
     for (const v of raw) peak = Math.max(peak, Math.abs(v));
     while (from < raw.length && Math.abs(raw[from]) < peak * 0.06) from++;          // it begins when the foot lands
-    return (recorded[name] = Float32Array.from(raw.subarray(Math.max(0, from - 48)), v => v / peak));
+    return (steps[name] = Float32Array.from(raw.subarray(Math.max(0, from - 48)), v => v / peak));
   };
   const GROUND = {
     hard: { steps: ['wood01', 'wood02', 'wood03', 'stone01'], room: 1 },             // a tiled classroom, a corridor
@@ -492,6 +504,13 @@ function mix(heard) {
       if (ground.grit) { const g = step('gravel'); add(g.subarray(0, Math.round(0.3 * RATE)).map((v, j, all) => v * (1 - j / all.length)), t + 0.01, 0.13 * ground.grit * near * how); }
     }
   }
+
+  // What moves in the picture is heard, each time a little differently: a rush of air as the bands of a wipe
+  // cross the picture (loudest as they cover it), a pop for a sign over a head and for each answer of a quiz.
+  built.wipes.forEach((w, k) => { const s = shaped(sound('hieu-ung/vut-' + (k % 3 + 1) + '.ogg'), 0.5 + rnd() * 0.1); add(s.one, w.t - s.at + 0.03, 0.2); });
+  const pop = (t, gain) => { const s = shaped(sound('hieu-ung/poc.ogg'), 0.9 + rnd() * 0.25); add(s.one, t - s.at + 0.03, gain); };
+  for (const e of built.emotes) pop(e.t, 0.15);
+  for (const sc of built.scenes) for (const m of sc.marks) if (m.kind === 'card' && m.card && m.card.kind === 'quiz') m.card.opts.forEach((o, i) => pop(sc.start + m.start + 0.4 + i * 0.16 + 0.12, 0.1));
 
   // as loud as films on the web usually are (about -16 LUFS), and never louder than the file can hold
   let peak = 0;

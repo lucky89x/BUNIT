@@ -11,12 +11,15 @@
 //   speak: 'vi' | 'en' (default)        which language is heard. 'vi': every voice speaks Vietnamese and the words
 //                                       on the picture are English. 'en': people speak English, with Vietnamese
 //                                       subtitles, and the narrator speaks Vietnamese.
-//   scenes: [{ room, cast, items, steps, cam, light, when, look, reveal, in, out }]
+//   scenes: [{ room, cast, items, steps, cam, light, when, look, reveal, in, out, via }]
 //     room: a room of the case, or null for a scene of cards only
 //     cast, items, light: as in an opening film; the detective is the actor 'me'
 //     cam: where the camera starts: { x, y, w } in tiles (w: how many tiles wide the picture is)
-//     when: [en, vi] a small note of place and time at the start      look: 'film' (dark edges) | 'memory'
+//     when: [en, vi] a small note of place and time at the start (whenFrom: seconds into the scene it waits)
+//     look: 'film' (dark edges) | 'memory'
 //     reveal: the actor 'culprit' is drawn as who it really is       in, out: seconds of fading in and out
+//     via: 'wipe'  the scene comes in behind bands of colour that sweep across the picture (a new place, a new
+//                  chapter), in place of the fade through black
 //   steps, besides those of an opening film (walk, face, take, put, fall, swap, wobble, show, hide, flash,
 //   shake, light, sfx, wait, together):
 //     ['say', who, en, vi, { mood, below }]  somebody speaks: a bubble with the English over the head (below: under
@@ -29,7 +32,9 @@
 //                                      'lan' | ['me', 'lan'] with w as the last entry: ['me', 'lan', 11]
 //     ['emote', who, sign, seconds]    a sign pops up over a head: '!', '?', '…'
 //     ['card', card]                   a card over the picture until the next ['card', …]; ['card', null] takes it away
-//     ['music', name]                  the tune from here on: 'calm' | 'soft' | 'tense' | 'off'
+//                                      (the kinds of card, and what each is given, are in phim/san-khau.js)
+//     ['music', name]                  the music from here on: 'calm' | 'march' (bright) | 'tense' (a mystery) |
+//                                      'soft' | 'off'
 //   Only say, nar, line and wait (and the moves) take time; cam, emote, card and music start and let the film go on.
 var TT = globalThis.TT = globalThis.TT || {};
 TT.films = TT.films || {};
@@ -38,6 +43,11 @@ TT.films = TT.films || {};
   const O = TT.opening;
   const GAP = 0.4;                        // a breath after each spoken line
   const FADE = 0.45;
+  const WIPE = [0.33, 0.35];              // a wipe covers the last 0.33 s of a scene and the first 0.35 s of the next
+  // The camera does not stand still while people talk: it leans towards whoever speaks and comes a little
+  // closer, then goes on closing in slowly while the line is said. TURN: seconds from one speaker to the next.
+  const TURN = 0.75, LEAN = 0.36, CLOSER = 0.11, PUSH = 0.05, NEAREST = 8.6;
+  const SETTLE = 0.34, READY = 0.16;      // a walker sinks a little on stopping, and gathers before setting off
   const WHOLE = { x: 10, y: 4.5, w: 16 }; // the camera when a scene names none
 
   // A short name for a spoken line, the same in the browser and in Node: the sound file is called this.
@@ -192,7 +202,7 @@ TT.films = TT.films || {};
     tl.steps.forEach((st, i) => { const m = marks[i]; if (m) out.push(Object.assign(m, { start: st.start, dur: m.dur != null ? m.dur : st.dur })); });
     const scene = {
       src: sc, op, room: sc.room || null, length: tl.length, marks: out,
-      fadeIn: sc.in != null ? sc.in : FADE, fadeOut: sc.out != null ? sc.out : FADE,
+      fadeIn: sc.in != null ? sc.in : FADE, fadeOut: sc.out != null ? sc.out : FADE, via: sc.via || null,
       cam0: sc.cam ? { x: sc.cam.x, y: sc.cam.y, w: sc.cam.w || WHOLE.w } : WHOLE, glides: [],
     };
     for (const m of out) if (m.kind === 'cam') { m.from = camAt(scene, m.start); scene.glides.push(m); }
@@ -211,11 +221,14 @@ TT.films = TT.films || {};
       try { scene = compile(film, sc, heard); } catch (e) { throw new Error('scene ' + (i + 1) + ': ' + e.message); }
       scene.start = t; scene.index = i;
       t += scene.length;
+      // a wipe is its own way in: nothing fades to black on either side of it
+      if (scene.via === 'wipe' && i) { scene.fadeIn = 0; scenes[i - 1].fadeOut = 0; }
       scenes.push(scene);
     });
+    const wipes = scenes.filter(s => s.via === 'wipe' && s.index).map(s => ({ t: s.start, from: s.start - WIPE[0], to: s.start + WIPE[1] }));
     const all = kind => scenes.flatMap(s => s.marks.filter(m => m.kind === kind).map(m => Object.assign({ t: s.start + m.start }, m)));
     const voices = ['say', 'nar', 'line'].flatMap(all).sort((a, b) => a.t - b.t);
-    return { id: film.id, film, scenes, length: t, voices, sounds: all('sfx'), walks: all('walk'), music: all('music') };
+    return { id: film.id, film, scenes, length: t, voices, sounds: all('sfx'), walks: all('walk'), music: all('music'), emotes: all('emote'), wipes };
   }
 
   // Everything the picture needs at second t of the episode.
@@ -226,8 +239,9 @@ TT.films = TT.films || {};
     const lt = Math.max(0, Math.min(scene.length, t - scene.start));
     const out = {
       t, lt, scene, frame: O.frame(scene.op, lt), cam: camAt(scene, lt),
-      speech: null, emotes: [], card: null, fade: 0,
+      speech: null, emotes: [], card: null, fade: 0, wipe: null,
     };
+    for (const w of built.wipes || []) if (t >= w.from && t < w.to) out.wipe = { p: (t - w.from) / (w.to - w.from), cut: (w.t - w.from) / (w.to - w.from) };
     for (const m of scene.marks) {
       if (m.start > lt) break;
       const age = lt - m.start;
@@ -243,13 +257,43 @@ TT.films = TT.films || {};
       const w = walkAt(m, lt - m.start);
       Object.assign(me, { x: w.x, y: w.y, walk: w.walk, moving: true, pace: w.speed, hurry: w.hurry }, w.dir ? { dir: w.dir } : null);
     }
+    // the moment before a walk and the moment after it: gathering, and settling
+    for (const m of scene.marks) {
+      if (m.kind !== 'walk') continue;
+      const me = out.frame.actors.find(a => a.id === m.who), after = lt - (m.start + m.dur), before = m.start - lt;
+      if (!me || me.moving) continue;
+      if (after >= 0 && after < SETTLE) me.settle = after / SETTLE;
+      else if (before > 0 && before <= READY) me.ready = 1 - before / READY;
+    }
+    out.shot = shotAt(scene, lt, out.cam);
     if (scene.fadeIn && lt < scene.fadeIn) out.fade = 1 - lt / scene.fadeIn;
     if (scene.fadeOut && lt > scene.length - scene.fadeOut) out.fade = Math.max(out.fade, (lt - (scene.length - scene.fadeOut)) / scene.fadeOut);
     return out;
   }
 
+  // Where the picture really looks at second lt of a scene: the camera of the script, drawn towards whoever
+  // speaks. Each spoken line pulls for as long as it lasts and lets go as the next one takes over.
+  function shotAt(scene, lt, cam) {
+    if (!scene.room) return cam;
+    let pull = 0, x = 0, y = 0, push = 0;
+    for (const m of scene.marks) {
+      if (m.start > lt) break;
+      if (m.quiet || (m.kind !== 'say' && m.kind !== 'nar' && m.kind !== 'line')) continue;
+      const age = lt - m.start;
+      if (age > m.dur + TURN) continue;
+      const k = ease(age / TURN) * (1 - ease((age - m.dur) / TURN));
+      push += k * Math.min(1, age / m.dur);
+      if (m.kind !== 'say') continue;
+      if (!m.spot) { const a = O.frame(scene.op, m.start).actors.find(q => q.id === m.who); m.spot = a ? [a.x, a.y - 0.9] : [cam.x, cam.y]; }
+      pull += k; x += k * m.spot[0]; y += k * m.spot[1];
+    }
+    if (!pull && !push) return cam;
+    const near = Math.min(1, pull), w = Math.min(cam.w, Math.max(NEAREST, cam.w * (1 - CLOSER * near - PUSH * Math.min(1, push))));
+    return pull ? { x: cam.x + (x / pull - cam.x) * LEAN * near, y: cam.y + (y / pull - cam.y) * LEAN * near, w } : { x: cam.x, y: cam.y, w };
+  }
+
   // Every English sentence of an episode, heard or read on the picture (for the check of its grammar).
   const english = film => [...new Set(build(film).voices.map(v => v.en).filter(Boolean))];
 
-  TT.filmCore = { GAP, key, guess, build, at, camAt, english, walkAt, footfalls };
+  TT.filmCore = { GAP, WIPE, key, guess, build, at, camAt, shotAt, english, walkAt, footfalls };
 })();

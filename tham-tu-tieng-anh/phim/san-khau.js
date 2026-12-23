@@ -14,9 +14,15 @@ var TT = globalThis.TT = globalThis.TT || {};
   const ease = p => (p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p));
   const pop = age => { const p = clamp(age / 0.32, 0, 1); return 1 + 0.12 * Math.sin(p * Math.PI) * (1 - p) - (1 - ease(p)) * 0.12; };
 
+  // a quick arrival that goes a little too far and comes back (0 … 1 … a bit over … 1)
+  const spring = u => { u = clamp(u, 0, 1); const c = 1.70158; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+  const phaseOf = id => { let h = 7; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 997; return h / 997 * Math.PI * 2; };
+  // the same dice every time: number n of a throw, 0 … 1
+  const dice = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
   A.sharp = SHARP;
   let film, C, hero, built, ctx, el = {}, backs = new Map(), painted = -1;
-  let shownSpeech = null, shownCard = null, shadowPic = null;
+  let shownSpeech = null, shownCard = null, shadowPic = null, fx = null;
 
   const lookOf = (scene, id) => {
     if (id === 'me') return hero;
@@ -68,6 +74,33 @@ var TT = globalThis.TT = globalThis.TT || {};
     return () => c.restore();
   }
 
+  // People are alive, not pictures put down: they breathe, hop into what they say (higher when glad or
+  // startled, sinking when worried), jump at a surprise, gather before a walk and sink a little on stopping.
+  // Squash and stretch about the feet; returns what undoes it.
+  const hopOf = (age, len, high) => (age < 0 || age > len ? 0 : high * 4 * (age / len) * (1 - age / len));
+  function act(c, a, S, ms) {
+    let sx = 1, sy = 1, lift = 0, dx = 0;
+    if (!a.moving) sy += 0.011 * Math.sin(ms / 640 + phaseOf(a.id));
+    if (a.settle != null) { const k = Math.sin(a.settle * Math.PI) * (1 - a.settle * 0.6); sy -= 0.06 * k; sx += 0.045 * k; }
+    if (a.ready != null) { sy -= 0.045 * a.ready; sx += 0.03 * a.ready; }
+    const sp = S.speech;
+    if (sp && sp.kind === 'say' && sp.who === a.id && !a.moving) {
+      const mood = sp.mood || A.moodOf(sp.en), age = sp.age, low = mood === 'sad' || mood === 'worried';
+      lift += hopOf(age, 0.3, mood === 'surprised' ? 15 : mood === 'happy' ? 11 : low ? 0 : 6) + (mood === 'happy' ? hopOf(age - 0.34, 0.26, 7) : 0);
+      if (low) { sy -= 0.035 * ease(age / 0.35); dx += Math.sin(age * 31) * 1.5 * Math.max(0, 1 - age / 0.55); }
+      if (sp.p < 1) { const k = Math.abs(Math.sin(age * 7.4)); sy += 0.028 * k; sx -= 0.012 * k; }
+    }
+    for (const e of S.emotes) {
+      if (e.who !== a.id || a.moving) continue;
+      lift += hopOf(e.age, 0.34, e.sign === '!' ? 16 : 8);
+      const land = (e.age - 0.34) / 0.16;
+      if (land > 0 && land < 1) { sy -= 0.07 * Math.sin(land * Math.PI); sx += 0.05 * Math.sin(land * Math.PI); }
+    }
+    if (lift) { sy += 0.05 * lift / 16; sx -= 0.03 * lift / 16; }
+    c.save(); c.translate(a.x * T + dx, a.y * T - lift); c.scale(sx, sy); c.translate(-a.x * T, -a.y * T);
+    return () => c.restore();
+  }
+
   // The somebody of an opening film: a black figure with a question mark, the same shape whoever it is.
   function figure(c, a, ms) {
     shadowPic = shadowPic || Object.assign(document.createElement('canvas'), { width: 400, height: 460 });
@@ -95,7 +128,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     c.beginPath(); c.moveTo(-12, 12); c.lineTo(-20, 24); c.lineTo(-3, 16); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#fffdf5'; c.beginPath(); c.arc(0, 0, 15.5, 0, Math.PI * 2); c.fill();
     c.font = '900 24px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = e.sign === '!' ? '#d9534f' : e.sign === '?' ? '#2767b0' : '#2b2118';
+    c.fillStyle = e.sign === '!' || e.sign === '♥' ? '#d9534f' : e.sign === '?' ? '#2767b0' : '#2b2118';
     c.fillText(e.sign, 0, 1.5);
     c.restore();
   }
@@ -123,15 +156,12 @@ var TT = globalThis.TT = globalThis.TT || {};
     const items = [];
     for (const p of room.props || []) if (!p.flat) items.push({ y: p.y + p.h / 2, draw: () => A.prop(ctx, p, T) });
     for (const th of b.things) if (!th.flat) items.push({ y: th.y + th.h / 2, draw: () => A.prop(ctx, { k: th.prop, x: th.x, y: th.y, w: th.w, h: th.h }, T) });
-    const speaker = S.speech && S.speech.kind === 'say' ? S.speech.who : null;
     for (const a of frame.actors) {
       if (a.hidden) continue;
       const look = lookOf(scene, a.id);
-      if (a.id === 'culprit' && !look) { items.push({ y: a.y, draw: () => { const back = gait(ctx, a); figure(ctx, a, ms); back(); } }); continue; }
+      if (a.id === 'culprit' && !look) { items.push({ y: a.y, draw: () => { const undo = act(ctx, a, S, ms), back = gait(ctx, a); figure(ctx, a, ms); back(); undo(); } }); continue; }
       if (!look) continue;
-      // Whoever speaks nods a little, so the eye finds the speaker.
-      const nod = a.id === speaker && S.speech.p < 1 ? -Math.abs(Math.sin(S.speech.age * 8.5)) * 2.4 : 0;
-      items.push({ y: a.y, draw: () => { const back = gait(ctx, a); A.char(ctx, look, a.x * T, a.y * T + nod, a.dir, a.moving ? legs(a.walk) : 0, ms); back(); } });
+      items.push({ y: a.y, draw: () => { const undo = act(ctx, a, S, ms), back = gait(ctx, a); A.char(ctx, look, a.x * T, a.y * T, a.dir, a.moving ? legs(a.walk) : 0, ms); back(); undo(); } });
     }
     for (const it of frame.items) {
       if (it.hidden) continue;
@@ -158,17 +188,18 @@ var TT = globalThis.TT = globalThis.TT || {};
   // ---- words over the picture ---------------------------------------------------------------------
   // A face for the bubble: one of the five moods of the person's portrait sheet, or the drawn portrait.
   // The sheet is painted into a canvas at once, so the face is there in the very frame the bubble appears.
-  const face = (id, mood) => '<div class="bb-face" data-who="' + esc(id) + '" data-mood="' + esc(mood) + '"></div>';
+  const face = (id, mood, px) => '<div class="bb-face" data-who="' + esc(id) + '" data-mood="' + esc(mood) + '" data-px="' + (px || 340) + '"></div>';
   function faces(root, scene) {
     root.querySelectorAll('.bb-face[data-who]').forEach(box => {
       const id = box.dataset.who, mood = box.dataset.mood, e = TT.pics.entry('portraits', picId(id));
       if (!e) { const look = lookOf(scene, id); box.innerHTML = look ? A.portrait(look, mood) : ''; return; }
       const img = e.img, n = e.cells || Math.max(1, Math.round(img.width / img.height)), cw = img.width / n;
       const cv = document.createElement('canvas');
-      cv.width = 208; cv.height = 208;
-      const c = cv.getContext('2d'), k = Math.max(208 / cw, 208 / img.height);
+      const R = +box.dataset.px || 340;
+      cv.width = R; cv.height = R;
+      const c = cv.getContext('2d'), k = Math.max(R / cw, R / img.height);
       c.imageSmoothingQuality = 'high';
-      c.drawImage(img, TT.pics.moodCell(mood, n) * cw, 0, cw, img.height, (208 - cw * k) / 2, (208 - img.height * k) / 2, cw * k, img.height * k);
+      c.drawImage(img, TT.pics.moodCell(mood, n) * cw, 0, cw, img.height, (R - cw * k) / 2, (R - img.height * k) / 2, cw * k, img.height * k);
       box.appendChild(cv);
     });
   }
@@ -210,25 +241,40 @@ var TT = globalThis.TT = globalThis.TT || {};
     if (!a) return;
     const hx = v.ox + a.x * T * v.s, top = v.oy + (a.y * T - 126) * v.s, feet = v.oy + a.y * T * v.s;
     const bw = bb.offsetWidth, bh = bb.offsetHeight;
-    const left = clamp(hx - bw / 2, 36, W - 36 - bw);
+    const left = clamp(hx - bw / 2, 96, W - 40 - bw);
     // Over the head; under the feet when asked, or when there is no room above and the bubble would hide the face.
     const under = sp.below || top - bh - 26 < -40;
-    const y = under ? Math.min(feet + 34, H - 200 - bh) : Math.max(22, top - bh - 26);
+    const y = under ? Math.min(feet + 34, H - 200 - bh) : Math.max(62, top - bh - 26);     // the face stands 44 px above its bubble
     bb.classList.toggle('up', under);
     bb.style.left = left + 'px'; bb.style.top = y + 'px';
     bb.style.opacity = inP; bb.style.transform = 'scale(' + pop(sp.age) + ')';
     bb.style.transformOrigin = clamp(hx - left, 40, bw - 40) + 'px ' + (under ? '0' : '100%');
-    bb.querySelector('.bb-tail').style.left = clamp(hx - left, 54, bw - 54) + 'px';
+    bb.querySelector('.bb-tail').style.left = clamp(hx - left, 150, bw - 54) + 'px';
+    // the face on the bubble: it lands with a bounce and moves with the voice
+    const fc = bb.querySelector('.bb-face'), talk = sp.p < 1 ? Math.abs(Math.sin(sp.age * 7.4)) : 0, land = 0.55 + 0.45 * spring((sp.age - 0.04) / 0.4);
+    fc.style.transform = 'rotate(' + (-5 + 2.2 * Math.sin(sp.age * 2.6)).toFixed(2) + 'deg) scale(' + (land * (1 - 0.02 * talk)).toFixed(4) + ',' + (land * (1 + 0.045 * talk)).toFixed(4) + ')';
   }
 
   // ---- cards --------------------------------------------------------------------------------------
+  // Words that come one by one: each in a box of its own (hot: the words that get the bright colour).
+  const bare = w => String(w).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const split = (text, hot) => String(text).split(/\s+/).filter(Boolean)
+    .map(w => '<span class="wd' + ((hot || []).some(h => bare(h) === bare(w)) ? ' hot' : '') + '">' + esc(w) + '</span>').join(' ');
+  const BURST = '<div class="burst"></div>', DOTS = '<div class="dots"></div>';
+  // who teaches the English corner, in the corner of the picture
+  const teacher = c => (c.who ? '<div class="co-who">' + face(c.who, c.mood || 'happy', 520) + '</div>' : '');
   const CARDS = {
-    title: c => '<div class="cd-title"><div class="tt-over">' + esc(c.over) + '</div><div class="tt-ep">' + esc(c.ep) + '</div>' +
-      '<div class="tt-name">' + esc(c.title) + '</div><div class="tt-sub">' + esc(c.sub) + '</div></div>',
+    // the question of the episode, thrown on the picture in its first seconds
+    hook: c => '<div class="cd-hook">' + split(c.text, c.hot) + '</div>',
+    title: c => '<div class="cd-title cd-sun">' + BURST + '<div class="tt-over drop">' + esc(c.over) + '</div>' +
+      '<div class="tt-name">' + split(c.title, c.hot) + '</div><div class="tt-sub popin">' + esc(c.sub) + '</div><div class="tt-ep popin">' + esc(c.ep) + '</div>' +
+      '<div class="tt-row">' + (c.who ? '<div class="tt-who popin" data-tilt="-4">' + face(c.who, c.mood || 'happy', 620) + '</div>' : '') +
+      (c.pic ? '<div class="tt-pic popin" data-tilt="5">' + A.clue(c.pic) + '<b>?</b></div>' : '') +
+      (c.other ? '<div class="tt-other popin" data-tilt="4">' + face(c.other[0], c.other[1] || 'neutral', 480) + '</div>' : '') + '</div></div>',
     clue: c => {
       const k = C.clues[c.id];
       const vi = film.speak !== 'vi';
-      return '<div class="cd-dim"></div><div class="cd-paper cd-clue"><div class="cl-pic">' + A.clue(c.id) + '</div><div class="cl-words">' +
+      return '<div class="cd-dim"></div><div class="cd-rays"></div><div class="cd-paper cd-clue"><div class="cl-pic">' + A.clue(c.id) + '</div><div class="cl-words">' +
         '<div class="cl-tag">' + (vi ? 'MANH MỐI · CLUE' : 'CLUE') + '</div><div class="cl-en">' + esc(k.en) + '</div>' + (vi ? '<div class="cl-vi">' + esc(k.vi) + '</div>' : '') +
         '<div class="cl-desc">' + esc(k.desc) + '</div>' + (vi ? '<div class="cl-descvi">' + esc(k.descVi) + '</div>' : '') + '</div></div>';
     },
@@ -244,19 +290,19 @@ var TT = globalThis.TT = globalThis.TT || {};
         (o.who ? face(o.who, 'neutral') : '<b>' + 'ABC'[i] + '</b>') + '<span>' + esc(o.t) + '</span></div>').join('') +
       '</div><div class="qz-clock"><i></i></div></div>',
     stamp: c => '<div class="cd-dim"></div><div class="cd-stamp"><div class="st-en">' + esc(c.en) + '</div></div>' + (c.vi ? '<div class="st-vi">' + esc(c.vi) + '</div>' : ''),
-    head: c => '<div class="cd-head"><div class="hd-title">' + esc(c.title) + '</div><div class="hd-sub">' + esc(c.sub) + '</div></div>',
+    head: c => '<div class="cd-head cd-sky">' + DOTS + '<div class="hd-title">' + split(c.title) + '</div><div class="hd-sub popin">' + esc(c.sub) + '</div></div>' + teacher(c),
     word: c => {
       const w = C.vocab[c.id];
-      return '<div class="cd-corner"></div><div class="cd-word"><div class="wd-n">' + c.n + ' / ' + c.of + '</div><div class="wd-en">' + esc(w.en) + '</div>' +
+      return '<div class="cd-corner cd-sky">' + DOTS + '</div>' + teacher(c) + '<div class="cd-word"><div class="wd-n">' + c.n + ' / ' + c.of + '</div><div class="wd-en">' + esc(w.en) + '</div>' +
         '<div class="wd-ipa">' + esc(w.ipa) + '</div><div class="wd-vi">' + esc(w.vi) + '</div>' +
-        '<div class="wd-ex">' + esc(c.ex || w.ex) + '</div>' + (film.speak !== 'vi' ? '<div class="wd-exvi">' + esc(c.exVi || w.exVi) + '</div>' : '') + '</div>';
+        '<div class="wd-ex">' + spans(c.ex || w.ex) + '</div>' + (film.speak !== 'vi' ? '<div class="wd-exvi">' + esc(c.exVi || w.exVi) + '</div>' : '') + '</div>';
     },
-    ladder: c => '<div class="cd-corner"></div><div class="cd-ladder"><div class="ld-title">' + esc(c.title) + '</div>' +
+    ladder: c => '<div class="cd-corner cd-sky">' + DOTS + '</div>' + teacher(c) + '<div class="cd-ladder"><div class="ld-title">' + esc(c.title) + '</div>' +
       c.rows.map((r, i) => '<div class="ld-row' + (i < c.on ? ' on' : '') + (i === c.on - 1 ? ' now' : '') + '"><div class="ld-word">' + esc(r.word) + '</div>' +
-        '<div class="ld-bar"><i style="width:' + r.pct + '%"></i></div><div class="ld-vi">' + esc(r.vi) + '</div>' +
+        '<div class="ld-bar"><i data-pct="' + r.pct + '" style="width:' + r.pct + '%"></i></div><div class="ld-vi">' + esc(r.vi) + '</div>' +
         '<div class="ld-ex">' + esc(r.ex) + '</div></div>').join('') + '</div>',
-    next: c => '<div class="cd-next"><div class="nx-tag">' + esc(c.tag) + '</div><div class="nx-title">' + esc(c.title) + '</div><div class="nx-sub">' + esc(c.sub) + '</div>' +
-      '<div class="nx-crane">' + crane() + '</div></div>',
+    next: c => '<div class="cd-next cd-dusk">' + BURST + '<div class="nx-tag drop">' + esc(c.tag) + '</div><div class="nx-title">' + split(c.title, c.hot) + '</div>' +
+      '<div class="nx-sub popin">' + esc(c.sub) + '</div><div class="nx-crane popin" data-tilt="-6">' + crane() + '</div></div>',
     note: c => '<div class="cd-note">' + esc(c.text) + '</div>',
   };
   // A paper crane, the sign of Season 1.
@@ -265,6 +311,28 @@ var TT = globalThis.TT = globalThis.TT || {};
       '<path d="M92 74 L70 12 L112 74 Z" fill="#dfe5f0"/><path d="M130 74 L178 38 L114 74 Z" fill="#eef1f7"/>' +
       '<path d="M70 74 L34 34 L86 74 Z" fill="#f4f6fa"/><path d="M34 34 L12 46 L41 42 Z" fill="#dfe5f0"/>' +
       '<path d="M88 74 L134 14 L120 74 Z" fill="#fdfbf5"/><path d="M70 74 L130 74 L100 106 Z" fill="#fdfbf5"/><path d="M100 74 L100 106" fill="none"/></g></svg>';
+  }
+
+  // Paper thrown in the air when something is won: an answer, a closed case. age: seconds since the throw.
+  const PAPER = ['#ff5b4d', '#ffc83d', '#2fb8a0', '#46a6ff', '#ffffff', '#b77bff'];
+  function confetti(age, x0, y0, n, seed) {
+    if (age < 0 || age > 2.4) return;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (dice(seed + i) - 0.5) * 2.7, v = 560 + dice(seed + i + 99) * 820, life = 1.4 + dice(seed + i + 7) * 0.9;
+      if (age > life) continue;
+      const x = x0 + Math.cos(a) * v * age * (1 - 0.16 * age), y = y0 + Math.sin(a) * v * age + 880 * age * age;
+      const s = 12 + dice(seed + i + 3) * 14, turn = age * (4 + dice(seed + i + 5) * 9) + i, flat = Math.abs(Math.cos(turn * 1.7));
+      fx.save(); fx.translate(x, y); fx.rotate(turn); fx.globalAlpha = clamp((life - age) / 0.4, 0, 1);
+      fx.fillStyle = PAPER[i % PAPER.length]; fx.fillRect(-s / 2, -s * 0.3 * flat - 1, s, s * 0.6 * flat + 2); fx.restore();
+    }
+  }
+
+  // Something arrives: from nothing, a little too big, then itself (from: second of the card it starts at).
+  function arrive(node, age, from, len, more) {
+    const k = spring((age - from) / (len || 0.45));
+    node.style.opacity = clamp(k * 2.2, 0, 1);
+    node.style.transform = (more || '') + 'scale(' + k.toFixed(4) + ')';
+    return k;
   }
 
   function cards(S) {
@@ -276,48 +344,111 @@ var TT = globalThis.TT = globalThis.TT || {};
       el.card.className = 'layer' + (cd ? ' is-' + cd.card.kind : '');
     }
     if (!cd) return;
-    const c = cd.card, still = !!c.still;
-    const inP = still ? 1 : clamp(cd.age / 0.3, 0, 1), outP = c.stay ? 1 : clamp(cd.left / 0.25, 0, 1);
+    const c = cd.card, age = cd.age, still = !!c.still, q = s => el.card.querySelector(s), all = s => el.card.querySelectorAll(s);
+    const inP = still || c.kind === 'hook' ? 1 : clamp(age / 0.22, 0, 1), outP = c.stay ? 1 : clamp(cd.left / 0.25, 0, 1);
     el.card.style.opacity = Math.min(inP, outP);
-    const centred = el.card.querySelector('.cd-paper, .cd-quiz, .cd-word, .cd-ladder');
-    if (centred) centred.style.transform = 'translate(-50%, -50%) scale(' + (still ? 1 : pop(cd.age)) + ')';
-    // the stamp comes down hard
-    const stamp = el.card.querySelector('.cd-stamp');
-    if (stamp) stamp.style.transform = 'translate(-50%, -50%) rotate(-7deg) scale(' + (1 + 1.6 * (1 - ease(clamp(cd.age / 0.22, 0, 1)))) + ')';
-    if (c.kind === 'quiz') {
-      const wait = 0.5, left = clamp(1 - (cd.age - wait) / c.count, 0, 1), done = cd.age >= wait + c.count;
-      el.card.querySelector('.qz-clock i').style.width = left * 100 + '%';
-      el.card.querySelector('.qz-clock').style.opacity = done ? 0 : 1;
-      el.card.querySelectorAll('.qz-opt').forEach((o, i) => {
-        o.classList.toggle('ok', done && i === c.ok); o.classList.toggle('no', done && i !== c.ok);
-        o.style.opacity = clamp((cd.age - 0.25 - i * 0.18) / 0.25, 0, 1);
+    const sp = S.speech, taught = sp && sp.kind === 'line' && sp.p < 1 ? Math.abs(Math.sin(sp.age * 7.4)) : 0;
+    all('.burst, .cd-rays').forEach(n => { n.style.transform = 'translate(-50%, -50%) rotate(' + (S.t * 7 % 360).toFixed(2) + 'deg)'; });
+    const paper = q('.cd-paper');
+    if (paper) {
+      const k = still ? 1 : spring(age / 0.42);
+      paper.style.transform = 'translate(-50%, -50%) rotate(' + ((1 - k) * -4).toFixed(2) + 'deg) scale(' + (0.6 + 0.4 * k).toFixed(4) + ')';
+      const pic = q('.cl-pic');
+      if (pic) pic.style.transform = 'rotate(' + (Math.sin(age * 9) * 3.5 * Math.max(0, 1 - age / 1.3)).toFixed(2) + 'deg)';
+    }
+    // the stamp comes down hard, and the paper flies
+    const stamp = q('.cd-stamp');
+    if (stamp) {
+      stamp.style.transform = 'translate(-50%, -50%) rotate(-7deg) scale(' + (1 + 1.6 * (1 - ease(clamp(age / 0.22, 0, 1)))) + ')';
+      confetti(age - 0.22, W / 2, H * 0.44, 110, 31);
+    }
+    if (c.kind === 'hook') {
+      all('.wd').forEach((n, i) => {
+        const u = clamp((age - 0.12 - i * 0.16) / 0.2, 0, 1), after = clamp((age - 0.32 - i * 0.16) / 0.3, 0, 1);
+        n.style.opacity = clamp(u * 3, 0, 1);
+        n.style.transform = 'scale(' + (1 + 1.5 * (1 - u) * (1 - u) + 0.1 * Math.sin(after * Math.PI) * (u >= 1 ? 1 : 0)).toFixed(4) + ') rotate(' + ((i % 2 ? 2 : -2) * (1 - after)).toFixed(2) + 'deg)';
       });
     }
-    if (c.kind === 'title' || c.kind === 'next') {
-      const parts = el.card.querySelectorAll('.cd-title > *, .cd-next > *');
-      parts.forEach((p, i) => { const k = ease(clamp((cd.age - 0.25 - i * 0.35) / 0.6, 0, 1)); p.style.opacity = k; p.style.transform = 'translateY(' + (1 - k) * 26 + 'px)'; });
+    if (c.kind === 'quiz') {
+      const wait = 0.5, left = clamp(1 - (age - wait) / c.count, 0, 1), done = age >= wait + c.count;
+      arrive(q('.qz-tag'), age, 0.05, 0.4);
+      q('.qz-q').style.opacity = clamp((age - 0.2) / 0.25, 0, 1);
+      q('.qz-clock i').style.width = left * 100 + '%';
+      q('.qz-clock').style.opacity = done ? 0 : clamp((age - 0.9) / 0.3, 0, 1);
+      all('.qz-opt').forEach((o, i) => {
+        o.classList.toggle('ok', done && i === c.ok); o.classList.toggle('no', done && i !== c.ok);
+        const k = arrive(o, age, 0.4 + i * 0.16, 0.45, 'rotate(' + ((1 - spring((age - 0.4 - i * 0.16) / 0.45)) * (i % 2 ? 6 : -6)).toFixed(2) + 'deg) ');
+        if (done && i === c.ok) o.style.transform = 'scale(' + (1 + 0.09 * spring((age - wait - c.count) / 0.4)).toFixed(4) + ')';
+        else if (done) { o.style.opacity = 0.38; o.style.transform = 'scale(' + (k * 0.96).toFixed(4) + ')'; }
+      });
+      if (done) confetti(age - wait - c.count, W / 2 + (c.ok - (c.opts.length - 1) / 2) * 450, H * 0.6, 70, 11);
+    }
+    if (c.kind === 'title' || c.kind === 'next' || c.kind === 'head') {
+      all('.drop').forEach(n => { const k = spring((age - 0.1) / 0.45); n.style.opacity = clamp(k * 2.2, 0, 1); n.style.transform = 'translateY(' + ((1 - k) * -70).toFixed(1) + 'px)'; });
+      all('.wd').forEach((n, i) => { const k = spring((age - 0.4 - i * 0.13) / 0.42); n.style.opacity = clamp(k * 2.2, 0, 1); n.style.transform = 'scale(' + k.toFixed(4) + ') rotate(' + ((1 - k) * (i % 2 ? 9 : -9)).toFixed(2) + 'deg)'; });
+      const words = all('.wd').length;
+      all('.popin').forEach((n, i) => arrive(n, age, 0.5 + words * 0.13 + i * 0.17, 0.5, 'rotate(' + (+n.dataset.tilt || 0) + 'deg) '));
+      const mark = q('.tt-pic b');
+      if (mark) mark.style.transform = 'translateY(' + (Math.sin(age * 4.2) * 9).toFixed(1) + 'px) rotate(' + (Math.sin(age * 2.1) * 6).toFixed(1) + 'deg)';
+    }
+    // the teacher of the English corner: she comes in with the heading, and moves when a word is said
+    const who = q('.co-who');
+    if (who) {
+      const k = c.kind === 'head' ? spring((age - 0.3) / 0.5) : 1;
+      who.style.opacity = clamp(k * 2.2, 0, 1);
+      who.style.transform = 'rotate(' + (-4 + 1.5 * Math.sin(S.t * 1.9)).toFixed(2) + 'deg) scale(' + (k * (1 - 0.015 * taught)).toFixed(4) + ',' + (k * (1 + 0.04 * taught)).toFixed(4) + ')';
+    }
+    if (c.kind === 'word') {
+      const w = C.vocab[c.id], k = spring(age / 0.45), began = S.lt - age;
+      q('.cd-word').style.transform = 'translate(-50%, -50%) rotate(' + ((1 - k) * (c.n % 2 ? -5 : 5)).toFixed(2) + 'deg) scale(' + (0.65 + 0.35 * k).toFixed(4) + ')';
+      // the word swells as it is said; its meaning lands a moment later; the example lights up as it is read
+      const said = sp && sp.kind === 'line' && sp.en === w.en ? Math.sin(Math.min(1, sp.age / Math.max(0.5, sp.sound)) * Math.PI) : 0;
+      q('.wd-en').style.transform = 'scale(' + (1 + 0.09 * said).toFixed(4) + ')';
+      arrive(q('.wd-vi'), age, 0.3, 0.4);
+      const ex = c.ex || w.ex, m = S.scene.marks.find(x => x.kind === 'line' && x.en === ex && x.start >= began - 0.01);
+      const list = all('.wd-ex span'), lit = m && S.lt >= m.start ? Math.ceil(clamp((S.lt - m.start) / m.sound * 1.04 + 0.03, 0, 1) * list.length) : 0;
+      list.forEach((n, i) => n.classList.toggle('lit', i < lit));
+    }
+    if (c.kind === 'ladder') {
+      const now = q('.ld-row.now');
+      if (now) {
+        const k = spring(age / 0.4);
+        now.style.transform = 'scale(' + (0.94 + 0.06 * k).toFixed(4) + ')';
+        const bar = now.querySelector('.ld-bar i');
+        bar.style.width = (+bar.dataset.pct * ease(clamp((age - 0.1) / 0.6, 0, 1))).toFixed(1) + '%';
+      }
     }
   }
 
   // The small note of place and time at the start of a scene.
   function whenNote(S) {
-    const w = S.scene.src.when, show = w && S.lt < 4.2 && !S.card;
-    el.when.style.opacity = show ? Math.min(clamp((S.lt - 0.3) / 0.4, 0, 1), clamp((4.2 - S.lt) / 0.5, 0, 1)) : 0;
+    const w = S.scene.src.when, lt = S.lt - (S.scene.src.whenFrom || 0), show = w && lt > 0 && lt < 4.2 && !S.card;
+    el.when.style.opacity = show ? Math.min(clamp((lt - 0.3) / 0.4, 0, 1), clamp((4.2 - lt) / 0.5, 0, 1)) : 0;
     if (show && el.when.dataset.of !== String(S.scene.index)) {
       el.when.dataset.of = String(S.scene.index);
       el.when.innerHTML = '<b>' + esc(w[0]) + '</b>' + (film.speak !== 'vi' && w[1] ? '<span>' + esc(w[1]) + '</span>' : '');
     }
   }
 
+  // Bands of colour sweep across the picture from the right; behind them the scene changes. They are at full
+  // speed when they cover everything, which is the moment of the cut.
+  const BAND = 3456;
+  function wipe(S) {
+    el.wipe.style.display = S.wipe ? 'block' : 'none';
+    if (S.wipe) el.wipe.firstChild.style.transform = 'translateX(' + (W + 220 - ease(S.wipe.p) * (W + BAND + 440)).toFixed(1) + 'px) skewX(-12deg)';
+  }
+
   // ---- the whole picture --------------------------------------------------------------------------
   function draw(t) {
-    const S = F.at(built, t), v = view(S.cam, !!S.scene.room);
+    const S = F.at(built, t), v = view(S.shot || S.cam, !!S.scene.room);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = S.scene.src.backdrop || '#10162b'; ctx.fillRect(0, 0, W, H);
     if (S.scene.room) paintRoom(S, v);
+    fx.clearRect(0, 0, W, H);
     words(S, v);
     cards(S);
     whenNote(S);
+    wipe(S);
     el.black.style.opacity = S.fade;
     return S;
   }
@@ -341,9 +472,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     built = F.build(film, heard || null);
     const root = document.getElementById('khung');
     root.innerHTML = '<canvas id="canh" width="' + W + '" height="' + H + '"></canvas><div id="when"></div><div id="bubble" class="layer"></div>' +
-      '<div id="card" class="layer"></div><div id="sub"></div><div id="black" class="layer"></div>';
+      '<div id="card" class="layer"></div><div id="sub"></div><canvas id="fx" class="layer" width="' + W + '" height="' + H + '"></canvas>' +
+      '<div id="wipe" class="layer"><i></i></div><div id="black" class="layer"></div>';
     ctx = root.querySelector('#canh').getContext('2d');
-    el = { bubble: root.querySelector('#bubble'), sub: root.querySelector('#sub'), card: root.querySelector('#card'), when: root.querySelector('#when'), black: root.querySelector('#black') };
+    el = { bubble: root.querySelector('#bubble'), sub: root.querySelector('#sub'), card: root.querySelector('#card'), when: root.querySelector('#when'), black: root.querySelector('#black'), wipe: root.querySelector('#wipe') };
+    fx = root.querySelector('#fx').getContext('2d');
     return settled().then(() => (document.fonts && document.fonts.ready ? document.fonts.ready : null)).then(() => { draw(0); return built; });
   }
 
