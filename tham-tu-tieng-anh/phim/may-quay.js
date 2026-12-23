@@ -71,6 +71,71 @@ TT.films = TT.films || {};
   }
 
   // One scene as an opening film plus the marks of the film's own steps.
+  // ---- walking -------------------------------------------------------------------------------------------
+  // In the game's opening films a walker goes at one speed along straight lines and turns on the spot. In a
+  // film that looks stiff. Here a walk takes the same time and ends at the same place, but the walker gathers
+  // speed, slows down before stopping, and goes round the corners; the legs keep time with the ground covered.
+  const DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+  // Radians of the walk cycle for each tile. Walking, a step is 0.87 tiles long; running, the steps grow
+  // longer (up to 1.1 tiles), as they do, so the legs do not whirr.
+  const strideOf = mark => { const way = wayOf(mark), v = mark.dur ? way[way.length - 1][2] / mark.dur : 0; return Math.max(2.85, Math.min(3.6, 3.6 - (v - 2.4) * 0.65)); };
+  const hurryOf = mark => { const way = wayOf(mark), v = mark.dur ? way[way.length - 1][2] / mark.dur : 0; return Math.max(0, Math.min(1, (v - 2.5) / 1.1)); };
+  const CORNER = 0.9;            // tiles before a corner where the turn begins, at most
+  const SPEED_UP = 0.32, SLOW_DOWN = 0.42;   // seconds to reach walking speed, and to stop
+
+  // The way of a walk as many short stretches: [[x, y, tiles from the start], …], corners rounded.
+  function wayOf(mark) {
+    if (mark.way) return mark.way;
+    const pts = [mark.from].concat(mark.path).filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 1e-6);
+    const line = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      if (!c) { line.push(b); break; }
+      const ab = Math.hypot(b[0] - a[0], b[1] - a[1]), bc = Math.hypot(c[0] - b[0], c[1] - b[1]);
+      const r = Math.min(CORNER, ab * 0.45, bc * 0.45);
+      const p = [b[0] + (a[0] - b[0]) * r / ab, b[1] + (a[1] - b[1]) * r / ab], q = [b[0] + (c[0] - b[0]) * r / bc, b[1] + (c[1] - b[1]) * r / bc];
+      for (let k = 0; k <= 8; k++) { const u = k / 8, v = 1 - u; line.push([v * v * p[0] + 2 * v * u * b[0] + u * u * q[0], v * v * p[1] + 2 * v * u * b[1] + u * u * q[1]]); }
+    }
+    let far = 0;
+    mark.way = line.map((p, i) => { if (i) far += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]); return [p[0], p[1], far]; });
+    return mark.way;
+  }
+  // How much of the way is behind the walker after age seconds (0 … 1), and how fast they go (0 … 1).
+  function paceOf(mark, age) {
+    const u = Math.max(0, Math.min(1, mark.dur ? age / mark.dur : 1));
+    const a = Math.min(0.3, SPEED_UP / mark.dur), d = Math.min(0.3, SLOW_DOWN / mark.dur), top = 1 / (1 - a / 2 - d / 2);
+    if (u < a) return { part: top * u * u / (2 * a), speed: u / a };
+    if (u > 1 - d) return { part: 1 - top * (1 - u) * (1 - u) / (2 * d), speed: (1 - u) / d };
+    return { part: top * (u - a / 2), speed: 1 };
+  }
+  // Where a walker is, which way they face and where their legs are, age seconds into the walk.
+  function walkAt(mark, age) {
+    const way = wayOf(mark), whole = way[way.length - 1][2], { part, speed } = paceOf(mark, age), far = part * whole;
+    let i = 1;
+    while (i < way.length - 1 && way[i][2] < far) i++;
+    const a = way[i - 1], b = way[i] || a, k = b[2] > a[2] ? (far - a[2]) / (b[2] - a[2]) : 0;
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    return {
+      x: a[0] + dx * k, y: a[1] + dy * k, far, speed, walk: far * strideOf(mark), hurry: hurryOf(mark),
+      dir: dx || dy ? DIRS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8] : null,
+    };
+  }
+  // When the feet of a walk touch the ground: [{ t: seconds into the walk, x, y, foot: 0 | 1, speed, last }]. A foot
+  // lands each half turn of the walk cycle, just as the picture shows the legs apart; one more step brings
+  // the feet together when the walker stops.
+  function footfalls(mark) {
+    const out = [], whole = wayOf(mark)[wayOf(mark).length - 1][2];
+    let n = 0, was = 0;
+    for (let t = 0; t <= mark.dur + 1e-9; t += 1 / 240) {
+      const w = walkAt(mark, t), turn = Math.floor((w.walk + Math.PI * 0.88) / Math.PI);
+      if (turn > was) { was = turn; out.push({ t, x: w.x, y: w.y, foot: n++ % 2, speed: w.speed }); }
+    }
+    const end = walkAt(mark, mark.dur);
+    if (whole > 0.2 && (!out.length || mark.dur - out[out.length - 1].t > 0.16)) out.push({ t: mark.dur, x: end.x, y: end.y, foot: n % 2, speed: 0, last: true });
+    else if (out.length) out[out.length - 1].last = true;
+    return out;
+  }
+
   function compile(film, sc, heard) {
     const pos = {}, inVi = film.speak === 'vi';
     for (const id in sc.cast || {}) pos[id] = [sc.cast[id].x, sc.cast[id].y];
@@ -108,7 +173,7 @@ TT.films = TT.films || {};
         case 'emote': return { step: ['wait', 0], mark: { kind: 'emote', who: a, sign: b, dur: c || 1.6 } };
         case 'card': return { step: ['wait', 0], mark: { kind: 'card', card: a || null } };
         case 'music': return { step: ['wait', 0], mark: { kind: 'music', name: a } };
-        case 'walk': pos[a] = b[b.length - 1].slice(); return { step: s, mark: { kind: 'walk', who: a } };
+        case 'walk': { const from = (pos[a] || b[0]).slice(); pos[a] = b[b.length - 1].slice(); return { step: s, mark: { kind: 'walk', who: a, from, path: b } }; }
         case 'sfx': return { step: s, mark: { kind: 'sfx', name: a } };
         default: return { step: s, mark: null };
       }
@@ -170,6 +235,14 @@ TT.films = TT.films || {};
       else if (m.kind === 'emote' && age < m.dur) out.emotes.push(Object.assign({ age }, m));
       else if (m.kind === 'card') out.card = m.card && lt < m.end ? { card: m.card, age, left: m.end - lt } : null;
     }
+    // who is walking just now goes the film's way, not the straight lines of the opening film
+    for (const m of scene.marks) {
+      if (m.kind !== 'walk' || m.start > lt || lt >= m.start + m.dur) continue;
+      const me = out.frame.actors.find(a => a.id === m.who);
+      if (!me) continue;
+      const w = walkAt(m, lt - m.start);
+      Object.assign(me, { x: w.x, y: w.y, walk: w.walk, moving: true, pace: w.speed, hurry: w.hurry }, w.dir ? { dir: w.dir } : null);
+    }
     if (scene.fadeIn && lt < scene.fadeIn) out.fade = 1 - lt / scene.fadeIn;
     if (scene.fadeOut && lt > scene.length - scene.fadeOut) out.fade = Math.max(out.fade, (lt - (scene.length - scene.fadeOut)) / scene.fadeOut);
     return out;
@@ -178,5 +251,5 @@ TT.films = TT.films || {};
   // Every English sentence of an episode, heard or read on the picture (for the check of its grammar).
   const english = film => [...new Set(build(film).voices.map(v => v.en).filter(Boolean))];
 
-  TT.filmCore = { GAP, key, guess, build, at, camAt, english };
+  TT.filmCore = { GAP, key, guess, build, at, camAt, english, walkAt, footfalls };
 })();

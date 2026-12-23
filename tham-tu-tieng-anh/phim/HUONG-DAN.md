@@ -62,6 +62,15 @@ Mỗi nhân vật có một giọng riêng do Gemini "thiết kế" theo lời t
 
 **Hạn mức của khoá miễn phí:** 3 lần gọi mỗi phút và 10 lần gọi mỗi ngày cho mỗi mẫu giọng. Vì vậy công cụ gộp các câu của cùng một vai vào một lần gọi rồi tự cắt ra ở chỗ nghỉ dài; một tập khoảng 100 câu cần chừng 9 lần gọi, vừa đủ một ngày. Hết lượt của mẫu chính (`gemini-3.8-flash-tts`) thì công cụ đọc tiếp bằng mẫu nhẹ (`gemini-3.8-flash-lite-tts`); hết cả hai thì hôm sau chạy lại lệnh là đọc tiếp. Khoá trả phí không bị giới hạn này (đặt `GEMINI_RPM=30` cho nhanh) và tốn rất ít: khoảng 0,002 đô la cho 10 giây tiếng, theo bảng giá của Google cuối năm 2026.
 
+## Đi lại và tiếng bước chân
+
+Trong kịch bản chỉ cần viết `walk('me', [[x, y], …], tốc độ)`; phim tự làm cho tự nhiên:
+
+- Người đi lấy đà lúc đầu, chậm dần trước khi dừng, và rẽ theo đường cong thay vì quay ngoắt ở góc.
+- Chân bước theo quãng đường đi được; người hơi ngả về phía trước và lắc nhẹ theo nhịp chân.
+- Tốc độ khoảng 2–2,7 ô/giây là đi bộ, từ 3 trở lên là chạy (bước dài hơn, ngả người nhiều hơn). Chỉ để nhân vật chạy khi câu chuyện cần.
+- Tiếng bước chân là tiếng thu thật (`phim/am-thanh/buoc-chan/`, giấy phép CC0, nguồn ghi ở `phim/am-thanh/NGUON.md`), đặt đúng lúc bàn chân chạm đất. Mỗi bước khác nhau một chút; lớp học có tiếng vọng nhẹ, thư viện êm hơn, sân trường có tiếng sạn; ai đi ra khỏi khung hình thì nhỏ dần.
+
 ## Làm tập mới
 
 Chép `tap-01.js` thành `tap-02.js`, đổi `case:` sang vụ án tương ứng, viết lại các cảnh; thêm dòng `'tap-02': '<mã vụ án>'` vào bảng `CASES` trong `phim/phim.html`; thêm giọng cho nhân vật mới vào bảng `CASTS`.

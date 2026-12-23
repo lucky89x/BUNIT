@@ -103,6 +103,36 @@ test('a film that speaks Vietnamese: every voice reads the Vietnamese, the Engli
   assert.deepStrictEqual(F.build(film).voices.map(v => v.voice + ':' + v.lang), ['lan:en', 'nar:vi', 'line:en', 'line:en']);
 });
 
+test('a walker gathers speed, goes round the corner, slows down, and is where the opening film puts them at the end', () => {
+  const mark = { who: 'lan', from: [2, 5], path: [[6, 5], [6, 8]], dur: 3.5 };
+  const at = t => F.walkAt(mark, t);
+  near(at(0).x, 2, 'starts at'); near(at(3.5).x, 6, 'ends at x'); near(at(3.5).y, 8, 'ends at y');
+  // slow at both ends, at speed in between
+  assert.ok(at(0.2).far < 0.2 * (at(1.7).far - at(1.5).far) / 0.2, 'no faster at the start than in the middle');
+  assert.ok(at(0.1).speed < 0.5 && at(1.5).speed === 1 && at(3.45).speed < 0.3);
+  // never leaves the corner's square, never stands on the corner itself, and turns through the diagonal
+  let onCorner = false, diagonal = false, last = -1;
+  for (let t = 0; t <= 3.5; t += 0.01) {
+    const w = at(t);
+    assert.ok(w.x >= 2 - 1e-9 && w.x <= 6 + 1e-9 && w.y >= 5 - 1e-9 && w.y <= 8 + 1e-9);
+    assert.ok(w.far >= last - 1e-9, 'never goes back'); last = w.far;
+    if (Math.hypot(w.x - 6, w.y - 5) < 0.05) onCorner = true;
+    if (w.dir === 'down-right') diagonal = true;
+  }
+  assert.ok(!onCorner && diagonal);
+  // a foot lands again and again, evenly once at speed, and once more to stop
+  const steps = F.footfalls(mark), gaps = steps.slice(2, -2).map((s, i) => s.t - steps[i + 1].t);
+  assert.ok(steps.length >= 6 && steps[steps.length - 1].last);
+  assert.ok(Math.max(...gaps) - Math.min(...gaps) < 0.03, 'an even step: ' + gaps.map(g => g.toFixed(2)).join(' '));
+  assert.ok(steps.every((s, i) => !i || s.foot !== steps[i - 1].foot), 'left, right, left');
+  // in the film: the walker of the small episode is moved by the film's walk while it lasts
+  const b = F.build(small()), w = b.walks[0], lan = t => F.at(b, t).frame.actors.find(a => a.id === 'lan');
+  const before = lan(w.t - 0.01).x, mid = lan(w.t + w.dur / 2);
+  assert.ok(mid.moving && mid.pace > 0 && Math.min(before, 4) < mid.x && mid.x < Math.max(before, 4));
+  near(lan(w.t + w.dur + 0.01).x, 4, 'after the walk');
+  assert.ok(!lan(w.t + w.dur + 0.01).moving);
+});
+
 // ---- Episode 1 ------------------------------------------------------------------------------------------
 const film = TT.films['tap-01'], C = TT.cases.pencil, built = F.build(film);
 

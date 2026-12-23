@@ -56,7 +56,7 @@ TT.films = TT.films || {};
           line('The classroom is quiet now.', 'Lớp học vắng tanh.'),
           ['show', 'culprit'], ['sfx', 'tense'], cam({ x: 9.5, y: 4.9, w: 12.5 }, 3),
           line('But somebody is here…', 'Nhưng vẫn còn có người ở đây…'),
-          both(walk('culprit', [[8, 5.6], [6.4, 5.5]], 2.8), cam({ x: 7.2, y: 4.7, w: 10 }, 3.2)),
+          both(walk('culprit', [[8, 5.6], [6.4, 5.5]], 2), cam({ x: 7.2, y: 4.7, w: 10 }, 3.2)),
           face('culprit', 'up'), wait(0.6),
           ['take', 'culprit', 'box'], ['sfx', 'click'],
           line('A red pencil case!', 'Một chiếc hộp bút màu đỏ!'),
@@ -102,7 +102,7 @@ TT.films = TT.films || {};
           say('me', 'Lan likes cats. She puts cat stickers on her things.', 'Lan thích mèo. Bạn ấy dán hình mèo lên đồ dùng của mình.'),
           ['sfx', 'clue'], card({ kind: 'clue', id: 'pc_sticker' }), wait(4.6), card(null),
           // the timetable on the wall
-          both(walk('me', [[13.5, 5.75], [13.5, 3.2], [14.4, 1.75]], 3), cam({ x: 13.6, y: 3, w: 11 }, 4),
+          both(walk('me', [[13.5, 5.75], [13.5, 3.2], [14.4, 1.75]], 2.4), cam({ x: 13.6, y: 3, w: 11 }, 4),
             nar('Trên tường có thời khoá biểu thứ Hai của lớp sáu A.', 'The Monday timetable of class 6A is on the wall.')),
           face('me', 'up'), wait(0.3),
           ['sfx', 'clue'], card({ kind: 'doc', id: 'pc_timetable', mark: [2] }),
@@ -110,7 +110,7 @@ TT.films = TT.films || {};
           wait(0.8), card(null),
           say('me', 'It is break time now. My classmates are not in the classroom.', 'Bây giờ là giờ ra chơi. Các bạn cùng lớp không ở trong lớp.'),
           // back to Ms. Mai
-          both(walk('me', [[13.2, 3.65], [9.9, 3.75]], 3), cam(['mai', 'me', 10.5], 2.6)),
+          both(walk('me', [[13.2, 3.65], [9.9, 3.75]], 2.4), cam(['mai', 'me', 10.5], 2.6)),
           face('me', 'up-left'), face('mai', 'down-right'),
           say('mai', 'Good work, detective!', 'Làm tốt lắm, thám tử!', { mood: 'happy' }),
           say('mai', 'Nam usually goes to the library. Minh always plays football in the playground.', 'Nam thường đến thư viện. Minh thì luôn đá bóng ở sân trường.'),
@@ -120,7 +120,7 @@ TT.films = TT.films || {};
             opts: [{ t: 'in the library' }, { t: 'in the playground' }, { t: 'in the classroom' }] }),
           nar('Bạn còn nhớ không? Giờ ra chơi, Minh ở đâu?', '', { quiet: true }), wait(4.4),
           ['sfx', 'ok'], nar('Đúng rồi, ở sân trường! Minh luôn luôn đá bóng ở đó.', 'That is right: in the playground! Minh always plays football there.'), wait(0.4), card(null),
-          both(walk('me', [[7.5, 4.05], [7.5, 5.75], [3.5, 5.75], [3.5, 8.5]], 3.2), cam({ x: 7, y: 4.5, w: 15 }, 3)),
+          both(walk('me', [[7.5, 4.05], [7.5, 5.75], [3.5, 5.75], [3.5, 8.5]], 2.6), cam({ x: 7, y: 4.5, w: 15 }, 3)),
         ],
       },
       // 4. Along the corridor to the library.
@@ -128,7 +128,7 @@ TT.films = TT.films || {};
         room: 'corridor', cam: { x: 7, y: 3.2, w: 13 }, in: 0.3, out: 0.3,
         cast: { me: { x: 3.5, y: 1.2, dir: 'down' } },
         steps: [
-          both(walk('me', [[3.5, 3], [13.5, 3], [13.5, 1]], 3.2), cam({ x: 12, y: 3.2, w: 13 }, 4.6), nar(HERO + ' đi dọc hành lang, đến thư viện tìm bạn Nam trước.', HERO + ' goes to the library first. Nam is there.')),
+          both(walk('me', [[3.5, 3], [13.5, 3], [13.5, 1]], 2.7), cam({ x: 12, y: 3.2, w: 13 }, 4.6), nar(HERO + ' đi dọc hành lang, đến thư viện tìm bạn Nam trước.', HERO + ' goes to the library first. Nam is there.')),
         ],
       },
       // 5. The library: Nam.
@@ -187,7 +187,7 @@ TT.films = TT.films || {};
         cast: { me: { x: 3.5, y: 8.5, dir: 'up' }, minh: { x: 3.5, y: 8.5, dir: 'up', hidden: true } },
         items: { mcase: { prop: 'redcase', x: 15.05, y: 7.2, w: 0.6, h: 0.3, hidden: true } },
         steps: [
-          both(walk('me', [[3.5, 5.75], [13.5, 5.75], [13.5, 7.7], [14.5, 7.8]], 3.4), cam({ x: 14, y: 6, w: 10 }, 5.2)),
+          both(walk('me', [[3.5, 5.75], [13.5, 5.75], [13.5, 7.7], [14.5, 7.8]], 3), cam({ x: 14, y: 6, w: 10 }, 5.2)),
           ['show', 'minh'],
           both(walk('minh', [[3.5, 5.75], [16.7, 5.75], [16.7, 7.5]], 4), face('me', 'up-right'),
             nar('Dưới gầm bàn của Minh có một hộp bút màu đỏ nữa!', 'There is another red pencil case under Minh’s desk!')),

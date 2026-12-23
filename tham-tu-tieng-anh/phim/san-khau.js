@@ -49,12 +49,31 @@ var TT = globalThis.TT = globalThis.TT || {};
     return b;
   }
 
+  // The game's people have three pictures for a walk: a step with the left foot, standing, a step with the right.
+  // The game shows the standing one half of the time, which in a film looks like sliding. Here the legs are
+  // apart for four fifths of each step and together only in passing. walk: the film's walk cycle (a step each
+  // half turn); returns the cycle as the game's drawing expects it.
+  function legs(walk) {
+    const half = Math.PI, u = (walk % half) / half, step = Math.floor(walk / half);
+    return Math.max(1e-6, step * half + (u < 0.8 ? u / 0.8 : 1 + (u - 0.8) / 0.2) * half / 2);
+  }
+
+  // A walker is not a picture pushed along: the body leans into the walk, the more the faster, and the weight
+  // goes from one foot to the other. Turns the drawing a little about the feet; returns what undoes it.
+  function gait(c, a) {
+    if (!a.moving) return () => {};
+    const pace = a.pace == null ? 1 : a.pace, side = /right/.test(a.dir) ? 1 : /left/.test(a.dir) ? -1 : 0;
+    const lean = side * (0.045 + 0.05 * (a.hurry || 0)) * pace, sway = Math.sin(a.walk) * (side ? 0.018 : 0.034) * pace;
+    c.save(); c.translate(a.x * T, a.y * T); c.rotate(lean + sway); c.translate(-a.x * T, -a.y * T);
+    return () => c.restore();
+  }
+
   // The somebody of an opening film: a black figure with a question mark, the same shape whoever it is.
   function figure(c, a, ms) {
     shadowPic = shadowPic || Object.assign(document.createElement('canvas'), { width: 400, height: 460 });
     const s = shadowPic.getContext('2d');
     s.save(); s.setTransform(2, 0, 0, 2, 0, 0); s.clearRect(0, 0, 200, 230); s.globalCompositeOperation = 'source-over';
-    A.char(s, FIGURE, 100, 215, a.dir, a.moving ? a.walk : 0, ms);
+    A.char(s, FIGURE, 100, 215, a.dir, a.moving ? legs(a.walk) : 0, ms);
     s.globalCompositeOperation = 'source-in'; s.fillStyle = '#0d0b14'; s.fillRect(0, 0, 200, 230); s.restore();
     c.save();
     A.draw.ell(c, a.x * T, a.y * T, 19, 6.5, 'rgba(0,0,0,.35)');
@@ -108,11 +127,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     for (const a of frame.actors) {
       if (a.hidden) continue;
       const look = lookOf(scene, a.id);
-      if (a.id === 'culprit' && !look) { items.push({ y: a.y, draw: () => figure(ctx, a, ms) }); continue; }
+      if (a.id === 'culprit' && !look) { items.push({ y: a.y, draw: () => { const back = gait(ctx, a); figure(ctx, a, ms); back(); } }); continue; }
       if (!look) continue;
       // Whoever speaks nods a little, so the eye finds the speaker.
       const nod = a.id === speaker && S.speech.p < 1 ? -Math.abs(Math.sin(S.speech.age * 8.5)) * 2.4 : 0;
-      items.push({ y: a.y, draw: () => A.char(ctx, look, a.x * T, a.y * T + nod, a.dir, a.moving ? a.walk : 0, ms) });
+      items.push({ y: a.y, draw: () => { const back = gait(ctx, a); A.char(ctx, look, a.x * T, a.y * T + nod, a.dir, a.moving ? legs(a.walk) : 0, ms); back(); } });
     }
     for (const it of frame.items) {
       if (it.hidden) continue;

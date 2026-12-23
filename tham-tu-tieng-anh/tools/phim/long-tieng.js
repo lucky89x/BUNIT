@@ -304,7 +304,7 @@ async function readLines() {
     if (cfg && cfg.reader === 'piper' && v.lang === 'en' && v.text.trim().split(/\s+/).length <= 2) cfg = Object.assign({}, cfg, { speed: +((cfg.speed || 1) * 1.25).toFixed(2) });
     if (!cfg) throw new Error('Chưa chọn giọng cho "' + v.voice + '" (bảng CAST trong tools/phim/long-tieng.js)');
     const want = JSON.stringify([cfg, v.text]), file = path.join(CLIPS, v.key + '.wav');
-    if (!(notes[v.key] && (ONLY_MIX || notes[v.key].of === want) && fs.existsSync(file))) todo.push({ v, cfg, want, file });
+    if (!((ONLY_MIX || (notes[v.key] && notes[v.key].of === want)) && fs.existsSync(file))) todo.push({ v, cfg, want, file });
   }
   if (todo.length && ONLY_MIX) throw new Error(todo.length + ' câu chưa có tiếng: chạy lại không kèm --tron');
   if (todo.length) console.log('Đọc ' + todo.length + ' câu (' + (seen.size - todo.length) + ' câu đã có)');
@@ -366,6 +366,8 @@ async function readLines() {
   fs.writeFileSync(noteFile, JSON.stringify(notes, null, 1));
   const heard = {};
   for (const k in notes) heard[k] = notes[k].seconds;
+  // --tron also takes a line that is waiting to be read again as it is
+  for (const k of seen) if (heard[k] == null && fs.existsSync(path.join(CLIPS, k + '.wav'))) heard[k] = +(readWav(path.join(CLIPS, k + '.wav')).length / RATE).toFixed(3);
   fs.writeFileSync(path.join(OUT, 'loi.js'), '// Made by tools/phim/long-tieng.js: the length in seconds of each spoken line of this episode.\n' +
     'var TT = globalThis.TT = globalThis.TT || {};\nTT.filmHeard = TT.filmHeard || {};\nTT.filmHeard[' + JSON.stringify(tap) + '] = ' + JSON.stringify(heard) + ';\n');
   return heard;
@@ -438,17 +440,56 @@ function mix(heard) {
     }
   }
 
-  // footsteps while somebody walks: a soft knock of noise, a little different each time
+  // footsteps: a recorded step (phim/am-thanh/buoc-chan, see NGUON.md there) each time a foot touches the
+  // ground in the picture. No two alike: another recording, a little higher or lower, louder or softer, a
+  // moment early or late. Each walker has their own weight; a hurried step is louder than the first and the
+  // last; the room answers indoors; who walks out of the picture fades.
   let seed = 20261222;
   const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
-  let foot = 0;
+  const recorded = {};
+  const step = name => {
+    if (recorded[name]) return recorded[name];
+    const r = spawnSync('ffmpeg', ['-v', 'error', '-i', path.join(ROOT, 'phim', 'am-thanh', 'buoc-chan', name + '.ogg'), '-ar', String(RATE), '-ac', '1', '-f', 'f32le', '-'], { maxBuffer: 1 << 26 });
+    if (r.status) throw new Error('Không đọc được tiếng bước chân ' + name + '.ogg');
+    const raw = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 2);
+    let peak = 0, from = 0;
+    for (const v of raw) peak = Math.max(peak, Math.abs(v));
+    while (from < raw.length && Math.abs(raw[from]) < peak * 0.06) from++;          // it begins when the foot lands
+    return (recorded[name] = Float32Array.from(raw.subarray(Math.max(0, from - 48)), v => v / peak));
+  };
+  const GROUND = {
+    hard: { steps: ['wood01', 'wood02', 'wood03', 'stone01'], room: 1 },             // a tiled classroom, a corridor
+    soft: { steps: ['wood01', 'wood02', 'wood03'], room: 0.5, dull: 0.25, gain: 0.7 }, // the library: quiet shoes
+    yard: { steps: ['stone01', 'wood03', 'wood01'], room: 0, grit: 0.22 },           // outdoors: no walls, a little grit
+  };
+  const groundOf = room => GROUND[/playground|yard|street|park|garden|field|market/.test(room) ? 'yard' : /library/.test(room) ? 'soft' : 'hard'];
+  const weightOf = who => { let h = 7; for (const ch of who) h = (h * 31 + ch.charCodeAt(0)) % 997; return 1.04 + (h % 17) / 100; };   // children: light, quick steps
+  const lastStep = {};
   for (const w of built.walks) {
-    for (let t = w.t + 0.12; t < w.t + w.dur - 0.05; t += 0.29) {
-      const n = Math.floor(RATE * 0.08), knock = new Float32Array(n), cut = (foot++ % 2 ? 620 : 760) + rnd() * 120;
-      const k = 1 - Math.exp(-2 * Math.PI * cut / RATE);
+    const scene = built.scenes.find(sc => w.t >= sc.start - 1e-6 && w.t < sc.start + sc.length), ground = groundOf(scene.room || '');
+    for (const f of TT.filmCore.footfalls(w)) {
+      let name;
+      do { name = ground.steps[Math.floor(rnd() * ground.steps.length)]; } while (name === lastStep[w.who] && ground.steps.length > 1);
+      lastStep[w.who] = name;
+      const src = step(name), rate = weightOf(w.who) * (0.95 + rnd() * 0.1) * (f.foot ? 1.02 : 0.98);
+      const n = Math.floor(src.length / rate), one = new Float32Array(n + Math.round(0.06 * RATE));
       let low = 0;
-      for (let j = 0; j < n; j++) { low += ((rnd() * 2 - 1) * Math.pow(1 - j / n, 3) - low) * k; knock[j] = low; }
-      add(knock, t, 0.5);
+      for (let j = 0; j < n; j++) {
+        const at = j * rate, i = Math.floor(at), v = src[i] + ((src[i + 1] || 0) - src[i]) * (at - i);
+        low += (v - low) * (ground.dull || 1);
+        one[j] = low;
+      }
+      if (ground.room) for (let j = n + Math.round(0.041 * RATE) - 1; j >= 0; j--) {   // two walls answer
+        const a = j - Math.round(0.023 * RATE), b = j - Math.round(0.041 * RATE);
+        one[j] += ((a >= 0 ? one[a] : 0) * 0.26 + (b >= 0 ? one[b] : 0) * 0.15) * ground.room;
+      }
+      // in the picture or not, near or far
+      const cam = TT.filmCore.camAt(scene, w.t - scene.start + f.t), seen = Math.abs(f.x - cam.x) < cam.w / 2 + 0.5 && Math.abs(f.y - 1 - cam.y) < cam.w * 9 / 32 + 1;
+      const near = Math.max(0.75, Math.min(1.3, Math.sqrt(13 / cam.w))) * (seen ? 1 : 0.3);
+      const how = (0.62 + 0.38 * f.speed) * (f.last ? 0.75 : 1) * (0.8 + rnd() * 0.4) * (w.who === 'culprit' ? 0.55 : 1);
+      const t = w.t + f.t + (rnd() - 0.5) * 0.024, say = speaking[Math.max(0, Math.min(speaking.length - 1, Math.round(t * 100)))];
+      add(one, t, 0.13 * (ground.gain || 1) * near * how * (1 - 0.35 * say));
+      if (ground.grit) { const g = step('gravel'); add(g.subarray(0, Math.round(0.3 * RATE)).map((v, j, all) => v * (1 - j / all.length)), t + 0.01, 0.13 * ground.grit * near * how); }
     }
   }
 
