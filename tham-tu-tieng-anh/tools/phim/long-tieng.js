@@ -43,6 +43,7 @@ const RATE = 48000, MASTER = 1.9;
 //   piper:  model: a voice file; pitch: semitones up (children sound younger); speed: above 1 is slower.
 //   gemini: design: [gender, what the voice is like] makes a voice of the person's own (--tao-giong), or
 //           voice: one of Gemini's ready voices; style: how to say it, when it needs saying (in English).
+//           Its Vietnamese voices never pause for longer than 0.4 seconds inside a line (longer pauses drag).
 //           Gemini makes no children's voices: the pupils are played by young adult voices, as in most cartoons.
 const NORTH = ' Natural northern Vietnamese (Hanoi) accent.';
 const CASTS = {
@@ -115,6 +116,7 @@ const READERS = {
 // Requests go out with curl, which follows the computer's proxy settings, no faster than the key allows.
 // Without a key of its own a request carries a placeholder: a Claude cloud session puts the saved key in its place.
 const GEMINI_RPM = +process.env.GEMINI_RPM || 3;
+const GEMINI_PAUSE = 0.4;         // the longest pause left inside a Vietnamese line, in seconds
 let geminiFree = 0;
 async function gemini(pathName, body) {
   if (pathName === 'interactions') body.model = GEMINI_MODELS[0];
@@ -205,23 +207,75 @@ function writeWav(file, samples) {
   fs.writeFileSync(file, b);
 }
 
-// Where several lines read in one go are cut apart: the middle of the count-1 longest silences, when those
-// stand clearly apart from the short pauses inside a line. Returns null when they do not.
-function cuts(x, count) {
-  const hop = RATE / 100, quiet = [];
+// The quiet stretches of a recording, as [from, to] in samples; with inside, only those between two sounds.
+function quiets(x, inside) {
+  const hop = RATE / 100, out = [];
   let from = -1, began = false;
   for (let i = 0; i + hop <= x.length; i += hop) {
     let e = 0;
     for (let j = i; j < i + hop; j++) e += x[j] * x[j];
-    const still = Math.sqrt(e / hop) < 0.008;
-    if (!still) { if (from >= 0 && began) quiet.push([from, i]); from = -1; began = true; } else if (from < 0) from = i;
+    if (Math.sqrt(e / hop) >= 0.008) { if (from >= 0 && (began || !inside)) out.push([from, i]); from = -1; began = true; } else if (from < 0) from = i;
   }
+  if (from >= 0 && !inside) out.push([from, x.length]);
+  return out;
+}
+
+// Where several lines read in one go are cut apart. texts: what each line says. The cuts are the middles of
+// the count-1 longest silences when those stand clearly apart from the short pauses inside a line; otherwise
+// the silences that share the speaking time out the way the lines share the words. Returns null when even
+// that does not fit (a line left out, or read twice).
+function cuts(x, texts) {
+  const count = texts.length;
   if (count < 2) return [];
-  quiet.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
-  const long = quiet.slice(0, count - 1), rest = quiet[count - 1];
-  const least = long.length === count - 1 ? (long[count - 2][1] - long[count - 2][0]) / RATE : 0;
-  if (least < 0.8 || (rest && least < 1.6 * (rest[1] - rest[0]) / RATE)) return null;
-  return long.map(q => Math.round((q[0] + q[1]) / 2)).sort((p, q) => p - q);
+  const gaps = quiets(x, true).filter(q => q[1] - q[0] >= 0.3 * RATE);
+  if (gaps.length < count - 1) return null;
+  const mid = q => Math.round((q[0] + q[1]) / 2), len = q => (q[1] - q[0]) / RATE;
+  const byLength = gaps.slice().sort((p, q) => len(q) - len(p)), least = len(byLength[count - 2]), rest = byLength[count - 1];
+  if (least >= 0.8 && (!rest || least >= 1.6 * len(rest))) return byLength.slice(0, count - 1).map(mid).sort((p, q) => p - q);
+  // speaking time up to each silence (silences left out), against the words up to each line
+  const said = [0];
+  let at = 0, sum = 0;
+  for (const q of gaps) { sum += q[0] - at; at = q[1]; said.push(sum); }
+  const whole = sum + x.length - at, words = texts.map(t => t.trim().split(/\s+/).length + 1.5), all = words.reduce((p, q) => p + q, 0);
+  // best[i][g]: the first i lines end at silence g
+  const off = (i, from, to) => { const share = (to - from) / whole - words[i] / all; return share * share; };
+  let best = gaps.map((q, g) => ({ cost: off(0, 0, said[g + 1]) - 0.002 * Math.min(2, len(q)), path: [g] }));
+  for (let i = 1; i < count - 1; i++) {
+    best = gaps.map((q, g) => {
+      let pick = null;
+      for (let h = 0; h < g; h++) if (best[h]) { const c = best[h].cost + off(i, said[h + 1], said[g + 1]) - 0.002 * Math.min(2, len(q)); if (!pick || c < pick.cost) pick = { cost: c, path: best[h].path.concat(g) }; }
+      return pick;
+    });
+  }
+  let end = null;
+  for (const b of best) if (b) { const c = b.cost + off(count - 1, said[b.path[b.path.length - 1] + 1], whole); if (!end || c < end.cost) end = { cost: c, path: b.path }; }
+  if (!end) return null;
+  // every line must be spoken at a likely speed, and every cut be a real pause
+  const edges = [0].concat(end.path.map(g => said[g + 1]), whole), mean = whole / all;
+  for (let i = 0; i < count; i++) { const speed = (edges[i + 1] - edges[i]) / words[i] / mean; if (speed < 0.5 || speed > 2) return null; }
+  if (end.path.some(g => len(gaps[g]) < 0.5)) return null;
+  return end.path.map(g => mid(gaps[g]));
+}
+
+// A line as it goes into the film: nothing quiet before or after it (Gemini's silence has a faint hiss that
+// ffmpeg's trimming takes for sound), and no pause inside it longer than most seconds: what is over is taken
+// out of the middle of the pause.
+function tidy(x, most) {
+  const keep = Math.round(most * RATE), edge = Math.round(0.03 * RATE), parts = [];
+  const all = quiets(x, false);
+  let at = 0, end = x.length;
+  if (all.length && all[0][0] === 0) at = Math.max(0, all[0][1] - edge);
+  if (all.length && all[all.length - 1][1] >= x.length - RATE / 100) end = Math.min(x.length, all[all.length - 1][0] + edge);
+  for (const q of all) {
+    if (q[0] <= at || q[1] >= end || q[1] - q[0] <= keep) continue;
+    parts.push(x.subarray(at, q[0] + keep / 2));
+    at = q[1] - keep / 2;
+  }
+  parts.push(x.subarray(at, end));
+  const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+  let n = 0;
+  for (const p of parts) { out.set(p, n); n += p.length; }
+  return out;
 }
 
 // ---- the episode -----------------------------------------------------------------------------------------
@@ -280,7 +334,7 @@ async function readLines() {
     await READERS[cfg.reader](cfg, lines.map(t => forVoice(t.v.text)), raw);
     await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-ar', String(RATE), '-ac', '1', '-c:a', 'pcm_s16le', all]);
     fs.unlinkSync(raw);
-    const x = readWav(all), at = cuts(x, lines.length);
+    const x = readWav(all), at = cuts(x, lines.map(t => forVoice(t.v.text)));
     fs.unlinkSync(all);
     if (!at) {                                  // the pauses are not clear: read it again in two halves
       const half = Math.ceil(lines.length / 2);
@@ -298,6 +352,16 @@ async function readLines() {
   // what has been read is kept even when a later line fails (a key missing, a daily limit reached)
   try { await Promise.all((READERS[READER].many ? [1] : [1, 2, 3, 4]).map(worker)); }
   finally { fs.writeFileSync(noteFile, JSON.stringify(notes, null, 1)); }
+  // Gemini's lines are tidied once: no silence around them, no long pause inside the Vietnamese ones
+  for (const k of Object.keys(notes)) {
+    const file = path.join(CLIPS, k + '.wav');
+    if (notes[k].tidy || !fs.existsSync(file) || !notes[k].of.includes('"reader":"gemini"')) continue;
+    const x = tidy(readWav(file), notes[k].voice === 'line' ? 1 : GEMINI_PAUSE);
+    writeWav(file, x);
+    notes[k].seconds = +(x.length / RATE).toFixed(3);
+    notes[k].tidy = true;
+    delete notes[k].pause;
+  }
   for (const k of Object.keys(notes)) if (!seen.has(k)) { delete notes[k]; fs.rmSync(path.join(CLIPS, k + '.wav'), { force: true }); }
   fs.writeFileSync(noteFile, JSON.stringify(notes, null, 1));
   const heard = {};
