@@ -54,7 +54,13 @@ node tools/phim/long-tieng.js tap-01 --giong gemini   # gemini: giọng tốt, c
 - Chạy trên máy của mình: đặt biến môi trường `GEMINI_API_KEY` bằng khoá đó rồi chạy lệnh trên (Windows: `set GEMINI_API_KEY=...`).
 - Chạy trong phiên Claude trên mây: mở cài đặt môi trường, mục **Network secrets**, thêm khoá cho máy chủ `generativelanguage.googleapis.com` với tên header `x-goog-api-key`. Không dán khoá vào khung chat, không ghi khoá vào tệp nào trong kho mã.
 
-Ai đọc vai nào, bằng giọng gì, giọng điệu ra sao: bảng `CASTS` trong `tools/phim/long-tieng.js`. Nghe thử các giọng tại https://aistudio.google.com/generate-speech rồi đổi tên giọng (`voice`) và lời tả (`style`) cho từng nhân vật. Câu nào đã đọc thì lần sau không đọc lại; đổi giọng hay đổi lời thì chỉ những câu đó được đọc lại.
+Mỗi nhân vật có một giọng riêng do Gemini "thiết kế" theo lời tả (bảng `CASTS` trong `tools/phim/long-tieng.js`), lưu trong tài khoản Google của khoá; mã các giọng nằm ở `tools/phim/giong-gemini.json`. Gemini không tạo giọng trẻ em, nên các bạn học sinh do giọng người lớn trẻ, trong và cao đóng, như phần lớn phim hoạt hình.
+
+- Đổi giọng một nhân vật: sửa lời tả của người đó trong `CASTS` rồi chạy `node tools/phim/long-tieng.js tap-01 --tao-giong minh` (tên vai). Giọng mẫu để nghe thử nằm ở `phim/ban-dung/giong-mau/`.
+- Dùng khoá khác, hoặc thêm nhân vật mới: `node tools/phim/long-tieng.js tap-01 --tao-giong` tạo giọng cho những vai chưa có.
+- Câu nào đã đọc thì lần sau không đọc lại; đổi giọng hay đổi lời thì chỉ những câu đó được đọc lại.
+
+**Hạn mức của khoá miễn phí:** 3 lần gọi mỗi phút và 10 lần gọi mỗi ngày cho mỗi mẫu giọng. Vì vậy công cụ gộp các câu của cùng một vai vào một lần gọi rồi tự cắt ra ở chỗ nghỉ dài; một tập khoảng 100 câu cần chừng 9 lần gọi, vừa đủ một ngày. Hết lượt của mẫu chính (`gemini-3.8-flash-tts`) thì công cụ đọc tiếp bằng mẫu nhẹ (`gemini-3.8-flash-lite-tts`); hết cả hai thì hôm sau chạy lại lệnh là đọc tiếp. Khoá trả phí không bị giới hạn này (đặt `GEMINI_RPM=30` cho nhanh) và tốn rất ít: khoảng 0,002 đô la cho 10 giây tiếng, theo bảng giá của Google cuối năm 2026.
 
 ## Làm tập mới
 

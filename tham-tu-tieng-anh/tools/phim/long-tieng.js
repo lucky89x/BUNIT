@@ -16,7 +16,14 @@
 //   gemini  Google's Gemini speech (https://ai.google.dev/gemini-api/docs/speech-generation). Needs a Gemini API
 //           key: on your own computer in the variable GEMINI_API_KEY; in a Claude cloud session saved as a
 //           network secret for generativelanguage.googleapis.com with the header x-goog-api-key (then no
-//           variable is needed). Voices can be tried at https://aistudio.google.com/generate-speech.
+//           variable is needed). Each person of the film has a voice designed for them, kept in the key's own
+//           Google project; their ids are in tools/phim/giong-gemini.json. With another key, or for a new
+//           person, make them with:
+//               node tools/phim/long-tieng.js tap-01 --tao-giong [who ...]
+//           which also saves a sample of each new voice in phim/ban-dung/giong-mau/ to listen to.
+//           A free key allows 3 requests a minute, so the lines of one voice go out several at a time and are
+//           cut apart at the long pauses between them (GEMINI_RPM=30 with a paid key goes faster). A free
+//           key also has 10 requests a day for each speech model: an episode of about 100 lines fits.
 // Both need ffmpeg.
 const fs = require('fs');
 const path = require('path');
@@ -26,6 +33,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const tap = process.argv[2];
 if (!tap || tap.startsWith('--')) { console.error('Cách dùng: node tools/phim/long-tieng.js tap-01 [--tron]'); process.exit(1); }
 const ONLY_MIX = process.argv.includes('--tron');
+const DESIGN = process.argv.indexOf('--tao-giong');
 const READER = (i => (i < 0 ? 'piper' : process.argv[i + 1]))(process.argv.indexOf('--giong'));
 const OUT = path.join(ROOT, 'phim', 'ban-dung', tap), CLIPS = path.join(OUT, 'loi'), VOICES = path.join(__dirname, 'giong');
 const RATE = 48000, MASTER = 1.9;
@@ -33,8 +41,10 @@ const RATE = 48000, MASTER = 1.9;
 // Who reads whom, for each reader. Keys: 'nar' the narrator (Vietnamese), 'line' the English voice of the
 // English corner, 'me' the detective, then the people of the case.
 //   piper:  model: a voice file; pitch: semitones up (children sound younger); speed: above 1 is slower.
-//   gemini: voice: one of Gemini's voices; style: how to say it (in English, as Gemini's guide asks).
-const KID = ', a Vietnamese child of eleven, natural northern Vietnamese (Hanoi) accent';
+//   gemini: design: [gender, what the voice is like] makes a voice of the person's own (--tao-giong), or
+//           voice: one of Gemini's ready voices; style: how to say it, when it needs saying (in English).
+//           Gemini makes no children's voices: the pupils are played by young adult voices, as in most cartoons.
+const NORTH = ' Natural northern Vietnamese (Hanoi) accent.';
 const CASTS = {
   piper: {
     nar: { model: 'vi_VN-vais1000-medium', speed: 1.02, level: 0.9 },
@@ -47,20 +57,29 @@ const CASTS = {
     phong: { model: 'vi_VN-vais1000-medium', pitch: -3 },
   },
   gemini: {
-    nar: { voice: 'Sulafat', style: 'a warm storyteller reading a detective story to children, natural northern Vietnamese (Hanoi) accent, clear and unhurried', level: 0.95 },
-    line: { voice: 'Erinome', style: 'a friendly English teacher, clear standard English pronunciation, speaking slowly' },
-    me: { voice: 'Leda', style: 'a bright, curious girl' + KID },
-    lan: { voice: 'Autonoe', style: 'a gentle, sweet girl' + KID },
-    mai: { voice: 'Vindemiatrix', style: 'a kind young woman teacher talking to her pupils, natural northern Vietnamese (Hanoi) accent' },
-    nam: { voice: 'Achird', style: 'a shy, soft-spoken boy, higher pitch' + KID },
-    minh: { voice: 'Fenrir', style: 'a lively boy who loves football, higher pitch' + KID },
-    phong: { voice: 'Sadachbia', style: 'a confident, slightly boastful boy, higher pitch' + KID },
+    nar: { design: ['female', 'A Vietnamese woman in her early thirties who narrates animated stories for children: warm, clear and expressive, with a friendly smile in her voice and an unhurried pace.' + NORTH], level: 0.95 },
+    line: { voice: 'en-us-sola', style: 'a teacher saying it clearly and slowly for pupils to repeat' },
+    me: { design: ['female', 'A Vietnamese voice actress in her early twenties with a bright, clear, light and high voice, curious and quietly confident.' + NORTH] },
+    lan: { design: ['female', 'A Vietnamese voice actress in her early twenties with a soft, sweet, gentle, high voice, slightly shy.' + NORTH] },
+    mai: { design: ['female', 'A kind Vietnamese woman teacher in her late twenties with a warm, clear, encouraging voice, speaking gently to her pupils.' + NORTH] },
+    nam: { design: ['female', 'A Vietnamese voice actress in her twenties with a soft, slightly husky, boyish voice, calm and a little shy.' + NORTH] },
+    minh: { design: ['female', 'A Vietnamese voice actress in her twenties with a lively, energetic, boyish voice, a bit loud and cheerful.' + NORTH] },
+    phong: { design: ['male', 'A Vietnamese man of twenty with a light, clear, youthful tenor voice, cool and self-assured, a little proud.' + NORTH] },
   },
 };
 if (!CASTS[READER]) { console.error('Không có người đọc "' + READER + '". Chọn: ' + Object.keys(CASTS).join(', ')); process.exit(1); }
+// Gemini's speech models, the best first. A free key has a small number of requests a day for each: when one
+// is used up the next one goes on reading.
+const GEMINI_MODELS = (process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts').split(',');
+const DESIGNED_FILE = path.join(__dirname, 'giong-gemini.json');
+const designed = fs.existsSync(DESIGNED_FILE) ? JSON.parse(fs.readFileSync(DESIGNED_FILE, 'utf8')) : {};
 const CAST = {};
-for (const who in CASTS[READER]) CAST[who] = Object.assign({ reader: READER }, CASTS[READER][who]);
-const GEMINI_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts';
+for (const who in CASTS[READER]) {
+  const { design, ...cfg } = CASTS[READER][who];
+  // a designed voice is known by its id; the id is of the description it was made from
+  if (design) cfg.voice = designed[who] && designed[who].of === design.join('|') ? designed[who].id : null;
+  CAST[who] = Object.assign({ reader: READER }, cfg);
+}
 
 const run = (cmd, args, input) => new Promise((ok, bad) => {
   const p = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -92,36 +111,72 @@ const READERS = {
   },
 };
 
-// Gemini: one request per line; the answer carries a WAV file. The request goes out with curl, which follows
-// the computer's proxy settings. A busy service (429, 500, 503) is asked again a few times.
-READERS.gemini = async function (cfg, text, file) {
-  const body = JSON.stringify({
-    model: GEMINI_MODEL,
-    input: [{ type: 'user_input', content: [{ type: 'text', text, annotations: cfg.style ? [{ type: 'speech_metadata', style: cfg.style }] : [] }] }],
-    response_format: { type: 'audio' },
-    generation_config: { speech_config: [{ voice: cfg.voice }] },
-  });
-  // Without a key of its own the request carries a placeholder: a Claude cloud session puts the saved key in its place.
+// ---- Gemini ---------------------------------------------------------------------------------------------
+// Requests go out with curl, which follows the computer's proxy settings, no faster than the key allows.
+// Without a key of its own a request carries a placeholder: a Claude cloud session puts the saved key in its place.
+const GEMINI_RPM = +process.env.GEMINI_RPM || 3;
+let geminiFree = 0;
+async function gemini(pathName, body) {
+  if (pathName === 'interactions') body.model = GEMINI_MODELS[0];
   const key = process.env.GEMINI_API_KEY || 'saved-as-network-secret';
   for (let attempt = 1; ; attempt++) {
-    const raw = await run('curl', ['-sS', '-m', '120', '-X', 'POST', 'https://generativelanguage.googleapis.com/v1beta/interactions',
-      '-H', 'x-goog-api-key: ' + key, '-H', 'Content-Type: application/json', '--data-binary', '@-'], body);
+    const wait = geminiFree - Date.now();
+    if (wait > 0) await sleep(wait / 1000);
+    geminiFree = Date.now() + 60000 / GEMINI_RPM + 800;
+    const raw = await run('curl', ['-sS', '-m', '300', '-X', 'POST', 'https://generativelanguage.googleapis.com/v1beta/' + pathName,
+      '-H', 'x-goog-api-key: ' + key, '-H', 'Content-Type: application/json', '--data-binary', '@-'], JSON.stringify(body));
     let answer;
     try { answer = JSON.parse(raw.toString('utf8')); } catch (e) { answer = { error: { message: raw.toString('utf8').slice(0, 300) } }; }
     if (Array.isArray(answer)) answer = answer[0];
-    const audio = (answer.steps || []).filter(st => st.type === 'model_output').flatMap(st => st.content || []).filter(c => c.type === 'audio').pop();
-    if (audio && audio.data) { fs.writeFileSync(file, Buffer.from(audio.data, 'base64')); return; }
-    const err = answer.error || {}, code = err.code || 0, msg = err.message || 'Gemini không trả về tiếng';
-    if (/API key not valid|API_KEY_INVALID/i.test(JSON.stringify(err)) || code === 401 || code === 403) {
+    if (!answer.error) return answer;
+    const err = answer.error, code = String(err.code || err.status || ''), msg = String(err.message || 'không rõ');
+    if (/API key not valid|API_KEY_INVALID|PERMISSION_DENIED|UNAUTHENTICATED/i.test(JSON.stringify(err)) || code === '401' || code === '403') {
       throw new Error('Gemini từ chối khoá API (' + msg + ').\n' +
         'Trên máy của bạn: đặt biến GEMINI_API_KEY bằng khoá lấy ở https://aistudio.google.com/apikey rồi chạy lại.\n' +
         'Trong phiên Claude trên mây: mở cài đặt môi trường, mục Network secrets, thêm khoá cho máy chủ\n' +
         'generativelanguage.googleapis.com với tên header x-goog-api-key, chờ khoảng một phút rồi chạy lại.');
     }
-    if (![429, 500, 503].includes(code) || attempt >= 6) throw new Error('Gemini báo lỗi ' + code + ': ' + msg);
-    await sleep(15 * attempt);
+    const busy = /^(429|500|503|too_many_requests|RESOURCE_EXHAUSTED|UNAVAILABLE|INTERNAL)$/i.test(code);
+    if (/per day|daily/i.test(msg)) {
+      if (pathName === 'interactions' && GEMINI_MODELS.length > 1) { console.log('  hết lượt trong ngày của ' + GEMINI_MODELS.shift() + ', đọc tiếp bằng ' + GEMINI_MODELS[0]); body.model = GEMINI_MODELS[0]; geminiFree = 0; continue; }
+      throw new Error('Hết lượt gọi Gemini trong ngày (' + msg + ').\nNhững câu đã đọc được giữ lại: mai chạy lại lệnh này là đọc tiếp.');
+    }
+    if (!busy || attempt >= 8) throw new Error('Gemini báo lỗi ' + code + ': ' + msg);
+    const asked = +(msg.match(/retry in ([\d.]+)s/i) || [])[1];     // "Please retry in 23s"
+    geminiFree = Date.now() + ((asked || 15 * attempt) + 2) * 1000;
   }
+}
+const wavOf = part => Buffer.from(part.data, 'base64');
+
+// One request reads several lines of one voice, with a long pause after each; the answer is one WAV file.
+READERS.gemini = async function (cfg, texts, file) {
+  if (!cfg.voice) throw new Error('Chưa có giọng Gemini cho một nhân vật: chạy  node tools/phim/long-tieng.js ' + tap + ' --tao-giong');
+  const answer = await gemini('interactions', {
+    input: [{ type: 'user_input', content: [{ type: 'text', text: [].concat(texts).join('\n\n<long pause>\n\n'), annotations: cfg.style ? [{ type: 'speech_metadata', style: cfg.style }] : [] }] }],
+    response_format: { type: 'audio' },
+    generation_config: { speech_config: [{ voice: cfg.voice }] },
+  });
+  const audio = (answer.steps || []).filter(st => st.type === 'model_output').flatMap(st => st.content || []).filter(c => c.type === 'audio').pop();
+  if (!audio || !audio.data) throw new Error('Gemini không trả về tiếng: ' + JSON.stringify(answer).slice(0, 300));
+  fs.writeFileSync(file, wavOf(audio));
 };
+READERS.gemini.many = 20;         // lines in one request, at most
+READERS.gemini.letters = 1500;    // and letters
+
+// Makes a voice of their own for the people who have none yet (or for the people named), and keeps its id.
+async function designVoices(names) {
+  const samples = path.join(ROOT, 'phim', 'ban-dung', 'giong-mau');
+  fs.mkdirSync(samples, { recursive: true });
+  for (const who in CASTS.gemini) {
+    const d = CASTS.gemini[who].design;
+    if (!d || (names.length ? !names.includes(who) : designed[who] && designed[who].of === d.join('|'))) continue;
+    const a = await gemini('voices', { store: true, voice: { model: GEMINI_MODELS[0], type: 'prompted', display_name: 'Tham tu - ' + who, gender: d[0], language_code: 'vi-VN', prompted: { input: d[1] } } });
+    designed[who] = { id: a.id, of: d.join('|'), until: a.expire_time };
+    fs.writeFileSync(DESIGNED_FILE, JSON.stringify(designed, null, 1) + '\n');
+    if (a.sample_audio) fs.writeFileSync(path.join(samples, who + '.wav'), wavOf(a.sample_audio));
+    console.log('  ' + who + ': ' + a.id + '   nghe thử: ' + path.join(samples, who + '.wav'));
+  }
+}
 
 // What the voice is given to read: plain marks only.
 const forVoice = text => String(text).replace(/[’‘]/g, "'").replace(/…/g, ', ').replace(/\s+/g, ' ').trim();
@@ -148,6 +203,25 @@ function writeWav(file, samples) {
   b.writeUInt32LE(RATE * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(samples.length * 2, 40);
   for (let i = 0; i < samples.length; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, samples[i])) * 32767), 44 + i * 2);
   fs.writeFileSync(file, b);
+}
+
+// Where several lines read in one go are cut apart: the middle of the count-1 longest silences, when those
+// stand clearly apart from the short pauses inside a line. Returns null when they do not.
+function cuts(x, count) {
+  const hop = RATE / 100, quiet = [];
+  let from = -1, began = false;
+  for (let i = 0; i + hop <= x.length; i += hop) {
+    let e = 0;
+    for (let j = i; j < i + hop; j++) e += x[j] * x[j];
+    const still = Math.sqrt(e / hop) < 0.008;
+    if (!still) { if (from >= 0 && began) quiet.push([from, i]); from = -1; began = true; } else if (from < 0) from = i;
+  }
+  if (count < 2) return [];
+  quiet.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
+  const long = quiet.slice(0, count - 1), rest = quiet[count - 1];
+  const least = long.length === count - 1 ? (long[count - 2][1] - long[count - 2][0]) / RATE : 0;
+  if (least < 0.8 || (rest && least < 1.6 * (rest[1] - rest[0]) / RATE)) return null;
+  return long.map(q => Math.round((q[0] + q[1]) / 2)).sort((p, q) => p - q);
 }
 
 // ---- the episode -----------------------------------------------------------------------------------------
@@ -180,23 +254,49 @@ async function readLines() {
   }
   if (todo.length && ONLY_MIX) throw new Error(todo.length + ' câu chưa có tiếng: chạy lại không kèm --tron');
   if (todo.length) console.log('Đọc ' + todo.length + ' câu (' + (seen.size - todo.length) + ' câu đã có)');
-  let next = 0, done = 0;
-  const worker = async () => {
-    while (next < todo.length) {
-      const { v, cfg, want, file } = todo[next++];
-      const raw = file.replace(/\.wav$/, '.raw.wav');
-      await READERS[cfg.reader](cfg, forVoice(v.text), raw);
-      // younger voice, no silence before or after, the film's sample rate
-      const cut = 'silenceremove=start_periods=1:start_threshold=-58dB:start_silence=0.06';
-      const af = (cfg.pitch ? 'rubberband=pitch=' + Math.pow(2, cfg.pitch / 12).toFixed(5) + ',' : '') + cut + ',areverse,' + cut + ',areverse,aresample=' + RATE;
-      await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', af, '-ac', '1', '-c:a', 'pcm_s16le', file]);
-      fs.unlinkSync(raw);
-      notes[v.key] = { of: want, voice: v.voice, text: v.text, seconds: +(readWav(file).length / RATE).toFixed(3) };
-      if (++done % 10 === 0 || done === todo.length) console.log('  ' + done + ' / ' + todo.length);
+  // a reader that takes several lines at once gets the lines of one voice together
+  const R = READERS[READER], jobs = [];
+  if (R.many) todo.sort((p, q) => JSON.stringify(p.cfg).localeCompare(JSON.stringify(q.cfg)));
+  for (const t of todo) {
+    const last = jobs[jobs.length - 1], id = JSON.stringify(t.cfg);
+    if (R.many && last && last.id === id && last.lines.length < R.many && last.letters + t.v.text.length <= R.letters) { last.lines.push(t); last.letters += t.v.text.length; }
+    else jobs.push({ id, lines: [t], letters: t.v.text.length });
+  }
+  if (R.many && jobs.length) console.log('  ' + jobs.length + ' lần gọi, khoảng ' + Math.ceil(jobs.length / GEMINI_RPM) + ' phút');
+  let done = 0;
+  // younger voice, no silence before or after, the film's sample rate
+  const finish = async ({ v, cfg, want, file }, raw) => {
+    const cut = 'silenceremove=start_periods=1:start_threshold=-58dB:start_silence=0.06';
+    const af = (cfg.pitch ? 'rubberband=pitch=' + Math.pow(2, cfg.pitch / 12).toFixed(5) + ',' : '') + cut + ',areverse,' + cut + ',areverse,aresample=' + RATE;
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', af, '-ac', '1', '-c:a', 'pcm_s16le', file]);
+    fs.unlinkSync(raw);
+    notes[v.key] = { of: want, voice: v.voice, text: v.text, seconds: +(readWav(file).length / RATE).toFixed(3) };
+    if (++done % 10 === 0 || done === todo.length) console.log('  ' + done + ' / ' + todo.length);
+  };
+  const read = async lines => {
+    const cfg = lines[0].cfg, raw = lines[0].file.replace(/\.wav$/, '.raw.wav');
+    if (lines.length === 1) { await READERS[cfg.reader](cfg, forVoice(lines[0].v.text), raw); return finish(lines[0], raw); }
+    const all = raw.replace(/\.raw\.wav$/, '.all.wav');
+    await READERS[cfg.reader](cfg, lines.map(t => forVoice(t.v.text)), raw);
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-ar', String(RATE), '-ac', '1', '-c:a', 'pcm_s16le', all]);
+    fs.unlinkSync(raw);
+    const x = readWav(all), at = cuts(x, lines.length);
+    fs.unlinkSync(all);
+    if (!at) {                                  // the pauses are not clear: read it again in two halves
+      const half = Math.ceil(lines.length / 2);
+      await read(lines.slice(0, half));
+      return read(lines.slice(half));
+    }
+    for (let i = 0; i < lines.length; i++) {
+      const part = lines[i].file.replace(/\.wav$/, '.raw.wav');
+      writeWav(part, x.subarray(i ? at[i - 1] : 0, i < at.length ? at[i] : x.length));
+      await finish(lines[i], part);
     }
   };
+  let next = 0;
+  const worker = async () => { while (next < jobs.length) await read(jobs[next++].lines); };
   // what has been read is kept even when a later line fails (a key missing, a daily limit reached)
-  try { await Promise.all((READER === 'gemini' ? [1, 2] : [1, 2, 3, 4]).map(worker)); }
+  try { await Promise.all((READERS[READER].many ? [1] : [1, 2, 3, 4]).map(worker)); }
   finally { fs.writeFileSync(noteFile, JSON.stringify(notes, null, 1)); }
   for (const k of Object.keys(notes)) if (!seen.has(k)) { delete notes[k]; fs.rmSync(path.join(CLIPS, k + '.wav'), { force: true }); }
   fs.writeFileSync(noteFile, JSON.stringify(notes, null, 1));
@@ -306,6 +406,7 @@ function soundsTable() {
 }
 
 (async () => {
+  if (DESIGN >= 0) return designVoices(process.argv.slice(DESIGN + 1).filter(w => !w.startsWith('--')));
   const heard = await readLines();
   mix(heard);
 })().catch(e => { console.error(e.message || e); process.exit(1); });

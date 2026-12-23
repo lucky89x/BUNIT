@@ -1,0 +1,30 @@
+{
+ "nar": {
+  "id": "voice_2ivam5bjodtk",
+  "of": "female|A Vietnamese woman in her early thirties who narrates animated stories for children: warm, clear and expressive, with a friendly smile in her voice and an unhurried pace. Natural northern Vietnamese (Hanoi) accent."
+ },
+ "mai": {
+  "id": "voice_spx42rpy7njl",
+  "of": "female|A kind Vietnamese woman teacher in her late twenties with a warm, clear, encouraging voice, speaking gently to her pupils. Natural northern Vietnamese (Hanoi) accent."
+ },
+ "me": {
+  "id": "voice_7gevlrqqogv3",
+  "of": "female|A Vietnamese voice actress in her early twenties with a bright, clear, light and high voice, curious and quietly confident. Natural northern Vietnamese (Hanoi) accent."
+ },
+ "lan": {
+  "id": "voice_jaqhttqz816s",
+  "of": "female|A Vietnamese voice actress in her early twenties with a soft, sweet, gentle, high voice, slightly shy. Natural northern Vietnamese (Hanoi) accent."
+ },
+ "nam": {
+  "id": "voice_7o069r6nbvku",
+  "of": "female|A Vietnamese voice actress in her twenties with a soft, slightly husky, boyish voice, calm and a little shy. Natural northern Vietnamese (Hanoi) accent."
+ },
+ "minh": {
+  "id": "voice_60rpljx61tix",
+  "of": "female|A Vietnamese voice actress in her twenties with a lively, energetic, boyish voice, a bit loud and cheerful. Natural northern Vietnamese (Hanoi) accent."
+ },
+ "phong": {
+  "id": "voice_yrbr5xela73q",
+  "of": "male|A Vietnamese man of twenty with a light, clear, youthful tenor voice, cool and self-assured, a little proud. Natural northern Vietnamese (Hanoi) accent."
+ }
+}
