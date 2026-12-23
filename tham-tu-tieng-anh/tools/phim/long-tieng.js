@@ -57,14 +57,14 @@ const CASTS = {
     phong: { model: 'vi_VN-vais1000-medium', pitch: -3 },
   },
   gemini: {
-    nar: { design: ['female', 'A Vietnamese woman in her early thirties who narrates animated stories for children: warm, clear and expressive, with a friendly smile in her voice and an unhurried pace.' + NORTH], level: 0.95 },
+    nar: { design: ['female', 'A cheerful Vietnamese woman in her mid-twenties who presents a children\'s TV show: bright, sunny and playful, with a smile in her voice, a medium-high pitch and a lively, bouncy pace.' + NORTH], style: 'bright, cheerful and playful, at a lively pace, like the presenter of a children\'s TV show', level: 0.95 },
     line: { voice: 'en-us-sola', style: 'a teacher saying it clearly and slowly for pupils to repeat' },
-    me: { design: ['female', 'A Vietnamese voice actress in her early twenties with a bright, clear, light and high voice, curious and quietly confident.' + NORTH] },
-    lan: { design: ['female', 'A Vietnamese voice actress in her early twenties with a soft, sweet, gentle, high voice, slightly shy.' + NORTH] },
-    mai: { design: ['female', 'A kind Vietnamese woman teacher in her late twenties with a warm, clear, encouraging voice, speaking gently to her pupils.' + NORTH] },
-    nam: { design: ['female', 'A Vietnamese voice actress in her twenties with a soft, slightly husky, boyish voice, calm and a little shy.' + NORTH] },
-    minh: { design: ['female', 'A Vietnamese voice actress in her twenties with a lively, energetic, boyish voice, a bit loud and cheerful.' + NORTH] },
-    phong: { design: ['male', 'A Vietnamese man of twenty with a light, clear, youthful tenor voice, cool and self-assured, a little proud.' + NORTH] },
+    me: { design: ['female', 'A Vietnamese voice actress in her early twenties who plays the heroine of a cartoon: a bright, clear, high and lively voice, cheerful, curious and quick-witted.' + NORTH], style: 'lively, expressive cartoon acting' },
+    lan: { design: ['female', 'A Vietnamese voice actress in her early twenties who plays a sweet girl in a cartoon: a high, light, cute and gentle voice, friendly and warm.' + NORTH], style: 'lively, expressive cartoon acting' },
+    mai: { design: ['female', 'A kind Vietnamese woman teacher in her late twenties with a warm, clear, encouraging voice, speaking gently to her pupils.' + NORTH], style: 'warm, cheerful and encouraging' },
+    nam: { design: ['female', 'A Vietnamese voice actress in her twenties who plays a gentle boy in a cartoon: a bright, clear, boyish voice, kind and thoughtful, a little shy.' + NORTH], style: 'lively, expressive cartoon acting' },
+    minh: { design: ['female', 'A Vietnamese voice actress in her twenties with a lively, energetic, boyish voice, a bit loud and cheerful.' + NORTH], style: 'lively, expressive cartoon acting' },
+    phong: { design: ['female', 'A Vietnamese voice actress in her twenties who plays a clever, proud boy in a cartoon: a clear, cool, boyish voice, confident and a little cheeky.' + NORTH], style: 'lively, expressive cartoon acting' },
   },
 };
 if (!CASTS[READER]) { console.error('Không có người đọc "' + READER + '". Chọn: ' + Object.keys(CASTS).join(', ')); process.exit(1); }
