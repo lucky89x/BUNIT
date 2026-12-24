@@ -41,5 +41,30 @@
   "id": "voice_07kf1znrndsz",
   "of": "female|A Vietnamese young woman in her mid-twenties who works as a newspaper reporter: a clear, confident, friendly and energetic voice. Natural northern Vietnamese (Hanoi) accent.",
   "until": "2027-12-24T11:32:32.661912721Z"
+ },
+ "dung": {
+  "id": "voice_zu61xpxi9jtm",
+  "of": "male|A kind, gentle Vietnamese man in his late twenties who runs a game stall at a fun park: a warm, friendly, medium-low voice, patient and good-natured. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:35:06.463050958Z"
+ },
+ "dat": {
+  "id": "voice_f5lzhhr1lte9",
+  "of": "male|A Vietnamese young man of about eighteen with a light, youthful voice, a little shy and quiet, soft-spoken and sincere. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:35:48.171587348Z"
+ },
+ "thoa": {
+  "id": "voice_avsrxx97ru6e",
+  "of": "female|A cheerful Vietnamese woman in her early sixties who sells balloons in a park: a bright, chatty, slightly husky voice, friendly and observant. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:36:10.283549364Z"
+ },
+ "chi": {
+  "id": "voice_4iunowzjntqb",
+  "of": "female|A Vietnamese young woman of about twenty who sells ice cream: a bright, sweet, cheerful and easy-going voice. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:36:47.851698630Z"
+ },
+ "yen": {
+  "id": "voice_xg2amdoo5lc1",
+  "of": "female|A lively Vietnamese woman in her late thirties who owns a costume shop: a quick, bubbly, talkative voice, cheerful and a little theatrical. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:37:16.843289710Z"
  }
 }

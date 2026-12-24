@@ -61,6 +61,11 @@ const CASTS = {
     hanh: { model: 'vi_VN-vais1000-medium', pitch: -1.5, speed: 0.94 },
     tuan: { model: 'vi_VN-vais1000-medium', pitch: -5 },
     thuha: { model: 'vi_VN-vais1000-medium', pitch: 0.5 },
+    dung: { model: 'vi_VN-vais1000-medium', pitch: -6 },
+    dat: { model: 'vi_VN-vais1000-medium', pitch: -4 },
+    thoa: { model: 'vi_VN-vais1000-medium', pitch: -2, speed: 0.95 },
+    chi: { model: 'vi_VN-vais1000-medium', pitch: 2.5 },
+    yen: { model: 'vi_VN-vais1000-medium', pitch: 1, speed: 1.06 },
   },
   gemini: {
     nar: { design: ['female', 'A cheerful Vietnamese woman in her mid-twenties who presents a children\'s TV show: bright, sunny and playful, with a smile in her voice, a medium-high pitch and a lively, bouncy pace.' + NORTH], style: 'bright, cheerful and playful, at a lively pace, like the presenter of a children\'s TV show', level: 0.95 },
@@ -74,6 +79,12 @@ const CASTS = {
     hanh: { design: ['female', 'A kind Vietnamese grandmother in her late sixties: a warm, soft, slightly husky voice, gentle and loving, a little slow.' + NORTH], style: 'a warm, gentle grandmother in a cartoon' },
     tuan: { design: ['male', 'A friendly Vietnamese young man of about twenty with a bright, light, youthful voice, polite, cheerful and easy-going.' + NORTH], style: 'lively, expressive cartoon acting' },
     thuha: { design: ['female', 'A Vietnamese young woman in her mid-twenties who works as a newspaper reporter: a clear, confident, friendly and energetic voice.' + NORTH], style: 'lively, expressive cartoon acting' },
+    dung: { design: ['male', 'A kind, gentle Vietnamese man in his late twenties who runs a game stall at a fun park: a warm, friendly, medium-low voice, patient and good-natured.' + NORTH], style: 'lively, expressive cartoon acting' },
+    dat: { design: ['male', 'A Vietnamese young man of about eighteen with a light, youthful voice, a little shy and quiet, soft-spoken and sincere.' + NORTH], style: 'expressive cartoon acting, a little shy' },
+    thoa: { design: ['female', 'A cheerful Vietnamese woman in her early sixties who sells balloons in a park: a bright, chatty, slightly husky voice, friendly and observant.' + NORTH], style: 'a friendly, chatty old woman in a cartoon' },
+    // (no voice for Ti, six years old: Gemini designs no small child's voice. The narrator tells what he says.)
+    chi: { design: ['female', 'A Vietnamese young woman of about twenty who sells ice cream: a bright, sweet, cheerful and easy-going voice.' + NORTH], style: 'lively, expressive cartoon acting' },
+    yen: { design: ['female', 'A lively Vietnamese woman in her late thirties who owns a costume shop: a quick, bubbly, talkative voice, cheerful and a little theatrical.' + NORTH], style: 'quick, bubbly cartoon acting' },
   },
 };
 if (!CASTS[READER]) { console.error('Không có người đọc "' + READER + '". Chọn: ' + Object.keys(CASTS).join(', ')); process.exit(1); }
