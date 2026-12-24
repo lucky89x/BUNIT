@@ -66,5 +66,30 @@
   "id": "voice_xg2amdoo5lc1",
   "of": "female|A lively Vietnamese woman in her late thirties who owns a costume shop: a quick, bubbly, talkative voice, cheerful and a little theatrical. Natural northern Vietnamese (Hanoi) accent.",
   "until": "2027-12-24T12:37:16.843289710Z"
+ },
+ "tu": {
+  "id": "voice_zqefuafeybqr",
+  "of": "male|A jolly Vietnamese chef of about sixty who owns a small family restaurant: a warm, round, hearty voice, fond of jokes, cheerful even when in pain. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:42:39.612753456Z"
+ },
+ "long": {
+  "id": "voice_m11w4t95s2s5",
+  "of": "male|A calm Vietnamese man in his late fifties who works as a school guard: a deep, steady, quiet voice, patient and sharp-eyed. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:43:00.801245911Z"
+ },
+ "bao": {
+  "id": "voice_58fihjaw0vij",
+  "of": "male|A Vietnamese young man of nineteen who works as a waiter: a light, honest, slightly nervous voice, polite and eager. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:43:33.779564573Z"
+ },
+ "oanh": {
+  "id": "voice_j83shseyw36h",
+  "of": "female|A Vietnamese woman in her mid-forties who owns a noodle shop: a strong, proud, slightly sharp voice, curious and quick to take offence, but good-hearted. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:43:54.992501237Z"
+ },
+ "khang": {
+  "id": "voice_ajq8gauz7k6o",
+  "of": "male|A Vietnamese man in his late twenties: a low, flat, curt voice, cold and evasive, in a hurry. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T12:44:08.547242488Z"
  }
 }

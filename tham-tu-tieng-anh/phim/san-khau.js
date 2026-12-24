@@ -25,6 +25,8 @@ var TT = globalThis.TT = globalThis.TT || {};
   let shownSpeech = null, shownCard = null, shadowPic = null, fx = null;
 
   const lookOf = (scene, id) => {
+    const own = scene.src.cast && scene.src.cast[id] && scene.src.cast[id].look;
+    if (own) return own;                  // somebody in other clothes for this scene (a disguise)
     if (id === 'me') return hero;
     if (id === 'culprit') return scene.src.reveal ? C.people[C.culprit].look : null;
     return (C.people[id] && C.people[id].look) || (TT.cast.looks && TT.cast.looks[id]) || null;
@@ -220,7 +222,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   function words(S, v) {
     const sp = S.speech && !S.speech.quiet ? S.speech : null;
     // While a card covers the picture nobody can be seen speaking: the words go to the foot, with the name.
-    const covered = !!(sp && sp.kind === 'say' && S.card && S.card.card && /clue|doc|quiz|stamp/.test(S.card.card.kind));
+    const covered = !!(sp && sp.kind === 'say' && S.card && S.card.card && /clue|doc|quiz|stamp|pic/.test(S.card.card.kind));
     const id = sp ? sp.kind + '|' + sp.start + '|' + S.scene.index + '|' + covered : null;
     if (id !== shownSpeech) {
       shownSpeech = id;
@@ -319,6 +321,11 @@ var TT = globalThis.TT = globalThis.TT || {};
     next: c => '<div class="cd-next cd-dusk">' + BURST + '<div class="nx-tag drop">' + esc(c.tag) + '</div><div class="nx-title">' + split(c.title, c.hot) + '</div>' +
       '<div class="nx-sub popin">' + esc(c.sub) + '</div><div class="nx-crane popin" data-tilt="-6">' + crane() + '</div></div>',
     note: c => '<div class="cd-note">' + esc(c.text) + '</div>',
+    // a picture of the case that is no clue (a street map), big; route: a way drawn on it, in the picture's own
+    // measures ('M201 150 V163 …'), text: a line of words under it
+    pic: c => '<div class="cd-dim"></div><div class="cd-paper cd-pic"><div class="pc-art">' + A.clue(c.id) +
+      (c.route ? '<svg class="pc-route" xmlns="http://www.w3.org/2000/svg" viewBox="' + (c.box || '0 0 320 240') + '"><path d="' + esc(c.route) + '"/></svg>' : '') + '</div>' +
+      (c.text ? '<div class="pc-text">' + esc(c.text) + '</div>' : '') + '</div>',
   };
   // A paper crane, the sign of Season 1.
   function crane() {

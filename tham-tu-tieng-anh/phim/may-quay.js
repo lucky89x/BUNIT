@@ -15,6 +15,7 @@
 //     room: a room of the case, or null for a scene of cards only
 //     cast, items, light: as in an opening film; the detective is the actor 'me'. The actor 'culprit' is a black
 //                  figure with a question mark; with shadow: 'big' only a long shadow on the floor (no person)
+//                  A person of the cast may carry look: { … } (as in cases/chung.js): other clothes for this scene, a disguise
 //     hide: ids of the case's things (C.things) that are not in the room this time
 //     cam: where the camera starts: { x, y, w } in tiles (w: how many tiles wide the picture is)
 //     when: [en, vi] a small note of place and time at the start (whenFrom: seconds into the scene it waits)

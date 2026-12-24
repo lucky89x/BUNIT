@@ -66,6 +66,11 @@ const CASTS = {
     thoa: { model: 'vi_VN-vais1000-medium', pitch: -2, speed: 0.95 },
     chi: { model: 'vi_VN-vais1000-medium', pitch: 2.5 },
     yen: { model: 'vi_VN-vais1000-medium', pitch: 1, speed: 1.06 },
+    tu: { model: 'vi_VN-vais1000-medium', pitch: -7, speed: 0.96 },
+    long: { model: 'vi_VN-vais1000-medium', pitch: -8, speed: 0.95 },
+    bao: { model: 'vi_VN-vais1000-medium', pitch: -4.5 },
+    oanh: { model: 'vi_VN-vais1000-medium', pitch: -0.5 },
+    khang: { model: 'vi_VN-vais1000-medium', pitch: -6.5, speed: 1.05 },
   },
   gemini: {
     nar: { design: ['female', 'A cheerful Vietnamese woman in her mid-twenties who presents a children\'s TV show: bright, sunny and playful, with a smile in her voice, a medium-high pitch and a lively, bouncy pace.' + NORTH], style: 'bright, cheerful and playful, at a lively pace, like the presenter of a children\'s TV show', level: 0.95 },
@@ -82,6 +87,11 @@ const CASTS = {
     dung: { design: ['male', 'A kind, gentle Vietnamese man in his late twenties who runs a game stall at a fun park: a warm, friendly, medium-low voice, patient and good-natured.' + NORTH], style: 'lively, expressive cartoon acting' },
     dat: { design: ['male', 'A Vietnamese young man of about eighteen with a light, youthful voice, a little shy and quiet, soft-spoken and sincere.' + NORTH], style: 'expressive cartoon acting, a little shy' },
     thoa: { design: ['female', 'A cheerful Vietnamese woman in her early sixties who sells balloons in a park: a bright, chatty, slightly husky voice, friendly and observant.' + NORTH], style: 'a friendly, chatty old woman in a cartoon' },
+    tu: { design: ['male', 'A jolly Vietnamese chef of about sixty who owns a small family restaurant: a warm, round, hearty voice, fond of jokes, cheerful even when in pain.' + NORTH], style: 'a jolly, warm old chef in a cartoon' },
+    long: { design: ['male', 'A calm Vietnamese man in his late fifties who works as a school guard: a deep, steady, quiet voice, patient and sharp-eyed.' + NORTH], style: 'calm, steady and thoughtful' },
+    bao: { design: ['male', 'A Vietnamese young man of nineteen who works as a waiter: a light, honest, slightly nervous voice, polite and eager.' + NORTH], style: 'expressive cartoon acting, a little flustered' },
+    oanh: { design: ['female', 'A Vietnamese woman in her mid-forties who owns a noodle shop: a strong, proud, slightly sharp voice, curious and quick to take offence, but good-hearted.' + NORTH], style: 'proud and a little huffy, cartoon acting' },
+    khang: { design: ['male', 'A Vietnamese man in his late twenties: a low, flat, curt voice, cold and evasive, in a hurry.' + NORTH], style: 'curt and evasive' },
     // (no voice for Ti, six years old: Gemini designs no small child's voice. The narrator tells what he says.)
     chi: { design: ['female', 'A Vietnamese young woman of about twenty who sells ice cream: a bright, sweet, cheerful and easy-going voice.' + NORTH], style: 'lively, expressive cartoon acting' },
     yen: { design: ['female', 'A lively Vietnamese woman in her late thirties who owns a costume shop: a quick, bubbly, talkative voice, cheerful and a little theatrical.' + NORTH], style: 'quick, bubbly cartoon acting' },

@@ -9,6 +9,7 @@ const path = require('path');
 // [episode, case, -ed words that are no past tense]
 const EPISODES = [
   ['tap-03', 'teddy', ['red', 'closed', 'need', 'scared']],
+  ['tap-04', 'recipe', ['red', 'closed', 'need']],
 ].filter(e => fs.existsSync(path.join(__dirname, '..', 'phim', e[0] + '.js')));
 const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/core/opening.js', 'cases/tu-dien.js', 'cases/chung.js',
   ...EPISODES.flatMap(e => ['cases/' + e[1] + '/data.js', 'cases/' + e[1] + '/story.js']), 'phim/may-quay.js', ...EPISODES.map(e => 'phim/' + e[0] + '.js'));
@@ -44,7 +45,7 @@ for (const [id, caseId, fineEd] of EPISODES) {
     assert.ok(lines.length > 40);
     for (const s of lines) {
       assert.ok(!BEYOND.test(s), 'beyond the unit: ' + s);
-      assert.ok(!VIET.test(s), 'Vietnamese in an English line: ' + s);
+      assert.ok(!VIET.test(s.replace(/café/gi, '')), 'Vietnamese in an English line: ' + s);     // café is an English word
       for (const w of s.toLowerCase().match(/\b[a-z]+ed\b/g) || []) assert.ok(fineEd.includes(w), 'a past form "' + w + '" in: ' + s);
     }
   });
