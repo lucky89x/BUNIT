@@ -93,3 +93,8 @@ Soát lại sau khi quay: chụp ảnh ở đầu và giữa mỗi cảnh (`--an
 ## Làm tập mới
 
 Chép `tap-01.js` thành `tap-02.js`, đổi `case:` sang vụ án tương ứng, viết lại các cảnh; thêm dòng `'tap-02': '<mã vụ án>'` vào bảng `CASES` trong `phim/phim.html`; thêm giọng cho nhân vật mới vào bảng `CASTS`.
+
+## Ảnh bìa và đăng YouTube
+
+- Ảnh bìa 1280 × 720 vẽ bằng hình của game: `node tools/phim/bia.js tap-01` chụp ba mẫu `bia-a.png`, `bia-b.png`, `bia-c.png` vào `phim/ban-dung/tap-01/`. Chữ và hình của từng tập nằm ở bảng `TAP` trong `phim/bia/bia.html`.
+- Tiêu đề, mô tả, thẻ và các ô cần chọn khi đăng: `phim/dang-tai/tap-01.md`.
