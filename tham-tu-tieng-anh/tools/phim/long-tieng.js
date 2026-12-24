@@ -4,6 +4,14 @@
 //   node tools/phim/long-tieng.js tap-01                  read the lines that are new or changed, then mix
 //   node tools/phim/long-tieng.js tap-01 --giong gemini   the same with Gemini's voices (the good ones)
 //   node tools/phim/long-tieng.js tap-01 --tron           only mix again (no reading)
+//   node tools/phim/long-tieng.js tap-01 --khoa           film first, voices later: fixes how long every line lasts
+//                                                         (khoa.json: a line already read keeps its length, the others get
+//                                                         a length from their words), reads nothing and mixes what there
+//                                                         is; with --khong-loi no spoken line at all. The film is made on
+//                                                         these lengths. A voice read later is laid into its place, a
+//                                                         little faster when it is too long; then only the sound changes:
+//                                                         tools/phim/quay.js tap-01 --chi-tieng (and ngan.js the same)
+//   node tools/phim/long-tieng.js tap-01 --mo-khoa        the pictures follow the voices again (film it again)
 //
 // Makes, in phim/ban-dung/<tap>/:  loi/<key>.wav  one file per spoken line
 //                                  loi.js         how long each line is (the film page reads it: the pictures follow the voices)
@@ -35,10 +43,19 @@ const ROOT = path.join(__dirname, '..', '..');
 const tap = process.argv[2];
 if (!tap || tap.startsWith('--')) { console.error('Cách dùng: node tools/phim/long-tieng.js tap-01 [--tron]'); process.exit(1); }
 const ONLY_MIX = process.argv.includes('--tron');
+const LOCK = process.argv.includes('--khoa'), UNLOCK = process.argv.includes('--mo-khoa'), NO_LINES = process.argv.includes('--khong-loi');
 const DESIGN = process.argv.indexOf('--tao-giong');
 const READER = (i => (i < 0 ? 'piper' : process.argv[i + 1]))(process.argv.indexOf('--giong'));
 const OUT = path.join(ROOT, 'phim', 'ban-dung', tap), CLIPS = path.join(OUT, 'loi'), VOICES = path.join(__dirname, 'giong');
 const RATE = 48000, MASTER = 1.9;
+const LOCK_FILE = path.join(OUT, 'khoa.json');
+// The length a line is given before it is read (--khoa), from its words and its marks: measured on the Gemini
+// voices of Episodes 1 to 3, and a little over, because a voice that is short leaves a pause and a voice
+// that is long has to hurry. SLOW: voices of old people take longer. SPARE: how far into the breath after a
+// line a long voice may run, FASTEST: how much a voice may be hurried to fit.
+const SLOW = { thoa: 1.15, hanh: 1.5, tu: 1.15, long: 1.15 }, SPARE = 0.3, FASTEST = 1.2;
+const planned = v => { const w = v.text.trim().split(/\s+/).length, p = (v.text.match(/[.,!?…:;]/g) || []).length;
+  return +(v.lang === 'vi' ? Math.max(1, (0.15 + 0.215 * w + 0.6 * p) * (SLOW[v.voice] || 1)) : (0.8 + 0.4 * w) * 0.95).toFixed(3); };
 
 // Who reads whom, for each reader. Keys: 'nar' the narrator (Vietnamese), 'line' the English voice of the
 // English corner, 'me' the detective, then the people of the case.
@@ -335,7 +352,9 @@ async function readLines() {
     const want = JSON.stringify([cfg, v.text]), file = path.join(CLIPS, v.key + '.wav');
     if (!((ONLY_MIX || (notes[v.key] && notes[v.key].of === want)) && fs.existsSync(file))) todo.push({ v, cfg, want, file });
   }
-  if (todo.length && ONLY_MIX) throw new Error(todo.length + ' câu chưa có tiếng: chạy lại không kèm --tron');
+  const locked = LOCK || fs.existsSync(LOCK_FILE);
+  if (todo.length && ONLY_MIX && !locked) throw new Error(todo.length + ' câu chưa có tiếng: chạy lại không kèm --tron');
+  if (LOCK || ONLY_MIX) todo.length = 0;         // nothing is read now
   if (todo.length) console.log('Đọc ' + todo.length + ' câu (' + (seen.size - todo.length) + ' câu đã có)');
   // a reader that takes several lines at once gets the lines of one voice together
   const R = READERS[READER], jobs = [];
@@ -397,9 +416,24 @@ async function readLines() {
   for (const k in notes) heard[k] = notes[k].seconds;
   // --tron also takes a line that is waiting to be read again as it is
   for (const k of seen) if (heard[k] == null && fs.existsSync(path.join(CLIPS, k + '.wav'))) heard[k] = +(readWav(path.join(CLIPS, k + '.wav')).length / RATE).toFixed(3);
+  // film first, voices later: the lengths are fixed once, and the voices that come later are fitted to them
+  let given = heard;
+  if (locked) {
+    const old = fs.existsSync(LOCK_FILE) ? JSON.parse(fs.readFileSync(LOCK_FILE, 'utf8')) : {};
+    const fresh = [];
+    given = {};
+    for (const v of built.voices) {
+      if (v.mute || given[v.key] != null) continue;
+      if (old[v.key] == null) fresh.push(v.key);
+      given[v.key] = old[v.key] != null ? old[v.key] : heard[v.key] != null ? heard[v.key] : planned(v);
+    }
+    fs.writeFileSync(LOCK_FILE, JSON.stringify(given, null, 1) + '\n');
+    if (LOCK) console.log('Khoá thời lượng ' + Object.keys(given).length + ' câu (' + Object.keys(given).filter(k => heard[k] != null).length + ' câu đã có giọng): ' + LOCK_FILE);
+    else if (fresh.length) console.log('CHÚ Ý: ' + fresh.length + ' câu mới hoặc đã đổi lời sau khi khoá: phải quay lại phim (tools/phim/quay.js ' + tap + ').');
+  }
   fs.writeFileSync(path.join(OUT, 'loi.js'), '// Made by tools/phim/long-tieng.js: the length in seconds of each spoken line of this episode.\n' +
-    'var TT = globalThis.TT = globalThis.TT || {};\nTT.filmHeard = TT.filmHeard || {};\nTT.filmHeard[' + JSON.stringify(tap) + '] = ' + JSON.stringify(heard) + ';\n');
-  return heard;
+    'var TT = globalThis.TT = globalThis.TT || {};\nTT.filmHeard = TT.filmHeard || {};\nTT.filmHeard[' + JSON.stringify(tap) + '] = ' + JSON.stringify(given) + ';\n');
+  return given;
 }
 
 // ---- mixing ----------------------------------------------------------------------------------------------
@@ -411,14 +445,37 @@ function mix(heard) {
 
   // voices: each line brought to the same loudness; where somebody speaks, the music steps back
   const speaking = new Float32Array(Math.ceil(built.length * 100) + 200);      // 100 marks a second
+  const locked = fs.existsSync(LOCK_FILE), waiting = new Set(), hurried = [];
   for (const v of built.voices) {
     if (v.mute) continue;                 // a sound in place of words: see the cat below
-    const clip = readWav(path.join(CLIPS, v.key + '.wav'));
+    const file = path.join(CLIPS, v.key + '.wav');
+    if (NO_LINES || (locked && !fs.existsSync(file))) { waiting.add(v.key); continue; }      // its voice comes later
+    let clip = readWav(file);
+    // a voice that is longer than the place kept for it is hurried a little (the pictures are made already)
+    const room = v.sound + SPARE, was = clip.length / RATE;
+    if (locked && was > room + 0.02) {
+      const by = Math.min(FASTEST, was / room);
+      const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-af', 'atempo=' + by.toFixed(4), '-ar', String(RATE), '-ac', '1', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
+      if (r.status) throw new Error('ffmpeg không chỉnh được tốc độ câu: ' + v.text);
+      clip = new Float32Array(new Uint8Array(r.stdout.subarray(0, r.stdout.length & ~3)).buffer);
+      hurried.push({ v, by: was / room, over: clip.length / RATE - room });
+    }
     let sum = 0, n = 0;
     for (const s of clip) if (Math.abs(s) > 0.01) { sum += s * s; n++; }
     const loud = Math.sqrt(sum / Math.max(1, n)) || 1;
     add(clip, v.t + 0.04, Math.min(4, 0.115 * (CAST[v.voice].level || 1) / loud));
-    for (let i = Math.floor((v.t - 0.15) * 100); i < (v.t + v.sound + 0.25) * 100; i++) if (i >= 0 && i < speaking.length) speaking[i] = 1;
+    for (let i = Math.floor((v.t - 0.15) * 100); i < (v.t + (locked ? clip.length / RATE : v.sound) + 0.25) * 100; i++) if (i >= 0 && i < speaking.length) speaking[i] = 1;
+  }
+  if (locked) {
+    console.log(waiting.size ? 'Còn ' + waiting.size + ' câu chưa có giọng (phim vẫn có nhạc và tiếng động).' : 'Đủ giọng cho mọi câu.');
+    hurried.sort((a, b) => b.by - a.by);
+    if (hurried.length) console.log(hurried.length + ' câu dài hơn chỗ dành sẵn, đã đọc nhanh lên (nhiều nhất ' + FASTEST + ' lần):');
+    for (const h of hurried) console.log('  ' + (h.by > FASTEST ? 'VẪN DÀI ' + h.over.toFixed(2) + ' giây' : 'nhanh ' + h.by.toFixed(2) + ' lần') + '  [' + h.v.voice + '] ' + h.v.text);
+    if (hurried.some(h => h.by > FASTEST)) console.log('Câu "VẪN DÀI" lấn sang câu sau: nếu nghe không ổn thì --mo-khoa rồi quay lại phim.');
+    // the spoken lines with their times: for whoever reads them later, and as Vietnamese subtitles
+    const clock = t => { const ms = Math.round(t * 1000), two = n => String(n).padStart(2, '0'); return two(Math.floor(ms / 3600000)) + ':' + two(Math.floor(ms / 60000) % 60) + ':' + two(Math.floor(ms / 1000) % 60) + ',' + String(ms % 1000).padStart(3, '0'); };
+    const said = built.voices.filter(v => !v.mute && v.lang === 'vi');
+    fs.writeFileSync(path.join(OUT, 'loi-thoai.srt'), said.map((v, i) => (i + 1) + '\n' + clock(v.t) + ' --> ' + clock(v.t + v.sound) + '\n' + v.text + '\n').join('\n'));
   }
   let level = 0;
   for (let i = 0; i < speaking.length; i++) { level += (speaking[i] - level) * (speaking[i] > level ? 0.12 : 0.035); speaking[i] = level; }
@@ -564,6 +621,7 @@ function soundsTable() {
 
 (async () => {
   if (DESIGN >= 0) return designVoices(process.argv.slice(DESIGN + 1).filter(w => !w.startsWith('--')));
+  if (UNLOCK) { fs.rmSync(LOCK_FILE, { force: true }); console.log('Đã mở khoá: hình lại theo giọng đọc. Quay lại phim sau khi lồng tiếng.'); }
   const heard = await readLines();
   mix(heard);
 })().catch(e => { console.error(e.message || e); process.exit(1); });

@@ -24,6 +24,25 @@ Hoặc mở `phim/phim.html?tap=tap-01&t=42.5` trong trình duyệt (thêm `&pla
 
 Cần có: Node, Playwright kèm trình duyệt, ffmpeg; giọng nháp cần thêm `pip install piper-tts`.
 
+### Quay hình trước, lồng tiếng sau
+
+Khi chưa có giọng đọc (hết lượt Gemini trong ngày, hoặc muốn nhờ người thật đọc), khoá thời lượng từng câu rồi quay luôn:
+
+```
+node tools/phim/long-tieng.js tap-03 --khoa --khong-loi   # 1. khoá thời lượng, trộn nhạc và tiếng động (chưa có lời)
+node tools/phim/quay.js tap-03                             # 2. quay hình
+node tools/phim/ngan.js tap-03                             # 3. cắt video ngắn
+# … khi đã có giọng:
+node tools/phim/long-tieng.js tap-03 --giong gemini        # 4. đọc lời, đặt từng câu vào đúng chỗ đã khoá
+node tools/phim/quay.js tap-03 --chi-tieng                 # 5. ghép tiếng mới vào hình cũ (vài giây)
+node tools/phim/ngan.js tap-03 --chi-tieng                 # 6. video ngắn cũng vậy
+```
+
+- Thời lượng khoá ghi ở `phim/ban-dung/tap-03/khoa.json`: câu đã có giọng giữ độ dài thật, câu chưa có được ước từ số chữ và dấu câu (rộng hơn một chút).
+- Giọng ngắn hơn chỗ dành sẵn thì có một quãng nghỉ; giọng dài hơn thì được đọc nhanh lên, nhiều nhất 1,2 lần. Bước 4 in ra những câu phải đọc nhanh và những câu "VẪN DÀI".
+- `loi-thoai.srt` trong cùng thư mục ghi từng câu tiếng Việt kèm giờ bắt đầu và kết thúc: dùng cho người đọc lồng tiếng, hoặc làm phụ đề tiếng Việt trên YouTube.
+- Sửa lời một câu sau khi khoá thì phải quay lại phim. Muốn hình lại chạy theo giọng (nhịp khít hơn): `node tools/phim/long-tieng.js tap-03 --mo-khoa`, rồi quay lại.
+
 ## Sửa gì ở đâu
 
 | Muốn sửa | Sửa ở |
@@ -93,6 +112,10 @@ Soát lại sau khi quay: chụp ảnh ở đầu và giữa mỗi cảnh (`--an
 ## Làm tập mới
 
 Chép `tap-01.js` thành `tap-02.js`, đổi `case:` sang vụ án tương ứng, viết lại các cảnh; thêm dòng `'tap-02': '<mã vụ án>'` vào bảng `CASES` trong `phim/phim.html`; thêm giọng cho nhân vật mới vào bảng `CASTS`.
+
+- Nhân vật cải trang: ghi `look: { … }` (kiểu tóc, mũ, áo như ở `cases/chung.js`) ngay trong `cast` của cảnh đó.
+- Gemini không tạo giọng trẻ nhỏ (chính sách an toàn): lời của em bé để người dẫn chuyện thuật lại.
+- Thẻ `pic` chiếu to một hình của vụ án không phải manh mối (bản đồ phố), vẽ thêm được đường đi (`route`) và một dòng chữ (`text`).
 
 ## Ảnh bìa, video ngắn và đăng YouTube
 

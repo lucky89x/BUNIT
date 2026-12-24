@@ -5,6 +5,8 @@
 //   node tools/phim/quay.js tap-01 --anh 12.5,40,81    single pictures of those seconds (PNG), no film
 //   --tho 4      how many browsers film at once          --fps 30
 //   --khong-tieng   leave the sound out (otherwise phim/ban-dung/<tap>/tieng.wav is used when it is there)
+//   --chi-tieng     film nothing: lay the sound made anew under the film that is there (an episode whose lengths
+//                   are fixed with long-tieng.js --khoa: the voices came after the pictures)
 //
 // Needs Playwright with its browser, and ffmpeg. The sound is made by tools/phim/long-tieng.js; make it first,
 // because the length of each scene follows the length of its spoken lines.
@@ -54,6 +56,17 @@ async function piece(browser, n, a, b, file, report) {
 }
 
 (async () => {
+  if (has('chi-tieng')) {
+    const film = path.join(OUT, tap + '.mp4'), sound = path.join(OUT, 'tieng.wav'), fresh = path.join(OUT, tap + '.moi.mp4');
+    for (const f of [film, sound]) if (!fs.existsSync(f)) throw new Error('Chưa có ' + f);
+    const long = f => +spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }).stdout;
+    if (Math.abs(long(film) - long(sound)) > 1) throw new Error('Phim dài ' + long(film).toFixed(1) + ' giây, tiếng dài ' + long(sound).toFixed(1) + ' giây: thời lượng đã đổi, phải quay lại phim.');
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', film, '-i', sound, '-map', '0:v', '-map', '1:a', '-ac', '2', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', fresh], { stdio: 'inherit' });
+    if (r.status) throw new Error('ffmpeg không ghép được tiếng');
+    fs.renameSync(fresh, film);
+    console.log(film + '  (hình cũ, tiếng mới)');
+    return;
+  }
   const { chromium } = require('playwright');
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();

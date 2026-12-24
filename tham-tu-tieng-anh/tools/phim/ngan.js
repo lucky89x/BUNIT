@@ -2,6 +2,8 @@
 //
 //   node tools/phim/ngan.js tap-01            -> phim/ban-dung/tap-01/ngan/phan-1.mp4, phan-1.png (ảnh bìa), …
 //   node tools/phim/ngan.js tap-01 --chi 2    chỉ làm video số 2        --anh   chỉ làm ảnh bìa
+//   node tools/phim/ngan.js tap-01 --chi-tieng   giữ hình các video đã có, chỉ lấy lại tiếng từ tệp phim (tập quay
+//                                                trước, lồng tiếng sau: long-tieng.js --khoa)
 //
 // Chỗ cắt, chữ gọi và tên từng video: film.shorts trong phim/tap-01.js (giải thích ở phim/may-quay.js).
 // Hình lấy từ tệp phim đã quay (phim/ban-dung/tap-01/tap-01.mp4): quay cả tập trước đã. Khung chữ quanh hình
@@ -52,6 +54,17 @@ function states(sh) {
   if (!fs.existsSync(FILM)) throw new Error('Chưa có tệp phim: ' + FILM + '\nQuay cả tập trước: node tools/phim/quay.js ' + tap);
   const length = +run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', FILM]).stdout;
   if (Math.abs(length - built.length) > 0.5) throw new Error('Tệp phim dài ' + length.toFixed(1) + ' giây, kịch bản dài ' + built.length.toFixed(1) + ' giây: quay lại cả tập đã.');
+  if (args.includes('--chi-tieng')) {
+    for (const sh of shorts) {
+      const out = path.join(DIR, 'phan-' + sh.n + '.mp4'), fresh = path.join(DIR, 'phan-' + sh.n + '.moi.mp4'), d = sh.length;
+      if (!fs.existsSync(out)) throw new Error('Chưa có ' + out + ': chạy không kèm --chi-tieng');
+      run('ffmpeg', ['-v', 'error', '-y', '-i', out, '-ss', sh.a.toFixed(4), '-t', d.toFixed(4), '-i', FILM, '-filter_complex',
+        '[1:a]afade=t=in:d=0.12,afade=t=out:st=' + Math.max(0, d - 0.15).toFixed(3) + ':d=0.15[a]', '-map', '0:v', '-map', '[a]', '-t', d.toFixed(4), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', fresh]);
+      fs.renameSync(fresh, out);
+      console.log(out + '  (hình cũ, tiếng mới)');
+    }
+    return;
+  }
   fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP, { recursive: true });
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
