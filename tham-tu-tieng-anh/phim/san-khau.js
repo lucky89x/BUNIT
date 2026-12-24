@@ -119,6 +119,17 @@ var TT = globalThis.TT = globalThis.TT || {};
     c.fillStyle = '#f4d35e'; c.fillText('?', a.x * T, a.y * T - 112 + bob); c.restore();
   }
 
+  // A culprit that is no person: only a long shadow on the floor in the morning light, under the same sign.
+  function shade(c, a, ms) {
+    c.save(); c.translate(a.x * T + 30, a.y * T + 62); c.rotate(-0.42); c.filter = 'blur(9px)';
+    A.draw.ell(c, 0, 0, 30, 96, 'rgba(13,11,20,.62)'); A.draw.ell(c, -3, -86, 22, 24, 'rgba(13,11,20,.62)');
+    c.restore();
+    const bob = Math.sin(ms / 300) * 3;
+    c.save(); c.font = '900 30px Inter, system-ui, sans-serif'; c.textAlign = 'center';
+    c.lineWidth = 5; c.strokeStyle = '#0d0b14'; c.strokeText('?', a.x * T, a.y * T - 30 + bob);
+    c.fillStyle = '#f4d35e'; c.fillText('?', a.x * T, a.y * T - 30 + bob); c.restore();
+  }
+
   // A sign that pops up over a head.
   function emote(c, a, e) {
     const k = pop(e.age) * (e.dur - e.age < 0.2 ? Math.max(0, (e.dur - e.age) / 0.2) : 1);
@@ -159,6 +170,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     for (const a of frame.actors) {
       if (a.hidden) continue;
       const look = lookOf(scene, a.id);
+      if (a.id === 'culprit' && !look && scene.src.cast.culprit.shadow === 'big') { items.push({ y: a.y, draw: () => shade(ctx, a, ms) }); continue; }
       if (a.id === 'culprit' && !look) { items.push({ y: a.y, draw: () => { const undo = act(ctx, a, S, ms), back = gait(ctx, a); figure(ctx, a, ms); back(); undo(); } }); continue; }
       if (!look) continue;
       items.push({ y: a.y, draw: () => { const undo = act(ctx, a, S, ms), back = gait(ctx, a); A.char(ctx, look, a.x * T, a.y * T, a.dir, a.moving ? legs(a.walk) : 0, ms); back(); undo(); } });
@@ -266,7 +278,7 @@ var TT = globalThis.TT = globalThis.TT || {};
   const CARDS = {
     // the question of the episode, thrown on the picture in its first seconds
     hook: c => '<div class="cd-hook">' + split(c.text, c.hot) + '</div>',
-    title: c => '<div class="cd-title cd-sun">' + BURST + '<div class="tt-over drop">' + esc(c.over) + '</div>' +
+    title: c => '<div class="cd-title cd-sun' + (c.title.length > 24 ? ' long' : '') + '">' + BURST + '<div class="tt-over drop">' + esc(c.over) + '</div>' +
       '<div class="tt-name">' + split(c.title, c.hot) + '</div><div class="tt-sub popin">' + esc(c.sub) + '</div><div class="tt-ep popin">' + esc(c.ep) + '</div>' +
       '<div class="tt-row">' + (c.who ? '<div class="tt-who popin" data-tilt="-4">' + face(c.who, c.mood || 'happy', 620) + '</div>' : '') +
       (c.pic ? '<div class="tt-pic popin" data-tilt="5">' + A.clue(c.pic) + '<b>?</b></div>' : '') +
@@ -280,6 +292,9 @@ var TT = globalThis.TT = globalThis.TT || {};
     },
     doc: c => {
       const d = C.docs[c.id];
+      // a letter or a notice: its lines, one under the other
+      if (d.lines) return '<div class="cd-dim"></div><div class="cd-paper cd-doc cd-letter"><div class="dc-title">' + esc(d.title) + '</div>' +
+        d.lines.map((l, i) => '<p class="' + ((c.mark || []).includes(i) ? 'mark' : '') + '">' + esc(l) + '</p>').join('') + '</div>';
       return '<div class="cd-dim"></div><div class="cd-paper cd-doc"><div class="dc-title">' + esc(d.title) + '</div><table><tr>' +
         d.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' +
         d.rows.map((r, i) => '<tr class="' + ((c.mark || []).includes(i) ? 'mark' : '') + '">' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') +
@@ -299,7 +314,7 @@ var TT = globalThis.TT = globalThis.TT || {};
     },
     ladder: c => '<div class="cd-corner cd-sky">' + DOTS + '</div>' + teacher(c) + '<div class="cd-ladder"><div class="ld-title">' + esc(c.title) + '</div>' +
       c.rows.map((r, i) => '<div class="ld-row' + (i < c.on ? ' on' : '') + (i === c.on - 1 ? ' now' : '') + '"><div class="ld-word">' + esc(r.word) + '</div>' +
-        '<div class="ld-bar"><i data-pct="' + r.pct + '" style="width:' + r.pct + '%"></i></div><div class="ld-vi">' + esc(r.vi) + '</div>' +
+        (r.pic ? '<div class="ld-pic">' + r.pic + '</div>' : '<div class="ld-bar"><i data-pct="' + r.pct + '" style="width:' + r.pct + '%"></i></div>') + '<div class="ld-vi">' + esc(r.vi) + '</div>' +
         '<div class="ld-ex">' + esc(r.ex) + '</div></div>').join('') + '</div>',
     next: c => '<div class="cd-next cd-dusk">' + BURST + '<div class="nx-tag drop">' + esc(c.tag) + '</div><div class="nx-title">' + split(c.title, c.hot) + '</div>' +
       '<div class="nx-sub popin">' + esc(c.sub) + '</div><div class="nx-crane popin" data-tilt="-6">' + crane() + '</div></div>',
@@ -415,7 +430,7 @@ var TT = globalThis.TT = globalThis.TT || {};
         const k = spring(age / 0.4);
         now.style.transform = 'scale(' + (0.94 + 0.06 * k).toFixed(4) + ')';
         const bar = now.querySelector('.ld-bar i');
-        bar.style.width = (+bar.dataset.pct * ease(clamp((age - 0.1) / 0.6, 0, 1))).toFixed(1) + '%';
+        if (bar) bar.style.width = (+bar.dataset.pct * ease(clamp((age - 0.1) / 0.6, 0, 1))).toFixed(1) + '%';
       }
     }
   }

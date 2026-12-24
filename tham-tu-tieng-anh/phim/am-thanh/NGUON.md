@@ -29,5 +29,6 @@ Tất cả lấy từ OpenGameArt, giấy phép **CC0** (thuộc phạm vi công
 |---|---|---|---|---|
 | `vut-1.ogg`, `vut-2.ogg`, `vut-3.ogg` | Swishes Sound Pack (swish-7, 9, 8) | artisticdude | https://opengameart.org/content/swishes-sound-pack | CC0 |
 | `poc.ogg` | Bubbles pop | farfadet46 | https://opengameart.org/content/bubbles-pop | CC0 |
+| `meo.ogg` | Meow | IgnasD | https://opengameart.org/content/meow | CC0 |
 
-Tiếng "vút" vang lên khi dải màu lướt qua lúc chuyển cảnh; tiếng "póc" khi một dấu hiện trên đầu nhân vật và khi từng đáp án của câu đố hiện ra.
+Tiếng "vút" vang lên khi dải màu lướt qua lúc chuyển cảnh; tiếng "póc" khi một dấu hiện trên đầu nhân vật và khi từng đáp án của câu đố hiện ra. Tiếng "meo" là câu thoại của mèo Mướp (Tập 2).

@@ -58,6 +58,9 @@ const CASTS = {
     nam: { model: 'vi_VN-vais1000-medium', pitch: -1 },
     minh: { model: 'vi_VN-vais1000-medium', pitch: -2 },
     phong: { model: 'vi_VN-vais1000-medium', pitch: -3 },
+    hanh: { model: 'vi_VN-vais1000-medium', pitch: -1.5, speed: 0.94 },
+    tuan: { model: 'vi_VN-vais1000-medium', pitch: -5 },
+    thuha: { model: 'vi_VN-vais1000-medium', pitch: 0.5 },
   },
   gemini: {
     nar: { design: ['female', 'A cheerful Vietnamese woman in her mid-twenties who presents a children\'s TV show: bright, sunny and playful, with a smile in her voice, a medium-high pitch and a lively, bouncy pace.' + NORTH], style: 'bright, cheerful and playful, at a lively pace, like the presenter of a children\'s TV show', level: 0.95 },
@@ -68,6 +71,9 @@ const CASTS = {
     nam: { design: ['female', 'A Vietnamese voice actress in her twenties who plays a gentle boy in a cartoon: a bright, clear, boyish voice, kind and thoughtful, a little shy.' + NORTH], style: 'lively, expressive cartoon acting' },
     minh: { design: ['female', 'A Vietnamese voice actress in her twenties with a lively, energetic, boyish voice, a bit loud and cheerful.' + NORTH], style: 'lively, expressive cartoon acting' },
     phong: { design: ['female', 'A Vietnamese voice actress in her twenties who plays a clever, proud boy in a cartoon: a clear, cool, boyish voice, confident and a little cheeky.' + NORTH], style: 'lively, expressive cartoon acting' },
+    hanh: { design: ['female', 'A kind Vietnamese grandmother in her late sixties: a warm, soft, slightly husky voice, gentle and loving, a little slow.' + NORTH], style: 'a warm, gentle grandmother in a cartoon' },
+    tuan: { design: ['male', 'A friendly Vietnamese young man of about twenty with a bright, light, youthful voice, polite, cheerful and easy-going.' + NORTH], style: 'lively, expressive cartoon acting' },
+    thuha: { design: ['female', 'A Vietnamese young woman in her mid-twenties who works as a newspaper reporter: a clear, confident, friendly and energetic voice.' + NORTH], style: 'lively, expressive cartoon acting' },
   },
 };
 if (!CASTS[READER]) { console.error('Không có người đọc "' + READER + '". Chọn: ' + Object.keys(CASTS).join(', ')); process.exit(1); }
@@ -299,7 +305,7 @@ async function readLines() {
   const { built } = loadFilm(null);
   const todo = [], seen = new Set();
   for (const v of built.voices) {
-    if (seen.has(v.key)) continue;
+    if (v.mute || seen.has(v.key)) continue;
     seen.add(v.key);
     let cfg = CAST[v.voice];
     // a word on its own (the English corner) is read slowly, to be repeated after
@@ -385,6 +391,7 @@ function mix(heard) {
   // voices: each line brought to the same loudness; where somebody speaks, the music steps back
   const speaking = new Float32Array(Math.ceil(built.length * 100) + 200);      // 100 marks a second
   for (const v of built.voices) {
+    if (v.mute) continue;                 // a sound in place of words: see the cat below
     const clip = readWav(path.join(CLIPS, v.key + '.wav'));
     let sum = 0, n = 0;
     for (const s of clip) if (Math.abs(s) > 0.01) { sum += s * s; n++; }
@@ -510,6 +517,9 @@ function mix(heard) {
   // What moves in the picture is heard, each time a little differently: a rush of air as the bands of a wipe
   // cross the picture (loudest as they cover it), a pop for a sign over a head and for each answer of a quiz.
   built.wipes.forEach((w, k) => { const s = shaped(sound('hieu-ung/vut-' + (k % 3 + 1) + '.ogg'), 0.5 + rnd() * 0.1); add(s.one, w.t - s.at + 0.03, 0.2); });
+  // a line that is only a sound: the cat's meow, a little different each time
+  const MUTE = { meow: 'hieu-ung/meo.ogg' };
+  for (const v of built.voices) if (v.mute) { if (!MUTE[v.mute]) throw new Error('Không có tiếng "' + v.mute + '" cho câu của ' + v.voice); const s = shaped(sound(MUTE[v.mute]), 0.95 + rnd() * 0.12); add(s.one, v.t + 0.1, 0.42); }
   const pop = (t, gain) => { const s = shaped(sound('hieu-ung/poc.ogg'), 0.9 + rnd() * 0.25); add(s.one, t - s.at + 0.03, gain); };
   for (const e of built.emotes) pop(e.t, 0.15);
   for (const sc of built.scenes) for (const m of sc.marks) if (m.kind === 'card' && m.card && m.card.kind === 'quiz') m.card.opts.forEach((o, i) => pop(sc.start + m.start + 0.4 + i * 0.16 + 0.12, 0.1));

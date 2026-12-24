@@ -13,7 +13,9 @@
 //                                       subtitles, and the narrator speaks Vietnamese.
 //   scenes: [{ room, cast, items, steps, cam, light, when, look, reveal, in, out, via }]
 //     room: a room of the case, or null for a scene of cards only
-//     cast, items, light: as in an opening film; the detective is the actor 'me'
+//     cast, items, light: as in an opening film; the detective is the actor 'me'. The actor 'culprit' is a black
+//                  figure with a question mark; with shadow: 'big' only a long shadow on the floor (no person)
+//     hide: ids of the case's things (C.things) that are not in the room this time
 //     cam: where the camera starts: { x, y, w } in tiles (w: how many tiles wide the picture is)
 //     when: [en, vi] a small note of place and time at the start (whenFrom: seconds into the scene it waits)
 //     look: 'film' (dark edges) | 'memory'
@@ -22,8 +24,9 @@
 //                  chapter), in place of the fade through black
 //   steps, besides those of an opening film (walk, face, take, put, fall, swap, wobble, show, hide, flash,
 //   shake, light, sfx, wait, together):
-//     ['say', who, en, vi, { mood, below }]  somebody speaks: a bubble with the English over the head (below: under
-//                                      the feet, to keep what is above in sight)
+//     ['say', who, en, vi, { mood, below, mute }]  somebody speaks: a bubble with the English over the head (below:
+//                                      under the feet, to keep what is above in sight; mute: 'meow' nobody reads
+//                                      it, that sound is heard instead: a cat's line)
 //     ['nar', vi, en, { quiet }]       the narrator, in Vietnamese; en is what the picture says meanwhile
 //                                      (quiet: heard, but no words on the picture)
 //     ['line', en, vi, { quiet, speak }]  a caption in English. speak: 'en' has it read in English even in a
@@ -42,6 +45,7 @@ TT.films = TT.films || {};
 (function () {
   const O = TT.opening;
   const GAP = 0.4;                        // a breath after each spoken line
+  const MUTE = 1.6;                       // how long a line that is only a sound (a meow) stays
   const FADE = 0.45;
   const WIPE = [0.33, 0.35];              // a wipe covers the last 0.33 s of a scene and the first 0.35 s of the next
   // The camera does not stand still while people talk: it leans towards whoever speaks and comes a little
@@ -169,7 +173,10 @@ TT.films = TT.films || {};
       switch (kind) {
         case 'say': {
           if (a !== 'me' && !(sc.cast && sc.cast[a])) throw new Error('say: ' + a + ' is not in this scene');
-          return spoken('say', a, inVi ? 'vi' : 'en', inVi ? c : b, { who: a, en: b, vi: c, mood: d && d.mood, below: !!(d && d.below) });
+          const more = { who: a, en: b, vi: c, mood: d && d.mood, below: !!(d && d.below) };
+          // a sound in place of words: nothing to read aloud, the bubble stays a moment
+          if (d && d.mute) return { step: ['wait', MUTE], mark: Object.assign({ kind: 'say', voice: a, lang: inVi ? 'vi' : 'en', text: inVi ? c : b, key: null, sound: MUTE - GAP, known: true, mute: d.mute }, more) };
+          return spoken('say', a, inVi ? 'vi' : 'en', inVi ? c : b, more);
         }
         case 'nar': {
           const o = typeof b === 'object' ? b : c;
@@ -295,5 +302,32 @@ TT.films = TT.films || {};
   // Every English sentence of an episode, heard or read on the picture (for the check of its grammar).
   const english = film => [...new Set(build(film).voices.map(v => v.en).filter(Boolean))];
 
-  TT.filmCore = { GAP, WIPE, key, guess, build, at, camAt, shotAt, english, walkAt, footfalls };
+  // The episode cut into short upright films (YouTube Shorts): together they are the whole episode, nothing
+  // left out and nothing twice.  film.shorts = [{ from: 3, hook: 'Ai lấy *hộp bút đỏ?*', name, face, cover }, …]
+  //   from    the number of the scene the short opens with (the first one opens with scene 1); it runs to the
+  //           scene the next short opens with
+  //   hook    the words over the picture, *…* in the bright colour;   name   its title on YouTube
+  //   face    [person, mood] on its cover;   cover   the second of the short its cover picture is taken at
+  // Each has its lines for the big words under the picture: a long line is shown a sentence at a time, each
+  // sentence for its share of the time the line is heard.
+  const SHORT_MAX = 180;                                  // seconds: longer than this is no Short
+  const sentences = s => String(s || '').split(/(?<=[.!?…])(?<!\b(?:Ms|Mr|Mrs)\.)\s+/).filter(Boolean);
+  function shorts(film, built) {
+    const list = film.shorts || [];
+    return list.map((sh, i) => {
+      const first = built.scenes[sh.from - 1], next = list[i + 1] ? built.scenes[list[i + 1].from - 1] : null;
+      if (!first || (i === 0 && sh.from !== 1) || (list[i + 1] && !(next && list[i + 1].from > sh.from))) throw new Error('short ' + (i + 1) + ': its scenes are out of order');
+      const a = first.start, b = next ? next.start : built.length, lines = [];
+      built.voices.filter(v => v.t >= a - 1e-6 && v.t < b - 1e-6).forEach((v, j, all) => {
+        const end = Math.min(v.t + v.dur, all[j + 1] ? all[j + 1].t : b, b), en = sentences(v.en), vi = sentences(v.lang === 'en' ? v.vi : v.vi || v.text);
+        const parts = en.length > 1 && en.length === vi.length ? en.map((e, k) => [e, vi[k]]) : [[v.en || '', v.lang === 'en' ? v.vi || '' : v.vi || v.text || '']];
+        const whole = parts.reduce((n, p) => n + (p[1] || p[0]).length, 0) || 1;
+        let t = v.t;
+        for (const [e, w] of parts) { const d = (end - v.t) * (w || e).length / whole; lines.push({ a: t - a, b: t + d - a, en: e, vi: w, who: v.who || null }); t += d; }
+      });
+      return Object.assign({}, sh, { n: i + 1, of: list.length, a, b, length: b - a, lines });
+    });
+  }
+
+  TT.filmCore = { GAP, WIPE, SHORT_MAX, key, guess, build, at, camAt, shotAt, english, walkAt, footfalls, shorts };
 })();

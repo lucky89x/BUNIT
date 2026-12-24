@@ -26,5 +26,20 @@
  "phong": {
   "id": "voice_gifvqshjfbus",
   "of": "female|A Vietnamese voice actress in her twenties who plays a clever, proud boy in a cartoon: a clear, cool, boyish voice, confident and a little cheeky. Natural northern Vietnamese (Hanoi) accent."
+ },
+ "hanh": {
+  "id": "voice_13dcqdfxmnu5",
+  "of": "female|A kind Vietnamese grandmother in her late sixties: a warm, soft, slightly husky voice, gentle and loving, a little slow. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T11:31:42.889906619Z"
+ },
+ "tuan": {
+  "id": "voice_axcn7ykao44u",
+  "of": "male|A friendly Vietnamese young man of about twenty with a bright, light, youthful voice, polite, cheerful and easy-going. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T11:32:02.193160223Z"
+ },
+ "thuha": {
+  "id": "voice_07kf1znrndsz",
+  "of": "female|A Vietnamese young woman in her mid-twenties who works as a newspaper reporter: a clear, confident, friendly and energetic voice. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-24T11:32:32.661912721Z"
  }
 }

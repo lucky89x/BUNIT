@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thám tử tiếng Anh · khung video ngắn</title>
+<!-- Khung của một video ngắn dọc (YouTube Shorts) 1080 x 1920: chữ gọi ở trên, hình của phim ở giữa (ô trong
+     suốt, phim đặt vào sau), lời đang nói viết to ở dưới. Công cụ tools/phim/ngan.js gọi ve({…}) rồi chụp.
+     Cùng khung này, thêm một hình của phim và khuôn mặt, là ảnh bìa của video ngắn. -->
+<style>
+  :root { --navy: #1e2940; --red: #e9382f; --sun: #ffcf45; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font-family: "Inter Display", Inter, "Segoe UI", Arial, sans-serif; }
+  #khung { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .tren, .duoi { position: absolute; left: 0; width: 1080px; background: linear-gradient(180deg, #6fd0ff 0%, #2f8ef0 100%); overflow: hidden; }
+  .tren { top: 0; height: 640px; border-bottom: 10px solid #fff; }
+  .duoi { top: 1248px; height: 672px; border-top: 10px solid #fff; background: linear-gradient(180deg, #2f8ef0 0%, #2456c9 100%); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .2) 10px, transparent 11px); background-size: 90px 90px; }
+  #hinh { position: absolute; left: 0; top: 640px; width: 1080px; height: 608px; object-fit: cover; display: none; }
+  .nhan { position: absolute; left: 0; right: 0; top: 196px; display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .ten { font-size: 30px; font-weight: 900; letter-spacing: 2px; color: #fff; background: var(--navy); border-radius: 14px; padding: 8px 20px 10px; }
+  .ten b { color: var(--sun); }
+  .phan { font-size: 34px; font-weight: 900; color: #fff; background: var(--red); border: 6px solid #fff; border-radius: 16px; padding: 2px 18px 6px; transform: rotate(-3deg); box-shadow: 0 6px 0 rgba(0, 0, 0, .2); }
+  .goi { position: absolute; left: 30px; right: 30px; top: 286px; margin: 0; text-align: center; font-size: 104px; font-weight: 900; line-height: 1.16; word-spacing: .12em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 16px var(--navy); paint-order: stroke fill; }
+  .goi .hot { color: var(--sun); }
+  .goi.nho { font-size: 88px; }
+  .loi { position: absolute; left: 44px; right: 44px; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .en { max-width: 100%; background: #fff; color: var(--navy); font-size: 50px; font-weight: 800; line-height: 1.22; text-align: center; border-radius: 28px; padding: 18px 34px 22px; box-shadow: 0 8px 0 rgba(0, 0, 0, .18); }
+  .en.dai { font-size: 40px; }
+  .vi { font-size: 40px; font-weight: 800; line-height: 1.26; text-align: center; color: #fff; -webkit-text-stroke: 9px var(--navy); paint-order: stroke fill; }
+  .vi.dai { font-size: 34px; }
+  .tiep { position: absolute; left: 0; right: 0; top: 284px; text-align: center; }
+  .tiep span { display: inline-block; font-size: 40px; font-weight: 900; color: var(--navy); background: var(--sun); border: 6px solid #fff; border-radius: 22px; padding: 8px 28px 12px; box-shadow: 0 8px 0 rgba(0, 0, 0, .2); }
+  /* ảnh bìa */
+  .bia .mat { position: absolute; left: 70px; top: 44px; width: 380px; height: 380px; border-radius: 50%; background-size: 500% 100%; background-color: #dfe9fb; border: 14px solid #fff; box-shadow: 0 12px 0 rgba(0, 0, 0, .2); transform: rotate(-4deg); }
+  .bia .so { position: absolute; left: 480px; top: 96px; font-size: 150px; font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: 18px var(--navy); paint-order: stroke fill; transform: rotate(-3deg); }
+  .bia .so small { display: block; font-size: 64px; color: var(--sun); margin-bottom: 14px; }
+  .bia .hoi { position: absolute; right: 44px; top: 20px; width: 150px; height: 150px; border-radius: 50%; background: var(--red); color: #fff; font-size: 112px; font-weight: 900; line-height: 142px; text-align: center; border: 11px solid #fff; box-shadow: 0 10px 0 rgba(0, 0, 0, .2); transform: rotate(10deg); }
+</style>
+</head>
+<body>
+<div id="khung">
+  <img id="hinh" alt="">
+  <div class="tren"><div class="dots"></div><div class="nhan"><div class="ten">THÁM TỬ <b>TIẾNG ANH</b></div><div class="phan" id="phan"></div></div><h1 class="goi" id="goi"></h1></div>
+  <div class="duoi" id="duoi"><div class="dots"></div><div class="loi"><div class="en" id="en"></div><div class="vi" id="vi"></div></div><div class="tiep" id="tiep"><span></span></div></div>
+</div>
+<script>
+  (function () {
+    const MOODS = ['neutral', 'happy', 'worried', 'surprised', 'sad'];
+    const esc = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+    const chu = s => esc(s).replace(/\*([^*]+)\*/g, '<span class="hot">$1</span>').replace(/\|/g, '<br>');
+    const $ = id => document.getElementById(id);
+    // ve({ tap: 1, n, of, hook, en, vi, tiep, bia: { hinh: dataURL, mat: [id, mood] } })
+    window.ve = s => {
+      $('phan').textContent = 'TẬP ' + s.tap + ' · PHẦN ' + s.n + '/' + s.of;
+      const goi = $('goi'); goi.innerHTML = chu(s.hook); goi.className = 'goi' + (s.hook.replace(/[*|]/g, ' ').split(/\s+/).some(w => w.length > 7) || s.hook.split('|').some(l => l.replace(/\*/g, '').length > 13) ? ' nho' : '');
+      const en = $('en'), vi = $('vi');
+      en.textContent = s.en || ''; en.style.display = s.en ? '' : 'none'; en.className = 'en' + ((s.en || '').length > 70 ? ' dai' : '');
+      vi.textContent = s.vi || ''; vi.style.display = s.vi ? '' : 'none'; vi.className = 'vi' + ((s.vi || '').length > 110 ? ' dai' : '');
+      const tiep = $('tiep'); tiep.style.display = s.tiep ? '' : 'none'; tiep.firstChild.textContent = s.tiep || '';
+      tiep.style.top = (s.en || s.vi ? 300 : 110) + 'px';
+      const hinh = $('hinh'), duoi = $('duoi');
+      duoi.classList.toggle('bia', !!s.bia);
+      for (const old of duoi.querySelectorAll('.mat, .so, .hoi')) old.remove();
+      if (s.bia) {
+        hinh.src = s.bia.hinh; hinh.style.display = 'block';
+        duoi.insertAdjacentHTML('beforeend', '<div class="mat" style="background-image:url(../../hinh-anh/chan-dung/' + s.bia.mat[0] + '.png);background-position:' + Math.max(0, MOODS.indexOf(s.bia.mat[1])) * 25 + '% 0"></div>' +
+          '<div class="so"><small>TẬP ' + s.tap + '</small>PHẦN ' + s.n + '</div><div class="hoi">' + (s.n < s.of ? '?' : '!') + '</div>');
+      } else hinh.style.display = 'none';
+      return hinh.complete || !s.bia ? true : new Promise(done => { hinh.onload = () => done(true); });
+    };
+  })();
+</script>
+</body>
+</html>

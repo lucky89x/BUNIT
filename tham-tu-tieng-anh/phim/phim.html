@@ -61,6 +61,8 @@
   .cd-doc th { text-align: left; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--soft); padding: 8px 24px; }
   .cd-doc td { padding: 13px 24px; font-weight: 600; border-top: 2px solid #e8dcbb; }
   .cd-doc td:first-child { width: 250px; font-variant-numeric: tabular-nums; color: #4a5a7a; }
+  .cd-letter { width: 1060px; } .cd-letter p { margin: 0; padding: 9px 22px; font-size: 38px; font-weight: 600; border-radius: 12px; }
+  .cd-letter .dc-title { margin-bottom: 14px; } .cd-letter p.mark { background: #ffe39a; font-weight: 800; color: #3a2a00; }
   .cd-doc tr.mark td { background: #ffe39a; font-weight: 800; color: #3a2a00; }
 
   .cd-quiz { position: absolute; left: 50%; top: 45%; width: 1320px; text-align: center; color: #fff; transform: translate(-50%, -50%); }
@@ -93,6 +95,7 @@
   .ld-word { font-size: 60px; font-weight: 900; color: #1b2233; }
   .ld-bar { height: 26px; border-radius: 13px; background: #e6dcc0; overflow: hidden; }
   .ld-bar i { display: block; height: 100%; border-radius: 13px; background: linear-gradient(90deg, #3f7fd6, #2aa88e); }
+  .ld-pic { height: 84px; } .ld-pic svg { display: block; height: 100%; }
   .ld-vi { font-size: 38px; font-weight: 800; color: #b9690a; }
   .ld-ex { grid-column: 1 / -1; font-size: 37px; font-weight: 600; color: #3a4660; margin-top: 2px; }
   /* the face on a speech bubble: big, like a sticker on its corner */
@@ -113,6 +116,9 @@
   .tt-over { position: relative; margin-top: 62px; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #fff; background: var(--navy); border-radius: 18px; padding: 12px 40px 14px; box-shadow: 0 7px 0 rgba(0, 0, 0, .16); }
   .tt-name { position: relative; font-size: 158px; font-weight: 900; line-height: 1.04; margin-top: 34px; letter-spacing: -3px; color: var(--navy); -webkit-text-stroke: 22px #fff; paint-order: stroke fill; }
   .tt-name .hot { color: #e9382f; }
+  /* a title of two lines: smaller, and the pictures under it too */
+  .long .tt-over { margin-top: 40px; } .long .tt-name { font-size: 122px; margin-top: 22px; } .long .tt-sub { font-size: 44px; margin-top: 16px; } .long .tt-ep { margin-top: 14px; }
+  .long .tt-row { bottom: 30px; } .long .tt-who .bb-face { width: 340px; height: 340px; } .long .tt-other .bb-face { width: 260px; height: 260px; } .long .tt-pic { width: 340px; height: 255px; margin-bottom: 20px; }
   .tt-sub { position: relative; font-style: italic; font-weight: 700; font-size: 52px; color: var(--navy); background: #fff; border-radius: 40px; padding: 8px 46px 12px; margin-top: 26px; box-shadow: 0 7px 0 rgba(0, 0, 0, .12); }
   .tt-ep { position: relative; font-size: 32px; font-weight: 800; letter-spacing: 5px; text-transform: uppercase; color: #7a4a00; margin-top: 22px; }
   .tt-row { position: absolute; left: 0; right: 0; bottom: 44px; display: flex; justify-content: center; align-items: flex-end; gap: 90px; }
@@ -169,7 +175,7 @@
   // The episode named in the address, with the case it tells and the lengths of its recorded lines.
   (function () {
     const q = new URLSearchParams(location.search), tap = q.get('tap') || 'tap-01';
-    const CASES = { 'tap-01': 'pencil' };
+    const CASES = { 'tap-01': 'pencil', 'tap-02': 'bracelet' };
     const id = CASES[tap];
     const add = (src, quiet) => document.write('<script src="' + src + '"' + (quiet ? ' onerror="void 0"' : '') + '><\/script>');
     for (const f of ['data', 'story', 'art']) add('../cases/' + id + '/' + f + '.js');
