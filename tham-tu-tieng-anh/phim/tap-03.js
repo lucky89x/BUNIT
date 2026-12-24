@@ -56,7 +56,7 @@ TT.films = TT.films || {};
       { from: 4, hook: 'Cô gái *tóc dài*|ở ghế đá?', name: 'Sợi tóc lạ và bạn nữ tóc dài ở ghế đá', face: ['phong', 'happy'], cover: 76 },
       { from: 5, hook: '*Đôi giày to*|của ai?', name: 'Bé Ti chỉ nhìn thấy… đôi giày rất to', face: ['minh', 'surprised'], cover: 18 },
       { from: 7, hook: 'Áo vàng|*trong thùng rác!*', name: 'Chiếc áo vàng trong thùng rác và tờ hoá đơn', face: ['phong', 'surprised'], cover: 12 },
-      { from: 9, hook: 'Sự thật về|*cô gái mũ đỏ*', name: 'Sự thật về cô gái đội mũ đỏ', face: ['girl', 'happy'], cover: 14 },
+      { from: 9, hook: 'Sự thật về|*cô gái mũ đỏ*', name: 'Sự thật về cô gái đội mũ đỏ', face: ['girl', 'happy'], cover: 6 },
       { from: 13, hook: 'Học *6 từ mới*|tả người', name: '6 từ tiếng Anh và 4 mẫu câu tả người', face: ['lan', 'happy'], cover: 12 },
     ],
     scenes: [

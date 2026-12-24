@@ -82,6 +82,8 @@ function states(sh) {
       const still = path.join(TMP, name + '-hinh.jpg');
       run('ffmpeg', ['-v', 'error', '-y', '-ss', String(sh.a + (sh.cover != null ? sh.cover : sh.length * 0.4)), '-i', FILM, '-frames:v', '1', '-vf', 'scale=1080:608', '-q:v', '2', still]);
       await page.evaluate(s => window.ve(s), { tap: number, n: sh.n, of: sh.of, hook: sh.hook, bia: { hinh: 'data:image/jpeg;base64,' + fs.readFileSync(still).toString('base64'), mat: sh.face || [film.hero, 'surprised'] } });
+      // a face shown for the first time is still on its way: wait for every picture of the page
+      await page.evaluate(() => Promise.all([...document.images].map(i => (i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))));
       await page.screenshot({ path: path.join(DIR, name + '.png') });
       if (args.includes('--anh')) { console.log(path.join(DIR, name + '.png')); continue; }
       // the frames around the picture, one for each thing to read

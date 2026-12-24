@@ -58,7 +58,7 @@ TT.films = TT.films || {};
       { from: 1, hook: 'Ai làm|*cầu thang tối om?*', name: 'Bác đầu bếp ngã ở cầu thang tối om!', face: ['lan', 'worried'], cover: 52 },
       { from: 4, hook: 'Bóng đèn|*bị vặn lỏng?!*', name: 'Bóng đèn lỏng và ổ khoá có vết xước', face: ['long', 'neutral'], cover: 48 },
       { from: 6, hook: 'Ai đang|*nói dối?*', name: 'Ba nghi phạm, ai đang nói dối?', face: ['phong', 'surprised'], cover: 12 },
-      { from: 9, hook: 'Giải mã|*mảnh giấy chỉ đường*', name: 'Mật mã chỉ đường tới chiếc thùng xanh', face: ['girl', 'surprised'], cover: 51 },
+      { from: 9, hook: 'Giải mã|*mảnh giấy lạ*', name: 'Mật mã chỉ đường tới chiếc thùng xanh', face: ['girl', 'surprised'], cover: 51 },
       { from: 13, hook: 'Học *chỉ đường*|bằng tiếng Anh', name: '6 từ mới và cách chỉ đường bằng tiếng Anh', face: ['lan', 'happy'], cover: 12 },
     ],
     scenes: [
