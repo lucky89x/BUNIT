@@ -29,7 +29,7 @@
   .en.dai { font-size: 40px; }
   .vi { font-size: 40px; font-weight: 800; line-height: 1.26; text-align: center; color: #fff; -webkit-text-stroke: 9px var(--navy); paint-order: stroke fill; }
   .vi.dai { font-size: 34px; }
-  .tiep { position: absolute; left: 0; right: 0; top: 284px; text-align: center; }
+  .tiep { margin-top: 14px; text-align: center; }
   .tiep span { display: inline-block; font-size: 40px; font-weight: 900; color: var(--navy); background: var(--sun); border: 6px solid #fff; border-radius: 22px; padding: 8px 28px 12px; box-shadow: 0 8px 0 rgba(0, 0, 0, .2); }
   /* ảnh bìa */
   .bia .mat { position: absolute; left: 70px; top: 44px; width: 380px; height: 380px; border-radius: 50%; background-size: 500% 100%; background-color: #dfe9fb; border: 14px solid #fff; box-shadow: 0 12px 0 rgba(0, 0, 0, .2); transform: rotate(-4deg); }
@@ -42,7 +42,7 @@
 <div id="khung">
   <img id="hinh" alt="">
   <div class="tren"><div class="dots"></div><div class="nhan"><div class="ten">THÁM TỬ <b>TIẾNG ANH</b></div><div class="phan" id="phan"></div></div><h1 class="goi" id="goi"></h1></div>
-  <div class="duoi" id="duoi"><div class="dots"></div><div class="loi"><div class="en" id="en"></div><div class="vi" id="vi"></div></div><div class="tiep" id="tiep"><span></span></div></div>
+  <div class="duoi" id="duoi"><div class="dots"></div><div class="loi"><div class="en" id="en"></div><div class="vi" id="vi"></div><div class="tiep" id="tiep"><span></span></div></div></div>
 </div>
 <script>
   (function () {
@@ -58,7 +58,6 @@
       en.textContent = s.en || ''; en.style.display = s.en ? '' : 'none'; en.className = 'en' + ((s.en || '').length > 70 ? ' dai' : '');
       vi.textContent = s.vi || ''; vi.style.display = s.vi ? '' : 'none'; vi.className = 'vi' + ((s.vi || '').length > 110 ? ' dai' : '');
       const tiep = $('tiep'); tiep.style.display = s.tiep ? '' : 'none'; tiep.firstChild.textContent = s.tiep || '';
-      tiep.style.top = (s.en || s.vi ? 300 : 110) + 'px';
       const hinh = $('hinh'), duoi = $('duoi');
       duoi.classList.toggle('bia', !!s.bia);
       for (const old of duoi.querySelectorAll('.mat, .so, .hoi')) old.remove();

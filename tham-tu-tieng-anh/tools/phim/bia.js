@@ -1,4 +1,4 @@
-// Chụp ảnh bìa YouTube (1280 x 720) của một tập phim: mở phim/bia/bia.html rồi chụp ba kiểu a, b, c.
+// Chụp ảnh bìa YouTube (1280 x 720) của một tập phim: mở phim/bia/bia.html rồi chụp các mẫu a, b, c tập đó có.
 //
 //   node tools/phim/bia.js tap-01          -> phim/ban-dung/tap-01/bia-a.png, bia-b.png, bia-c.png
 //
@@ -20,8 +20,10 @@ const OUT = path.join(ROOT, 'phim', 'ban-dung', tap);
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
-    for (const kieu of ['a', 'b', 'c']) {
-      await page.goto(pathToFileURL(path.join(ROOT, 'phim', 'bia', 'bia.html')).href + '?tap=' + tap + '&kieu=' + kieu);
+    const url = pathToFileURL(path.join(ROOT, 'phim', 'bia', 'bia.html')).href + '?tap=' + tap;
+    await page.goto(url);
+    for (const kieu of await page.evaluate(() => window.__kieu)) {
+      await page.goto(url + '&kieu=' + kieu);
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);
       const file = path.join(OUT, 'bia-' + kieu + '.png');

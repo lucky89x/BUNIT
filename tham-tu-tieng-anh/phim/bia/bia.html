@@ -5,6 +5,7 @@
 <title>Thám tử tiếng Anh · ảnh bìa YouTube</title>
 <!-- Ảnh bìa (thumbnail) YouTube 1280 x 720 của một tập phim, vẽ bằng chính hình của game.
      bia.html?tap=tap-01&kieu=a | b | c     chụp bằng: node tools/phim/bia.js tap-01
+     Mẫu c cần chân dung vẽ tay (hinh-anh/chan-dung) của hai nghi phạm; tập nào chưa có thì bỏ chữ của mẫu c.
      Chữ và hình của từng tập: bảng TAP ở cuối tệp. -->
 <style>
   :root { --navy: #1e2940; --red: #e9382f; --sun: #ffcf45; }
@@ -24,7 +25,7 @@
   .hoi { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: var(--red); color: #fff; font-size: 116px; font-weight: 900; line-height: 146px; text-align: center; border: 11px solid #fff; box-shadow: 0 10px 0 rgba(0, 0, 0, .2); }
 
   /* a: mặt thám tử, hộp bút và câu hỏi, nền nắng */
-  .a { background: radial-gradient(circle at 50% 45%, #ffe98f 0%, #ffcf45 42%, #ff9a2a 100%); }
+  .a { background: radial-gradient(circle at 50% 45%, var(--n1, #ffe98f) 0%, var(--n2, #ffcf45) 42%, var(--n3, #ff9a2a) 100%); }
   .a .big { left: 44px; top: 8px; font-size: 124px; }
   .a .face { left: 50px; top: 318px; width: 372px; height: 372px; transform: rotate(-4deg); }
   .a .hop { left: 520px; top: 372px; width: 500px; height: 300px; transform: rotate(5deg); }
@@ -33,9 +34,9 @@
   .a .ten { left: 448px; top: 320px; transform: rotate(-2deg); }
 
   /* b: một nửa sáng, một nửa tối có bóng đen cầm hộp bút */
-  .b { background: radial-gradient(circle at 25% 50%, #ffe98f 0%, #ffcf45 45%, #ff9a2a 100%); }
+  .b { background: radial-gradient(circle at 25% 50%, var(--n1, #ffe98f) 0%, var(--n2, #ffcf45) 45%, var(--n3, #ff9a2a) 100%); }
   .b .toi { position: absolute; left: 600px; top: -40px; width: 900px; height: 800px; background: radial-gradient(circle at 45% 55%, #7a58e6 0%, #3d2a9c 55%, #1c1250 100%); transform: skewX(-9deg); border-left: 16px solid #fff; }
-  .b .bong { position: absolute; left: 800px; top: 150px; width: 330px; height: 575px; background: url(../../hinh-anh/nhan-vat/minh.png) -330px 0 / 990px 2875px; filter: brightness(0) drop-shadow(0 0 22px rgba(205, 180, 255, .95)); }
+  .b .bong { position: absolute; left: 800px; top: 150px; width: 330px; height: 575px; background: -330px 0 / 990px 2875px; filter: brightness(0) drop-shadow(0 0 22px rgba(205, 180, 255, .95)); }
   .b .big { left: 40px; top: 8px; font-size: 122px; }
   .b .face { left: 70px; top: 300px; width: 390px; height: 390px; transform: rotate(-4deg); }
   .b .hop { left: 1010px; top: 470px; width: 250px; height: 150px; padding: 8px; border-radius: 20px; transform: rotate(-8deg); }
@@ -64,12 +65,18 @@
 <script src="../../js/art/portraits.js"></script>
 <script>
   const q = new URLSearchParams(location.search), tap = q.get('tap') || 'tap-01', kieu = q.get('kieu') || 'a';
+  // nen: ba màu nền (trong ra ngoài), để mỗi tập một màu; không ghi thì nền vàng cam.
   // Mỗi tập: vụ án, số tập, chữ lớn (| xuống dòng, *…* tô vàng), thám tử, hình manh mối, bóng đen, hai nghi phạm.
   const TAP = {
     'tap-01': {
       vuAn: 'pencil', so: 1, manhMoi: 'pc_found', thamTu: ['girl', 'surprised'], bong: 'minh',
       chu: { a: 'Ai lấy|*hộp bút đỏ?*', b: 'Thủ phạm|*là ai?*', c: 'Ai là *thủ phạm?*' },
       nghi: [['nam', 'Nam', 'neutral'], ['minh', 'Minh', 'happy']],
+    },
+    // hai nghi phạm của tập này chưa có chân dung vẽ tay nên không có mẫu c
+    'tap-02': {
+      vuAn: 'bracelet', so: 2, manhMoi: 'br_window', thamTu: ['girl', 'surprised'], bong: 'boy', nen: ['#d9fff0', '#5fe0b4', '#0fa58c'],
+      chu: { a: 'Ai vào được|*phòng khoá kín?*', b: 'Bóng đen|*là ai?*' },
     },
   };
   const t = TAP[tap];
@@ -86,11 +93,13 @@
     const big = '<h1 class="big">' + chu(t.chu[kieu]) + '</h1>';
     const KIEU = {
       a: () => '<div class="burst"></div>' + face(t.thamTu[0], t.thamTu[1]) + hop + '<div class="hoi">?</div>' + big + tapSo + ten,
-      b: () => '<div class="burst"></div><div class="toi"></div><div class="bong"></div>' + hop + '<div class="hoi">?</div>' + face(t.thamTu[0], t.thamTu[1]) + big + tapSo + ten,
+      b: () => '<div class="burst"></div><div class="toi"></div><div class="bong" style="background-image:url(../../hinh-anh/nhan-vat/' + t.bong + '.png)"></div>' + hop + '<div class="hoi">?</div>' + face(t.thamTu[0], t.thamTu[1]) + big + tapSo + ten,
       c: () => '<div class="dots"></div>' + big + t.nghi.map(([id, name, mood], i) => '<div class="nghi" style="left:' + [96, 894][i] + 'px;transform:rotate(' + [-4, 4][i] + 'deg)">' + face(id, mood) + '<i>?</i><em>' + esc(name) + '</em></div>').join('') + hop + tapSo + ten,
     };
+    window.__kieu = Object.keys(t.chu);                      // các mẫu tập này có
     const el = document.getElementById('bia');
     el.className = kieu; el.innerHTML = KIEU[kieu]();
+    (t.nen || []).forEach((m, i) => el.style.setProperty('--n' + (i + 1), m));
   })();
 </script>
 </body>

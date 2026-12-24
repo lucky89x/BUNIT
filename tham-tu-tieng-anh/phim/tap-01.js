@@ -45,11 +45,11 @@ TT.films = TT.films || {};
     title: 'Hộp bút màu đỏ', titleEn: 'The Red Pencil Case',
     // The episode as five short upright films (see shorts in phim/may-quay.js).
     shorts: [
-      { from: 1, hook: 'Ai lấy|*hộp bút đỏ?*', name: 'Hộp bút đỏ biến mất giờ ra chơi!', face: ['lan', 'worried'], cover: 34 },
+      { from: 1, hook: 'Ai lấy|*hộp bút đỏ?*', name: 'Hộp bút đỏ biến mất giờ ra chơi!', face: ['lan', 'worried'], cover: 50 },
       { from: 4, hook: 'Nam hay Minh|*là thủ phạm?*', name: 'Hai nghi phạm: Nam hay Minh?', face: ['nam', 'neutral'], cover: 20 },
       { from: 7, hook: '*Hai* hộp bút đỏ|giống hệt nhau?!', name: 'Lại thêm một hộp bút đỏ nữa?!', face: ['minh', 'surprised'], cover: 28 },
       { from: 9, hook: 'Sự thật lúc|*9 giờ 15*', name: 'Sự thật về chiếc hộp bút đỏ', face: ['girl', 'happy'], cover: 16 },
-      { from: 11, hook: 'Học *6 từ mới*|trong 90 giây', name: '6 từ tiếng Anh lớp 6 trong 90 giây', face: ['mai', 'happy'], cover: 12 },
+      { from: 11, hook: 'Học *6 từ mới*|cùng cô Mai', name: '6 từ tiếng Anh lớp 6 từ vụ án hộp bút đỏ', face: ['mai', 'happy'], cover: 12 },
     ],
     scenes: [
       // 1. Before the title: break time, and somebody takes the red pencil case (the game's opening film).

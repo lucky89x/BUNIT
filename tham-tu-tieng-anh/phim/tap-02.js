@@ -45,8 +45,8 @@ TT.films = TT.films || {};
     shorts: [
       { from: 1, hook: 'Ai vào được|*phòng khoá kín?*', name: 'Chiếc vòng biến mất khỏi căn phòng khoá kín!', face: ['lan', 'worried'], cover: 60 },
       { from: 4, hook: 'Chìa khoá|*thứ hai* ở đâu?', name: 'Anh Tuấn có lấy chiếc vòng không?', face: ['phong', 'happy'], cover: 30 },
-      { from: 6, hook: '*Dấu chân trắng*|của ai?', name: 'Bức ảnh bí mật và dấu chân trắng', face: ['girl', 'surprised'], cover: 26 },
-      { from: 8, hook: 'Thủ phạm|*bốn chân?!*', name: 'Thủ phạm bất ngờ trong phòng khoá kín', face: ['girl', 'happy'], cover: 44 },
+      { from: 6, hook: '*Dấu chân trắng*|của ai?', name: 'Bức ảnh bí mật và dấu chân trắng', face: ['girl', 'surprised'], cover: 56.5 },
+      { from: 8, hook: 'Thủ phạm|*bốn chân?!*', name: 'Thủ phạm bất ngờ trong phòng khoá kín', face: ['girl', 'happy'], cover: 35 },
       { from: 12, hook: 'Học *6 từ mới*|về ngôi nhà', name: '6 từ tiếng Anh về ngôi nhà và 4 giới từ chỉ vị trí', face: ['lan', 'happy'], cover: 12 },
     ],
     scenes: [

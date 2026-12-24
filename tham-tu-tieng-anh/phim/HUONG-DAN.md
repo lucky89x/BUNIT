@@ -94,7 +94,17 @@ Soát lại sau khi quay: chụp ảnh ở đầu và giữa mỗi cảnh (`--an
 
 Chép `tap-01.js` thành `tap-02.js`, đổi `case:` sang vụ án tương ứng, viết lại các cảnh; thêm dòng `'tap-02': '<mã vụ án>'` vào bảng `CASES` trong `phim/phim.html`; thêm giọng cho nhân vật mới vào bảng `CASTS`.
 
-## Ảnh bìa và đăng YouTube
+## Ảnh bìa, video ngắn và đăng YouTube
 
-- Ảnh bìa 1280 × 720 vẽ bằng hình của game: `node tools/phim/bia.js tap-01` chụp ba mẫu `bia-a.png`, `bia-b.png`, `bia-c.png` vào `phim/ban-dung/tap-01/`. Chữ và hình của từng tập nằm ở bảng `TAP` trong `phim/bia/bia.html`.
-- Tiêu đề, mô tả, thẻ và các ô cần chọn khi đăng: `phim/dang-tai/tap-01.md`.
+Mỗi tập cho ra **một video cả tập** (ngang, 1920 × 1080) và **mấy video ngắn dọc** (1080 × 1920, YouTube Shorts) cắt từ chính tập đó: nối các video ngắn lại thì vừa đúng cả tập.
+
+| Việc | Lệnh | Kết quả trong `phim/ban-dung/tap-01/` |
+|---|---|---|
+| Ảnh bìa video cả tập (1280 × 720) | `node tools/phim/bia.js tap-01` | `bia-a.png`, `bia-b.png`, `bia-c.png` |
+| Cắt video ngắn + ảnh bìa từng video | `node tools/phim/ngan.js tap-01` | `ngan/phan-1.mp4`, `ngan/phan-1.png`, … |
+| Gom gói đăng (thư mục + zip) | `node tools/phim/goi.js tap-01` | `dang-youtube-tap-01/`, `dang-youtube-tap-01-shorts/` |
+
+- **Ảnh bìa:** chữ, hình và màu nền của từng tập nằm ở bảng `TAP` trong `phim/bia/bia.html`. Mẫu c (hai nghi phạm) cần chân dung vẽ tay của hai người đó.
+- **Video ngắn:** chỗ cắt, chữ gọi, tên và khuôn mặt trên bìa của từng video ghi ở `shorts` trong kịch bản (`phim/tap-01.js`). Mỗi video bắt đầu ở đầu một cảnh và không dài quá 3 phút. Khung dọc vẽ bằng `phim/bia/ngan.html`: chữ gọi ở trên, hình phim ở giữa, câu đang nói (tiếng Anh và tiếng Việt) viết to ở dưới. Phải quay cả tập xong mới cắt được.
+- **Chữ để đăng:** của video cả tập ở `phim/dang-tai/tap-01.md`; của video ngắn do `goi.js` tự viết từ `shorts`.
+- **Gói đăng:** mỗi thư mục có sẵn tệp `0-LOI-NHAC-CHO-CLAUDE.txt` để dán cho Claude Desktop (kèm Claude in Chrome) tự đăng ở chế độ Không công khai.
