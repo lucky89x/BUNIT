@@ -24,6 +24,8 @@
 //           A free key allows 3 requests a minute, so the lines of one voice go out several at a time and are
 //           cut apart at the long pauses between them (GEMINI_RPM=30 with a paid key goes faster). A free
 //           key also has 10 requests a day for each speech model: an episode of about 100 lines fits.
+//           Now and then Gemini says a line twice in a long request and the cuts go wrong: read that voice
+//           again with fewer lines in a request (GEMINI_LINES=6).
 // Both need ffmpeg.
 const fs = require('fs');
 const path = require('path');
@@ -162,7 +164,7 @@ READERS.gemini = async function (cfg, texts, file) {
   if (!audio || !audio.data) throw new Error('Gemini không trả về tiếng: ' + JSON.stringify(answer).slice(0, 300));
   fs.writeFileSync(file, wavOf(audio));
 };
-READERS.gemini.many = 20;         // lines in one request, at most
+READERS.gemini.many = +process.env.GEMINI_LINES || 20;   // lines in one request, at most (fewer: surer cuts, more requests)
 READERS.gemini.letters = 1500;    // and letters
 
 // Makes a voice of their own for the people who have none yet (or for the people named), and keeps its id.

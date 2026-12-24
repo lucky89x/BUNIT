@@ -60,6 +60,8 @@ Mỗi nhân vật có một giọng riêng do Gemini "thiết kế" theo lời t
 - Dùng khoá khác, hoặc thêm nhân vật mới: `node tools/phim/long-tieng.js tap-01 --tao-giong` tạo giọng cho những vai chưa có.
 - Câu nào đã đọc thì lần sau không đọc lại; đổi giọng hay đổi lời thì chỉ những câu đó được đọc lại.
 
+- Thỉnh thoảng Gemini đọc lặp một câu trong lần gọi dài, làm các câu sau bị cắt lệch (nghe thấy lời của câu khác). Khi đó xoá ghi chú của vai đó trong `phim/ban-dung/tap-01/loi.json` rồi đọc lại với ít câu mỗi lần gọi: `GEMINI_LINES=6 node tools/phim/long-tieng.js tap-01 --giong gemini`.
+
 **Hạn mức của khoá miễn phí:** 3 lần gọi mỗi phút và 10 lần gọi mỗi ngày cho mỗi mẫu giọng. Vì vậy công cụ gộp các câu của cùng một vai vào một lần gọi rồi tự cắt ra ở chỗ nghỉ dài; một tập khoảng 100 câu cần chừng 9 lần gọi, vừa đủ một ngày. Hết lượt của mẫu chính (`gemini-3.8-flash-tts`) thì công cụ đọc tiếp bằng mẫu nhẹ (`gemini-3.8-flash-lite-tts`); hết cả hai thì hôm sau chạy lại lệnh là đọc tiếp. Khoá trả phí không bị giới hạn này (đặt `GEMINI_RPM=30` cho nhanh) và tốn rất ít: khoảng 0,002 đô la cho 10 giây tiếng, theo bảng giá của Google cuối năm 2026.
 
 ## Đi lại và tiếng bước chân
