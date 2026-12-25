@@ -64,7 +64,7 @@ TT.films = TT.films || {};
       { from: 1, hook: 'Viên đá xanh|*bị tráo?!*', name: 'Viên đá quý trong tủ kính bị tráo bằng đá giả!', face: ['lan', 'surprised'], cover: 75.5 },
       { from: 4, hook: 'Đá giả|*từ đâu ra?*', name: 'Viên đá nhẹ bẫng và con hạc giấy thứ tư', face: ['phong', 'happy'], cover: 53 },
       { from: 6, hook: 'Bí mật|*của bác Long*', name: 'Tấm ảnh chụp đồng hồ và bí mật của bác Long', face: ['long', 'neutral'], cover: 59.5 },
-      { from: 8, hook: 'Sự thật|*trong gương*', name: 'Chiếc đồng hồ trong gương nói gì?', face: ['phong', 'surprised'], cover: 74 },
+      { from: 8, hook: 'Sự thật|*trong gương*', name: 'Chiếc đồng hồ trong gương nói gì?', face: ['phong', 'surprised'], cover: 39.5 },
       { from: 11, hook: 'Ai gấp|*hạc giấy?*', name: 'Phá án ở bảo tàng và con hạc mang chữ SHOPS', face: ['girl', 'happy'], cover: 31.5 },
       { from: 12, hook: 'Học *must*|và *mustn’t*', name: '6 từ mới và cách nói must, mustn’t', face: ['mai', 'happy'], cover: 12 },
     ],
