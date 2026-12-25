@@ -65,11 +65,11 @@ TT.films = TT.films || {};
     shorts: [
       { from: 1, hook: 'Con hạc|*thứ bảy*', name: 'Con hạc giấy thứ bảy trên bậc cửa nhà thám tử', face: ['lan', 'surprised'], cover: 70 },
       { from: 4, hook: 'Bốn người|*bị nghi*', name: 'Bốn người bị nghi gấp hạc giấy, ai có bằng chứng?', face: ['phong', 'surprised'], cover: 15 },
-      { from: 6, hook: 'Tấm ảnh|*lúc 4:47*', name: 'Tấm ảnh lúc 4:47 và loại giấy chỉ một tiệm bán', face: ['nam', 'surprised'], cover: 12 },
+      { from: 6, hook: 'Tấm ảnh|*lúc 4:47*', name: 'Tấm ảnh lúc 4:47 và loại giấy chỉ một tiệm bán', face: ['nam', 'surprised'], cover: 6 },
       { from: 8, hook: 'Bên trong|*con hạc*', name: 'Mở con hạc thứ bảy: bên trong là giấy của ai?', face: ['girl', 'surprised'], cover: 24 },
       { from: 10, hook: 'Ai gấp|*hạc giấy?*', name: 'Bạn đoán xem: ai gấp những con hạc giấy?', face: ['long', 'neutral'], cover: 30 },
       { from: 12, hook: 'Phiên họp|*lúc 4 giờ*', name: 'Phiên họp lúc 4 giờ: sự thật được đặt lên bàn', face: ['girl', 'happy'], cover: 75 },
-      { from: 15, hook: 'Phố cũ|*được giữ lại!*', name: 'Phố Bạch Đằng được giữ lại, và một lá thư từ Tokyo', face: ['lan', 'happy'], cover: 101 },
+      { from: 15, hook: 'Phố cũ|*được giữ lại!*', name: 'Phố Bạch Đằng được giữ lại, và một lá thư từ Tokyo', face: ['lan', 'happy'], cover: 85 },
       { from: 17, hook: 'Ôn *tiếng Anh*|cả Mùa 1', name: '6 từ mới và 4 mẫu câu tiếng Anh của cả Mùa 1', face: ['lan', 'happy'], cover: 12 },
     ],
     scenes: [
