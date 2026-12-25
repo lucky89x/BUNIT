@@ -10,6 +10,10 @@ const path = require('path');
 const EPISODES = [
   ['tap-03', 'teddy', ['red', 'closed', 'need', 'scared']],
   ['tap-04', 'recipe', ['red', 'closed', 'need']],
+  ['tap-05', 'stone', ['red', 'closed', 'need', 'retired']],
+  ['tap-06', 'tet', ['red', 'closed', 'need']],
+  ['tap-07', 'film', ['red', 'closed', 'need']],
+  ['tap-08', 'meeting', ['red', 'closed', 'need']],
 ].filter(e => fs.existsSync(path.join(__dirname, '..', 'phim', e[0] + '.js')));
 const TT = require('./load')('js/core/util.js', 'js/core/grader.js', 'js/core/state.js', 'js/core/opening.js', 'cases/tu-dien.js', 'cases/chung.js',
   ...EPISODES.flatMap(e => ['cases/' + e[1] + '/data.js', 'cases/' + e[1] + '/story.js']), 'phim/may-quay.js', ...EPISODES.map(e => 'phim/' + e[0] + '.js'));

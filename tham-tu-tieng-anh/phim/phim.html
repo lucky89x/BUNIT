@@ -60,6 +60,8 @@
   .pc-route path { fill: none; stroke: #e9382f; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 9 6; }
   .pc-text { margin-top: 14px; text-align: center; font-size: 36px; font-weight: 800; }
   .cd-doc { width: 920px; padding: 34px 48px 44px; }
+  .cd-doc.cd-wide { width: 1440px; }
+  .cd-doc.cd-wide table { font-size: 36px; }
   .dc-title { font-size: 42px; font-weight: 800; text-align: center; color: #fff; background: #3f7fd6; border-radius: 14px; padding: 12px; }
   .cd-doc table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 40px; }
   .cd-doc th { text-align: left; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; color: var(--soft); padding: 8px 24px; }
@@ -179,7 +181,7 @@
   // The episode named in the address, with the case it tells and the lengths of its recorded lines.
   (function () {
     const q = new URLSearchParams(location.search), tap = q.get('tap') || 'tap-01';
-    const CASES = { 'tap-01': 'pencil', 'tap-02': 'bracelet', 'tap-03': 'teddy', 'tap-04': 'recipe' };
+    const CASES = { 'tap-01': 'pencil', 'tap-02': 'bracelet', 'tap-03': 'teddy', 'tap-04': 'recipe', 'tap-05': 'stone', 'tap-06': 'tet', 'tap-07': 'film', 'tap-08': 'meeting' };
     const id = CASES[tap];
     const add = (src, quiet) => document.write('<script src="' + src + '"' + (quiet ? ' onerror="void 0"' : '') + '><\/script>');
     for (const f of ['data', 'story', 'art']) add('../cases/' + id + '/' + f + '.js');

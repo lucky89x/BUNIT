@@ -91,5 +91,75 @@
   "id": "voice_ajq8gauz7k6o",
   "of": "male|A Vietnamese man in his late twenties: a low, flat, curt voice, cold and evasive, in a hurry. Natural northern Vietnamese (Hanoi) accent.",
   "until": "2027-12-24T12:44:08.547242488Z"
+ },
+ "hung": {
+  "id": "voice_gp3i9ttdrnl2",
+  "of": "male|A gentle Vietnamese man in his late fifties who guards a museum, a retired police officer: a warm, slow, kind voice, a little tired. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:54:04.865287896Z"
+ },
+ "binh": {
+  "id": "voice_rzk1u2nkwor8",
+  "of": "male|A Vietnamese man of about twenty-five who works as a museum guide: a bright, quick, charming voice, used to talking to visitors. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:54:25.112588636Z"
+ },
+ "toan": {
+  "id": "voice_vs6q945bj7wn",
+  "of": "male|A Vietnamese man of about sixty who collects stones: a lively, excitable, slightly eccentric voice, full of enthusiasm. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:55:10.770901424Z"
+ },
+ "hien": {
+  "id": "voice_3sryyq3glsdj",
+  "of": "female|A friendly Vietnamese woman of about thirty who sells tickets at a museum: a clear, cheerful, welcoming voice. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:55:32.149531298Z"
+ },
+ "quan": {
+  "id": "voice_an7qskt2mcw6",
+  "of": "male|A Vietnamese man in his late twenties who runs the projector of a small cinema: a kind, eager voice, a little worried. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:57:58.055138084Z"
+ },
+ "kien": {
+  "id": "voice_0h4irai4oygp",
+  "of": "male|A Vietnamese man of about sixty who owns an old cinema: an unhurried, good-natured voice, a little too trusting. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:58:29.416462764Z"
+ },
+ "tram": {
+  "id": "voice_c42pgzkp9olw",
+  "of": "female|A Vietnamese woman in her late thirties who sells popcorn at a cinema: a quick, frank, lively voice. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:58:49.448676063Z"
+ },
+ "tuyet": {
+  "id": "voice_zxd4nd969kpy",
+  "of": "female|A Vietnamese woman of about seventy who sells iced tea on the pavement: a warm, old, chatty voice that loves a good story. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T00:59:14.812283832Z"
+ },
+ "luc": {
+  "id": "voice_o7oi7qn50pem",
+  "of": "male|A tall Vietnamese young man of about eighteen who helps at a market stall: a quick, nervous voice that stumbles a little. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T01:00:28.301509103Z"
+ },
+ "banam": {
+  "id": "voice_8v4wvl9a3m6a",
+  "of": "female|A Vietnamese woman in her seventies who sells rice cakes at a market: a loud, ringing, hearty old voice, fond of jokes. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T01:00:56.814588347Z"
+ },
+ "baxuan": {
+  "id": "voice_biyscbxo1ipp",
+  "of": "female|A Vietnamese woman in her fifties who sells sweets at a market: a loud, open, talkative voice. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T01:01:16.304004728Z"
+ },
+ "khoa": {
+  "id": "voice_wy3l09lc836x",
+  "of": "male|A Vietnamese young man of about eighteen: a slightly sulky, lazy voice, not unfriendly. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T01:01:37.936885804Z"
+ },
+ "quach": {
+  "id": "voice_pk09schgqk6t",
+  "of": "male|A Vietnamese businessman in his late forties, the head of a company: a deep, polite, confident voice, calm and measured. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T01:01:59.253296307Z"
+ },
+ "diep": {
+  "id": "voice_petd2ns3ki3p",
+  "of": "female|A Vietnamese woman in her fifties who chairs a town meeting: a calm, fair, clear voice with quiet authority. Natural northern Vietnamese (Hanoi) accent.",
+  "until": "2027-12-25T01:02:25.201459989Z"
  }
 }

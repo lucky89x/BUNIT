@@ -53,7 +53,7 @@ const LOCK_FILE = path.join(OUT, 'khoa.json');
 // voices of Episodes 1 to 3, and a little over, because a voice that is short leaves a pause and a voice
 // that is long has to hurry. SLOW: voices of old people take longer. SPARE: how far into the breath after a
 // line a long voice may run, FASTEST: how much a voice may be hurried to fit.
-const SLOW = { thoa: 1.15, hanh: 1.5, tu: 1.15, long: 1.15 }, SPARE = 0.3, FASTEST = 1.2;
+const SLOW = { thoa: 1.15, hanh: 1.5, tu: 1.15, long: 1.15, hung: 1.15, toan: 1.1, kien: 1.15, tuyet: 1.3, banam: 1.3, baxuan: 1.1 }, SPARE = 0.3, FASTEST = 1.2;
 const planned = v => { const w = v.text.trim().split(/\s+/).length, p = (v.text.match(/[.,!?…:;]/g) || []).length;
   return +(v.lang === 'vi' ? Math.max(1, (0.15 + 0.215 * w + 0.6 * p) * (SLOW[v.voice] || 1)) : (0.8 + 0.4 * w) * 0.95).toFixed(3); };
 
@@ -88,6 +88,21 @@ const CASTS = {
     bao: { model: 'vi_VN-vais1000-medium', pitch: -4.5 },
     oanh: { model: 'vi_VN-vais1000-medium', pitch: -0.5 },
     khang: { model: 'vi_VN-vais1000-medium', pitch: -6.5, speed: 1.05 },
+    hung: { model: 'vi_VN-vais1000-medium', pitch: -7.5, speed: 0.95 },
+    binh: { model: 'vi_VN-vais1000-medium', pitch: -5, speed: 1.06 },
+    toan: { model: 'vi_VN-vais1000-medium', pitch: -6, speed: 1.02 },
+    hien: { model: 'vi_VN-vais1000-medium', pitch: 0.5 },
+    quan: { model: 'vi_VN-vais1000-medium', pitch: -5.5 },
+    kien: { model: 'vi_VN-vais1000-medium', pitch: -7, speed: 0.95 },
+    tram: { model: 'vi_VN-vais1000-medium', pitch: -0.5, speed: 1.06 },
+    tuyet: { model: 'vi_VN-vais1000-medium', pitch: -2, speed: 0.92 },
+    vy: { model: 'vi_VN-vais1000-medium', pitch: 2.5, speed: 0.96 },
+    quach: { model: 'vi_VN-vais1000-medium', pitch: -8 },
+    diep: { model: 'vi_VN-vais1000-medium', pitch: -1.5, speed: 0.97 },
+    luc: { model: 'vi_VN-vais1000-medium', pitch: -3.5, speed: 1.08 },
+    banam: { model: 'vi_VN-vais1000-medium', pitch: -2, speed: 0.95 },
+    baxuan: { model: 'vi_VN-vais1000-medium', pitch: -1, speed: 1.04 },
+    khoa: { model: 'vi_VN-vais1000-medium', pitch: -3 },
   },
   gemini: {
     nar: { design: ['female', 'A cheerful Vietnamese woman in her mid-twenties who presents a children\'s TV show: bright, sunny and playful, with a smile in her voice, a medium-high pitch and a lively, bouncy pace.' + NORTH], style: 'bright, cheerful and playful, at a lively pace, like the presenter of a children\'s TV show', level: 0.95 },
@@ -109,6 +124,22 @@ const CASTS = {
     bao: { design: ['male', 'A Vietnamese young man of nineteen who works as a waiter: a light, honest, slightly nervous voice, polite and eager.' + NORTH], style: 'expressive cartoon acting, a little flustered' },
     oanh: { design: ['female', 'A Vietnamese woman in her mid-forties who owns a noodle shop: a strong, proud, slightly sharp voice, curious and quick to take offence, but good-hearted.' + NORTH], style: 'proud and a little huffy, cartoon acting' },
     khang: { design: ['male', 'A Vietnamese man in his late twenties: a low, flat, curt voice, cold and evasive, in a hurry.' + NORTH], style: 'curt and evasive' },
+    hung: { design: ['male', 'A gentle Vietnamese man in his late fifties who guards a museum, a retired police officer: a warm, slow, kind voice, a little tired.' + NORTH], style: 'gentle, slow and kind' },
+    binh: { design: ['male', 'A Vietnamese man of about twenty-five who works as a museum guide: a bright, quick, charming voice, used to talking to visitors.' + NORTH], style: 'quick and charming, cartoon acting' },
+    toan: { design: ['male', 'A Vietnamese man of about sixty who collects stones: a lively, excitable, slightly eccentric voice, full of enthusiasm.' + NORTH], style: 'excitable and eccentric, cartoon acting' },
+    hien: { design: ['female', 'A friendly Vietnamese woman of about thirty who sells tickets at a museum: a clear, cheerful, welcoming voice.' + NORTH], style: 'cheerful and welcoming' },
+    quan: { design: ['male', 'A Vietnamese man in his late twenties who runs the projector of a small cinema: a kind, eager voice, a little worried.' + NORTH], style: 'kind and eager, a little worried' },
+    kien: { design: ['male', 'A Vietnamese man of about sixty who owns an old cinema: an unhurried, good-natured voice, a little too trusting.' + NORTH], style: 'unhurried and good-natured' },
+    tram: { design: ['female', 'A Vietnamese woman in her late thirties who sells popcorn at a cinema: a quick, frank, lively voice.' + NORTH], style: 'quick and frank, cartoon acting' },
+    tuyet: { design: ['female', 'A Vietnamese woman of about seventy who sells iced tea on the pavement: a warm, old, chatty voice that loves a good story.' + NORTH], style: 'a warm, chatty old woman in a cartoon' },
+    // Vy, a pupil: Gemini designs no schoolgirl's voice, so she speaks with the voice of Chi (a young woman, Episode 3)
+    vy: { like: 'chi', style: 'shy, soft and hesitant' },
+    luc: { design: ['male', 'A tall Vietnamese young man of about eighteen who helps at a market stall: a quick, nervous voice that stumbles a little.' + NORTH], style: 'quick and nervous, cartoon acting' },
+    banam: { design: ['female', 'A Vietnamese woman in her seventies who sells rice cakes at a market: a loud, ringing, hearty old voice, fond of jokes.' + NORTH], style: 'a hearty, joking old woman in a cartoon' },
+    baxuan: { design: ['female', 'A Vietnamese woman in her fifties who sells sweets at a market: a loud, open, talkative voice.' + NORTH], style: 'loud and talkative, cartoon acting' },
+    khoa: { design: ['male', 'A Vietnamese young man of about eighteen: a slightly sulky, lazy voice, not unfriendly.' + NORTH], style: 'a little sulky' },
+    quach: { design: ['male', 'A Vietnamese businessman in his late forties, the head of a company: a deep, polite, confident voice, calm and measured.' + NORTH], style: 'deep, polite and confident' },
+    diep: { design: ['female', 'A Vietnamese woman in her fifties who chairs a town meeting: a calm, fair, clear voice with quiet authority.' + NORTH], style: 'calm, fair and clear' },
     // (no voice for Ti, six years old: Gemini designs no small child's voice. The narrator tells what he says.)
     chi: { design: ['female', 'A Vietnamese young woman of about twenty who sells ice cream: a bright, sweet, cheerful and easy-going voice.' + NORTH], style: 'lively, expressive cartoon acting' },
     yen: { design: ['female', 'A lively Vietnamese woman in her late thirties who owns a costume shop: a quick, bubbly, talkative voice, cheerful and a little theatrical.' + NORTH], style: 'quick, bubbly cartoon acting' },
@@ -122,7 +153,9 @@ const DESIGNED_FILE = path.join(__dirname, 'giong-gemini.json');
 const designed = fs.existsSync(DESIGNED_FILE) ? JSON.parse(fs.readFileSync(DESIGNED_FILE, 'utf8')) : {};
 const CAST = {};
 for (const who in CASTS[READER]) {
-  const { design, ...cfg } = CASTS[READER][who];
+  const { design, like, ...cfg } = CASTS[READER][who];
+  // like: this person speaks with the voice designed for somebody else (who is not in the same episode)
+  if (like) { const d = CASTS[READER][like].design; cfg.voice = designed[like] && designed[like].of === d.join('|') ? designed[like].id : null; }
   // a designed voice is known by its id; the id is of the description it was made from
   if (design) cfg.voice = designed[who] && designed[who].of === design.join('|') ? designed[who].id : null;
   CAST[who] = Object.assign({ reader: READER }, cfg);

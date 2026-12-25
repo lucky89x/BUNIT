@@ -297,9 +297,10 @@ var TT = globalThis.TT = globalThis.TT || {};
       // a letter or a notice: its lines, one under the other
       if (d.lines) return '<div class="cd-dim"></div><div class="cd-paper cd-doc cd-letter"><div class="dc-title">' + esc(d.title) + '</div>' +
         d.lines.map((l, i) => '<p class="' + ((c.mark || []).includes(i) ? 'mark' : '') + '">' + esc(l) + '</p>').join('') + '</div>';
-      return '<div class="cd-dim"></div><div class="cd-paper cd-doc"><div class="dc-title">' + esc(d.title) + '</div><table><tr>' +
+      // wide: a broad sheet for a table with long cells; only: the rows shown (their numbers; mark still counts all rows)
+      return '<div class="cd-dim"></div><div class="cd-paper cd-doc' + (c.wide ? ' cd-wide' : '') + '"><div class="dc-title">' + esc(d.title) + '</div><table><tr>' +
         d.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' +
-        d.rows.map((r, i) => '<tr class="' + ((c.mark || []).includes(i) ? 'mark' : '') + '">' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') +
+        d.rows.map((r, i) => (c.only && !c.only.includes(i) ? '' : '<tr class="' + ((c.mark || []).includes(i) ? 'mark' : '') + '">' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>')).join('') +
         '</table></div>';
     },
     quiz: c => '<div class="cd-dim deep"></div><div class="cd-quiz"><div class="qz-tag">' + esc(c.tag) + '</div><div class="qz-q">' + esc(c.q) + '</div>' +
